@@ -117,6 +117,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <main className="flex-1 p-5 sm:p-8 lg:p-10 animate-fade-in">
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
+        <footer className="border-t border-border py-4 px-5 sm:px-8 lg:px-10">
+          <p className="text-xs text-muted-foreground text-center">
+            Developed by <span className="font-medium text-foreground">Nikunj Kumar</span> ·{" "}
+            <a href="mailto:nikunj.010218@kvsrodelhi.in" className="text-primary hover:underline">
+              nikunj.010218@kvsrodelhi.in
+            </a>
+          </p>
+        </footer>
       </div>
     </div>
   );

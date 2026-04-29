@@ -26,6 +26,12 @@ const Index = () => {
             The official daily teacher arrangement system. Calm, clear, and
             built for every classroom in the institution.
           </p>
+          <p className="text-xs text-muted-foreground mt-4">
+            Developed by <span className="font-medium text-foreground">Nikunj Kumar</span> ·{" "}
+            <a href="mailto:nikunj.010218@kvsrodelhi.in" className="text-primary hover:underline">
+              nikunj.010218@kvsrodelhi.in
+            </a>
+          </p>
         </div>
 
         {/* Role cards */}

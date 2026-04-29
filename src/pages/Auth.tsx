@@ -149,6 +149,12 @@ export default function Auth() {
           <p className="text-xs text-center text-muted-foreground mt-6 max-w-xs mx-auto">
             The first registered account becomes the super administrator. Subsequent admins must be granted access by a super admin.
           </p>
+          <p className="text-xs text-center text-muted-foreground mt-4">
+            Developed by <span className="font-medium text-foreground">Nikunj Kumar</span> ·{" "}
+            <a href="mailto:nikunj.010218@kvsrodelhi.in" className="text-primary hover:underline">
+              nikunj.010218@kvsrodelhi.in
+            </a>
+          </p>
         </div>
       </main>
     </div>
