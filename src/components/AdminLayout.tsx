@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { CreditLine } from "@/components/CreditLine";
 import { cn } from "@/lib/utils";
 
 const nav = [
@@ -119,12 +120,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
         <footer className="border-t border-border py-4 px-5 sm:px-8 lg:px-10">
-          <p className="text-xs text-muted-foreground text-center">
-            Developed by <span className="font-medium text-foreground">Nikunj Kumar</span> ·{" "}
-            <a href="mailto:nikunj.010218@kvsrodelhi.in" className="text-primary hover:underline">
-              nikunj.010218@kvsrodelhi.in
-            </a>
-          </p>
+          <CreditLine />
         </footer>
       </div>
     </div>
