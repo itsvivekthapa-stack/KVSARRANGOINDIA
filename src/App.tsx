@@ -13,6 +13,7 @@ import Arrangements from "./pages/admin/Arrangements";
 import Admins from "./pages/admin/Admins";
 import Activity from "./pages/admin/Activity";
 import Profile from "./pages/admin/Profile";
+import SuperAdmin from "./pages/admin/SuperAdmin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ const App = () => (
             <Route path="/admin/admins" element={<Admins />} />
             <Route path="/admin/activity" element={<Activity />} />
             <Route path="/admin/profile" element={<Profile />} />
+            <Route path="/admin/super-admin" element={<SuperAdmin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
