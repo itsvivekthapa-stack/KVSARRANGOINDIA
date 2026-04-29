@@ -88,4 +88,19 @@
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
   }
+  .press {
+    @apply transition-transform duration-150 active:scale-[0.98];
+  }
+  .lift {
+    @apply transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-elevated;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -7,6 +7,8 @@ import { AuthProvider } from "@/lib/auth";
 import Index from "./pages/Index";
 import Student from "./pages/Student";
 import Auth from "./pages/Auth";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import AdminDashboard from "./pages/admin/Dashboard";
 import Upload from "./pages/admin/Upload";
 import Arrangements from "./pages/admin/Arrangements";
@@ -29,6 +31,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/student" element={<Student />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/upload" element={<Upload />} />
             <Route path="/admin/arrangements" element={<Arrangements />} />

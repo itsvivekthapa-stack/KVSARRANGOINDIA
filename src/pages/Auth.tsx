@@ -3,9 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/lib/auth";
 import { Brand } from "@/components/Brand";
+import { CreditLine } from "@/components/CreditLine";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,20 +66,28 @@ export default function Auth() {
 
   const handleGoogle = async () => {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/admin",
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/admin` },
     });
-    if (result.error) {
-      toast({ title: "Google sign-in failed", description: String((result.error as any)?.message ?? result.error), variant: "destructive" });
+    if (error) {
+      toast({ title: "Google sign-in failed", description: error.message, variant: "destructive" });
       setBusy(false);
-      return;
     }
-    if (result.redirected) return;
-    navigate("/admin", { replace: true });
+    // On success the browser is redirected to Google.
   };
 
+  if (loading || user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-primary-soft/40">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-primary-soft/40 animate-fade-up">
+
       <header className="container py-6">
         <Button asChild variant="ghost" size="sm" className="gap-2">
           <Link to="/"><ChevronLeft className="h-4 w-4" />Back to home</Link>
@@ -116,7 +124,14 @@ export default function Auth() {
                 <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="name@kvs.gov.in" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">Password</Label>
+                  {mode === "signin" && (
+                    <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
                 <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder="••••••••" />
               </div>
               <Button type="submit" size="lg" className="w-full" disabled={busy}>
@@ -149,12 +164,7 @@ export default function Auth() {
           <p className="text-xs text-center text-muted-foreground mt-6 max-w-xs mx-auto">
             The first registered account becomes the super administrator. Subsequent admins must be granted access by a super admin.
           </p>
-          <p className="text-xs text-center text-muted-foreground mt-4">
-            Developed by <span className="font-medium text-foreground">Nikunj Kumar</span> ·{" "}
-            <a href="mailto:nikunj.010218@kvsrodelhi.in" className="text-primary hover:underline">
-              nikunj.010218@kvsrodelhi.in
-            </a>
-          </p>
+          <CreditLine className="mt-4" />
         </div>
       </main>
     </div>
