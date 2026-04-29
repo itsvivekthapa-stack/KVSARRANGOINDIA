@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { GraduationCap, ShieldCheck, ArrowRight, Code2, Mail } from "lucide-react";
+import { GraduationCap, ShieldCheck, ArrowRight } from "lucide-react";
 import { Brand } from "@/components/Brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import logo from "@/assets/kvs-logo.png";
