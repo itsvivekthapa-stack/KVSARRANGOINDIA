@@ -16,7 +16,7 @@ const Index = () => {
             className="h-24 w-24 sm:h-32 sm:w-32 lg:h-36 lg:w-36 object-contain mb-6"
           />
           <p className="text-xs sm:text-sm uppercase tracking-[0.22em] text-primary font-medium mb-3">
-            Kendriya Vidyalaya Sangathan
+            PM SHRI KVS No. 2
           </p>
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-foreground leading-[1.05]">
             KVS Arrangement
