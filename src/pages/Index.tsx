@@ -21,13 +21,22 @@ const Index = () => {
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-foreground leading-[1.05]">
             KVS Arrangement
           </h1>
-          <div className="gold-rule w-24 mt-5 mb-5" />
-          <p className="text-xs text-muted-foreground mt-4">
-            Developed by <span className="font-medium text-foreground">Nikunj Kumar</span> ·{" "}
-            <a href="mailto:nikunj.010218@kvsrodelhi.in" className="text-primary hover:underline">
-              nikunj.010218@kvsrodelhi.in
-            </a>
-          </p>
+          <div className="gold-rule w-24 mt-5 mb-6" />
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+            <p>
+              Developed by <span className="font-medium text-foreground">Nikunj Kumar</span> ·{" "}
+              <a href="mailto:nikunj.010218@kvsrodelhi.in" className="text-primary hover:underline">
+                nikunj.010218@kvsrodelhi.in
+              </a>
+            </p>
+            <span className="hidden sm:inline text-border">|</span>
+            <p>
+              Programmed by <span className="font-medium text-foreground">Vivek Thapa</span> ·{" "}
+              <a href="mailto:itsvivekthapa@gmail.com" className="text-primary hover:underline">
+                itsvivekthapa@gmail.com
+              </a>
+            </p>
+          </div>
         </div>
 
         {/* Role cards */}
