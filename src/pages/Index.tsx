@@ -22,10 +22,6 @@ const Index = () => {
             KVS Arrangement
           </h1>
           <div className="gold-rule w-24 mt-5 mb-5" />
-          <p className="text-base sm:text-lg text-muted-foreground max-w-xl">
-            The official daily teacher arrangement system. Calm, clear, and
-            built for every classroom in the institution.
-          </p>
           <p className="text-xs text-muted-foreground mt-4">
             Developed by <span className="font-medium text-foreground">Nikunj Kumar</span> ·{" "}
             <a href="mailto:nikunj.010218@kvsrodelhi.in" className="text-primary hover:underline">
