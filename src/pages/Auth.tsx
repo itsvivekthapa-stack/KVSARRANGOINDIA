@@ -77,8 +77,17 @@ export default function Auth() {
     // On success the browser is redirected to Google.
   };
 
+  if (loading || user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-primary-soft/40">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-primary-soft/40 animate-fade-up">
+
       <header className="container py-6">
         <Button asChild variant="ghost" size="sm" className="gap-2">
           <Link to="/"><ChevronLeft className="h-4 w-4" />Back to home</Link>
