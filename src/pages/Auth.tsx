@@ -64,19 +64,6 @@ export default function Auth() {
     }
   };
 
-  const handleGoogle = async () => {
-    setBusy(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/admin` },
-    });
-    if (error) {
-      toast({ title: "Google sign-in failed", description: error.message, variant: "destructive" });
-      setBusy(false);
-    }
-    // On success the browser is redirected to Google.
-  };
-
   if (loading || user) {
     return (
       <div className="min-h-screen flex items-center justify-center text-muted-foreground">
@@ -138,16 +125,6 @@ export default function Auth() {
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Sign in" : "Create account"}
               </Button>
             </form>
-
-            <div className="relative my-5">
-              <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
-              <div className="relative flex justify-center text-xs uppercase tracking-wider"><span className="bg-card px-3 text-muted-foreground">or</span></div>
-            </div>
-
-            <Button type="button" variant="outline" className="w-full gap-3" onClick={handleGoogle} disabled={busy}>
-              <GoogleIcon />
-              Continue with Google
-            </Button>
 
             <p className="text-sm text-center text-muted-foreground mt-6">
               {mode === "signin" ? "First time here?" : "Already have an account?"}{" "}
