@@ -61,3 +61,16 @@ is whitelisted in Google Cloud Console (above).
   Always use `firebase serve`, `npm run dev`, or deploy to hosting.
 - The `.env` values are baked into the build at `npm run build` time.
 - SPA deep links (e.g. `/admin/upload`) work after deploy thanks to the rewrite in `firebase.json`.
+
+## Password reset on Firebase Hosting
+
+The forgot-password flow uses the built-in mailer (free, no API keys, no domain setup). For the reset link to work after deploying to Firebase, add your hosting URLs to the backend's allowlist:
+
+1. Open **Cloud → Auth → URL Configuration**
+2. **Site URL**: `https://<your-app>.web.app`
+3. **Redirect URLs** (add all):
+   - `https://<your-app>.web.app/**`
+   - `https://<your-app>.firebaseapp.com/**`
+   - `http://localhost:5173/**` (for local dev)
+
+Save. Reset emails will then redirect users to your live site.
