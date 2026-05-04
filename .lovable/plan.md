@@ -1,84 +1,119 @@
-# Implementation Plan
+## 1. Visual redesign (match uploaded mockups)
 
-## 1. Footer credit — combined single line
-Update `src/components/SiteFooter.tsx` to a single sentence:
-> Developed & Programmed by **Vivek Thapa** (itsvivekthapa@gmail.com) and **Nikunj Kumar** (nikunj.010218@kvsrodelhi.in)
+**Color palette** — replace royal blue with KVS maroon + sun gold:
 
-Both emails are clickable `mailto:` links. Same small, muted, professional style. Remove the pipe-separated two-line variant. Apply the same line in `src/components/AdminLayout.tsx` footer and `src/pages/Auth.tsx` so it's consistent everywhere.
+- `--primary` → maroon `0 60% 32%` (deep KVS red-brown)
+- `--accent` → warm gold `36 80% 55%` (logo sun)
+- `--background` → ivory `42 45% 96%` (cream)
+- `--foreground` → near-black ink (kept)
+- Sidebar → deep maroon (replaces navy)
+- Subtle dotted pattern background on landing page (matches mockup)
+- Big dark filled buttons (charcoal) for primary CTA buttons (sign in, upload), gold for secondary highlights
+- Marrhon footer band on landing/auth (as in screenshots) holding the credit line
 
-## 2. Google login that works ANYWHERE (Firebase, localhost, custom domain)
-Currently the app uses Lovable-managed Google OAuth via `@lovable.dev/cloud-auth-js`, which routes through `oauth.lovable.app` and only allows lovable.app + custom domains registered in Lovable. That's why exporting to Firebase produces a 404.
+**Typography & cards** — keep Fraunces serif for headings, tighten role cards to match mockup (icon chip top-left, big serif title bottom, arrow top-right).
 
-**Fix:** switch Google sign-in to **direct Supabase OAuth** using **your own Google Cloud OAuth client**. Supabase will then accept any redirect URL you whitelist in your Google Cloud Console + Supabase auth settings — so it works on Firebase Hosting, `http://localhost:5173`, and the lovable preview.
+## 2. Sticky site header
 
-Steps:
-- **You (one-time setup in Google Cloud Console):**
-  1. Create OAuth 2.0 Client ID (Web application).
-  2. Authorized JavaScript origins: your Firebase URL (e.g. `https://your-app.web.app`), `http://localhost:5173`, the lovable preview URL.
-  3. Authorized redirect URI: `https://lwvjumzmbcrtrhpuogwu.supabase.co/auth/v1/callback` (this is your backend's callback — same one regardless of where the frontend is hosted).
-  4. Copy Client ID + Client Secret.
-- **I will:**
-  1. Use the Configure Social Auth tool to enable native Supabase Google provider with your Client ID/Secret (you paste them into a secure prompt).
-  2. Replace `lovable.auth.signInWithOAuth("google", ...)` in `src/pages/Auth.tsx` with `supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: \`${window.location.origin}/admin\` } })`.
-  3. Remove the `@/integrations/lovable` import from Auth.tsx (file stays for compatibility but is no longer used).
-  4. Result: redirect goes Frontend → Google → Supabase callback → back to your frontend's `/admin`, regardless of where the frontend is hosted.
+Update `SiteHeader` so it appears on **every public page** (home, student, auth) with:
 
-## 3. Forgot password feature
-- Add a "Forgot password?" link on `src/pages/Auth.tsx` (sign-in mode).
-- New page `src/pages/ForgotPassword.tsx`: email input → `supabase.auth.resetPasswordForEmail(email, { redirectTo: \`${window.location.origin}/reset-password\` })`.
-- New page `src/pages/ResetPassword.tsx` (public route): detects `type=recovery` in URL hash, shows new-password form, calls `supabase.auth.updateUser({ password })`, then redirects to `/admin`.
-- Register both routes in `src/App.tsx`.
-- Both pages use the same institutional card design as Auth.tsx.
+- KVS logo + "KVS Arrangement / PM SHRI KVS NO. 2" subtitle (clickable → home)
+- Right-side nav links: **Student** | **Admin** (Admin pill highlighted when active)
+- Backdrop blur + maroon hairline + gold rule
+- Add to `Index.tsx`, `Student.tsx`, `Auth.tsx`
 
-## 4. Stay signed in across tab close / refresh (~30 days)
-- Supabase client already uses `localStorage` + `autoRefreshToken: true` — sessions already persist across tab closes by default. Refresh tokens are long-lived (30+ days) on Supabase.
-- The actual fix needed: in `src/pages/Auth.tsx`, the `useEffect` already redirects to `/admin` if a session exists. I'll verify it doesn't flash the login form by gating render on `loading`.
-- In `src/lib/auth.tsx`, ensure `loading` stays true until both session AND role are loaded so AdminLayout doesn't bounce.
-- Sign-out still works as expected (clears session).
+Inside admin console: separate `AdminLayout` already has its own header — leave it (KVS logo only, no PMSHRI).
 
-## 5. Premium, professional animations (no "cringe")
-Subtle, restrained, institutional. Add to `tailwind.config.ts` keyframes/animations + use throughout:
-- `fade-up` (12px translate, 400ms cubic-bezier(0.22, 1, 0.36, 1)) — page enters
-- `fade-in-soft` (300ms) — cards
-- Staggered entry on hero items via small inline delays (50ms, 100ms, 150ms)
-- Hover: cards lift with `transition-all duration-300 ease-out` (already present, refined)
-- Gold rule: subtle shimmer on first paint only
-- Buttons: spring-feel scale on press (`active:scale-[0.98]`)
-- Route transitions: `animate-fade-up` on each page main wrapper
-- Reduced-motion respected via `@media (prefers-reduced-motion)` in `src/index.css`
+## 3. Logo policy
 
-No bouncy/elastic effects. No emojis. No gradient sweeps on text.
+- **Home page only**: KVS emblem + PMSHRI badge side-by-side in hero
+- **All other pages** (Student, Auth, Admin console, Forgot/Reset): KVS emblem only
+- Add PMSHRI logo asset (`src/assets/pmshri-logo.png`) from upload
+- Logo always links to `/`
 
-## 6. Responsive polish (phone → smartboard/TV)
-Audit and tune breakpoints across Index, Auth, AdminLayout, all admin pages:
-- Add `2xl` and `3xl` (custom 1920px) breakpoints in `tailwind.config.ts` so layouts scale up nicely on smartboards/TVs (cap content widths, increase typography one notch).
-- Hero typography: bump to `xl:text-7xl 2xl:text-8xl`.
-- Admin sidebar: already collapses to sheet on mobile — verify touch targets ≥44px.
-- Tables in Arrangements/Activity/Admins: wrap in `overflow-x-auto` if not already.
-- Test viewport sizes mentally: 360, 768, 1280, 1920, 3840 (TV/smartboard).
+## 4. Password input
 
-## 7. Firebase Hosting export readiness
-- Add `public/_redirects` equivalent for Firebase: create `firebase.json` with SPA rewrites so deep links work after deploy.
-- Add a short `DEPLOY.md` with the exact steps:
-  1. Export to GitHub → clone → `npm install` → `npm run build` → `firebase deploy --only hosting`.
-  2. Reminder to add Firebase URL to Google Cloud Console authorized origins + Supabase redirect URLs (handled in step 2).
-- Confirm `.env` values (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) are baked into the build — they will be, since Vite inlines `VITE_*` vars at build time. So backend keeps working from any host.
+- New `PasswordInput` component with eye/eye-off toggle (lucide `Eye` / `EyeOff`)
+- Used in: Auth (sign-in & sign-up), ResetPassword (both fields)
 
----
+## 5. Credit line hover behavior
 
-## Order of execution
-1. Footer wording (small, instant win).
-2. Forgot/Reset password pages + route + link.
-3. Persistent session polish in `auth.tsx` and Auth page.
-4. Animation refinements + responsive scale-up tokens.
-5. `firebase.json` + `DEPLOY.md`.
-6. **Last:** Switch Google OAuth to your own credentials (requires you to paste Client ID + Secret via the secure secret prompt — I'll trigger that during implementation and pause until you paste them).
+- Default text: *"Developed & Programmed by Vivek Thapa and Nikunj Kumar"*
+- Email addresses **shown only on hover** of each name (tooltip via shadcn `Tooltip`, or expand-on-hover inline reveal)
+- Maroon footer band background on landing/auth pages
 
-## What you will need to provide during implementation
-- **Google OAuth Client ID** and **Google OAuth Client Secret** from Google Cloud Console (I'll show a secure form — you paste, I never see them).
-- That's it. Everything else I handle.
+## 6. Dashboard cleanup
 
-## What stays the same
-- Database, storage, RLS policies, edge functions — untouched.
-- Email/password sign-in — untouched, keeps working.
-- Existing admin pages and arrangement upload flow — untouched.
+- Remove the "Recent activity" card from `admin/Dashboard.tsx`
+- Remove the "Activity Logs" link from the AdminLayout sidebar nav
+- Keep the underlying `activity_logs` table & `logActivity()` calls (used internally for audit)
+- Expand "Active arrangement" card to full width to fill the freed space
+
+## 7. Admin approval workflow (NEW)
+
+**Database migration:**
+
+- Add `'pending_admin'` value to `app_role` enum
+- New signups (after the very first super-admin) automatically receive `pending_admin` role via updated `handle_new_user()` trigger
+- `is_admin()` returns false for `pending_admin` (so they can sign in but cannot reach admin pages — they'll see the existing "Access not permitted" screen, with a friendlier "Awaiting approval" message)
+- New RLS policies allow super admins to update roles from `pending_admin` → `admin`, and delete pending rows
+
+**UI** — inside **Manage Admins** tab (`pages/admin/Admins.tsx`):
+
+- New top section "Pending requests" listing every `pending_admin` (name, email, joined date) with **Approve** / **Reject** buttons (matches the uploaded "Pending Teacher" screenshot exactly)
+- Approve → updates role to `admin` + `logActivity`
+- Reject → deletes the role row + (optionally) the profile
+- Existing "Add administrator" form & current-admins list stay below
+- Super admins are never affected; only rows with `role='pending_admin'` appear here
+
+The standalone `/admin/super-admin` page (which already had a similar widget) is removed and its sidebar link deleted to keep one source of truth.
+
+## 8. Forgot password — free email that works everywhere
+
+- Already have `/forgot-password` and `/reset-password` pages calling `supabase.auth.resetPasswordForEmail`
+- Supabase **sends recovery emails for free out of the box** (Supabase default mailer, no extra service or API key needed) — works identically on Lovable preview, localhost, and Firebase Hosting
+- Action required from user (one-time): in backend Auth Settings, add Firebase URL(s) to **Site URL** + **Redirect URLs** allowlist (e.g. `https://your-app.web.app`, `https://your-app.firebaseapp.com`, `http://localhost:5173`). I'll document this in `DEPLOY.md`
+- No paid service, no domain setup, no Lovable Emails infra required for this scope
+
+## 9. Responsive & smoothness pass
+
+- Verify breakpoints: 320px (mobile) → 768 (tablet) → 1024 (laptop) → 1920+ (smartboard / TV)
+- All pages get `container` + responsive padding, fluid type (`text-3xl sm:text-4xl lg:text-5xl 3xl:text-6xl`)
+- Add page-level fade/slide transitions, button hover lifts, smooth focus rings
+- Respect `prefers-reduced-motion` (already set up)
+- Test sign-in card, role cards, dashboard grid, Admins list at smallest mobile width
+
+## 10. Files to change
+
+```text
+src/index.css                 → maroon/ivory palette, dotted bg utility, footer band
+tailwind.config.ts            → ensure new tokens exposed
+src/components/SiteHeader.tsx → sticky w/ Student/Admin nav, logo→home
+src/components/Brand.tsx      → optional PMSHRI mode for home only
+src/components/CreditLine.tsx → hover-reveal emails
+src/components/PasswordInput.tsx (new)
+src/components/AdminLayout.tsx → drop Activity nav item
+src/pages/Index.tsx           → new hero w/ KVS+PMSHRI, refreshed cards, sticky header
+src/pages/Student.tsx         → sticky header, palette pass
+src/pages/Auth.tsx            → PasswordInput, sticky header, footer band
+src/pages/ForgotPassword.tsx  → palette pass
+src/pages/ResetPassword.tsx   → PasswordInput, palette pass
+src/pages/admin/Dashboard.tsx → remove Recent Activity card
+src/pages/admin/Admins.tsx    → Pending requests section
+src/pages/admin/SuperAdmin.tsx → delete (folded into Admins)
+src/App.tsx                   → drop /admin/super-admin & /admin/activity routes
+DEPLOY.md                     → add Firebase URL allowlist instructions
+supabase migration            → add pending_admin enum + trigger + RLS
+src/assets/pmshri-logo.png    → new asset
+```
+
+## What I will NOT touch
+
+- `src/integrations/supabase/{client,types}.ts` (auto-generated)
+- `supabase/config.toml` project settings
+- Storage bucket / arrangement upload logic
+- Existing `activity_logs` table (kept, still written to)
+
+Approve to proceed and I will run the migration first, then ship the code in one pass.  
+  
+as i given in imag i need need thaet type of icon and ui/ux
