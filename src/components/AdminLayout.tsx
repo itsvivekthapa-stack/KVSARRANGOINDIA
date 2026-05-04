@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Upload, Files, Users, Activity, UserCircle, LogOut, Menu, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
@@ -9,12 +9,10 @@ import { CreditLine } from "@/components/CreditLine";
 import { cn } from "@/lib/utils";
 
 const nav = [
-  { to: "/admin", end: true, label: "Overview", icon: LayoutDashboard },
-  { to: "/admin/upload", label: "Upload", icon: Upload },
-  { to: "/admin/arrangements", label: "Arrangements", icon: Files },
-  { to: "/admin/admins", label: "Admins", icon: Users, superOnly: true },
-  { to: "/admin/super-admin", label: "Super Admin", icon: ShieldCheck, superOnly: true },
-  { to: "/admin/activity", label: "Activity", icon: Activity },
+  { to: "/admin", end: true, label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/upload", label: "Upload Arrangement", icon: Upload },
+  { to: "/admin/arrangements", label: "Manage Arrangements", icon: Files },
+  { to: "/admin/admins", label: "Manage Admins", icon: Users, superOnly: true },
   { to: "/admin/profile", label: "Profile", icon: UserCircle },
 ];
 
@@ -28,11 +26,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   if (!user) return <Navigate to="/auth" replace />;
   if (!isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 text-center">
-        <div>
-          <h1 className="font-serif text-2xl font-semibold mb-2">Access not permitted</h1>
-          <p className="text-muted-foreground mb-6 max-w-sm">
-            This account is not registered as an administrator. Please contact your super admin.
+      <div className="min-h-screen flex items-center justify-center p-6 text-center bg-background">
+        <div className="max-w-sm">
+          <div className="h-14 w-14 rounded-full bg-accent-soft text-accent flex items-center justify-center mx-auto mb-5">
+            <Clock className="h-6 w-6" />
+          </div>
+          <h1 className="font-serif text-2xl font-semibold mb-2">Awaiting approval</h1>
+          <p className="text-muted-foreground mb-6">
+            Your account has been registered. A super administrator must approve it before you can access the dashboard.
           </p>
           <Button onClick={async () => { await signOut(); navigate("/"); }} variant="outline">Sign out</Button>
         </div>
@@ -119,8 +120,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <main className="flex-1 p-5 sm:p-8 lg:p-10 animate-fade-in">
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
-        <footer className="border-t border-border py-4 px-5 sm:px-8 lg:px-10">
-          <CreditLine />
+        <footer className="footer-band py-3 px-5 sm:px-8 lg:px-10">
+          <CreditLine inverted />
         </footer>
       </div>
     </div>
