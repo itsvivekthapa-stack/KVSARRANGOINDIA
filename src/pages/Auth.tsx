@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Brand } from "@/components/Brand";
-import { CreditLine } from "@/components/CreditLine";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/PasswordInput";
 import { toast } from "@/hooks/use-toast";
 
 const schema = z.object({
@@ -40,19 +42,22 @@ export default function Auth() {
     try {
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
-          email, password,
+          email,
+          password,
           options: {
             emailRedirectTo: window.location.origin + "/admin",
             data: { name: name.trim() || email.split("@")[0] },
           },
         });
         if (error) throw error;
-        toast({ title: "Account created", description: "You can now sign in." });
+        toast({
+          title: "Request submitted",
+          description: "Your account is pending approval by a super admin.",
+        });
         setMode("signin");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        // Update last_login (best-effort)
         const { data: { user: u } } = await supabase.auth.getUser();
         if (u) await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", u.id);
         navigate("/admin", { replace: true });
@@ -73,28 +78,24 @@ export default function Auth() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-primary-soft/40 animate-fade-up">
-
-      <header className="container py-6">
-        <Button asChild variant="ghost" size="sm" className="gap-2">
-          <Link to="/"><ChevronLeft className="h-4 w-4" />Back to home</Link>
-        </Button>
-      </header>
-
-      <main className="flex-1 flex items-center justify-center px-4 pb-12 animate-fade-in">
+    <div className="min-h-screen flex flex-col bg-background">
+      <SiteHeader />
+      <main className="flex-1 flex items-center justify-center px-4 py-10 sm:py-14 animate-fade-up">
         <div className="w-full max-w-md">
-          <div className="flex justify-center mb-7">
+          <div className="flex justify-center mb-6">
             <Brand size="lg" showText={false} />
           </div>
-          <div className="text-center mb-8">
-            <p className="text-xs uppercase tracking-[0.2em] text-primary font-medium mb-2">
+          <div className="text-center mb-7">
+            <p className="text-[10px] uppercase tracking-[0.28em] text-primary font-semibold mb-2">
               Administrative Portal
             </p>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold">
-              {mode === "signin" ? "Sign in" : "Create account"}
+              {mode === "signin" ? "Admin Sign In" : "Request Admin Access"}
             </h1>
             <p className="text-sm text-muted-foreground mt-2">
-              For authorised KVS personnel only.
+              {mode === "signin"
+                ? "Enter your credentials to access the dashboard."
+                : "Your account will be reviewed by a super admin."}
             </p>
           </div>
 
@@ -108,7 +109,7 @@ export default function Auth() {
               )}
               <div className="space-y-1.5">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="name@kvs.gov.in" />
+                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="you@school.in" />
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
@@ -119,31 +120,35 @@ export default function Auth() {
                     </Link>
                   )}
                 </div>
-                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder="••••••••" />
+                <PasswordInput
+                  id="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                  placeholder="••••••••"
+                />
               </div>
-              <Button type="submit" size="lg" className="w-full" disabled={busy}>
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Sign in" : "Create account"}
+              <Button type="submit" size="lg" className="w-full bg-foreground text-background hover:bg-foreground/90" disabled={busy}>
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Sign in" : "Request access"}
               </Button>
             </form>
-
-            <p className="text-sm text-center text-muted-foreground mt-6">
-              {mode === "signin" ? "First time here?" : "Already have an account?"}{" "}
-              <button
-                type="button"
-                onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-                className="text-primary font-medium hover:underline"
-              >
-                {mode === "signin" ? "Create account" : "Sign in"}
-              </button>
-            </p>
           </div>
 
-          <p className="text-xs text-center text-muted-foreground mt-6 max-w-xs mx-auto">
-            The first registered account becomes the super administrator. Subsequent admins must be granted access by a super admin.
-          </p>
-          <CreditLine className="mt-4" />
+          <div className="flex items-center justify-center gap-5 text-sm text-muted-foreground mt-6">
+            <Link to="/" className="hover:text-foreground transition-colors">← Back to home</Link>
+            <span className="opacity-40">·</span>
+            <button
+              type="button"
+              onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+              className="hover:text-foreground transition-colors"
+            >
+              {mode === "signin" ? "Request access" : "Sign in instead"}
+            </button>
+          </div>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }
