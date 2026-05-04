@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Trash2, ShieldCheck, UserPlus, Mail } from "lucide-react";
+import { Trash2, ShieldCheck, UserPlus, Mail, ShieldQuestion, Check, X } from "lucide-react";
 import { format } from "date-fns";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,6 +23,13 @@ interface AdminRow {
   last_login: string | null;
 }
 
+interface PendingRow {
+  user_id: string;
+  name: string;
+  email: string;
+  created_at: string;
+}
+
 const schema = z.object({
   email: z.string().trim().email("Enter a valid email").max(255),
 });
@@ -30,20 +37,34 @@ const schema = z.object({
 export default function Admins() {
   const { isSuperAdmin, user } = useAuth();
   const [rows, setRows] = useState<AdminRow[]>([]);
+  const [pending, setPending] = useState<PendingRow[]>([]);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"admin" | "super_admin">("admin");
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
     const { data: roles } = await supabase.from("user_roles").select("user_id, role, created_at");
-    if (!roles) { setRows([]); return; }
+    if (!roles) { setRows([]); setPending([]); return; }
     const ids = [...new Set(roles.map((r) => r.user_id))];
-    if (ids.length === 0) { setRows([]); return; }
+    if (ids.length === 0) { setRows([]); setPending([]); return; }
     const { data: profs } = await supabase.from("profiles").select("id, name, email, last_login").in("id", ids);
     const profById = new Map((profs ?? []).map((p) => [p.id, p]));
+
     const dedup = new Map<string, AdminRow>();
-    for (const r of roles) {
+    const pendingMap = new Map<string, PendingRow>();
+    for (const r of roles as Array<{ user_id: string; role: string; created_at: string }>) {
       const p = profById.get(r.user_id);
+      if (r.role === "pending_admin") {
+        if (!pendingMap.has(r.user_id)) {
+          pendingMap.set(r.user_id, {
+            user_id: r.user_id,
+            name: p?.name ?? "—",
+            email: p?.email ?? "—",
+            created_at: r.created_at,
+          });
+        }
+        continue;
+      }
       const existing = dedup.get(r.user_id);
       const role = (existing?.role === "super_admin" ? "super_admin" : r.role) as "admin" | "super_admin";
       dedup.set(r.user_id, {
@@ -56,6 +77,7 @@ export default function Admins() {
       });
     }
     setRows([...dedup.values()].sort((a, b) => a.name.localeCompare(b.name)));
+    setPending([...pendingMap.values()].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)));
   };
   useEffect(() => { load(); }, []);
 
@@ -69,11 +91,13 @@ export default function Admins() {
       if (!prof) {
         toast({
           title: "User not found",
-          description: "This email has not registered yet. Ask them to create an account first via the admin sign-in page.",
+          description: "This email has not registered yet. Ask them to request access first via the admin sign-in page.",
           variant: "destructive",
         });
         return;
       }
+      // Remove any existing pending row, then insert the chosen role
+      await (supabase.from("user_roles") as any).delete().eq("user_id", prof.id).eq("role", "pending_admin");
       const { error } = await supabase.from("user_roles").insert({ user_id: prof.id, role });
       if (error) throw error;
       await logActivity("Admin role granted", `${role} → ${email}`);
@@ -85,6 +109,28 @@ export default function Admins() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const approve = async (row: PendingRow) => {
+    const { error } = await (supabase.from("user_roles") as any)
+      .update({ role: "admin" })
+      .eq("user_id", row.user_id)
+      .eq("role", "pending_admin");
+    if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
+    await logActivity("Admin approved", row.email);
+    toast({ title: "Approved", description: `${row.name || row.email} is now an Admin.` });
+    load();
+  };
+
+  const reject = async (row: PendingRow) => {
+    const { error } = await (supabase.from("user_roles") as any)
+      .delete()
+      .eq("user_id", row.user_id)
+      .eq("role", "pending_admin");
+    if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
+    await logActivity("Admin request rejected", row.email);
+    toast({ title: "Rejected", description: row.email });
+    load();
   };
 
   const revoke = async (row: AdminRow) => {
@@ -112,6 +158,55 @@ export default function Admins() {
   return (
     <AdminLayout>
       <PageHeader subtitle="Access control" title="Administrators" />
+
+      {/* Pending requests */}
+      <section className="mb-8">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-serif text-xl font-semibold flex items-center gap-2">
+            <ShieldQuestion className="h-5 w-5 text-accent" /> Pending requests
+          </h2>
+          {pending.length > 0 && (
+            <Badge className="bg-destructive text-destructive-foreground hover:bg-destructive">
+              {pending.length} waiting
+            </Badge>
+          )}
+        </div>
+
+        {pending.length === 0 ? (
+          <div className="institutional-card p-6 text-sm text-muted-foreground">
+            No pending admin requests.
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {pending.map((p) => (
+              <li
+                key={p.user_id}
+                className="institutional-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-serif text-base font-semibold truncate">{p.name || "—"}</p>
+                    <Badge variant="secondary" className="text-[10px] uppercase tracking-wider">pending_admin</Badge>
+                    <Badge className="bg-destructive text-destructive-foreground hover:bg-destructive text-[10px] uppercase tracking-wider">pending</Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-0.5">{p.email}</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    Joined {format(new Date(p.created_at), "d MMM yyyy")}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button onClick={() => approve(p)} className="gap-2 bg-foreground text-background hover:bg-foreground/90">
+                    <ShieldCheck className="h-4 w-4" /> Approve
+                  </Button>
+                  <Button onClick={() => reject(p)} variant="outline" className="gap-2">
+                    <Trash2 className="h-4 w-4" /> Reject
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="grid lg:grid-cols-5 gap-6">
         <form onSubmit={grant} className="lg:col-span-2 institutional-card p-6 space-y-4 h-fit">
