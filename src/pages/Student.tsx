@@ -41,13 +41,7 @@ export default function Student() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <SiteHeader
-        right={
-          <Button asChild variant="ghost" size="sm" className="gap-2">
-            <Link to="/"><ChevronLeft className="h-4 w-4" />Back</Link>
-          </Button>
-        }
-      />
+      <SiteHeader />
 
       <main className="flex-1 container py-8 sm:py-12 animate-fade-in">
         {/* Section heading */}
