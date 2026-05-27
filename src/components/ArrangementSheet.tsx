@@ -127,7 +127,7 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
                     );
                   })}
                 </tr>
-              </>
+              </Fragment>
             ))}
           </tbody>
         </table>
