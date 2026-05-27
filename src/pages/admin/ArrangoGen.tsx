@@ -1,0 +1,349 @@
+import { useMemo, useRef, useState } from "react";
+import { format } from "date-fns";
+import {
+  Calendar as CalendarIcon, Sparkles, Download, FileImage, Printer,
+  Search, Loader2, AlertTriangle,
+} from "lucide-react";
+import { AdminLayout } from "@/components/AdminLayout";
+import { ArrangementSheet } from "@/components/ArrangementSheet";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "@/hooks/use-toast";
+import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN } from "@/lib/timetable";
+import {
+  AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
+  availableSubstitutes, applyEdit,
+} from "@/lib/generator";
+import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
+import { cn } from "@/lib/utils";
+
+const STATUSES: AttendanceStatus[] = [
+  "PRESENT", "ABSENT", "OD", "LEAVE",
+  "1ST HALF OD", "2ND HALF OD", "LEAVE 1ST HALF", "LEAVE 2ND HALF", "PARTIAL",
+];
+
+export default function ArrangoGen() {
+  const [date, setDate] = useState<Date>(new Date());
+  const [periodCount, setPeriodCount] = useState(8);
+  const [att, setAtt] = useState<Record<string, AttendanceEntry>>(() =>
+    Object.fromEntries(TEACHERS.map((t) => [t.id, { teacherId: t.id, status: "PRESENT" as AttendanceStatus }])),
+  );
+  const [query, setQuery] = useState("");
+  const [result, setResult] = useState<ArrangementResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  const day = dayFromDate(date);
+  const nthSat = nthSaturdayOfMonth(date);
+  const sunday = day === "SUN";
+  const holidaySat = day === "SAT" && (nthSat === 2 || nthSat === 4);
+
+  const filteredTeachers = useMemo(() => {
+    const q = query.toLowerCase().trim();
+    return TEACHERS.filter((t) => !q || t.fullName.toLowerCase().includes(q));
+  }, [query]);
+
+  const absentCount = useMemo(
+    () => Object.values(att).filter((a) => a.status !== "PRESENT").length,
+    [att],
+  );
+
+  const setStatus = (id: string, status: AttendanceStatus) =>
+    setAtt((p) => ({ ...p, [id]: { ...p[id], status, customPeriods: status === "PARTIAL" ? (p[id].customPeriods ?? []) : undefined } }));
+
+  const togglePartial = (id: string, period: number) =>
+    setAtt((p) => {
+      const cur = new Set(p[id].customPeriods ?? []);
+      if (cur.has(period)) cur.delete(period); else cur.add(period);
+      return { ...p, [id]: { ...p[id], status: "PARTIAL", customPeriods: Array.from(cur).sort((a, b) => a - b) } };
+    });
+
+  const markAllPresent = () => {
+    setAtt(Object.fromEntries(TEACHERS.map((t) => [t.id, { teacherId: t.id, status: "PRESENT" as AttendanceStatus }])));
+    toast({ title: "Cleared", description: "All teachers marked present." });
+  };
+
+  const handleGenerate = () => {
+    if (sunday) {
+      toast({ title: "School closed", description: "Sundays are non-working.", variant: "destructive" });
+      return;
+    }
+    setBusy(true);
+    try {
+      const attendance: AttendanceEntry[] = Object.values(att);
+      const iso = format(date, "yyyy-MM-dd");
+      const r = generateArrangement(iso, day as Day, periodCount, attendance);
+      setResult(r);
+      toast({
+        title: "Arrangement generated",
+        description: r.conflicts > 0 ? `${r.conflicts} self-study cell(s).` : `${r.rows.length} row(s).`,
+      });
+    } catch (e: any) {
+      toast({ title: "Generation failed", description: e?.message ?? "Unknown error", variant: "destructive" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleExport = async (kind: "pdf" | "png" | "print") => {
+    if (!result || !sheetRef.current) {
+      toast({ title: "Generate first", variant: "destructive" });
+      return;
+    }
+    try {
+      if (kind === "pdf") await exportAsPDF(sheetRef.current, result.date);
+      else if (kind === "png") await exportAsPNG(sheetRef.current, result.date);
+      else printNode(sheetRef.current);
+      toast({ title: kind === "print" ? "Print dialog opened" : "Downloaded" });
+    } catch (e: any) {
+      toast({ title: "Export failed", description: e?.message ?? "Unknown error", variant: "destructive" });
+    }
+  };
+
+  const handleCellEdit = (rowTeacherId: string, period: number, subId: string | null) => {
+    if (!result) return;
+    // validate
+    if (subId) {
+      const ok = availableSubstitutes(result, rowTeacherId, period).some((t) => t.id === subId);
+      if (!ok) {
+        toast({ title: "Conflict", description: "That teacher isn't free this period.", variant: "destructive" });
+        return;
+      }
+    }
+    setResult(applyEdit(result, rowTeacherId, period, subId));
+  };
+
+  return (
+    <AdminLayout>
+      <div className="space-y-6 animate-fade-in">
+        <div>
+          <p className="text-xs uppercase tracking-[0.18em] text-primary font-medium mb-1">Auto Generator</p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold">Arrango Gen</h1>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Mark attendance, generate the daily arrangement sheet, fine-tune it, then export to PDF or PNG.
+          </p>
+        </div>
+
+        {/* Setup */}
+        <Card className="p-5 sm:p-6 space-y-5">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label>Date</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="w-full justify-start gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    {format(date, "EEE, dd MMM yyyy")}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar mode="single" selected={date} onSelect={(d) => d && setDate(d)} initialFocus />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Periods today</Label>
+              <Select value={String(periodCount)} onValueChange={(v) => setPeriodCount(Number(v))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {[3, 4, 5, 6, 7, 8].map((n) => (
+                    <SelectItem key={n} value={String(n)}>{n} periods (I – {ROMAN[n - 1]})</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Day</Label>
+              <div className="h-10 flex items-center gap-2">
+                <Badge variant="secondary" className="text-sm">{day}</Badge>
+                <span className="text-sm text-muted-foreground">{absentCount} absent / {TEACHERS.length} total</span>
+              </div>
+            </div>
+          </div>
+
+          {sunday && (
+            <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+              <AlertTriangle className="h-4 w-4 mt-0.5" />
+              School is closed on Sunday.
+            </div>
+          )}
+          {holidaySat && (
+            <div className="flex items-start gap-2 rounded-md border border-accent/40 bg-accent-soft p-3 text-sm">
+              <AlertTriangle className="h-4 w-4 mt-0.5 text-accent" />
+              This is the {nthSat}{nthSat === 2 ? "nd" : "th"} Saturday — usually a holiday. Continue only if school is actually open.
+            </div>
+          )}
+        </Card>
+
+        {/* Attendance */}
+        <Card className="p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h2 className="font-serif text-xl font-semibold">Attendance</h2>
+              <p className="text-xs text-muted-foreground">Default is PRESENT. Pick a status for any absent teacher.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input className="pl-8 w-56" placeholder="Search teacher…" value={query} onChange={(e) => setQuery(e.target.value)} />
+              </div>
+              <Button variant="outline" size="sm" onClick={markAllPresent}>Mark all present</Button>
+            </div>
+          </div>
+          <div className="max-h-[420px] overflow-y-auto border rounded-md">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 sticky top-0">
+                <tr className="text-left">
+                  <th className="px-3 py-2 w-10">#</th>
+                  <th className="px-3 py-2">Teacher</th>
+                  <th className="px-3 py-2 w-48">Status</th>
+                  <th className="px-3 py-2">Periods</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredTeachers.map((t, i) => {
+                  const a = att[t.id];
+                  return (
+                    <tr key={t.id} className="border-t">
+                      <td className="px-3 py-2 text-muted-foreground">{i + 1}</td>
+                      <td className="px-3 py-2">
+                        <div className="font-medium">{t.formalName}</div>
+                        {t.designation && <div className="text-xs text-muted-foreground">{t.designation}</div>}
+                      </td>
+                      <td className="px-3 py-2">
+                        <Select value={a.status} onValueChange={(v) => setStatus(t.id, v as AttendanceStatus)}>
+                          <SelectTrigger className={cn("h-8", a.status !== "PRESENT" && "border-primary/60 text-primary font-medium")}><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </td>
+                      <td className="px-3 py-2">
+                        {a.status === "PARTIAL" ? (
+                          <div className="flex flex-wrap gap-2">
+                            {Array.from({ length: periodCount }, (_, k) => k + 1).map((p) => (
+                              <label key={p} className="flex items-center gap-1 text-xs">
+                                <Checkbox
+                                  checked={(a.customPeriods ?? []).includes(p)}
+                                  onCheckedChange={() => togglePartial(t.id, p)}
+                                />
+                                {ROMAN[p - 1]}
+                              </label>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">{a.status === "PRESENT" ? "—" : "auto"}</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        {/* Generate */}
+        <div className="flex flex-wrap gap-3">
+          <Button size="lg" onClick={handleGenerate} disabled={busy || sunday} className="gap-2">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            Generate arrangement
+          </Button>
+          {result && (
+            <>
+              <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("pdf")}>
+                <Download className="h-4 w-4" /> PDF
+              </Button>
+              <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("png")}>
+                <FileImage className="h-4 w-4" /> PNG
+              </Button>
+              <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("print")}>
+                <Printer className="h-4 w-4" /> Print
+              </Button>
+            </>
+          )}
+        </div>
+
+        {result && (
+          <>
+            <Card className="p-3 sm:p-5">
+              <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
+              <div className="overflow-auto border rounded-md bg-white">
+                <div style={{ transform: "scale(0.72)", transformOrigin: "top left", width: "1123px" }}>
+                  <ArrangementSheet ref={sheetRef} result={result} />
+                </div>
+              </div>
+            </Card>
+
+            {result.rows.length > 0 && (
+              <Card className="p-5 sm:p-6 space-y-3">
+                <div>
+                  <h2 className="font-serif text-xl font-semibold">Review & edit</h2>
+                  <p className="text-xs text-muted-foreground">Pick a different substitute or clear a cell (becomes SELF STUDY). Edited cells render bold.</p>
+                </div>
+                <div className="overflow-auto border rounded-md">
+                  <table className="w-full text-sm">
+                    <thead className="bg-muted/50">
+                      <tr>
+                        <th className="px-3 py-2 text-left">Teacher</th>
+                        {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => (
+                          <th key={p} className="px-2 py-2 text-center">{ROMAN[p - 1]}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.rows.map((row) => (
+                        <tr key={row.teacherId} className="border-t align-top">
+                          <td className="px-3 py-2">
+                            <div className="font-medium">{row.teacherName}</div>
+                            <div className="text-xs italic text-muted-foreground">{row.reason}</div>
+                          </td>
+                          {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => {
+                            const c = row.cells[p];
+                            if (!c) return <td key={p} className="px-2 py-2 text-center text-xs text-muted-foreground">—</td>;
+                            const subs = availableSubstitutes(result, row.teacherId, p);
+                            return (
+                              <td key={p} className="px-2 py-2 min-w-[140px]">
+                                <div className="text-[10px] text-muted-foreground mb-1">{c.classLabel}</div>
+                                <Select
+                                  value={c.substituteId ?? "__self"}
+                                  onValueChange={(v) => handleCellEdit(row.teacherId, p, v === "__self" ? null : v)}
+                                >
+                                  <SelectTrigger className={cn("h-8 text-xs", c.fallback === "SELF STUDY" && "border-destructive text-destructive font-semibold", c.manual && "font-semibold")}>
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="__self">SELF STUDY</SelectItem>
+                                    {c.substituteId && !subs.some((s) => s.id === c.substituteId) && (
+                                      <SelectItem value={c.substituteId}>{c.substituteName} (current)</SelectItem>
+                                    )}
+                                    {subs.map((t) => (
+                                      <SelectItem key={t.id} value={t.id}>{t.displayName}</SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            )}
+          </>
+        )}
+      </div>
+    </AdminLayout>
+  );
+}
