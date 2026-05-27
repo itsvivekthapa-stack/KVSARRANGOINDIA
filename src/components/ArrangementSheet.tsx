@@ -94,7 +94,7 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
           </thead>
           <tbody>
             {result.rows.map((row, idx) => (
-              <>
+              <Fragment key={row.teacherId}>
                 <tr key={`${row.teacherId}-a`}>
                   <td rowSpan={2} style={{ ...cellTd, fontWeight: 700, fontSize: "12px" }}>{idx + 1}</td>
                   <td style={{ ...cellTd, textAlign: "left", fontWeight: 700 }}>{row.teacherName}</td>
