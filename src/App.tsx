@@ -14,6 +14,7 @@ import Upload from "./pages/admin/Upload";
 import Arrangements from "./pages/admin/Arrangements";
 import Admins from "./pages/admin/Admins";
 import Profile from "./pages/admin/Profile";
+import ArrangoGen from "./pages/admin/ArrangoGen";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const App = () => (
             <Route path="/admin/arrangements" element={<Arrangements />} />
             <Route path="/admin/admins" element={<Admins />} />
             <Route path="/admin/profile" element={<Profile />} />
+            <Route path="/admin/arrango-gen" element={<ArrangoGen />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

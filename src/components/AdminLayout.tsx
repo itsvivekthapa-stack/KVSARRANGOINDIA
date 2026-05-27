@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock } from "lucide-react";
+import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 const nav = [
   { to: "/admin", end: true, label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Sparkles },
   { to: "/admin/upload", label: "Upload Arrangement", icon: Upload },
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: Files },
   { to: "/admin/admins", label: "Manage Admins", icon: Users, superOnly: true },
