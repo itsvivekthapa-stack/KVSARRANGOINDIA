@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
+import arrangoIcon from "@/assets/arrango-icon.png";
+import { CreditLine } from "@/components/CreditLine";
 import {
   Calendar as CalendarIcon, Sparkles, Download, FileImage, Printer,
   Search, Loader2, AlertTriangle,
