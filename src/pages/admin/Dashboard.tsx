@@ -21,13 +21,14 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     (async () => {
-      const [{ count: total }, { count: active }, { count: admins }, { data: latestRow }] = await Promise.all([
+      const [{ count: total }, { count: active }, { data: roleRows }, { data: latestRow }] = await Promise.all([
         supabase.from("arrangements").select("*", { count: "exact", head: true }),
         supabase.from("arrangements").select("*", { count: "exact", head: true }).eq("status", "active"),
-        supabase.from("user_roles").select("*", { count: "exact", head: true }).in("role", ["admin", "super_admin"]),
+        supabase.from("user_roles").select("user_id, role").in("role", ["admin", "super_admin"]),
         supabase.from("arrangements").select("title, arrangement_date").eq("status", "active").maybeSingle(),
       ]);
-      setStats({ total: total ?? 0, active: active ?? 0, admins: admins ?? 0 });
+      const uniqueAdmins = new Set((roleRows ?? []).map((r: any) => r.user_id)).size;
+      setStats({ total: total ?? 0, active: active ?? 0, admins: uniqueAdmins });
       setLatest(latestRow as any);
     })();
   }, []);

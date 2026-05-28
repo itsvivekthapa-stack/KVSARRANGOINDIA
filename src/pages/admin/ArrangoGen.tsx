@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
+import arrangoIcon from "@/assets/arrango-icon.png";
+import { CreditLine } from "@/components/CreditLine";
 import {
   Calendar as CalendarIcon, Sparkles, Download, FileImage, Printer,
   Search, Loader2, AlertTriangle,
@@ -124,14 +126,20 @@ export default function ArrangoGen() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-primary font-medium mb-1">Auto Generator</p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold">Arrango Gen</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Mark attendance, generate the daily arrangement sheet, fine-tune it, then export to PDF or PNG.
-          </p>
+      <div className="space-y-5 sm:space-y-6 animate-fade-in">
+        <div className="flex items-end justify-between gap-3 flex-wrap">
+          <div>
+            <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] text-primary font-medium mb-1">Auto Generator</p>
+            <div className="flex items-center gap-3">
+              <img src={arrangoIcon} alt="" className="h-9 w-9 sm:h-11 sm:w-11 object-contain" />
+              <h1 className="font-serif text-2xl sm:text-4xl font-semibold">Arrango Gen</h1>
+            </div>
+            <p className="text-muted-foreground mt-2 text-xs sm:text-sm max-w-2xl">
+              Mark attendance, generate the daily arrangement sheet, fine-tune it, then export to PDF or PNG.
+            </p>
+          </div>
         </div>
+
 
         {/* Setup */}
         <Card className="p-5 sm:p-6 space-y-5">
@@ -285,13 +293,29 @@ export default function ArrangoGen() {
             </Card>
 
             {result.rows.length > 0 && (
-              <Card className="p-5 sm:p-6 space-y-3">
-                <div>
-                  <h2 className="font-serif text-xl font-semibold">Review & edit</h2>
-                  <p className="text-xs text-muted-foreground">Pick a different substitute or clear a cell (becomes SELF STUDY). Edited cells render bold.</p>
+              <Card className="p-4 sm:p-6 space-y-4">
+                <div className="flex items-start justify-between gap-3 flex-wrap">
+                  <div>
+                    <h2 className="font-serif text-lg sm:text-xl font-semibold">Review &amp; edit</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Reassign substitutes per period. Manually edited cells appear in bold; SELF STUDY cells are red.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="secondary" className="text-[11px]">{result.rows.length} absent</Badge>
+                    <Badge variant="secondary" className="text-[11px]">
+                      {result.rows.reduce((n, r) => n + Object.values(r.cells).filter((c) => c?.substituteId).length, 0)} covered
+                    </Badge>
+                    {result.conflicts > 0 && (
+                      <Badge className="bg-destructive text-destructive-foreground text-[11px]">
+                        {result.conflicts} self-study
+                      </Badge>
+                    )}
+                  </div>
                 </div>
-                <div className="overflow-auto border rounded-md">
+                <div className="overflow-auto border rounded-md -mx-1 sm:mx-0">
                   <table className="w-full text-sm">
+
                     <thead className="bg-muted/50">
                       <tr>
                         <th className="px-3 py-2 text-left">Teacher</th>
@@ -343,7 +367,12 @@ export default function ArrangoGen() {
             )}
           </>
         )}
+
+        <div className="pt-4 border-t border-border/60">
+          <CreditLine variant="backend" />
+        </div>
       </div>
     </AdminLayout>
   );
 }
+
