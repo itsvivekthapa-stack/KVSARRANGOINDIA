@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock, Sparkles } from "lucide-react";
+import arrangoWordmark from "@/assets/arrango-wordmark.png";
+import arrangoIcon from "@/assets/arrango-icon.png";
 import { useAuth } from "@/lib/auth";
 import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
