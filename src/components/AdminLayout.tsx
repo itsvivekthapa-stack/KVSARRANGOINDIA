@@ -4,7 +4,7 @@ import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock,
 import arrangoWordmark from "@/assets/arrango-wordmark.png";
 import arrangoIcon from "@/assets/arrango-icon.png";
 import { useAuth } from "@/lib/auth";
-import { Brand } from "@/components/Brand";
+
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { CreditLine } from "@/components/CreditLine";
