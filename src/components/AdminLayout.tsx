@@ -73,13 +73,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     <aside className="h-full flex flex-col bg-sidebar text-sidebar-foreground w-64">
       <div className="px-5 py-5 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
-          <img src="/favicon.png" alt="" className="h-9 w-9 object-contain bg-sidebar-foreground/5 rounded-md p-1" />
-          <div className="leading-tight">
-            <div className="font-serif text-base font-semibold">KVS Arrangement</div>
-            <div className="text-[10px] uppercase tracking-[0.16em] text-sidebar-foreground/60">Admin Console</div>
+          <div className="h-10 w-10 rounded-md bg-sidebar-foreground/10 flex items-center justify-center p-1.5">
+            <img src={arrangoIcon} alt="" className="h-full w-full object-contain" />
           </div>
+          <img src={arrangoWordmark} alt="Arrango" className="h-6 w-auto object-contain brightness-0 invert" />
         </div>
       </div>
+
       <NavItems />
       <div className="p-3 border-t border-sidebar-border">
         <div className="px-3 py-2 mb-2">
@@ -101,17 +101,20 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen flex bg-background">
-      <div className="hidden lg:block sticky top-0 h-screen">{Sidebar}</div>
+    <div className="min-h-dvh flex bg-background">
+      <div className="hidden lg:block sticky top-0 h-dvh">{Sidebar}</div>
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile header */}
         <header className="lg:hidden sticky top-0 z-20 bg-background/90 backdrop-blur border-b border-border">
-          <div className="flex h-16 items-center justify-between px-4">
-            <Brand size="sm" subtitle="Admin Console" />
+          <div className="flex h-14 sm:h-16 items-center justify-between px-3 sm:px-4">
+            <div className="flex items-center gap-2">
+              <img src={arrangoIcon} alt="" className="h-8 w-8 object-contain" />
+              <img src={arrangoWordmark} alt="Arrango" className="h-5 w-auto object-contain" />
+            </div>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon"><Menu className="h-4 w-4" /></Button>
+                <Button variant="outline" size="icon" className="h-10 w-10" aria-label="Open menu"><Menu className="h-4 w-4" /></Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 w-64 bg-sidebar border-sidebar-border">
                 {Sidebar}
@@ -120,13 +123,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-5 sm:p-8 lg:p-10 animate-fade-in">
+        <main className="flex-1 p-4 sm:p-6 lg:p-10 animate-fade-in">
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
-        <footer className="footer-band py-3 px-5 sm:px-8 lg:px-10">
+        <footer className="footer-band py-3 px-4 sm:px-6 lg:px-10">
           <CreditLine inverted />
         </footer>
       </div>
     </div>
   );
 }
+
