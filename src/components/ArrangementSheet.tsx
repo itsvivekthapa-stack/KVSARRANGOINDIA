@@ -139,13 +139,6 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
         </div>
       )}
 
-      <div style={{
-        marginTop: "40px", display: "flex", justifyContent: "space-between",
-        fontSize: "12px", color: BLACK,
-      }}>
-        <div>Prepared by: ____________________</div>
-        <div>Principal: ____________________</div>
-      </div>
     </div>
   );
 });
