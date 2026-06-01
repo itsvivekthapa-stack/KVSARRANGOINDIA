@@ -10,33 +10,31 @@ const Index = () => {
     <div className="min-h-dvh flex flex-col bg-background">
       <SiteHeader />
       <main className="flex-1 dotted-bg">
-        <section className="container py-8 sm:py-14 lg:py-20 3xl:py-28">
-          <div className="flex flex-col items-center text-center max-w-3xl 3xl:max-w-5xl mx-auto">
+        <section className="container py-10 sm:py-16 lg:py-20">
+          <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
             <img
               src={combinedLogo}
               alt="Kendriya Vidyalaya Sangathan and PM SHRI emblem"
-              className="w-full max-w-[420px] sm:max-w-[520px] lg:max-w-[620px] 3xl:max-w-[760px] h-auto object-contain mb-6 animate-scale-in"
+              className="w-full max-w-[300px] sm:max-w-[460px] lg:max-w-[560px] h-auto object-contain mb-7 animate-scale-in"
               draggable={false}
             />
             <p
-              className="text-[10px] sm:text-xs 3xl:text-sm uppercase tracking-[0.22em] sm:tracking-[0.28em] text-primary font-semibold mb-3 sm:mb-4 px-2 animate-fade-up"
+              className="text-[10px] sm:text-xs uppercase tracking-[0.22em] sm:tracking-[0.28em] text-primary font-semibold mb-5 px-2 animate-fade-up"
               style={{ animationDelay: "80ms" }}
             >
               PM SHRI KENDRIYA VIDYALAYA NO. 2 DELHI CANTT (SHIFT-II)
             </p>
-            <div className="flex flex-col items-center animate-fade-up" style={{ animationDelay: "140ms" }}>
-              <p className="font-serif text-base sm:text-lg text-muted-foreground italic mb-2">Welcome to</p>
-              <img
-                src={arrangoWordmark}
-                alt="Arrango"
-                className="h-12 sm:h-16 lg:h-20 3xl:h-24 w-auto object-contain"
-                draggable={false}
-              />
-            </div>
-            <div className="gold-rule w-24 mt-5 animate-fade-up" style={{ animationDelay: "220ms" }} />
+            <img
+              src={arrangoWordmark}
+              alt="Arrango"
+              className="h-14 sm:h-20 lg:h-24 w-auto object-contain animate-fade-up"
+              style={{ animationDelay: "140ms" }}
+              draggable={false}
+            />
+            <div className="gold-rule w-24 mt-6 animate-fade-up" style={{ animationDelay: "220ms" }} />
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-3 sm:gap-6 max-w-4xl 3xl:max-w-6xl mx-auto mt-10 sm:mt-14">
+          <div className="grid sm:grid-cols-2 gap-3 sm:gap-6 max-w-4xl mx-auto mt-10 sm:mt-14">
             <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
               <RoleCard to="/student" icon={<BookOpen className="h-6 w-6" />} title="STUDENT" tone="accent" />
             </div>
