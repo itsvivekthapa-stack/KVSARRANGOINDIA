@@ -285,8 +285,8 @@ export default function ArrangoGen() {
           <>
             <Card className="p-3 sm:p-5">
               <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
-              <div className="overflow-auto border rounded-md bg-white">
-                <div style={{ transform: "scale(0.72)", transformOrigin: "top left", width: "1123px" }}>
+              <div className="overflow-x-auto border rounded-md bg-white">
+                <div className="origin-top-left" style={{ width: "1123px", transform: "scale(var(--prev-scale, 0.72))", transformOrigin: "top left" }}>
                   <ArrangementSheet ref={sheetRef} result={result} />
                 </div>
               </div>
