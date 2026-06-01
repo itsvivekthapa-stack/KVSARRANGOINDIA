@@ -3,12 +3,13 @@ import { ArrangementResult } from "@/lib/generator";
 import { ROMAN } from "@/lib/timetable";
 
 // CRITICAL: pure inline styles, no Tailwind tokens, no oklch, no CSS vars.
-// This component is exported via html2canvas-pro — keep it self-contained.
+// Exported via html2canvas-pro — Arial/Helvetica for reliable glyph metrics.
 
 const BLACK = "#000000";
 const WHITE = "#ffffff";
-const GRAY = "#f3f3f3";
+const GRAY = "#f2f2f2";
 const RED = "#b00020";
+const FONT = 'Arial, Helvetica, "Liberation Sans", sans-serif';
 
 function fmtDate(iso: string): { d: string; day: string } {
   const dt = new Date(iso + "T00:00:00");
@@ -24,23 +25,27 @@ interface Props {
 export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, ref) => {
   const { d, day } = fmtDate(result.date);
   const periods = Array.from({ length: result.periodCount }, (_, i) => i + 1);
+
   const cellTd: React.CSSProperties = {
     border: `1px solid ${BLACK}`,
-    padding: "4px 5px",
-    fontSize: "11px",
+    padding: "6px 6px",
+    fontSize: "12px",
     verticalAlign: "middle",
     textAlign: "center",
     color: BLACK,
     backgroundColor: WHITE,
-    fontFamily: '"Times New Roman", Times, serif',
-    lineHeight: 1.2,
-    wordBreak: "break-word",
+    fontFamily: FONT,
+    lineHeight: 1.25,
+    whiteSpace: "normal",
+    wordSpacing: "normal",
+    letterSpacing: "normal",
   };
   const headTd: React.CSSProperties = {
     ...cellTd,
     backgroundColor: GRAY,
     fontWeight: 700,
-    fontSize: "12px",
+    fontSize: "12.5px",
+    padding: "8px 6px",
   };
 
   return (
@@ -49,38 +54,40 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
       style={{
         width: "1123px",
         minHeight: "794px",
-        padding: "28px 30px",
+        padding: "32px 34px",
         backgroundColor: WHITE,
         color: BLACK,
-        fontFamily: '"Times New Roman", Times, serif',
+        fontFamily: FONT,
         boxSizing: "border-box",
+        letterSpacing: "normal",
+        wordSpacing: "normal",
       }}
     >
-      <div style={{ textAlign: "center", marginBottom: "4px" }}>
-        <div style={{ fontSize: "16px", fontWeight: 700, letterSpacing: "0.5px" }}>
+      <div style={{ textAlign: "center", marginBottom: "6px", fontFamily: FONT }}>
+        <div style={{ fontSize: "17px", fontWeight: 700, letterSpacing: "0.3px", lineHeight: 1.3 }}>
           PM SHRI KENDRIYA VIDYALAYA NO. 2 DELHI CANTT (SHIFT-II)
         </div>
-        <div style={{ fontSize: "14px", fontWeight: 700, marginTop: "2px" }}>
-          ARRANGEMENT — {d} ({day})
+        <div style={{ fontSize: "14px", fontWeight: 700, marginTop: "4px", letterSpacing: "0.2px" }}>
+          {`ARRANGEMENT - ${d} (${day})`}
         </div>
       </div>
-      <div style={{ height: "10px" }} />
+      <div style={{ height: "12px" }} />
 
       {result.rows.length === 0 ? (
         <div style={{
           border: `1px solid ${BLACK}`, padding: "60px 20px", textAlign: "center",
-          fontSize: "14px", color: BLACK, backgroundColor: WHITE,
+          fontSize: "14px", color: BLACK, backgroundColor: WHITE, fontFamily: FONT,
         }}>
-          No arrangements required — all teachers present.
+          No arrangements required - all teachers present.
         </div>
       ) : (
         <table style={{
           width: "100%", borderCollapse: "collapse", border: `1.5px solid ${BLACK}`,
-          tableLayout: "fixed",
+          tableLayout: "fixed", fontFamily: FONT,
         }}>
           <colgroup>
-            <col style={{ width: "44px" }} />
-            <col style={{ width: "200px" }} />
+            <col style={{ width: "46px" }} />
+            <col style={{ width: "210px" }} />
             {periods.map((p) => <col key={p} />)}
           </colgroup>
           <thead>
@@ -96,8 +103,8 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
             {result.rows.map((row, idx) => (
               <Fragment key={row.teacherId}>
                 <tr key={`${row.teacherId}-a`}>
-                  <td rowSpan={2} style={{ ...cellTd, fontWeight: 700, fontSize: "12px" }}>{idx + 1}</td>
-                  <td style={{ ...cellTd, textAlign: "left", fontWeight: 700 }}>{row.teacherName}</td>
+                  <td rowSpan={2} style={{ ...cellTd, fontWeight: 700, fontSize: "13px" }}>{idx + 1}</td>
+                  <td style={{ ...cellTd, textAlign: "left", fontWeight: 700, padding: "6px 8px" }}>{row.teacherName}</td>
                   {periods.map((p) => {
                     const c = row.cells[p];
                     return (
@@ -108,7 +115,7 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
                   })}
                 </tr>
                 <tr key={`${row.teacherId}-b`}>
-                  <td style={{ ...cellTd, textAlign: "left", fontStyle: "italic" }}>{row.reason}</td>
+                  <td style={{ ...cellTd, textAlign: "left", fontStyle: "italic", padding: "6px 8px", fontSize: "11.5px" }}>{row.reason}</td>
                   {periods.map((p) => {
                     const c = row.cells[p];
                     if (!c) return <td key={p} style={cellTd} />;
@@ -119,7 +126,7 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
                         style={{
                           ...cellTd,
                           color: isSelf ? RED : BLACK,
-                          fontWeight: isSelf || c.manual ? 700 : 400,
+                          fontWeight: isSelf || c.manual ? 700 : 500,
                         }}
                       >
                         {c.substituteName ?? ""}
@@ -134,11 +141,10 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
       )}
 
       {result.conflicts > 0 && (
-        <div style={{ marginTop: "10px", fontSize: "11px", color: RED, fontWeight: 700 }}>
-          ⚠ {result.conflicts} period(s) marked as SELF STUDY — no free teacher available.
+        <div style={{ marginTop: "12px", fontSize: "11.5px", color: RED, fontWeight: 700, fontFamily: FONT }}>
+          {result.conflicts} period(s) marked as SELF STUDY - no free teacher available.
         </div>
       )}
-
     </div>
   );
 });
