@@ -40,7 +40,7 @@ export default function Student() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-dvh flex flex-col bg-background overflow-x-hidden">
       <SiteHeader variant="student" />
 
       <main className="flex-1 container py-8 sm:py-12 animate-fade-in">

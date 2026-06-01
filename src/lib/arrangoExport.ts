@@ -1,20 +1,39 @@
 import html2canvas from "html2canvas-pro";
 import jsPDF from "jspdf";
 
-// Tunable: lower scale = much faster + smaller output. 1.5 prints crisp on A4.
-const EXPORT_SCALE = 1.5;
-const JPEG_QUALITY = 0.92;
+// Higher scale = crisper export. 2.5 gives print-grade quality without being too slow.
+const EXPORT_SCALE = 2.5;
+const JPEG_QUALITY = 0.95;
 
 async function renderToCanvas(node: HTMLElement): Promise<HTMLCanvasElement> {
-  // Render the live node directly (no clone). Faster + avoids reflow.
-  return html2canvas(node, {
-    scale: EXPORT_SCALE,
-    backgroundColor: "#ffffff",
-    useCORS: true,
-    logging: false,
-    removeContainer: true,
-    imageTimeout: 0,
-  });
+  // Clone offscreen at natural size — avoids parent transforms (the preview is scaled 0.72).
+  const clone = node.cloneNode(true) as HTMLElement;
+  const wrap = document.createElement("div");
+  wrap.style.position = "fixed";
+  wrap.style.left = "-10000px";
+  wrap.style.top = "0";
+  wrap.style.background = "#ffffff";
+  wrap.style.zIndex = "-1";
+  wrap.appendChild(clone);
+  document.body.appendChild(wrap);
+  try {
+    // Wait one frame so fonts/layout settle
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    if ((document as any).fonts?.ready) {
+      try { await (document as any).fonts.ready; } catch {}
+    }
+    return await html2canvas(clone, {
+      scale: EXPORT_SCALE,
+      backgroundColor: "#ffffff",
+      useCORS: true,
+      logging: false,
+      removeContainer: true,
+      imageTimeout: 0,
+      letterRendering: true,
+    } as any);
+  } finally {
+    document.body.removeChild(wrap);
+  }
 }
 
 function downloadDataUrl(dataUrl: string, filename: string) {
@@ -33,17 +52,18 @@ export async function exportAsPNG(node: HTMLElement, dateIso: string) {
 
 export async function exportAsPDF(node: HTMLElement, dateIso: string) {
   const canvas = await renderToCanvas(node);
-  // JPEG is 5–10× faster than PNG to encode and embed in jsPDF
   const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4", compress: true });
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
-  const imgW = pageW;
+  const margin = 18;
+  const imgW = pageW - margin * 2;
   const imgH = (canvas.height * imgW) / canvas.width;
 
-  if (imgH <= pageH) {
-    pdf.addImage(canvas.toDataURL("image/jpeg", JPEG_QUALITY), "JPEG", 0, 0, imgW, imgH, undefined, "FAST");
+  if (imgH <= pageH - margin * 2) {
+    pdf.addImage(canvas.toDataURL("image/jpeg", JPEG_QUALITY), "JPEG", margin, margin, imgW, imgH, undefined, "FAST");
   } else {
-    const pxPerPage = (canvas.width * pageH) / pageW;
+    const usableH = pageH - margin * 2;
+    const pxPerPage = (canvas.width * usableH) / imgW;
     let y = 0;
     let page = 0;
     const sub = document.createElement("canvas");
@@ -55,10 +75,9 @@ export async function exportAsPDF(node: HTMLElement, dateIso: string) {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, sub.width, sub.height);
       ctx.drawImage(canvas, 0, y, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
-      const dataUrl = sub.toDataURL("image/jpeg", JPEG_QUALITY);
       const h = (sliceH * imgW) / canvas.width;
       if (page > 0) pdf.addPage("a4", "landscape");
-      pdf.addImage(dataUrl, "JPEG", 0, 0, imgW, h, undefined, "FAST");
+      pdf.addImage(sub.toDataURL("image/jpeg", JPEG_QUALITY), "JPEG", margin, margin, imgW, h, undefined, "FAST");
       y += sliceH;
       page++;
     }
@@ -74,8 +93,7 @@ export function printNode(node: HTMLElement) {
     </head><body>${node.outerHTML}</body></html>`);
   w.document.close();
   w.focus();
-  // Wait for images to load before printing
   const doPrint = () => { w.print(); };
-  if (w.document.readyState === "complete") setTimeout(doPrint, 150);
-  else w.addEventListener("load", () => setTimeout(doPrint, 150));
+  if (w.document.readyState === "complete") setTimeout(doPrint, 200);
+  else w.addEventListener("load", () => setTimeout(doPrint, 200));
 }

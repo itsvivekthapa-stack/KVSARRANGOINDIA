@@ -22,9 +22,9 @@
     --primary-soft: 0 55% 95%;
     --primary-glow: 0 65% 42%;
 
-    --accent: 36 80% 55%;            /* warm sun gold */
+    --accent: 36 80% 55%;            /* warm sun gold (reserved for active accents) */
     --accent-foreground: 0 0% 8%;
-    --accent-soft: 38 80% 94%;
+    --accent-soft: 0 0% 100%;        /* bright white (replaces cream hover) */
 
     --secondary: 40 25% 94%;
     --secondary-foreground: 0 0% 8%;
