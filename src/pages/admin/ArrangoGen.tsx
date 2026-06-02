@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
-import arrangoIcon from "@/assets/arrango-icon.png";
 import { CreditLine } from "@/components/CreditLine";
 import {
   Calendar as CalendarIcon, Sparkles, Download, FileImage, Printer,
@@ -129,11 +128,8 @@ export default function ArrangoGen() {
       <div className="space-y-5 sm:space-y-6 animate-fade-in">
         <div className="flex items-end justify-between gap-3 flex-wrap">
           <div>
-            <p className="text-[10px] sm:text-xs uppercase tracking-[0.18em] text-primary font-medium mb-1">Auto Generator</p>
-            <div className="flex items-center gap-3">
-              <img src={arrangoIcon} alt="" className="h-9 w-9 sm:h-11 sm:w-11 object-contain" />
-              <h1 className="font-serif text-2xl sm:text-4xl font-semibold">Arrango Gen</h1>
-            </div>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-primary font-semibold mb-1">Auto Generator</p>
+            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">Arrango Gen</h1>
             <p className="text-muted-foreground mt-2 text-xs sm:text-sm max-w-2xl">
               Mark attendance, generate the daily arrangement sheet, fine-tune it, then export to PDF or PNG.
             </p>

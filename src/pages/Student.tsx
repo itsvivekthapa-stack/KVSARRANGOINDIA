@@ -43,16 +43,25 @@ export default function Student() {
     <div className="min-h-dvh flex flex-col bg-background overflow-x-hidden">
       <SiteHeader variant="student" />
 
-      <main className="flex-1 container py-8 sm:py-12 animate-fade-in">
-        {/* Section heading */}
-        <div className="mb-8 sm:mb-10">
-          <p className="text-xs uppercase tracking-[0.2em] text-primary font-medium mb-2">
-            Today's Notice
-          </p>
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold">
-            Latest arrangement
-          </h1>
-          <div className="gold-rule w-20 mt-4" />
+      <main className="flex-1 container py-6 sm:py-10 animate-fade-in">
+        {/* Section heading — web-app style */}
+        <div className="mb-6 sm:mb-8 flex items-end justify-between gap-3 flex-wrap">
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-primary font-semibold mb-1.5">
+              Arrangement
+            </p>
+            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
+              {active
+                ? format(new Date(active.arrangement_date), "EEEE, d MMMM yyyy")
+                : "No arrangement today"}
+            </h1>
+          </div>
+          {active && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 text-success text-xs font-medium uppercase tracking-wider">
+              <span className="h-1.5 w-1.5 rounded-full bg-success" />
+              Live
+            </span>
+          )}
         </div>
 
         {loading ? (
