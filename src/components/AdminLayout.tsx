@@ -1,8 +1,7 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock, Sparkles } from "lucide-react";
-import arrangoWordmark from "@/assets/arrango-wordmark.png";
-import arrangoIcon from "@/assets/arrango-icon.png";
+import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
 
 import { Button } from "@/components/ui/button";
@@ -24,12 +23,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading…</div>;
+    return <div className="min-h-dvh flex items-center justify-center text-muted-foreground">Loading…</div>;
   }
   if (!user) return <Navigate to="/auth" replace />;
   if (!isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 text-center bg-background">
+      <div className="min-h-dvh flex items-center justify-center p-6 text-center bg-background">
         <div className="max-w-sm">
           <div className="h-14 w-14 rounded-full bg-accent-soft text-accent flex items-center justify-center mx-auto mb-5">
             <Clock className="h-6 w-6" />
@@ -69,24 +68,33 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     </nav>
   );
 
-  const Sidebar = (
-    <aside className="h-full flex flex-col bg-sidebar text-sidebar-foreground w-64">
-      <div className="px-5 py-5 border-b border-sidebar-border">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-md bg-sidebar-foreground/10 flex items-center justify-center p-1.5">
-            <img src={arrangoIcon} alt="" className="h-full w-full object-contain" />
-          </div>
-          <img src={arrangoWordmark} alt="Arrango" className="h-6 w-auto object-contain brightness-0 invert" />
+  const SidebarHeader = (
+    <div className="px-5 py-4 border-b border-sidebar-border">
+      <div className="flex items-center gap-3">
+        <div className="h-11 w-11 rounded-md bg-white flex items-center justify-center p-1 shrink-0">
+          <img src={kvsLogo} alt="KVS" className="h-full w-full object-contain" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-sidebar-foreground/70 font-semibold leading-tight">PM SHRI</p>
+          <p className="text-sm font-semibold text-sidebar-foreground leading-tight truncate">KVS No. 2 · Shift II</p>
         </div>
       </div>
+    </div>
+  );
 
+  const Sidebar = (
+    <aside className="h-full flex flex-col bg-sidebar text-sidebar-foreground w-64">
+      {SidebarHeader}
       <NavItems />
       <div className="p-3 border-t border-sidebar-border">
-        <div className="px-3 py-2 mb-2">
-          <p className="text-sm font-medium truncate">{profile?.name || user.email}</p>
-          <p className="text-xs text-sidebar-foreground/60 truncate">
-            {isSuperAdmin ? "Super Admin" : "Admin"}
-          </p>
+        <div className="px-3 py-2 mb-2 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-sm font-medium truncate">{profile?.name || user.email}</p>
+            <p className="text-[11px] text-sidebar-foreground/60 truncate">{user.email}</p>
+          </div>
+          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-sidebar-foreground/10 text-sidebar-foreground/80 shrink-0">
+            {isSuperAdmin ? "Super" : "Admin"}
+          </span>
         </div>
         <Button
           variant="ghost"
@@ -107,14 +115,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile header */}
         <header className="lg:hidden sticky top-0 z-20 bg-background/90 backdrop-blur border-b border-border">
-          <div className="flex h-14 sm:h-16 items-center justify-between px-3 sm:px-4">
-            <div className="flex items-center gap-2">
-              <img src={arrangoIcon} alt="" className="h-8 w-8 object-contain" />
-              <img src={arrangoWordmark} alt="Arrango" className="h-5 w-auto object-contain" />
+          <div className="flex h-16 items-center justify-between px-3 sm:px-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <img src={kvsLogo} alt="KVS" className="h-9 w-9 object-contain shrink-0" />
+              <span className="text-[11px] uppercase tracking-[0.16em] font-semibold text-foreground/80 truncate">PM SHRI KVS · Shift II</span>
             </div>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="h-10 w-10" aria-label="Open menu"><Menu className="h-4 w-4" /></Button>
+                <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" aria-label="Open menu"><Menu className="h-4 w-4" /></Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 w-64 bg-sidebar border-sidebar-border">
                 {Sidebar}
@@ -123,14 +131,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-10 animate-fade-in">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 animate-fade-in">
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
-        <footer className="footer-band py-3 px-4 sm:px-6 lg:px-10">
+        <footer className="footer-band py-3 px-4 sm:px-6 lg:px-8">
           <CreditLine inverted />
         </footer>
       </div>
     </div>
   );
 }
-

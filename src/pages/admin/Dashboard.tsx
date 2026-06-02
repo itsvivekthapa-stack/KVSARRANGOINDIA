@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FileText, Users, FileCheck2, Upload, ArrowRight } from "lucide-react";
+import { FileText, Users, FileCheck2, Upload, ArrowRight, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { AdminLayout } from "@/components/AdminLayout";
-import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 
 interface Stats {
@@ -33,45 +32,62 @@ export default function AdminDashboard() {
     })();
   }, []);
 
+  const firstName = (profile?.name || "Admin").split(" ")[0];
+
   return (
     <AdminLayout>
-      <PageHeader
-        subtitle={`Welcome back, ${profile?.name || "Admin"}`}
-        title="Overview"
-        actions={
-          <Button asChild className="gap-2"><Link to="/admin/upload"><Upload className="h-4 w-4" />New arrangement</Link></Button>
-        }
-      />
-
-      {/* Summary cards */}
-      <div className="grid sm:grid-cols-3 gap-4 sm:gap-5 mb-10">
-        <SummaryCard icon={<FileText className="h-5 w-5" />} label="Total arrangements" value={stats.total} />
-        <SummaryCard icon={<FileCheck2 className="h-5 w-5" />} label="Currently active" value={stats.active} highlight />
-        <SummaryCard icon={<Users className="h-5 w-5" />} label="Administrators" value={stats.admins} />
+      {/* Header row: title + primary action together */}
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-6 sm:mb-8">
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-primary font-semibold mb-1">Dashboard</p>
+          <h1 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight">
+            Good to see you, {firstName}
+          </h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline" className="gap-2">
+            <Link to="/admin/arrango-gen"><Sparkles className="h-4 w-4" />Generate</Link>
+          </Button>
+          <Button asChild className="gap-2">
+            <Link to="/admin/upload"><Upload className="h-4 w-4" />New arrangement</Link>
+          </Button>
+        </div>
       </div>
 
-      <div className="institutional-card p-6 sm:p-8">
+      {/* Stats — tighter, equal heights */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+        <SummaryCard icon={<FileText className="h-4 w-4" />} label="Total arrangements" value={stats.total} />
+        <SummaryCard icon={<FileCheck2 className="h-4 w-4" />} label="Currently active" value={stats.active} highlight />
+        <SummaryCard icon={<Users className="h-4 w-4" />} label="Administrators" value={stats.admins} />
+      </div>
+
+      {/* Active arrangement panel */}
+      <div className="institutional-card p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-serif text-xl font-semibold">Active arrangement</h2>
+          <h2 className="font-serif text-lg sm:text-xl font-semibold">Active arrangement</h2>
           <Link to="/admin/arrangements" className="text-xs text-primary font-medium hover:underline flex items-center gap-1">
             Manage <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
         {latest ? (
           <div>
-            <p className="font-serif text-2xl sm:text-3xl font-semibold mb-1.5">{latest.title}</p>
+            <p className="font-serif text-xl sm:text-2xl font-semibold mb-1">{latest.title}</p>
             <p className="text-sm text-muted-foreground">
               {format(new Date(latest.arrangement_date), "EEEE, d MMMM yyyy")}
             </p>
-            <div className="gold-rule w-16 my-5" />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground mt-3">
               Visible to all students on the public student page.
             </p>
           </div>
         ) : (
-          <div className="py-10 text-center">
-            <p className="text-muted-foreground text-sm mb-4">No arrangement is currently active.</p>
-            <Button asChild variant="outline" size="sm" className="gap-2">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
+            <div className="flex items-center gap-3 text-center sm:text-left">
+              <div className="h-10 w-10 rounded-md bg-muted flex items-center justify-center shrink-0">
+                <FileText className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <p className="text-sm text-muted-foreground">No arrangement is currently active.</p>
+            </div>
+            <Button asChild size="sm" className="gap-2 shrink-0">
               <Link to="/admin/upload"><Upload className="h-4 w-4" />Upload now</Link>
             </Button>
           </div>
@@ -83,14 +99,16 @@ export default function AdminDashboard() {
 
 function SummaryCard({ icon, label, value, highlight }: { icon: React.ReactNode; label: string; value: number; highlight?: boolean }) {
   return (
-    <div className={`institutional-card p-6 ${highlight ? "ring-1 ring-accent/40" : ""}`}>
-      <div className="flex items-center justify-between mb-3">
-        <div className={`h-10 w-10 rounded-md flex items-center justify-center ${highlight ? "bg-accent/15 text-accent" : "bg-primary-soft text-primary"}`}>
+    <div className={`institutional-card p-4 sm:p-5 ${highlight ? "ring-1 ring-accent/40" : ""}`}>
+      <div className="flex items-center gap-3">
+        <div className={`h-9 w-9 rounded-md flex items-center justify-center shrink-0 ${highlight ? "bg-accent/15 text-accent" : "bg-primary-soft text-primary"}`}>
           {icon}
         </div>
+        <div className="min-w-0">
+          <p className="text-2xl sm:text-3xl font-serif font-semibold leading-none">{value}</p>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 truncate">{label}</p>
+        </div>
       </div>
-      <p className="text-3xl font-serif font-semibold">{value}</p>
-      <p className="text-sm text-muted-foreground mt-1">{label}</p>
     </div>
   );
 }
