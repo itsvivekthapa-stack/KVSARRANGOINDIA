@@ -145,7 +145,6 @@ export function generateArrangement(
 
   interface Slot { teacherId: string; period: number; rawClass: string; }
   const slots: Slot[] = [];
-  const skippedShared = new Set<string>(); // key teacherId|period
 
   attendance.forEach((e) => {
     if (e.status === "PRESENT") return;
@@ -154,10 +153,8 @@ export function generateArrangement(
     absentPeriods(e, periodCount).forEach((p) => {
       const raw = t.schedule[day][p];
       if (!isCoverableClass(raw)) return;
-      if (sharedSlotCovered(ctx, t.id, p, raw)) {
-        skippedShared.add(`${t.id}|${p}`);
-        return;
-      }
+      // If a co-teacher of the same class is present, they already cover — no slot needed.
+      if (sharedSlotCovered(ctx, t.id, p, raw)) return;
       slots.push({ teacherId: t.id, period: p, rawClass: raw });
     });
   });
@@ -186,25 +183,6 @@ export function generateArrangement(
     return r;
   };
 
-  // Pre-create rows for absent teachers that had at least one period absent (even if all shared-covered),
-  // skip purely-present teachers.
-  attendance.forEach((e) => {
-    if (e.status === "PRESENT") return;
-    const t = TEACHERS.find((x) => x.id === e.teacherId);
-    if (!t) return;
-    const ps = absentPeriods(e, periodCount);
-    const anyClass = ps.some((p) => isCoverableClass(t.schedule[day][p]));
-    if (!anyClass) return;
-    ensureRow(e.teacherId);
-    ps.forEach((p) => {
-      const raw = t.schedule[day][p];
-      if (!isCoverableClass(raw)) return;
-      const row = rowMap.get(e.teacherId)!;
-      if (skippedShared.has(`${e.teacherId}|${p}`)) {
-        row.cells[p] = { classLabel: formatClassLabel(raw), rawClass: raw, substituteId: null, substituteName: "—(co-covered)" };
-      }
-    });
-  });
 
   let conflicts = 0;
   for (const slot of slots) {
