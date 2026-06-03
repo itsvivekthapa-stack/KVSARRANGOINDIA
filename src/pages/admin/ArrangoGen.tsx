@@ -25,6 +25,7 @@ import {
   availableSubstitutes, applyEdit,
 } from "@/lib/generator";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { cn } from "@/lib/utils";
 
 const STATUSES: AttendanceStatus[] = [
@@ -33,6 +34,7 @@ const STATUSES: AttendanceStatus[] = [
 ];
 
 export default function ArrangoGen() {
+  useDocumentTitle("Arrango Gen");
   const [date, setDate] = useState<Date>(new Date());
   const [periodCount, setPeriodCount] = useState(8);
   const [att, setAtt] = useState<Record<string, AttendanceEntry>>(() =>

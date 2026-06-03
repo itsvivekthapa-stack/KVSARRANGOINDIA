@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/PasswordInput";
 import { toast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const schema = z.object({
   email: z.string().trim().email("Enter a valid email").max(255),
@@ -19,6 +20,7 @@ const schema = z.object({
 });
 
 export default function Auth() {
+  useDocumentTitle("Sign in");
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");

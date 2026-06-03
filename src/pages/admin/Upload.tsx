@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const schema = z.object({
   title: z.string().trim().min(2, "Title is required").max(200),
@@ -21,6 +22,7 @@ const schema = z.object({
 });
 
 export default function Upload() {
+  useDocumentTitle("Upload");
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const fileInput = useRef<HTMLInputElement>(null);
