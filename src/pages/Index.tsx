@@ -1,32 +1,24 @@
 import { Link } from "react-router-dom";
-import { BookOpen, KeyRound, ArrowUpRight } from "lucide-react";
+import { GraduationCap, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import kvsLogo from "@/assets/kvs-logo.png";
-import pmshriLogo from "@/assets/pmshri-logo.jpg";
+import combinedLogo from "@/assets/kvs-pmshri.png.asset.json";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const Index = () => {
+  useDocumentTitle("");
   return (
     <div className="min-h-dvh flex flex-col bg-background">
       <SiteHeader />
       <main className="flex-1 dotted-bg flex items-center">
-        <section className="container py-8 sm:py-12 w-full">
+        <section className="container py-10 sm:py-16 w-full">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
-            <div className="flex items-center justify-center gap-5 sm:gap-8 mb-5 animate-scale-in">
-              <img
-                src={kvsLogo}
-                alt="Kendriya Vidyalaya Sangathan"
-                className="h-20 sm:h-28 w-auto object-contain"
-                draggable={false}
-              />
-              <div className="h-16 sm:h-24 w-px bg-border" />
-              <img
-                src={pmshriLogo}
-                alt="PM SHRI"
-                className="h-20 sm:h-28 w-auto object-contain"
-                draggable={false}
-              />
-            </div>
+            <img
+              src={combinedLogo.url}
+              alt="Kendriya Vidyalaya Sangathan · PM SHRI"
+              className="h-24 sm:h-32 lg:h-36 w-auto object-contain mb-6 animate-scale-in"
+              draggable={false}
+            />
             <h1
               className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-foreground mb-3 animate-fade-up"
               style={{ animationDelay: "80ms" }}
@@ -47,12 +39,22 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-3 sm:gap-5 max-w-3xl mx-auto mt-8 sm:mt-12">
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto mt-10 sm:mt-14">
             <div className="animate-fade-up" style={{ animationDelay: "240ms" }}>
-              <RoleCard to="/student" icon={<BookOpen className="h-5 w-5" />} title="STUDENT" description="View today's arrangement" tone="accent" />
+              <RoleCard
+                to="/student"
+                icon={<GraduationCap className="h-5 w-5" />}
+                title="STUDENT"
+                description="View today's arrangement"
+              />
             </div>
             <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
-              <RoleCard to="/auth" icon={<KeyRound className="h-5 w-5" />} title="ADMIN" description="Manage and publish" tone="primary" />
+              <RoleCard
+                to="/auth"
+                icon={<ShieldCheck className="h-5 w-5" />}
+                title="ADMIN"
+                description="Manage and publish"
+              />
             </div>
           </div>
         </section>
@@ -63,20 +65,19 @@ const Index = () => {
 };
 
 function RoleCard({
-  to, icon, title, description, tone,
-}: { to: string; icon: React.ReactNode; title: string; description: string; tone: "primary" | "accent" }) {
-  const iconBg = tone === "primary" ? "bg-primary-soft text-primary" : "bg-accent-soft text-accent";
+  to, icon, title, description,
+}: { to: string; icon: React.ReactNode; title: string; description: string }) {
   return (
     <Link
       to={to}
-      className="group institutional-card relative p-5 sm:p-6 lift press focus-ring block"
+      className="group institutional-card aura-hover relative p-6 sm:p-7 focus-ring block"
       aria-label={title}
     >
-      <div className="flex items-center justify-between mb-6 sm:mb-8">
-        <div className={`inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-lg ${iconBg}`}>
+      <div className="flex items-center justify-between mb-7 sm:mb-9">
+        <div className="inline-flex items-center justify-center h-11 w-11 rounded-lg bg-primary-soft text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-[1.04]">
           {icon}
         </div>
-        <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
+        <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground group-hover:scale-110" />
       </div>
       <h2 className="font-serif text-xl sm:text-2xl font-semibold tracking-[0.2em] mb-1">
         {title}
