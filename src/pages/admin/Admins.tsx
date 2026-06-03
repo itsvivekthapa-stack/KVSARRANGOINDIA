@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Trash2, ShieldCheck, UserPlus, Mail, ShieldQuestion, Check, X } from "lucide-react";
+import { Trash2, ShieldCheck, UserPlus, Mail, ShieldQuestion, MoreVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { format } from "date-fns";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +12,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 interface AdminRow {
   user_id: string;
@@ -35,12 +43,17 @@ const schema = z.object({
 });
 
 export default function Admins() {
+  useDocumentTitle("Manage Admins");
   const { isSuperAdmin, user } = useAuth();
   const [rows, setRows] = useState<AdminRow[]>([]);
   const [pending, setPending] = useState<PendingRow[]>([]);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"admin" | "super_admin">("admin");
   const [busy, setBusy] = useState(false);
+
+  // Approval dialog
+  const [approving, setApproving] = useState<PendingRow | null>(null);
+  const [approveRole, setApproveRole] = useState<"admin" | "super_admin">("admin");
 
   const load = async () => {
     const { data: roles } = await supabase.from("user_roles").select("user_id, role, created_at");
@@ -54,8 +67,9 @@ export default function Admins() {
     const pendingMap = new Map<string, PendingRow>();
     for (const r of roles as Array<{ user_id: string; role: string; created_at: string }>) {
       const p = profById.get(r.user_id);
+      if (!p) continue; // skip stale role rows whose user/profile no longer exists
       if (r.role === "pending_admin") {
-        if (!pendingMap.has(r.user_id)) {
+        if (!dedup.has(r.user_id) && !pendingMap.has(r.user_id)) {
           pendingMap.set(r.user_id, {
             user_id: r.user_id,
             name: p?.name ?? "—",
@@ -65,11 +79,13 @@ export default function Admins() {
         }
         continue;
       }
+      // a real admin role exists, so they are not "pending" anymore
+      pendingMap.delete(r.user_id);
       const existing = dedup.get(r.user_id);
-      const role = (existing?.role === "super_admin" ? "super_admin" : r.role) as "admin" | "super_admin";
+      const newRole = (existing?.role === "super_admin" ? "super_admin" : r.role) as "admin" | "super_admin";
       dedup.set(r.user_id, {
         user_id: r.user_id,
-        role,
+        role: newRole,
         name: p?.name ?? "—",
         email: p?.email ?? "—",
         created_at: r.created_at,
@@ -81,6 +97,13 @@ export default function Admins() {
   };
   useEffect(() => { load(); }, []);
 
+  const setRoleAtomic = async (userId: string, newRole: "admin" | "super_admin") => {
+    const { error } = await (supabase as any).rpc("set_user_role", {
+      _target: userId, _new_role: newRole,
+    });
+    if (error) throw error;
+  };
+
   const grant = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = schema.safeParse({ email });
@@ -91,15 +114,12 @@ export default function Admins() {
       if (!prof) {
         toast({
           title: "User not found",
-          description: "This email has not registered yet. Ask them to request access first via the admin sign-in page.",
+          description: "This email has not registered yet. Ask them to request access first.",
           variant: "destructive",
         });
         return;
       }
-      // Remove any existing pending row, then insert the chosen role
-      await (supabase.from("user_roles") as any).delete().eq("user_id", prof.id).eq("role", "pending_admin");
-      const { error } = await supabase.from("user_roles").insert({ user_id: prof.id, role });
-      if (error) throw error;
+      await setRoleAtomic(prof.id, role);
       await logActivity("Admin role granted", `${role} → ${email}`);
       toast({ title: "Admin added", description: `${prof.name || email} is now ${role === "super_admin" ? "Super Admin" : "Admin"}.` });
       setEmail("");
@@ -111,26 +131,44 @@ export default function Admins() {
     }
   };
 
-  const approve = async (row: PendingRow) => {
-    const { error } = await (supabase.from("user_roles") as any)
-      .update({ role: "admin" })
-      .eq("user_id", row.user_id)
-      .eq("role", "pending_admin");
-    if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
-    await logActivity("Admin approved", row.email);
-    toast({ title: "Approved", description: `${row.name || row.email} is now an Admin.` });
-    load();
+  const confirmApprove = async () => {
+    if (!approving) return;
+    try {
+      await setRoleAtomic(approving.user_id, approveRole);
+      await logActivity("Admin approved", `${approveRole} → ${approving.email}`);
+      toast({
+        title: "Approved",
+        description: `${approving.name || approving.email} is now ${approveRole === "super_admin" ? "Super Admin" : "Admin"}.`,
+      });
+      setApproving(null);
+      setApproveRole("admin");
+      load();
+    } catch (err: any) {
+      toast({ title: "Failed", description: err.message, variant: "destructive" });
+    }
   };
 
   const reject = async (row: PendingRow) => {
     const { error } = await (supabase.from("user_roles") as any)
-      .delete()
-      .eq("user_id", row.user_id)
-      .eq("role", "pending_admin");
+      .delete().eq("user_id", row.user_id).eq("role", "pending_admin");
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
     await logActivity("Admin request rejected", row.email);
     toast({ title: "Rejected", description: row.email });
     load();
+  };
+
+  const changeRole = async (row: AdminRow, newRole: "admin" | "super_admin") => {
+    if (row.user_id === user?.id && row.role === "super_admin" && newRole === "admin") {
+      return toast({ title: "Action blocked", description: "You cannot demote yourself.", variant: "destructive" });
+    }
+    try {
+      await setRoleAtomic(row.user_id, newRole);
+      await logActivity("Role changed", `${row.email} → ${newRole}`);
+      toast({ title: "Role updated", description: `${row.name || row.email} is now ${newRole === "super_admin" ? "Super Admin" : "Admin"}.` });
+      load();
+    } catch (err: any) {
+      toast({ title: "Failed", description: err.message, variant: "destructive" });
+    }
   };
 
   const revoke = async (row: AdminRow) => {
@@ -181,21 +219,20 @@ export default function Admins() {
             {pending.map((p) => (
               <li
                 key={p.user_id}
-                className="institutional-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                className="institutional-card aura-hover p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-all"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-serif text-base font-semibold truncate">{p.name || "—"}</p>
-                    <Badge variant="secondary" className="text-[10px] uppercase tracking-wider">pending_admin</Badge>
-                    <Badge className="bg-destructive text-destructive-foreground hover:bg-destructive text-[10px] uppercase tracking-wider">pending</Badge>
-                  </div>
+                  <p className="font-serif text-base font-semibold truncate">{p.name || "—"}</p>
                   <p className="text-sm text-muted-foreground mt-0.5">{p.email}</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
                     Joined {format(new Date(p.created_at), "d MMM yyyy")}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Button onClick={() => approve(p)} className="gap-2 bg-foreground text-background hover:bg-foreground/90">
+                  <Button
+                    onClick={() => { setApproveRole("admin"); setApproving(p); }}
+                    className="gap-2 bg-foreground text-background hover:bg-foreground/90"
+                  >
                     <ShieldCheck className="h-4 w-4" /> Approve
                   </Button>
                   <Button onClick={() => reject(p)} variant="outline" className="gap-2">
@@ -245,7 +282,7 @@ export default function Admins() {
           ) : (
             <ul className="divide-y divide-border">
               {rows.map((r) => (
-                <li key={r.user_id} className="px-6 py-4 flex items-center gap-4">
+                <li key={r.user_id} className="px-6 py-4 flex items-center gap-4 transition-all">
                   <div className="h-10 w-10 rounded-full bg-primary-soft text-primary flex items-center justify-center font-medium uppercase text-sm shrink-0">
                     {(r.name || r.email).slice(0, 1)}
                   </div>
@@ -267,21 +304,74 @@ export default function Admins() {
                       Last sign-in: {r.last_login ? format(new Date(r.last_login), "d MMM yyyy, HH:mm") : "—"}
                     </p>
                   </div>
-                  <Button
-                    variant="ghost" size="icon"
-                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                    onClick={() => revoke(r)}
-                    disabled={r.user_id === user?.id}
-                    title={r.user_id === user?.id ? "Cannot remove yourself" : "Remove admin"}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label="Actions">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      {r.role === "admin" && (
+                        <DropdownMenuItem onClick={() => changeRole(r, "super_admin")}>
+                          <ArrowUp className="h-4 w-4 mr-2" /> Promote to Super Admin
+                        </DropdownMenuItem>
+                      )}
+                      {r.role === "super_admin" && (
+                        <DropdownMenuItem
+                          onClick={() => changeRole(r, "admin")}
+                          disabled={r.user_id === user?.id}
+                        >
+                          <ArrowDown className="h-4 w-4 mr-2" /> Demote to Admin
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => revoke(r)}
+                        disabled={r.user_id === user?.id}
+                        className="text-destructive focus:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4 mr-2" /> Remove access
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </li>
               ))}
             </ul>
           )}
         </div>
       </div>
+
+      {/* Approve role dialog */}
+      <Dialog open={!!approving} onOpenChange={(o) => !o && setApproving(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Assign role</DialogTitle>
+            <DialogDescription>
+              {approving ? `Choose the role for ${approving.name || approving.email}.` : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <RadioGroup value={approveRole} onValueChange={(v) => setApproveRole(v as any)} className="space-y-2 py-2">
+            <label className="flex items-start gap-3 institutional-card aura-hover p-3 cursor-pointer">
+              <RadioGroupItem value="admin" id="r-admin" className="mt-0.5" />
+              <div>
+                <p className="font-medium text-sm">Admin</p>
+                <p className="text-xs text-muted-foreground">Can manage and publish arrangements.</p>
+              </div>
+            </label>
+            <label className="flex items-start gap-3 institutional-card aura-hover p-3 cursor-pointer">
+              <RadioGroupItem value="super_admin" id="r-super" className="mt-0.5" />
+              <div>
+                <p className="font-medium text-sm">Super Admin</p>
+                <p className="text-xs text-muted-foreground">Full access: arrangements plus admin management.</p>
+              </div>
+            </label>
+          </RadioGroup>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setApproving(null)}>Cancel</Button>
+            <Button onClick={confirmApprove}>Approve as {approveRole === "super_admin" ? "Super Admin" : "Admin"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }

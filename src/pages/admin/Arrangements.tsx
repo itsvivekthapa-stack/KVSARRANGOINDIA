@@ -12,6 +12,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
@@ -19,6 +20,7 @@ interface Item {
 }
 
 export default function Arrangements() {
+  useDocumentTitle("Arrangements");
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
 

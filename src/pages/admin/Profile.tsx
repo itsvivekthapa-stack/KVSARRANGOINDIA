@@ -10,8 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export default function Profile() {
+  useDocumentTitle("Profile");
   const { user, profile, refreshRole, isSuperAdmin } = useAuth();
   const [name, setName] = useState("");
   const [pwd, setPwd] = useState("");
