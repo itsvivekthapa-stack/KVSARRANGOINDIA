@@ -22,6 +22,7 @@ interface Arrangement {
 }
 
 export default function Student() {
+  useDocumentTitle("Student Portal");
   const [active, setActive] = useState<Arrangement | null>(null);
   const [previous, setPrevious] = useState<Arrangement[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,24 +46,16 @@ export default function Student() {
       <SiteHeader variant="student" />
 
       <main className="flex-1 container py-6 sm:py-10 animate-fade-in">
-        {/* Section heading — web-app style */}
-        <div className="mb-6 sm:mb-8 flex items-end justify-between gap-3 flex-wrap">
-          <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-primary font-semibold mb-1.5">
-              Arrangement
-            </p>
-            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
-              {active
-                ? format(new Date(active.arrangement_date), "EEEE, d MMMM yyyy")
-                : "No arrangement today"}
-            </h1>
-          </div>
-          {active && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 text-success text-xs font-medium uppercase tracking-wider">
-              <span className="h-1.5 w-1.5 rounded-full bg-success" />
-              Live
-            </span>
-          )}
+        {/* Section heading — calm, professional */}
+        <div className="mb-6 sm:mb-10">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground font-medium mb-2">
+            Arrangement
+          </p>
+          <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
+            {active
+              ? format(new Date(active.arrangement_date), "EEEE, d MMMM yyyy")
+              : "No arrangement today"}
+          </h1>
         </div>
 
         {loading ? (
@@ -124,10 +117,6 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
         </div>
         {/* Meta */}
         <div className="lg:col-span-2 p-7 sm:p-9 flex flex-col">
-          <span className="inline-flex items-center self-start gap-1.5 px-2.5 py-1 rounded-full bg-success/10 text-success text-xs font-medium uppercase tracking-wider mb-5">
-            <span className="h-1.5 w-1.5 rounded-full bg-success" />
-            Active
-          </span>
           <h3 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight mb-3">
             {a.title}
           </h3>
@@ -165,11 +154,11 @@ function PreviousCard({ a }: { a: Arrangement }) {
       href={a.file_url}
       target="_blank"
       rel="noopener noreferrer"
-      className="institutional-card p-5 hover:shadow-elevated transition-all hover:-translate-y-0.5 focus-ring block group"
+      className="institutional-card aura-hover p-5 focus-ring block group"
     >
       <div className="flex items-start gap-4">
         <div className="h-11 w-11 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
-          <FileText className="h-5 w-5" />
+          <CalendarDays className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
           <h4 className="font-medium text-sm sm:text-base truncate group-hover:text-primary transition-colors">
@@ -188,11 +177,11 @@ function EmptyState() {
   return (
     <div className="institutional-card p-12 sm:p-16 text-center">
       <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-5">
-        <Archive className="h-7 w-7 text-muted-foreground" />
+        <Inbox className="h-7 w-7 text-muted-foreground" />
       </div>
-      <h3 className="font-serif text-xl font-semibold mb-2">No arrangement published yet</h3>
+      <h3 className="font-serif text-xl font-semibold mb-2">Nothing published yet</h3>
       <p className="text-muted-foreground text-sm">
-        Today's arrangement will appear here once issued by the school office.
+        Today's arrangement hasn't been published yet.
       </p>
     </div>
   );
