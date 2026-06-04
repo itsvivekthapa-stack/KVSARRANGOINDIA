@@ -26,11 +26,13 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
   const { d, day } = fmtDate(result.date);
   const periods = Array.from({ length: result.periodCount }, (_, i) => i + 1);
 
-  // Density: shrink slightly when many rows so nothing clips.
-  const dense = result.rows.length > 8;
-  const baseFs = dense ? 11 : 12;
-  const headFs = dense ? 11.5 : 12.5;
-  const pad = dense ? "5px 5px" : "6px 6px";
+  // Density tiers: shrink font/padding as rows grow so wide tables never clip or shake.
+  const n = result.rows.length;
+  const tier = n > 18 ? 3 : n > 12 ? 2 : n > 8 ? 1 : 0;
+  const baseFs = [12, 11.5, 10.5, 10][tier];
+  const headFs = [12.5, 12, 11, 10.5][tier];
+  const pad = ["6px 6px", "5px 5px", "4px 4px", "3px 4px"][tier];
+  const dense = tier >= 1;
 
   const cellTd: React.CSSProperties = {
     border: `1px solid ${BLACK}`,
@@ -93,11 +95,11 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
           width: "100%", borderCollapse: "collapse", border: `1.5px solid ${BLACK}`,
           tableLayout: "fixed", fontFamily: FONT,
         }}>
-          <colgroup>
-            <col style={{ width: "44px" }} />
-            <col style={{ width: "200px" }} />
-            {periods.map((p) => <col key={p} />)}
-          </colgroup>
+        <colgroup>
+          <col style={{ width: tier >= 2 ? "36px" : "44px" }} />
+          <col style={{ width: tier >= 2 ? "170px" : "200px" }} />
+          {periods.map((p) => <col key={p} />)}
+        </colgroup>
           <thead>
             <tr>
               <th style={headTd}>S.NO.</th>
