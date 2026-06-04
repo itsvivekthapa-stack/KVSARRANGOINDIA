@@ -125,7 +125,7 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
             {format(new Date(a.arrangement_date), "EEEE, d MMMM yyyy")}
           </div>
           {a.notes && (
-            <p className="text-sm text-foreground/80 leading-relaxed mb-6 border-l-2 border-accent pl-3">
+            <p className="text-sm text-foreground/80 leading-relaxed mb-6 border-l-2 border-primary/30 pl-3">
               {a.notes}
             </p>
           )}

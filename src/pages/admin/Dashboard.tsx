@@ -47,19 +47,22 @@ export default function AdminDashboard() {
 
   return (
     <AdminLayout>
-      <div className="flex items-center justify-between gap-3 flex-wrap mb-6 sm:mb-8">
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-7 sm:mb-9">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-primary font-semibold mb-1">Dashboard</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-primary font-semibold mb-1.5">Dashboard</p>
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight">
             Good to see you, {firstName}
           </h1>
+          <p className="text-sm text-muted-foreground mt-1.5">
+            {format(new Date(), "EEEE, d MMMM yyyy")} · Shift II
+          </p>
         </div>
-        <Button asChild variant="outline" className="gap-2 aura-hover">
+        <Button asChild variant="outline" className="gap-2 lift-hover">
           <Link to="/admin/arrango-gen"><Sparkles className="h-4 w-4" />Generate</Link>
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">
         <SummaryCard icon={<FileText className="h-4 w-4" />} label="Total arrangements" value={stats.total} />
         <SummaryCard icon={<FileCheck2 className="h-4 w-4" />} label="Currently active" value={stats.active} highlight />
         <SummaryCard icon={<Users className="h-4 w-4" />} label="Administrators" value={stats.admins} />
@@ -102,16 +105,14 @@ export default function AdminDashboard() {
 
 function SummaryCard({ icon, label, value, highlight }: { icon: React.ReactNode; label: string; value: number; highlight?: boolean }) {
   return (
-    <div className={`institutional-card aura-hover p-4 sm:p-5 ${highlight ? "ring-1 ring-accent/40" : ""}`}>
-      <div className="flex items-center gap-3">
-        <div className={`h-9 w-9 rounded-md flex items-center justify-center shrink-0 ${highlight ? "bg-accent/15 text-accent" : "bg-primary-soft text-primary"}`}>
+    <div className={`institutional-card lift-hover p-4 sm:p-5 ${highlight ? "ring-1 ring-primary/25" : ""}`}>
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground font-semibold truncate">{label}</p>
+        <div className={`h-8 w-8 rounded-md flex items-center justify-center shrink-0 ${highlight ? "bg-primary text-primary-foreground" : "bg-primary-soft text-primary"}`}>
           {icon}
         </div>
-        <div className="min-w-0">
-          <p className="text-2xl sm:text-3xl font-serif font-semibold leading-none">{value}</p>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 truncate">{label}</p>
-        </div>
       </div>
+      <p className="text-3xl sm:text-4xl font-serif font-semibold leading-none tabular-nums">{value}</p>
     </div>
   );
 }
