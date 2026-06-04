@@ -1,129 +1,64 @@
-# Final Polish Pass — Production Readiness
 
-One focused pass under remaining credits. No redesigns. Surgical fixes only.
+# Final Production Polish — KVS Arrango
 
-## 1. Branding assets (favicon + logos)
+Scoped to the 9 remaining issues. No experimental redesigns, no new features.
 
-- Upload `user-uploads://SITE_ICON.png` as the new favicon via `lovable-assets`, replace `public/favicon.png`, update `index.html` `<link rel="icon">`.
-- Upload `user-uploads://NEW_HOMEPAGE_LOGO.png` as a single combined logo asset. Use it on the homepage in place of the current two separate KVS + PM SHRI images (one clean image, h-24 sm:h-32, centered, no divider).
-- Sidebar/Dashboard logo (`AdminLayout.tsx`): increase KVS logo from h-11 to **h-14**, tighten text block, remove excess white box padding around it.
-- Student header logo: bump to h-12 with proper alignment.
+## 1. Favicon actually loads
+- Replace `public/favicon.png` with the uploaded `SITE_ICON-2.png` (the navy/white "O" mark) via `code--copy user-uploads://SITE_ICON-2.png public/favicon.png` (overwrite).
+- In `index.html`: hard-pin `<link rel="icon" type="image/png" href="/favicon.png?v=3" />`, add `apple-touch-icon`, and remove any stale `.ico` reference so the browser stops serving the cached one.
 
-## 2. Browser title (context-aware)
+## 2. Kill the remaining yellow
+- `src/index.css`: remove yellow `--accent` usage on hover/active states. Audit and replace every `bg-accent`, `bg-accent-soft`, `text-accent`, `ring-accent`, `data-[state=active]:bg-accent` in app code with the neutral `aura-hover` (soft white) or `bg-primary-soft` token. Specifically:
+  - `Arrangements.tsx` — "Set active" amber button → neutral outline with subtle primary tint.
+  - Sidebar active state (`AdminLayout.tsx`) — already maroon bg; ensure no yellow text.
+  - Select/Dropdown items (the orange "8 periods" highlight in screenshot) → override `[data-highlighted]` and `[data-state=checked]` in `src/components/ui/select.tsx`, `dropdown-menu.tsx`, `command.tsx` to use `bg-primary-soft text-primary` instead of accent.
+  - `SummaryCard` highlight ring → `ring-primary/20`, icon → primary-soft.
 
-- Update `index.html` default to `KVS Arrango`.
-- Add a tiny `useDocumentTitle(title)` hook (or inline `useEffect` setting `document.title`) on each page:
-  - `/` → `KVS Arrango`
-  - `/student` → `Student Portal | KVS Arrango`
-  - `/admin` → `Dashboard | KVS Arrango`
-  - `/admin/arrango-gen` → `Arrango Gen | KVS Arrango`
-  - `/admin/upload` → `Upload | KVS Arrango`
-  - `/admin/arrangements` → `Arrangements | KVS Arrango`
-  - `/admin/admins` → `Manage Admins | KVS Arrango`
-  - `/admin/profile` → `Profile | KVS Arrango`
-  - `/auth`, `/auth/forgot`, `/auth/reset` → matching titles.
+## 3. Sticky headers everywhere
+- `SiteHeader.tsx`: keep `sticky top-0 z-30`, but in `student` variant always-visible glass (already), confirm parent containers don't have `overflow-hidden` that breaks sticky. Audit `src/pages/Student.tsx` root wrapper.
+- `AdminLayout.tsx`: add a desktop top bar (`sticky top-0 z-20 glass-header`) showing breadcrumb/page title + user pill, so admin pages have a sticky header parallel to mobile. Sidebar is already sticky.
 
-## 3. Header / sticky bar consistency
+## 4. Dashboard hierarchy & spacing
+- `Dashboard.tsx`: 
+  - Tighten header block, add a one-line subtitle ("Today, {date} · Shift II").
+  - Stats: switch to 2x2 on mobile (currently stacks), 3-col desktop with equal heights, larger numerals, muted label above value (label-then-number reads cleaner).
+  - "Active arrangement" card: split into two columns on desktop — title/date left, quick actions right (Download, Manage, Replace).
+  - Add a compact "Recent activity" strip (last 3 from `activity_logs`) below.
 
-`src/components/SiteHeader.tsx`:
+## 5. Logo sizing/consistency
+- Sidebar `AdminLayout.tsx`: KVS tile `h-14 w-14` → `h-16 w-16`, increase wordmark to `text-[15px]`, give the lockup more breathing room.
+- Mobile admin header: KVS `h-9` → `h-11`.
+- Student header & homepage KVS marks bumped one step to match.
 
-- Same header for home + student. On homepage, header is **transparent at top, becomes sticky glass after scroll** (`useEffect` on `window.scroll`, toggle class once `scrollY > 24`).
-- On student page, header stays sticky from load (current behavior).
-- Both Student and Admin nav buttons share a unified "aura white" glass style — soft white background with subtle border, no maroon button. Active state = slightly stronger white + ring. No more maroon Admin pill.
-- Brand text on right of logo: `KVS Arrango` (replacing "PM SHRI KVS No. 2 Delhi Cantt · Shift II" in the top bar) with a smaller `PM SHRI KVS No. 2 · Shift II` eyebrow below it on desktop.
+## 6/7. Glass + motion polish
+- `index.css`: strengthen `.glass-header` (`backdrop-blur-xl`, `bg-background/70`, hairline border, subtle bottom shadow on scroll via `data-scrolled` attr toggled by SiteHeader).
+- Add reusable utilities: `.lift-hover` (translateY(-2px) + shadow), `.fade-in-up` keyframe, `.shimmer` for skeletons.
+- Apply: RoleCards (lift + arrow translate), SummaryCards (lift), nav links (already aura), Sidebar nav (subtle slide-in active indicator bar).
+- Use `framer-motion` (already installed) only for: page fade-in on Dashboard/Student route changes, stagger on stats cards mount. No new deps.
 
-## 4. Hover system (aura white)
+## 8. Branded auth emails (no Pro required)
+- Run `email_domain--check_email_domain_status`. If no domain, surface the email setup dialog once; otherwise proceed.
+- `email_domain--scaffold_auth_email_templates`, then style all 6 templates in `supabase/functions/_shared/email-templates/`:
+  - Centered KVS logo (uploaded via `supabase--storage_upload` to `email-assets` bucket).
+  - Wordmark "KVS Arrango" + "PM SHRI KVS No. 2 · Shift II" tagline.
+  - Primary button: deep maroon `#7a1f2b`, white text, 10px radius, 14px/24px padding.
+  - Serif heading (Georgia fallback), Inter/Arial body, generous 32px container padding, hairline divider, soft footer with school address line.
+  - Copy matches app tone ("Reset your password", "Confirm your KVS Arrango account").
+- Deploy via `supabase--deploy_edge_functions` `["auth-email-hook"]`.
 
-`src/index.css`:
+## 9. Generator & sheet stability (the "shaking" / 25-absent bug)
+- `src/lib/generator.ts`: review the substitution loop. Likely cause of phantom "co-covered/SELF STUDY" rows when many teachers absent: the fallback branch fires even when the absent teacher had a free period (no class to cover). Guard: only emit a cell when `timetable[teacher][period]` has an actual class assignment. Skip empty periods entirely (leave cell blank, not SELF STUDY).
+- Cross-check teacher roster against the uploaded `Time Table wef 01.05.2026-2.xlsx` — ensure `src/lib/timetable-data.json` has all teachers from the sheet so the dropdown doesn't miss anyone.
+- `ArrangementSheet.tsx`: when row count > 15, drop base font to 10px, padding to 4px, and switch to landscape A3-equivalent canvas width (1400px) so wide tables don't get squished. Add `page-break-inside: avoid` per row pair.
+- `arrangoExport.ts`: bump html2canvas scale to 2 for >15 rows so the PDF stays crisp at the larger canvas.
 
-- Replace yellow `--accent-soft` hover with a neutral aura-white token: `hsl(0 0% 100% / 0.6)` over background, with subtle `box-shadow: 0 0 0 1px hsl(var(--border)), 0 6px 24px -10px hsl(0 0% 0% / 0.08)` on hover.
-- Add a reusable `.aura-hover` utility class — applies the soft white background + animated subtle border (`transition: background-color, box-shadow, transform 200ms`).
-- Apply `.aura-hover` to: homepage RoleCards, sidebar nav items, previous-arrangement cards, header nav links. Remove any remaining yellow accent backgrounds on hover/active.
-
-## 5. Homepage portal cards
-
-`src/pages/Index.tsx`:
-
-- Swap `BookOpen` → `GraduationCap` (Student) and `KeyRound` → `ShieldCheck` (Admin) from lucide-react.
-- Add subtle motion: `transition-transform duration-300`, on hover translate icon up by 2px and scale arrow. No framer-motion needed; pure tailwind transitions.
-- Replace the two separate logos with the single new combined logo from §1.
-
-## 6. Dashboard cleanup
-
-`src/pages/admin/Dashboard.tsx`:
-
-- Remove the **"New arrangement"** button from header; keep only `Generate` + the inline `Upload now` inside the Active Arrangement card. (Sidebar already has "Upload Arrangement", so no duplicate top-right CTA needed.)
-- Increase sidebar logo size (see §1).
-- Wrap stats fetch in a single function and re-run on window `focus` event + after any admin/arrangement mutation completes (simple `refetch` callback) so counters update immediately.
-
-## 7. Admin counter accuracy + role management
-
-**Counter fix (`src/pages/admin/Dashboard.tsx`):**
-
-- Switch admins count to: `SELECT DISTINCT user_id FROM user_roles WHERE role IN ('admin','super_admin')` — already done but verify dedup works. Also exclude rows where the user no longer has a profile (left join to profiles, count where profile exists). This stops phantom counter rises.
-
-**Role management UI (`src/pages/admin/Admins.tsx`):**
-
-- When approving a pending user → open small dialog: "Assign role" → radio: Admin / Super Admin → confirm. Insert single row into `user_roles` with chosen role; mark profile approved.
-- For existing admins, add a row-level action menu (dropdown):
-  - **Promote to Super Admin** (if currently admin) — delete `admin` row, insert `super_admin` row in one transaction (RPC) so counter stays at 1.
-  - **Demote to Admin** (if currently super_admin) — opposite.
-  - **Remove access** — delete all role rows for that user.
-- Create a Postgres RPC `set_user_role(target_user uuid, new_role app_role)` (security definer, checks caller has super_admin) that does `DELETE FROM user_roles WHERE user_id = target_user; INSERT INTO user_roles(user_id, role) VALUES (target_user, new_role);` — guarantees single-row-per-user and prevents duplicate counting.
-- Subtle motion on row updates (`transition-all`, simple fade when row state changes).
-
-## 8. Student portal polish
-
-`src/pages/Student.tsx`:
-
-- **Remove** the green "Live" pill in the section header.
-- **Remove** the "Active" green pill inside the active arrangement card.
-- Replace `Archive` icon with `Inbox`, `FileText` previous-card icon with `CalendarDays` for a calmer look.
-- Reduce eyebrow weight: smaller, muted-foreground (drop the primary color from "ARRANGEMENT").
-- Tighten spacing: section gap from `mt-16` to `mt-10`.
-- Empty-state copy: shorter — "Today's arrangement hasn't been published yet."
-
-## 9. Responsive + kiosk QA
-
-After edits, verify in the preview at 320 / 375 / 390 / 768 / 1366 widths:
-
-- Header doesn't wrap awkwardly; brand text hides below `md`.
-- Sidebar collapses on mobile (existing behavior intact).
-- Dashboard stats stack 1-col under 640px.
-- Touch targets ≥ 40px (buttons already h-9/h-10 — verify nav links).
-- No horizontal overflow on student preview page.
+## Verification before marking done
+- Open preview at 375px and 1440px: confirm favicon, no yellow, sticky headers on `/`, `/student`, `/admin`, `/admin/arrangements`.
+- Generate a 25-absent arrangement, download PDF, inspect — no shaking, no spurious SELF STUDY on empty periods, all columns fit.
+- Trigger password reset, screenshot the rendered email preview from Cloud → Emails.
 
 ## Files touched
-
-- `index.html`
-- `public/favicon.png` (replace via `lovable-assets`)
-- `src/assets/new-homepage-logo.png.asset.json` (new)
-- `src/index.css` (aura-hover tokens + utility)
-- `src/components/SiteHeader.tsx` (scroll-aware sticky, unified nav, brand text)
-- `src/components/AdminLayout.tsx` (larger logo)
-- `src/pages/Index.tsx` (new logo, new icons, motion)
-- `src/pages/Student.tsx` (remove pills, polish)
-- `src/pages/admin/Dashboard.tsx` (remove duplicate CTA, refetch on focus)
-- `src/pages/admin/Admins.tsx` (role dialog + actions menu)
-- New migration: `set_user_role` RPC + unique constraint check
-- Small `useDocumentTitle` hook + applied to all pages  
-  
-The plan looks good overall.
-  Before implementation, please also verify two remaining areas if they can be completed within the same credit budget:
-  1. Arrangement/PDF output quality
-  - Check for clipping, overflow, hidden content, cramped layouts, and large-data scenarios.
-  - Ensure generated arrangement sheets remain readable and printable under worst-case conditions.
-  2. Homepage spacing and hierarchy
-  - Review for excessive whitespace, weak grouping, or layout imbalance.
-  - Improve only where necessary without redesigning the page.
-  If these can be included within budget, please add them to the plan. Otherwise prioritize the current plan and avoid expanding scope unnecessarily.
+`public/favicon.png`, `index.html`, `src/index.css`, `src/components/SiteHeader.tsx`, `src/components/AdminLayout.tsx`, `src/components/ui/{select,dropdown-menu,command}.tsx`, `src/pages/Index.tsx`, `src/pages/Student.tsx`, `src/pages/admin/{Dashboard,Arrangements,ArrangoGen}.tsx`, `src/lib/generator.ts`, `src/lib/arrangoExport.ts`, `src/components/ArrangementSheet.tsx`, `supabase/functions/_shared/email-templates/*.tsx`, `supabase/functions/auth-email-hook/`.
 
 ## Out of scope
-
-- No new themes or color overhauls.
-- No new pages, no auth flow changes, no generator/export logic changes.
-- No animations beyond simple tailwind transitions.
-
-## Expected outcome
-
-Cohesive aura-white interaction system, single sticky header pattern, accurate admin counters with proper promote/demote flow, calmer student page, new branding everywhere, context-aware tab titles — all under remaining credits.  
+New pages, new auth flows, new themes, schema changes beyond what scaffold tools require.
