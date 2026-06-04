@@ -1,7 +1,8 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock, Sparkles } from "lucide-react";
-import kvsLogo from "@/assets/kvs-logo.png";
+import kvsLogoAsset from "@/assets/kvs-logo-official.jpg.asset.json";
+const kvsLogo = kvsLogoAsset.url;
 import { useAuth } from "@/lib/auth";
 
 import { Button } from "@/components/ui/button";
@@ -71,8 +72,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const SidebarHeader = (
     <div className="px-5 py-6 border-b border-sidebar-border">
       <div className="flex items-center gap-3.5">
-        <div className="h-16 w-16 rounded-xl bg-white flex items-center justify-center p-2 shrink-0 shadow-md">
-          <img src={kvsLogo} alt="KVS" className="h-full w-full object-contain" />
+        <div className="h-20 w-20 rounded-xl bg-white flex items-center justify-center p-1.5 shrink-0 shadow-md">
+          <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-full w-full object-contain" />
         </div>
         <div className="min-w-0">
           <p className="text-[10px] uppercase tracking-[0.2em] text-sidebar-foreground/70 font-semibold leading-tight">KVS Arrango</p>
