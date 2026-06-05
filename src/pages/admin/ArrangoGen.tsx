@@ -304,13 +304,13 @@ export default function ArrangoGen() {
         </Card>
 
         {/* Generate */}
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg" onClick={handleGenerate} disabled={busy || sunday} className="gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
+          <Button size="lg" onClick={handleGenerate} disabled={busy || sunday} className="gap-2 w-full sm:w-auto">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             Generate arrangement
           </Button>
           {result && (
-            <>
+            <div className="grid grid-cols-3 sm:flex gap-2 sm:gap-3">
               <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("pdf")}>
                 <Download className="h-4 w-4" /> PDF
               </Button>
@@ -320,7 +320,7 @@ export default function ArrangoGen() {
               <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("print")}>
                 <Printer className="h-4 w-4" /> Print
               </Button>
-            </>
+            </div>
           )}
         </div>
 
