@@ -17,6 +17,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
   arrangement_date: string; uploaded_at: string; uploaded_by_name: string | null;
+  scheduled_publish_at: string | null;
 }
 
 export default function Arrangements() {
@@ -83,12 +84,17 @@ export default function Arrangements() {
                     <h3 className="font-medium truncate">{it.title}</h3>
                     {it.status === "active" ? (
                       <Badge className="bg-success text-success-foreground hover:bg-success">Active</Badge>
+                    ) : it.status === "scheduled" ? (
+                      <Badge className="bg-primary text-primary-foreground hover:bg-primary">Scheduled</Badge>
                     ) : (
                       <Badge variant="secondary">Archived</Badge>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {format(new Date(it.arrangement_date), "d MMM yyyy")}
+                    {it.status === "scheduled" && it.scheduled_publish_at && (
+                      <> · publishes {format(new Date(it.scheduled_publish_at), "d MMM, HH:mm")}</>
+                    )}
                     {it.uploaded_by_name && <> · {it.uploaded_by_name}</>}
                   </p>
                 </div>

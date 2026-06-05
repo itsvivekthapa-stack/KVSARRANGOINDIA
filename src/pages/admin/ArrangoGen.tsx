@@ -55,6 +55,35 @@ export default function ArrangoGen() {
     return TEACHERS.filter((t) => !q || t.fullName.toLowerCase().includes(q));
   }, [query]);
 
+  // Fuzzy "did you mean" — only when exact filter returns 0
+  const fuzzySuggestions = useMemo(() => {
+    const q = query.toLowerCase().trim();
+    if (!q || q.length < 2 || filteredTeachers.length > 0) return [];
+    const dist = (a: string, b: string) => {
+      const m = a.length, n = b.length;
+      if (!m) return n; if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+        dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+      }
+      return dp[m][n];
+    };
+    return TEACHERS
+      .map((t) => {
+        const name = t.displayName.toLowerCase();
+        const words = name.split(/\s+/);
+        const best = Math.min(dist(q, name), ...words.map((w) => dist(q, w)));
+        return { t, score: best };
+      })
+      .filter((x) => x.score <= Math.max(2, Math.floor(query.length / 3)))
+      .sort((a, b) => a.score - b.score)
+      .slice(0, 3)
+      .map((x) => x.t);
+  }, [query, filteredTeachers]);
+
+
   const absentCount = useMemo(
     () => Object.values(att).filter((a) => a.status !== "PRESENT").length,
     [att],
@@ -191,22 +220,38 @@ export default function ArrangoGen() {
         </Card>
 
         {/* Attendance */}
-        <Card className="p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
+        <Card className="p-4 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h2 className="font-serif text-xl font-semibold">Attendance</h2>
+              <h2 className="font-serif text-lg sm:text-xl font-semibold">Attendance</h2>
               <p className="text-xs text-muted-foreground">Default is PRESENT. Pick a status for any absent teacher.</p>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+              <div className="relative flex-1 sm:flex-none">
                 <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input className="pl-8 w-56" placeholder="Search teacher…" value={query} onChange={(e) => setQuery(e.target.value)} />
+                <Input className="pl-8 w-full sm:w-56" placeholder="Search teacher…" value={query} onChange={(e) => setQuery(e.target.value)} />
               </div>
-              <Button variant="outline" size="sm" onClick={markAllPresent}>Mark all present</Button>
+              <Button variant="outline" size="sm" className="w-full sm:w-auto shrink-0" onClick={markAllPresent}>Mark all present</Button>
             </div>
           </div>
-          <div className="max-h-[420px] overflow-y-auto border rounded-md">
-            <table className="w-full text-sm">
+          {fuzzySuggestions.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-md bg-primary-soft/60 border border-primary/15 px-3 py-2 text-xs">
+              <span className="text-muted-foreground">No exact match. Did you mean</span>
+              {fuzzySuggestions.map((t, i) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setQuery(t.displayName)}
+                  className="px-2 py-0.5 rounded-full bg-card border border-border hover:border-primary/60 hover:text-primary transition-colors font-medium"
+                >
+                  {t.displayName}
+                </button>
+              ))}
+              <span className="text-muted-foreground">?</span>
+            </div>
+          )}
+          <div className="max-h-[420px] overflow-y-auto overflow-x-auto border rounded-md">
+            <table className="w-full text-sm min-w-[560px]">
               <thead className="bg-muted/50 sticky top-0">
                 <tr className="text-left">
                   <th className="px-3 py-2 w-10">#</th>
@@ -259,13 +304,13 @@ export default function ArrangoGen() {
         </Card>
 
         {/* Generate */}
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg" onClick={handleGenerate} disabled={busy || sunday} className="gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
+          <Button size="lg" onClick={handleGenerate} disabled={busy || sunday} className="gap-2 w-full sm:w-auto">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             Generate arrangement
           </Button>
           {result && (
-            <>
+            <div className="grid grid-cols-3 sm:flex gap-2 sm:gap-3">
               <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("pdf")}>
                 <Download className="h-4 w-4" /> PDF
               </Button>
@@ -275,7 +320,7 @@ export default function ArrangoGen() {
               <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("print")}>
                 <Printer className="h-4 w-4" /> Print
               </Button>
-            </>
+            </div>
           )}
         </div>
 

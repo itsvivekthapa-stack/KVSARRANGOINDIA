@@ -70,15 +70,20 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   );
 
   const SidebarHeader = (
-    <div className="px-5 py-6 border-b border-sidebar-border">
-      <div className="flex items-center gap-3.5">
-        <div className="h-20 w-20 rounded-xl bg-white flex items-center justify-center p-1.5 shrink-0 shadow-md">
-          <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-full w-full object-contain" />
-        </div>
-        <div className="min-w-0">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-sidebar-foreground/70 font-semibold leading-tight">KVS Arrango</p>
-          <p className="text-[15px] font-semibold text-sidebar-foreground leading-tight truncate mt-1">PM SHRI KVS No. 2</p>
-          <p className="text-[11px] text-sidebar-foreground/70 leading-tight truncate mt-0.5">Delhi Cantt · Shift II</p>
+    <div className="px-4 py-5 border-b border-sidebar-border">
+      <div className="flex items-start gap-3">
+        <img
+          src={kvsLogo}
+          alt="Kendriya Vidyalaya Sangathan"
+          className="h-14 w-14 object-contain shrink-0 kvs-logo-blend"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-[9px] uppercase tracking-[0.22em] text-sidebar-foreground/70 font-semibold leading-tight">KVS Arrango</p>
+          <p className="font-serif text-[14px] font-semibold text-sidebar-foreground leading-snug mt-1 break-words">
+            PM SHRI KVS No. 2
+          </p>
+          <p className="text-[11px] text-sidebar-foreground/80 leading-snug mt-0.5">Delhi Cantt</p>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/60 mt-0.5">Shift II</p>
         </div>
       </div>
     </div>
@@ -117,10 +122,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile header */}
         <header className="lg:hidden sticky top-0 z-30 glass-header">
-          <div className="flex h-16 items-center justify-between px-3 sm:px-4">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <img src={kvsLogo} alt="KVS" className="h-11 w-11 object-contain shrink-0" />
-              <span className="text-[11px] uppercase tracking-[0.16em] font-semibold text-foreground/80 truncate">PM SHRI KVS · Shift II</span>
+          <div className="flex h-16 items-center justify-between px-3 sm:px-4 gap-2">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <img src={kvsLogo} alt="KVS" className="h-10 w-10 object-contain shrink-0" />
+              <div className="min-w-0 leading-tight">
+                <p className="font-serif text-[13px] font-semibold text-foreground truncate">PM SHRI KVS No. 2</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground truncate">Delhi Cantt · Shift II</p>
+              </div>
             </div>
             <Sheet>
               <SheetTrigger asChild>

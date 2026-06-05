@@ -31,6 +31,9 @@ export default function Upload() {
   const [notes, setNotes] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [setActive, setSetActive] = useState(true);
+  const [scheduleLater, setScheduleLater] = useState(false);
+  const [scheduleDate, setScheduleDate] = useState(new Date().toISOString().slice(0, 10));
+  const [scheduleTime, setScheduleTime] = useState("07:30");
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
 
@@ -65,19 +68,36 @@ export default function Upload() {
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from("arrangements").getPublicUrl(path);
 
+      let publishAt: string | null = null;
+      let statusVal: string = setActive ? "active" : "archived";
+      if (scheduleLater) {
+        const local = new Date(`${scheduleDate}T${scheduleTime}:00`);
+        if (isNaN(local.getTime()) || local.getTime() <= Date.now()) {
+          throw new Error("Schedule must be a future date/time.");
+        }
+        publishAt = local.toISOString();
+        statusVal = "scheduled";
+      }
+
       const { error: insErr } = await supabase.from("arrangements").insert({
         title: title.trim(),
         file_url: pub.publicUrl,
         file_type: file.type || "application/pdf",
         notes: notes.trim() || null,
         arrangement_date: date,
-        status: setActive ? "active" : "archived",
+        status: statusVal,
+        scheduled_publish_at: publishAt,
         uploaded_by: user!.id,
         uploaded_by_name: profile?.name || user!.email,
       });
       if (insErr) throw insErr;
-      await logActivity("Arrangement uploaded", `${title.trim()} (${setActive ? "active" : "archived"})`);
-      toast({ title: "Uploaded", description: setActive ? "This is now the active arrangement." : "Saved to archive." });
+      await logActivity("Arrangement uploaded", `${title.trim()} (${statusVal})`);
+      toast({
+        title: scheduleLater ? "Scheduled" : "Uploaded",
+        description: scheduleLater
+          ? `Will publish on ${new Date(publishAt!).toLocaleString()}.`
+          : setActive ? "This is now the active arrangement." : "Saved to archive.",
+      });
       navigate("/admin/arrangements");
     } catch (err: any) {
       toast({ title: "Upload failed", description: err.message, variant: "destructive" });
@@ -144,8 +164,8 @@ export default function Upload() {
         </div>
 
         <div className="space-y-6">
-          <div className="institutional-card p-6">
-            <h3 className="font-serif text-lg font-semibold mb-4">Publishing</h3>
+          <div className="institutional-card p-6 space-y-5">
+            <h3 className="font-serif text-lg font-semibold">Publishing</h3>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-sm font-medium">Set as active</p>
@@ -153,13 +173,38 @@ export default function Upload() {
                   The previously active arrangement will be archived automatically.
                 </p>
               </div>
-              <Switch checked={setActive} onCheckedChange={setSetActive} />
+              <Switch checked={setActive} onCheckedChange={setSetActive} disabled={scheduleLater} />
             </div>
+
+            <div className="h-px bg-border" />
+
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium">Schedule for later</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Hidden from students until the scheduled time.
+                </p>
+              </div>
+              <Switch checked={scheduleLater} onCheckedChange={setScheduleLater} />
+            </div>
+
+            {scheduleLater && (
+              <div className="grid grid-cols-2 gap-3 fade-in-up">
+                <div className="space-y-1.5">
+                  <Label htmlFor="sch-date" className="text-xs">Publish date</Label>
+                  <Input id="sch-date" type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="sch-time" className="text-xs">Time (24h)</Label>
+                  <Input id="sch-time" type="time" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} />
+                </div>
+              </div>
+            )}
           </div>
 
           <Button type="submit" size="lg" className="w-full gap-2" disabled={busy}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadIcon className="h-4 w-4" />}
-            {busy ? "Uploading…" : "Publish arrangement"}
+            {busy ? "Uploading…" : scheduleLater ? "Schedule arrangement" : "Publish arrangement"}
           </Button>
         </div>
       </form>
