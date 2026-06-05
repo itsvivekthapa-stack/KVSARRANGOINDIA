@@ -48,6 +48,7 @@ export type Database = {
           file_url: string
           id: string
           notes: string | null
+          scheduled_publish_at: string | null
           status: string
           title: string
           uploaded_at: string
@@ -60,6 +61,7 @@ export type Database = {
           file_url: string
           id?: string
           notes?: string | null
+          scheduled_publish_at?: string | null
           status?: string
           title: string
           uploaded_at?: string
@@ -72,6 +74,7 @@ export type Database = {
           file_url?: string
           id?: string
           notes?: string | null
+          scheduled_publish_at?: string | null
           status?: string
           title?: string
           uploaded_at?: string
