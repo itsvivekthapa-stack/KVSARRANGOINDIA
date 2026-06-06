@@ -149,8 +149,10 @@ export function generateArrangement(
   day: Day,
   periodCount: number,
   attendance: AttendanceEntry[],
+  suspendedClasses: string[] = [],
 ): ArrangementResult {
-  const ctx = buildCtx(day, periodCount, attendance);
+  const suspended = new Set(suspendedClasses.map((s) => s.toUpperCase().trim()));
+  const ctx = buildCtx(day, periodCount, attendance, suspended);
 
   interface Slot { teacherId: string; period: number; rawClass: string; }
   const slots: Slot[] = [];
@@ -162,7 +164,8 @@ export function generateArrangement(
     absentPeriods(e, periodCount).forEach((p) => {
       const raw = t.schedule[day][p];
       if (!isCoverableClass(raw)) return;
-      // If a co-teacher of the same class is present, they already cover — no slot needed.
+      // Suspended class → no coverage needed
+      if (isSuspendedCell(raw, suspended)) return;
       if (sharedSlotCovered(ctx, t.id, p, raw)) return;
       slots.push({ teacherId: t.id, period: p, rawClass: raw });
     });
@@ -236,9 +239,10 @@ export function availableSubstitutes(
   result: ArrangementResult,
   rowTeacherId: string,
   period: number,
+  suspendedClasses: string[] = [],
 ): Teacher[] {
-  const ctx = buildCtx(result.day, result.periodCount, result.attendance);
-  // Re-apply current assignments except for the cell we're re-picking
+  const suspended = new Set(suspendedClasses.map((s) => s.toUpperCase().trim()));
+  const ctx = buildCtx(result.day, result.periodCount, result.attendance, suspended);
   result.rows.forEach((r) => {
     for (let p = 1; p <= result.periodCount; p++) {
       const c = r.cells[p];
