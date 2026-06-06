@@ -72,11 +72,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const SidebarHeader = (
     <div className="px-4 py-5 border-b border-sidebar-border">
       <div className="flex items-start gap-3">
-        <img
-          src={kvsLogo}
-          alt="Kendriya Vidyalaya Sangathan"
-          className="h-14 w-14 object-contain shrink-0 kvs-logo-blend"
-        />
+        <div className="kvs-logo-tile shrink-0">
+          <img
+            src={kvsLogo}
+            alt="Kendriya Vidyalaya Sangathan"
+            className="h-12 w-12 object-contain block"
+          />
+        </div>
         <div className="min-w-0 flex-1">
           <p className="text-[9px] uppercase tracking-[0.22em] text-sidebar-foreground/70 font-semibold leading-tight">KVS Arrango</p>
           <p className="font-serif text-[14px] font-semibold text-sidebar-foreground leading-snug mt-1 break-words">
