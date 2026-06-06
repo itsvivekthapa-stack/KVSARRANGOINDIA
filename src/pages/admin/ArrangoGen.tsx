@@ -292,6 +292,41 @@ export default function ArrangoGen() {
           </div>
         </Card>
 
+        {/* Class Off — suspended classes for the day */}
+        <Card className="p-4 sm:p-6 space-y-3">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+              <h2 className="font-serif text-lg sm:text-xl font-semibold">Class Off</h2>
+              <p className="text-xs text-muted-foreground">
+                Mark any class-section the Principal has suspended today. Those periods become free for the assigned teachers.
+              </p>
+            </div>
+            {suspended.size > 0 && (
+              <Button variant="ghost" size="sm" onClick={clearSuspended}>Clear ({suspended.size})</Button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {ALL_CLASS_KEYS.map((k) => {
+              const on = suspended.has(k);
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => toggleSuspended(k)}
+                  className={cn(
+                    "px-2.5 py-1 rounded-md text-xs font-medium border transition-colors",
+                    on
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card text-foreground/80 border-border hover:border-primary/60 hover:text-primary"
+                  )}
+                >
+                  {k}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+
         {/* Generate */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
           <Button size="lg" onClick={handleGenerate} disabled={busy || sunday} className="gap-2 w-full sm:w-auto">
