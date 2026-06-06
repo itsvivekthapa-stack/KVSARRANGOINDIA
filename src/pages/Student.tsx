@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { publishDueArrangements } from "@/lib/publishScheduled";
 
 interface Arrangement {
   id: string;
@@ -32,18 +33,22 @@ export default function Student() {
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(Date.now());
 
+  const reload = async () => {
+    await publishDueArrangements();
+    const { data } = await supabase
+      .from("arrangements")
+      .select("*")
+      .order("uploaded_at", { ascending: false })
+      .limit(60);
+    setAll((data ?? []) as Arrangement[]);
+    setLoading(false);
+  };
+
   useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("arrangements")
-        .select("*")
-        .order("uploaded_at", { ascending: false })
-        .limit(60);
-      setAll((data ?? []) as Arrangement[]);
-      setLoading(false);
-    })();
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    reload();
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    const refresh = setInterval(reload, 30_000);
+    return () => { clearInterval(tick); clearInterval(refresh); };
   }, []);
 
   const { active, previous, upcoming } = useMemo(() => {

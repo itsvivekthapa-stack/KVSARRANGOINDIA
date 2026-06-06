@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { publishDueArrangements } from "@/lib/publishScheduled";
 
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
@@ -27,6 +28,7 @@ export default function Arrangements() {
 
   const load = async () => {
     setLoading(true);
+    await publishDueArrangements();
     const { data } = await supabase.from("arrangements").select("*").order("uploaded_at", { ascending: false });
     setItems((data ?? []) as Item[]);
     setLoading(false);
