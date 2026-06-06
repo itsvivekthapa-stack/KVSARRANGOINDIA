@@ -1,5 +1,5 @@
 import {
-  TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel,
+  TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
 } from "./timetable";
 
 export type AttendanceStatus =
