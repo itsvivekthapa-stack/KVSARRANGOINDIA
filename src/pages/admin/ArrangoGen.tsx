@@ -366,7 +366,7 @@ export default function ArrangoGen() {
                           {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => {
                             const c = row.cells[p];
                             if (!c) return <td key={p} className="px-2 py-2 text-center text-xs text-muted-foreground">—</td>;
-                            const subs = availableSubstitutes(result, row.teacherId, p);
+                            const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended));
                             return (
                               <td key={p} className="px-2 py-2 min-w-[140px]">
                                 <div className="text-[10px] text-muted-foreground mb-1">{c.classLabel}</div>
