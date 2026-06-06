@@ -102,7 +102,7 @@ export default function ArrangoGen() {
     try {
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
-      const r = generateArrangement(iso, day as Day, periodCount, attendance);
+      const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended));
       setResult(r);
       toast({
         title: "Arrangement generated",
@@ -134,7 +134,7 @@ export default function ArrangoGen() {
     if (!result) return;
     // validate
     if (subId) {
-      const ok = availableSubstitutes(result, rowTeacherId, period).some((t) => t.id === subId);
+      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended)).some((t) => t.id === subId);
       if (!ok) {
         toast({ title: "Conflict", description: "That teacher isn't free this period.", variant: "destructive" });
         return;
