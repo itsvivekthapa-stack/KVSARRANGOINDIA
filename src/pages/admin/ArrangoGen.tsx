@@ -19,13 +19,14 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN } from "@/lib/timetable";
+import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, ALL_CLASS_KEYS } from "@/lib/timetable";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit,
 } from "@/lib/generator";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { searchCandidates, rankCandidates } from "@/lib/fuzzy";
 import { cn } from "@/lib/utils";
 
 const STATUSES: AttendanceStatus[] = [
@@ -41,6 +42,7 @@ export default function ArrangoGen() {
     Object.fromEntries(TEACHERS.map((t) => [t.id, { teacherId: t.id, status: "PRESENT" as AttendanceStatus }])),
   );
   const [query, setQuery] = useState("");
+  const [suspended, setSuspended] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<ArrangementResult | null>(null);
   const [busy, setBusy] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -50,38 +52,25 @@ export default function ArrangoGen() {
   const sunday = day === "SUN";
   const holidaySat = day === "SAT" && (nthSat === 2 || nthSat === 4);
 
-  const filteredTeachers = useMemo(() => {
-    const q = query.toLowerCase().trim();
-    return TEACHERS.filter((t) => !q || t.fullName.toLowerCase().includes(q));
-  }, [query]);
+  const filteredTeachers = useMemo(
+    () => searchCandidates(query, TEACHERS, (t) => `${t.formalName} ${t.displayName}`),
+    [query],
+  );
 
-  // Fuzzy "did you mean" — only when exact filter returns 0
+  // Fuzzy "did you mean" — only when filtered list is empty (or weak)
   const fuzzySuggestions = useMemo(() => {
-    const q = query.toLowerCase().trim();
+    const q = query.trim();
     if (!q || q.length < 2 || filteredTeachers.length > 0) return [];
-    const dist = (a: string, b: string) => {
-      const m = a.length, n = b.length;
-      if (!m) return n; if (!n) return m;
-      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-      for (let i = 0; i <= m; i++) dp[i][0] = i;
-      for (let j = 0; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
-        dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
-      }
-      return dp[m][n];
-    };
-    return TEACHERS
-      .map((t) => {
-        const name = t.displayName.toLowerCase();
-        const words = name.split(/\s+/);
-        const best = Math.min(dist(q, name), ...words.map((w) => dist(q, w)));
-        return { t, score: best };
-      })
-      .filter((x) => x.score <= Math.max(2, Math.floor(query.length / 3)))
-      .sort((a, b) => a.score - b.score)
-      .slice(0, 3)
-      .map((x) => x.t);
+    return rankCandidates(q, TEACHERS, (t) => `${t.formalName} ${t.displayName}`, 4).map((x) => x.item);
   }, [query, filteredTeachers]);
+
+  const toggleSuspended = (key: string) =>
+    setSuspended((p) => {
+      const n = new Set(p);
+      if (n.has(key)) n.delete(key); else n.add(key);
+      return n;
+    });
+  const clearSuspended = () => setSuspended(new Set());
 
 
   const absentCount = useMemo(
@@ -113,7 +102,7 @@ export default function ArrangoGen() {
     try {
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
-      const r = generateArrangement(iso, day as Day, periodCount, attendance);
+      const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended));
       setResult(r);
       toast({
         title: "Arrangement generated",
@@ -145,7 +134,7 @@ export default function ArrangoGen() {
     if (!result) return;
     // validate
     if (subId) {
-      const ok = availableSubstitutes(result, rowTeacherId, period).some((t) => t.id === subId);
+      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended)).some((t) => t.id === subId);
       if (!ok) {
         toast({ title: "Conflict", description: "That teacher isn't free this period.", variant: "destructive" });
         return;
@@ -303,6 +292,41 @@ export default function ArrangoGen() {
           </div>
         </Card>
 
+        {/* Class Off — suspended classes for the day */}
+        <Card className="p-4 sm:p-6 space-y-3">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+              <h2 className="font-serif text-lg sm:text-xl font-semibold">Class Off</h2>
+              <p className="text-xs text-muted-foreground">
+                Mark any class-section the Principal has suspended today. Those periods become free for the assigned teachers.
+              </p>
+            </div>
+            {suspended.size > 0 && (
+              <Button variant="ghost" size="sm" onClick={clearSuspended}>Clear ({suspended.size})</Button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {ALL_CLASS_KEYS.map((k) => {
+              const on = suspended.has(k);
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => toggleSuspended(k)}
+                  className={cn(
+                    "px-2.5 py-1 rounded-md text-xs font-medium border transition-colors",
+                    on
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card text-foreground/80 border-border hover:border-primary/60 hover:text-primary"
+                  )}
+                >
+                  {k}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+
         {/* Generate */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
           <Button size="lg" onClick={handleGenerate} disabled={busy || sunday} className="gap-2 w-full sm:w-auto">
@@ -377,7 +401,7 @@ export default function ArrangoGen() {
                           {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => {
                             const c = row.cells[p];
                             if (!c) return <td key={p} className="px-2 py-2 text-center text-xs text-muted-foreground">—</td>;
-                            const subs = availableSubstitutes(result, row.teacherId, p);
+                            const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended));
                             return (
                               <td key={p} className="px-2 py-2 min-w-[140px]">
                                 <div className="text-[10px] text-muted-foreground mb-1">{c.classLabel}</div>

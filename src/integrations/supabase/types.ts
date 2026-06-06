@@ -141,6 +141,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      publish_due_arrangements: { Args: never; Returns: number }
       set_user_role: {
         Args: {
           _new_role: Database["public"]["Enums"]["app_role"]

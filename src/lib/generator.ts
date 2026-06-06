@@ -1,5 +1,5 @@
 import {
-  TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel,
+  TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
 } from "./timetable";
 
 export type AttendanceStatus =
@@ -71,17 +71,20 @@ interface Ctx {
   day: Day;
   periodCount: number;
   attendance: Map<string, AttendanceEntry>;
-  // teacherId → set of periods they are absent
   absentSet: Map<string, Set<number>>;
-  // period → set of teacherIds currently assigned as substitute
   assignedPerPeriod: Map<number, Set<string>>;
-  // teacherId → arrangements load today
   loadToday: Map<string, number>;
-  // teacherId → total real classes on this day (used as tiebreaker)
   totalLoad: Map<string, number>;
+  suspended: Set<string>; // class keys like "XI A"
 }
 
-function buildCtx(day: Day, periodCount: number, attendance: AttendanceEntry[]): Ctx {
+function isSuspendedCell(cell: string, suspended: Set<string>): boolean {
+  if (!suspended.size) return false;
+  const k = classKey(cell);
+  return !!k && suspended.has(k);
+}
+
+function buildCtx(day: Day, periodCount: number, attendance: AttendanceEntry[], suspended: Set<string>): Ctx {
   const ctx: Ctx = {
     day, periodCount,
     attendance: new Map(attendance.map((a) => [a.teacherId, a])),
@@ -89,11 +92,15 @@ function buildCtx(day: Day, periodCount: number, attendance: AttendanceEntry[]):
     assignedPerPeriod: new Map(),
     loadToday: new Map(),
     totalLoad: new Map(),
+    suspended,
   };
   for (let p = 1; p <= periodCount; p++) ctx.assignedPerPeriod.set(p, new Set());
   TEACHERS.forEach((t) => {
     let total = 0;
-    for (let p = 1; p <= periodCount; p++) if (isCoverableClass(t.schedule[day][p])) total++;
+    for (let p = 1; p <= periodCount; p++) {
+      const c = t.schedule[day][p];
+      if (isCoverableClass(c) && !isSuspendedCell(c, suspended)) total++;
+    }
     ctx.totalLoad.set(t.id, total);
     ctx.loadToday.set(t.id, 0);
     const e = ctx.attendance.get(t.id);
@@ -103,18 +110,20 @@ function buildCtx(day: Day, periodCount: number, attendance: AttendanceEntry[]):
   return ctx;
 }
 
-function isOwnClassFree(t: Teacher, day: Day, p: number) {
-  return !isCoverableClass(t.schedule[day][p]);
+function isOwnClassFree(ctx: Ctx, t: Teacher, p: number) {
+  const c = t.schedule[ctx.day][p];
+  if (!isCoverableClass(c)) return true;
+  // Suspended class → teacher is effectively free for that period
+  if (isSuspendedCell(c, ctx.suspended)) return true;
+  return false;
 }
 
 function freeCandidates(ctx: Ctx, absentTeacherId: string, period: number, rawClass: string): Teacher[] {
   const out: Teacher[] = [];
-  // If the same class is taught by another teacher in the SAME period (shared slot),
-  // they implicitly cover — caller skips before getting here.
   TEACHERS.forEach((t) => {
     if (t.id === absentTeacherId) return;
     if (ctx.absentSet.get(t.id)!.has(period)) return;
-    if (!isOwnClassFree(t, ctx.day, period)) return;
+    if (!isOwnClassFree(ctx, t, period)) return;
     if (ctx.assignedPerPeriod.get(period)!.has(t.id)) return;
     out.push(t);
   });
@@ -140,8 +149,10 @@ export function generateArrangement(
   day: Day,
   periodCount: number,
   attendance: AttendanceEntry[],
+  suspendedClasses: string[] = [],
 ): ArrangementResult {
-  const ctx = buildCtx(day, periodCount, attendance);
+  const suspended = new Set(suspendedClasses.map((s) => s.toUpperCase().trim()));
+  const ctx = buildCtx(day, periodCount, attendance, suspended);
 
   interface Slot { teacherId: string; period: number; rawClass: string; }
   const slots: Slot[] = [];
@@ -153,7 +164,8 @@ export function generateArrangement(
     absentPeriods(e, periodCount).forEach((p) => {
       const raw = t.schedule[day][p];
       if (!isCoverableClass(raw)) return;
-      // If a co-teacher of the same class is present, they already cover — no slot needed.
+      // Suspended class → no coverage needed
+      if (isSuspendedCell(raw, suspended)) return;
       if (sharedSlotCovered(ctx, t.id, p, raw)) return;
       slots.push({ teacherId: t.id, period: p, rawClass: raw });
     });
@@ -227,9 +239,10 @@ export function availableSubstitutes(
   result: ArrangementResult,
   rowTeacherId: string,
   period: number,
+  suspendedClasses: string[] = [],
 ): Teacher[] {
-  const ctx = buildCtx(result.day, result.periodCount, result.attendance);
-  // Re-apply current assignments except for the cell we're re-picking
+  const suspended = new Set(suspendedClasses.map((s) => s.toUpperCase().trim()));
+  const ctx = buildCtx(result.day, result.periodCount, result.attendance, suspended);
   result.rows.forEach((r) => {
     for (let p = 1; p <= result.periodCount; p++) {
       const c = r.cells[p];

@@ -95,6 +95,23 @@ export function formatClassLabel(cell: string): string {
   return t;
 }
 
+// Extract a normalised "class key" like "XI A", "VI D" — used for suspended class matching.
+export function classKey(cell: string): string | null {
+  if (!cell) return null;
+  const t = cell.replace(/\s+/g, " ").trim().toUpperCase();
+  const m = t.match(/^(XII|XI|VIII|VII|VI|IX|X|V)\s*-?\s*([A-F])\b/);
+  if (!m) return null;
+  return `${m[1]} ${m[2]}`;
+}
+
+export const ALL_CLASS_KEYS: string[] = (() => {
+  const keys = new Set<string>();
+  ["V","VI","VII","VIII","IX","X","XI","XII"].forEach((g) => {
+    ["A","B","C","D","E","F"].forEach((s) => keys.add(`${g} ${s}`));
+  });
+  return Array.from(keys);
+})();
+
 // Is the cell a real teachable class that needs a substitute when the teacher is absent?
 export function isCoverableClass(cell: string): boolean {
   if (!cell) return false;

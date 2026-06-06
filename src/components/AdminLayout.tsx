@@ -72,11 +72,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const SidebarHeader = (
     <div className="px-4 py-5 border-b border-sidebar-border">
       <div className="flex items-start gap-3">
-        <img
-          src={kvsLogo}
-          alt="Kendriya Vidyalaya Sangathan"
-          className="h-14 w-14 object-contain shrink-0 kvs-logo-blend"
-        />
+        <div className="kvs-logo-tile shrink-0">
+          <img
+            src={kvsLogo}
+            alt="Kendriya Vidyalaya Sangathan"
+            className="h-12 w-12 object-contain block"
+          />
+        </div>
         <div className="min-w-0 flex-1">
           <p className="text-[9px] uppercase tracking-[0.22em] text-sidebar-foreground/70 font-semibold leading-tight">KVS Arrango</p>
           <p className="font-serif text-[14px] font-semibold text-sidebar-foreground leading-snug mt-1 break-words">
@@ -124,7 +126,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <header className="lg:hidden sticky top-0 z-30 glass-header">
           <div className="flex h-16 items-center justify-between px-3 sm:px-4 gap-2">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <img src={kvsLogo} alt="KVS" className="h-10 w-10 object-contain shrink-0" />
+              <div className="kvs-logo-tile shrink-0"><img src={kvsLogo} alt="KVS" className="h-9 w-9 object-contain block" /></div>
               <div className="min-w-0 leading-tight">
                 <p className="font-serif text-[13px] font-semibold text-foreground truncate">PM SHRI KVS No. 2</p>
                 <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground truncate">Delhi Cantt · Shift II</p>
