@@ -19,13 +19,14 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN } from "@/lib/timetable";
+import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, ALL_CLASS_KEYS } from "@/lib/timetable";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit,
 } from "@/lib/generator";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { searchCandidates, rankCandidates } from "@/lib/fuzzy";
 import { cn } from "@/lib/utils";
 
 const STATUSES: AttendanceStatus[] = [
@@ -41,6 +42,7 @@ export default function ArrangoGen() {
     Object.fromEntries(TEACHERS.map((t) => [t.id, { teacherId: t.id, status: "PRESENT" as AttendanceStatus }])),
   );
   const [query, setQuery] = useState("");
+  const [suspended, setSuspended] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<ArrangementResult | null>(null);
   const [busy, setBusy] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -50,38 +52,25 @@ export default function ArrangoGen() {
   const sunday = day === "SUN";
   const holidaySat = day === "SAT" && (nthSat === 2 || nthSat === 4);
 
-  const filteredTeachers = useMemo(() => {
-    const q = query.toLowerCase().trim();
-    return TEACHERS.filter((t) => !q || t.fullName.toLowerCase().includes(q));
-  }, [query]);
+  const filteredTeachers = useMemo(
+    () => searchCandidates(query, TEACHERS, (t) => `${t.formalName} ${t.displayName}`),
+    [query],
+  );
 
-  // Fuzzy "did you mean" — only when exact filter returns 0
+  // Fuzzy "did you mean" — only when filtered list is empty (or weak)
   const fuzzySuggestions = useMemo(() => {
-    const q = query.toLowerCase().trim();
+    const q = query.trim();
     if (!q || q.length < 2 || filteredTeachers.length > 0) return [];
-    const dist = (a: string, b: string) => {
-      const m = a.length, n = b.length;
-      if (!m) return n; if (!n) return m;
-      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-      for (let i = 0; i <= m; i++) dp[i][0] = i;
-      for (let j = 0; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
-        dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
-      }
-      return dp[m][n];
-    };
-    return TEACHERS
-      .map((t) => {
-        const name = t.displayName.toLowerCase();
-        const words = name.split(/\s+/);
-        const best = Math.min(dist(q, name), ...words.map((w) => dist(q, w)));
-        return { t, score: best };
-      })
-      .filter((x) => x.score <= Math.max(2, Math.floor(query.length / 3)))
-      .sort((a, b) => a.score - b.score)
-      .slice(0, 3)
-      .map((x) => x.t);
+    return rankCandidates(q, TEACHERS, (t) => `${t.formalName} ${t.displayName}`, 4).map((x) => x.item);
   }, [query, filteredTeachers]);
+
+  const toggleSuspended = (key: string) =>
+    setSuspended((p) => {
+      const n = new Set(p);
+      if (n.has(key)) n.delete(key); else n.add(key);
+      return n;
+    });
+  const clearSuspended = () => setSuspended(new Set());
 
 
   const absentCount = useMemo(
