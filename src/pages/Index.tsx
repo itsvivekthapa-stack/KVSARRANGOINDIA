@@ -26,16 +26,10 @@ const Index = () => {
               PM SHRI Kendriya Vidyalaya No. 2
             </h1>
             <p
-              className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-primary font-semibold mb-2 animate-fade-up"
+              className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-primary font-semibold animate-fade-up"
               style={{ animationDelay: "120ms" }}
             >
               Delhi Cantt · Shift II
-            </p>
-            <p
-              className="text-sm sm:text-base text-muted-foreground animate-fade-up"
-              style={{ animationDelay: "160ms" }}
-            >
-              Daily teacher arrangement portal
             </p>
           </div>
 

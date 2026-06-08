@@ -147,13 +147,7 @@ export default function ArrangoGen() {
     <AdminLayout>
       <div className="space-y-5 sm:space-y-6 animate-fade-in">
         <div className="flex items-end justify-between gap-3 flex-wrap">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-primary font-semibold mb-1">Auto Generator</p>
-            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">Arrango Gen</h1>
-            <p className="text-muted-foreground mt-2 text-xs sm:text-sm max-w-2xl">
-              Mark attendance, generate the daily arrangement sheet, fine-tune it, then export to PDF or PNG.
-            </p>
-          </div>
+          <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">Arrango Gen</h1>
         </div>
 
 
@@ -211,10 +205,7 @@ export default function ArrangoGen() {
         {/* Attendance */}
         <Card className="p-4 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 className="font-serif text-lg sm:text-xl font-semibold">Attendance</h2>
-              <p className="text-xs text-muted-foreground">Default is PRESENT. Pick a status for any absent teacher.</p>
-            </div>
+            <h2 className="font-serif text-lg sm:text-xl font-semibold">Attendance</h2>
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:flex-none">
                 <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -295,12 +286,7 @@ export default function ArrangoGen() {
         {/* Class Off — suspended classes for the day, grouped by level */}
         <Card className="p-4 sm:p-6 space-y-4">
           <div className="flex items-start justify-between gap-3 flex-wrap">
-            <div>
-              <h2 className="font-serif text-lg sm:text-xl font-semibold">Classes off today</h2>
-              <p className="text-xs text-muted-foreground">
-                Mark sections that are off. Teachers free up for those periods and become available for substitutions.
-              </p>
-            </div>
+            <h2 className="font-serif text-lg sm:text-xl font-semibold">Classes off today</h2>
             <div className="flex items-center gap-2 flex-wrap">
               {suspended.size > 0 && (
                 <Badge variant="secondary" className="text-[11px]">{suspended.size} selected</Badge>
@@ -312,7 +298,7 @@ export default function ArrangoGen() {
           </div>
 
           <div className="space-y-2.5">
-            {["V","VI","VII","VIII","IX","X","XI","XII"].map((grade) => {
+            {["VI","VII","VIII","IX","X","XI","XII"].map((grade) => {
               const sections = ["A","B","C","D","E","F"].map((s) => `${grade} ${s}`);
               const allOn = sections.every((k) => suspended.has(k));
               const anyOn = sections.some((k) => suspended.has(k));
@@ -401,12 +387,7 @@ export default function ArrangoGen() {
             {result.rows.length > 0 && (
               <Card className="p-4 sm:p-6 space-y-4">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
-                  <div>
-                    <h2 className="font-serif text-lg sm:text-xl font-semibold">Review &amp; edit</h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Reassign substitutes per period. Manually edited cells appear in bold; SELF STUDY cells are red.
-                    </p>
-                  </div>
+                  <h2 className="font-serif text-lg sm:text-xl font-semibold">Review &amp; edit</h2>
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant="secondary" className="text-[11px]">{result.rows.length} absent</Badge>
                     <Badge variant="secondary" className="text-[11px]">
