@@ -57,7 +57,7 @@ export default function Profile() {
 
   return (
     <AdminLayout>
-      <PageHeader subtitle="Account" title="Your profile" />
+      <PageHeader title="Your profile" />
 
       <div className="grid lg:grid-cols-2 gap-6 max-w-4xl">
         <form onSubmit={saveName} className="institutional-card p-6 sm:p-7 space-y-4">
