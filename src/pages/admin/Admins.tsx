@@ -250,9 +250,6 @@ export default function Admins() {
           <h3 className="font-serif text-lg font-semibold flex items-center gap-2">
             <UserPlus className="h-4 w-4 text-primary" /> Add administrator
           </h3>
-          <p className="text-xs text-muted-foreground">
-            The user must have already created an account on the sign-in page.
-          </p>
           <div className="space-y-1.5">
             <Label htmlFor="add-email">Email</Label>
             <Input id="add-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@kvs.gov.in" required />

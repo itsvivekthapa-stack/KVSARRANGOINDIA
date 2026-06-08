@@ -68,16 +68,8 @@ export default function Upload() {
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from("arrangements").getPublicUrl(path);
 
-      let publishAt: string | null = null;
-      let statusVal: string = setActive ? "active" : "archived";
-      if (scheduleLater) {
-        const local = new Date(`${scheduleDate}T${scheduleTime}:00`);
-        if (isNaN(local.getTime()) || local.getTime() <= Date.now()) {
-          throw new Error("Schedule must be a future date/time.");
-        }
-        publishAt = local.toISOString();
-        statusVal = "scheduled";
-      }
+      const publishAt: string | null = null;
+      const statusVal: string = setActive ? "active" : "archived";
 
       const { error: insErr } = await supabase.from("arrangements").insert({
         title: title.trim(),
@@ -93,10 +85,8 @@ export default function Upload() {
       if (insErr) throw insErr;
       await logActivity("Arrangement uploaded", `${title.trim()} (${statusVal})`);
       toast({
-        title: scheduleLater ? "Scheduled" : "Uploaded",
-        description: scheduleLater
-          ? `Will publish on ${new Date(publishAt!).toLocaleString()}.`
-          : setActive ? "This is now the active arrangement." : "Saved to archive.",
+        title: "Uploaded",
+        description: setActive ? "This is now the active arrangement." : "Saved to archive.",
       });
       navigate("/admin/arrangements");
     } catch (err: any) {
@@ -170,45 +160,39 @@ export default function Upload() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-sm font-medium">Set as active</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  The previously active arrangement will be archived automatically.
-                </p>
               </div>
-              <Switch checked={setActive} onCheckedChange={setSetActive} disabled={scheduleLater} />
+              <Switch checked={setActive} onCheckedChange={setSetActive} />
             </div>
 
             <div className="h-px bg-border" />
 
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-1.5">
+            <div className="relative rounded-md border border-dashed border-border bg-muted/30 p-3 select-none" aria-disabled="true">
+              <span className="absolute top-2 right-2 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent-soft text-accent border border-accent/30 font-semibold">Beta</span>
+              <div className="opacity-60 pointer-events-none">
+                <div className="flex items-start justify-between gap-4">
                   <p className="text-sm font-medium">Schedule for later</p>
-                  <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent-soft text-accent border border-accent/30 font-semibold">Beta</span>
+                  <Switch checked={false} disabled />
                 </div>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Auto-publishes at the chosen time when any visitor loads the page.
-                </p>
+                <div className="grid grid-cols-2 gap-3 mt-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Publish date</Label>
+                    <Input type="date" value={scheduleDate} disabled />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Time (24h)</Label>
+                    <Input type="time" value={scheduleTime} disabled />
+                  </div>
+                </div>
               </div>
-              <Switch checked={scheduleLater} onCheckedChange={setScheduleLater} />
+              <p className="text-[11px] text-muted-foreground mt-2">
+                Scheduling is an upcoming feature and currently unavailable.
+              </p>
             </div>
-
-            {scheduleLater && (
-              <div className="grid grid-cols-2 gap-3 fade-in-up">
-                <div className="space-y-1.5">
-                  <Label htmlFor="sch-date" className="text-xs">Publish date</Label>
-                  <Input id="sch-date" type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="sch-time" className="text-xs">Time (24h)</Label>
-                  <Input id="sch-time" type="time" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} />
-                </div>
-              </div>
-            )}
           </div>
 
           <Button type="submit" size="lg" className="w-full gap-2" disabled={busy}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadIcon className="h-4 w-4" />}
-            {busy ? "Uploading…" : scheduleLater ? "Schedule arrangement" : "Publish arrangement"}
+            {busy ? "Uploading…" : "Publish arrangement"}
           </Button>
         </div>
       </form>

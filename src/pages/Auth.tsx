@@ -88,17 +88,9 @@ export default function Auth() {
             <Brand size="lg" showText={false} />
           </div>
           <div className="text-center mb-7">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-primary font-semibold mb-2">
-              Administrative Portal
-            </p>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold">
               {mode === "signin" ? "Admin Sign In" : "Request Admin Access"}
             </h1>
-            <p className="text-sm text-muted-foreground mt-2">
-              {mode === "signin"
-                ? "Enter your credentials to access the dashboard."
-                : "Your account will be reviewed by a super admin."}
-            </p>
           </div>
 
           <div className="institutional-card p-6 sm:p-8">

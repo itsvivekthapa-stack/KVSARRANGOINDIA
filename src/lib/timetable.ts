@@ -87,14 +87,14 @@ export function formatClassLabel(cell: string): string {
 export function classKey(cell: string): string | null {
   if (!cell) return null;
   const t = cell.replace(/\s+/g, " ").trim().toUpperCase();
-  const m = t.match(/^(XII|XI|VIII|VII|VI|IX|X|V)\s*-?\s*([A-F])\b/);
+  const m = t.match(/^(XII|XI|VIII|VII|VI|IX|X)\s*-?\s*([A-F])\b/);
   if (!m) return null;
   return `${m[1]} ${m[2]}`;
 }
 
 export const ALL_CLASS_KEYS: string[] = (() => {
   const keys = new Set<string>();
-  ["V","VI","VII","VIII","IX","X","XI","XII"].forEach((g) => {
+  ["VI","VII","VIII","IX","X","XI","XII"].forEach((g) => {
     ["A","B","C","D","E","F"].forEach((s) => keys.add(`${g} ${s}`));
   });
   return Array.from(keys);

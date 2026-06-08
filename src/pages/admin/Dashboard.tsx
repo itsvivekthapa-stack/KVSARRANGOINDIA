@@ -49,13 +49,9 @@ export default function AdminDashboard() {
     <AdminLayout>
       <div className="flex items-center justify-between gap-3 flex-wrap mb-7 sm:mb-9">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-primary font-semibold mb-1.5">Dashboard</p>
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight">
             Good to see you, {firstName}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1.5">
-            {format(new Date(), "EEEE, d MMMM yyyy")} · Shift II
-          </p>
         </div>
         <Button asChild variant="outline" className="gap-2 lift-hover">
           <Link to="/admin/arrango-gen"><Sparkles className="h-4 w-4" />Generate</Link>
@@ -80,9 +76,6 @@ export default function AdminDashboard() {
             <p className="font-serif text-xl sm:text-2xl font-semibold mb-1">{latest.title}</p>
             <p className="text-sm text-muted-foreground">
               {format(new Date(latest.arrangement_date), "EEEE, d MMMM yyyy")}
-            </p>
-            <p className="text-xs text-muted-foreground mt-3">
-              Visible to all students on the public student page.
             </p>
           </div>
         ) : (
