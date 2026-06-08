@@ -4,26 +4,10 @@ import siteIcon from "@/assets/site-icon.png.asset.json";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader({ variant = "home" }: { variant?: "home" | "student" }) {
-  const [scrolled, setScrolled] = useState(variant !== "home");
-
-  useEffect(() => {
-    if (variant !== "home") return;
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [variant]);
-
-  // Homepage: hide bar at top, reveal as glass when scrolling.
-  const visible = variant !== "home" || scrolled;
-
+  // Always visible & sticky from page load.
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-30 w-full transition-all duration-300",
-        visible ? "glass-header opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
-      )}
-    >
+    <header className="sticky top-0 z-30 w-full glass-header">
+      {void variant /* keep variant for future styling */}
       <div className="container flex h-16 items-center justify-between gap-2">
         <Link to="/" aria-label="KVS Arrango — Home" className="focus-ring rounded-md -m-1 p-1 flex items-center gap-2.5 min-w-0">
           <img src={siteIcon.url} alt="" className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />

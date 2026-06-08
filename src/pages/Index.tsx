@@ -45,7 +45,6 @@ const Index = () => {
                 to="/student"
                 icon={<GraduationCap className="h-5 w-5" />}
                 title="STUDENT"
-                description="View today's arrangement"
               />
             </div>
             <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
@@ -53,7 +52,6 @@ const Index = () => {
                 to="/auth"
                 icon={<ShieldCheck className="h-5 w-5" />}
                 title="ADMIN"
-                description="Manage and publish"
               />
             </div>
           </div>
@@ -65,8 +63,8 @@ const Index = () => {
 };
 
 function RoleCard({
-  to, icon, title, description,
-}: { to: string; icon: React.ReactNode; title: string; description: string }) {
+  to, icon, title,
+}: { to: string; icon: React.ReactNode; title: string }) {
   return (
     <Link
       to={to}
@@ -79,10 +77,9 @@ function RoleCard({
         </div>
         <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground group-hover:scale-110" />
       </div>
-      <h2 className="font-serif text-xl sm:text-2xl font-semibold tracking-[0.2em] mb-1">
+      <h2 className="font-serif text-xl sm:text-2xl font-semibold tracking-[0.2em]">
         {title}
       </h2>
-      <p className="text-xs sm:text-sm text-muted-foreground">{description}</p>
     </Link>
   );
 }

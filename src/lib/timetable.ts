@@ -35,18 +35,26 @@ export function splitTeachers(s: string): string[] {
 }
 
 function parseNameDesignation(raw: string): { formal: string; display: string; designation: string } {
+  let formal = raw.trim();
+  let designation = "";
   const m1 = raw.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
   if (m1) {
     const a = m1[1].trim();
     const b = m1[2].trim();
-    // Decide which is the human name (contains honorific or capitalised name words)
-    if (HONORIFIC.test(b) || /\b[A-Z][A-Z]+\b/.test(b) && !/PGT|TGT|PRT|COUNS|LIB|AI\s/i.test(b)) {
-      // name inside parens
-      return { formal: b, display: stripHonorific(b), designation: a };
-    }
-    return { formal: a, display: stripHonorific(a), designation: b };
+    // Prefer the side that has an honorific (MR./MS./MRS.) — that's the real person.
+    if (HONORIFIC.test(a) && !HONORIFIC.test(b)) { formal = a; designation = b; }
+    else if (HONORIFIC.test(b) && !HONORIFIC.test(a)) { formal = b; designation = a; }
+    else if (HONORIFIC.test(a)) { formal = a; designation = b; }
+    else { formal = a; designation = b; }
   }
-  return { formal: raw, display: stripHonorific(raw), designation: "" };
+  // Collapse merged records like "MS. MANIDHI/ MS. SHAHEEN" → "MS. MANIDHI"
+  // and "TGT MATHS/ MS. MANISHA YADAV" → "MS. MANISHA YADAV".
+  if (formal.includes("/")) {
+    const parts = formal.split("/").map((s) => s.trim()).filter(Boolean);
+    const withHon = parts.find((p) => HONORIFIC.test(p));
+    formal = withHon ?? parts[0];
+  }
+  return { formal, display: stripHonorific(formal), designation };
 }
 
 const SUBJECT_MAP: Record<string, string> = {
@@ -59,40 +67,20 @@ const SUBJECT_MAP: Record<string, string> = {
 };
 
 // Render a raw schedule cell as a student-friendly class label.
+// Real arrangement sheets focus on the class+section. We drop subject codes
+// (VE, AI, CT, CL, IDA, VR, ATL) and keep only PRAC/LAB markers that matter.
 export function formatClassLabel(cell: string): string {
   if (!cell) return "";
   const t = cell.replace(/\s+/g, " ").trim();
-  // Preserve uppercase markers
-  if (/^(PRAC|LIB|LAB|FULL|CLA)$/i.test(t)) return t.toUpperCase();
-  // Dash form: "VI C-VE" or "X B-CL"
-  const dash = t.match(/^(.+?)[-\u2013](\w+)\s*(.*)$/);
-  if (dash) {
-    const base = dash[1].trim();
-    const code = dash[2].toUpperCase();
-    const tail = dash[3].trim();
-    const sub = SUBJECT_MAP[code];
-    if (sub) return tail ? `${base} (${sub}) ${tail}` : `${base} (${sub})`;
+  if (/^(CLA)$/i.test(t)) return "CLA";
+  const key = classKey(t);
+  if (key) {
+    // Append PRAC / LAB only when the slot is genuinely a practical/lab session.
+    if (/\(?\bPRAC\b\)?/i.test(t)) return `${key} (PRAC)`;
+    if (/\bLAB\b/i.test(t)) return `${key} LAB`;
+    return key;
   }
-  // Trailing space code: "VI A VE" or "VIIB LIB"
-  const tail = t.match(/^(.+?)\s+(VE|VA|CL|IDA|VR|ATL|LIB|PRAC|LAB|FULL)$/i);
-  if (tail) {
-    const code = tail[2].toUpperCase();
-    const base = tail[1].trim();
-    if (["LIB", "PRAC", "LAB", "FULL"].includes(code)) return `${base} ${code}`;
-    const sub = SUBJECT_MAP[code];
-    if (sub) return `${base} (${sub})`;
-  }
-  // Glued form: "VID-VE" → "VI D (Value Education)" — split last letter as section
-  const glued = t.match(/^(VI|VII|VIII|IX|XI|XII|X|V)([A-F])(.*)$/);
-  if (glued) {
-    const base = `${glued[1]} ${glued[2]}`;
-    const rest = glued[3].replace(/^[-\s]+/, "").toUpperCase();
-    if (!rest) return base;
-    const sub = SUBJECT_MAP[rest];
-    if (sub) return `${base} (${sub})`;
-    return `${base} ${rest}`;
-  }
-  return t;
+  return t.toUpperCase();
 }
 
 // Extract a normalised "class key" like "XI A", "VI D" — used for suspended class matching.
