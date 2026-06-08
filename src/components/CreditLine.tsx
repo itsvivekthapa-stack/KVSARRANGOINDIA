@@ -36,17 +36,22 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
     </Tooltip>
   );
 
+  const versionClass = inverted ? "text-primary-foreground/60" : "text-muted-foreground/70";
   return (
     <TooltipProvider delayDuration={120}>
-      <p className={`text-[11px] sm:text-xs text-center leading-relaxed ${baseClass} ${className}`}>
-        {variant === "home" ? (
-          <>Developed &amp; Programmed by {vivek} · Idea by {nikunj}</>
-        ) : variant === "backend" ? (
-          <>Backend developed by {vivek}</>
-        ) : (
-          <>Developed &amp; Programmed by {vivek}</>
-        )}
-      </p>
+      <div className={`flex items-center justify-center gap-2 text-[11px] sm:text-xs text-center leading-relaxed ${baseClass} ${className}`}>
+        <p>
+          {variant === "home" ? (
+            <>Developed &amp; Programmed by {vivek} · Idea by {nikunj}</>
+          ) : variant === "backend" ? (
+            <>Backend developed by {vivek}</>
+          ) : (
+            <>Developed &amp; Programmed by {vivek}</>
+          )}
+        </p>
+        <span aria-hidden className={`${versionClass}`}>·</span>
+        <span className={`tabular-nums tracking-wide ${versionClass}`}>v1.0.0</span>
+      </div>
     </TooltipProvider>
   );
 }

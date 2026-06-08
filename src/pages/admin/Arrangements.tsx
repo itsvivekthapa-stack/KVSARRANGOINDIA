@@ -63,7 +63,7 @@ export default function Arrangements() {
 
   return (
     <AdminLayout>
-      <PageHeader subtitle="Library" title="All arrangements" />
+      <PageHeader title="All arrangements" />
 
       {loading ? (
         <p className="text-muted-foreground text-sm">Loading…</p>

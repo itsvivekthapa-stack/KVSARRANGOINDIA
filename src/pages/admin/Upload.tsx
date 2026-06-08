@@ -108,7 +108,8 @@ export default function Upload() {
 
   return (
     <AdminLayout>
-      <PageHeader subtitle="Publishing" title="Upload arrangement" />
+      <PageHeader title="Upload arrangement" />
+
 
       <form onSubmit={onSubmit} className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 institutional-card p-6 sm:p-7 space-y-5">
@@ -180,9 +181,12 @@ export default function Upload() {
 
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-medium">Schedule for later</p>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-sm font-medium">Schedule for later</p>
+                  <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent-soft text-accent border border-accent/30 font-semibold">Beta</span>
+                </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Hidden from students until the scheduled time.
+                  Auto-publishes at the chosen time when any visitor loads the page.
                 </p>
               </div>
               <Switch checked={scheduleLater} onCheckedChange={setScheduleLater} />

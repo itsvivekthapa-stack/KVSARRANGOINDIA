@@ -185,7 +185,7 @@ export default function Admins() {
   if (!isSuperAdmin) {
     return (
       <AdminLayout>
-        <PageHeader subtitle="Restricted" title="Administrators" />
+        <PageHeader title="Administrators" />
         <div className="institutional-card p-10 text-center text-muted-foreground">
           Only super administrators can manage admin accounts.
         </div>
@@ -195,7 +195,7 @@ export default function Admins() {
 
   return (
     <AdminLayout>
-      <PageHeader subtitle="Access control" title="Administrators" />
+      <PageHeader title="Administrators" />
 
       {/* Pending requests */}
       <section className="mb-8">

@@ -34,7 +34,7 @@ export default function Student() {
   const [now, setNow] = useState(Date.now());
 
   const reload = async () => {
-    await publishDueArrangements();
+    await publishDueArrangements(true);
     const { data } = await supabase
       .from("arrangements")
       .select("*")
@@ -47,9 +47,19 @@ export default function Student() {
   useEffect(() => {
     reload();
     const tick = setInterval(() => setNow(Date.now()), 1000);
-    const refresh = setInterval(reload, 30_000);
+    const refresh = setInterval(reload, 20_000);
     return () => { clearInterval(tick); clearInterval(refresh); };
   }, []);
+
+  // When a scheduled arrangement passes its publish time, force a reload so it
+  // is promoted to active and shown immediately.
+  const upcomingDue = all.some(
+    (a) => a.status === "scheduled" && a.scheduled_publish_at && new Date(a.scheduled_publish_at).getTime() <= now,
+  );
+  useEffect(() => {
+    if (upcomingDue) reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upcomingDue]);
 
   const { active, previous, upcoming } = useMemo(() => {
     const visible = all.filter((a) => isVisible(a, now));
@@ -69,7 +79,6 @@ export default function Student() {
 
       <main className="flex-1 container py-6 sm:py-10 animate-fade-in">
         <div className="mb-6 sm:mb-10">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground font-medium mb-2">Arrangement</p>
           <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
             {active ? format(new Date(active.arrangement_date), "EEEE, d MMMM yyyy") : "No arrangement today"}
           </h1>
@@ -85,7 +94,6 @@ export default function Student() {
 
         {upcoming.length > 0 && (
           <div className="mt-12 sm:mt-16 fade-in-up">
-            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground font-medium mb-2">Coming up</p>
             <h2 className="font-serif text-xl sm:text-2xl font-semibold mb-4">Scheduled arrangements</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {upcoming.map((a) => <UpcomingCard key={a.id} a={a} now={now} />)}
@@ -95,10 +103,7 @@ export default function Student() {
 
         <div className="mt-12 sm:mt-16">
           <div className="flex items-end justify-between mb-6">
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground font-medium mb-2">Archive</p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold">Previous arrangements</h2>
-            </div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold">Previous arrangements</h2>
             <p className="text-sm text-muted-foreground hidden sm:block">
               {previous.length} {previous.length === 1 ? "record" : "records"}
             </p>

@@ -19,7 +19,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, ALL_CLASS_KEYS } from "@/lib/timetable";
+import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN } from "@/lib/timetable";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit,
@@ -292,36 +292,75 @@ export default function ArrangoGen() {
           </div>
         </Card>
 
-        {/* Class Off — suspended classes for the day */}
-        <Card className="p-4 sm:p-6 space-y-3">
+        {/* Class Off — suspended classes for the day, grouped by level */}
+        <Card className="p-4 sm:p-6 space-y-4">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <h2 className="font-serif text-lg sm:text-xl font-semibold">Class Off</h2>
+              <h2 className="font-serif text-lg sm:text-xl font-semibold">Classes off today</h2>
               <p className="text-xs text-muted-foreground">
-                Mark any class-section the Principal has suspended today. Those periods become free for the assigned teachers.
+                Mark sections that are off. Teachers free up for those periods and become available for substitutions.
               </p>
             </div>
-            {suspended.size > 0 && (
-              <Button variant="ghost" size="sm" onClick={clearSuspended}>Clear ({suspended.size})</Button>
-            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              {suspended.size > 0 && (
+                <Badge variant="secondary" className="text-[11px]">{suspended.size} selected</Badge>
+              )}
+              {suspended.size > 0 && (
+                <Button variant="ghost" size="sm" onClick={clearSuspended}>Clear</Button>
+              )}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {ALL_CLASS_KEYS.map((k) => {
-              const on = suspended.has(k);
+
+          <div className="space-y-2.5">
+            {["V","VI","VII","VIII","IX","X","XI","XII"].map((grade) => {
+              const sections = ["A","B","C","D","E","F"].map((s) => `${grade} ${s}`);
+              const allOn = sections.every((k) => suspended.has(k));
+              const anyOn = sections.some((k) => suspended.has(k));
+              const toggleAll = () =>
+                setSuspended((p) => {
+                  const n = new Set(p);
+                  if (allOn) sections.forEach((k) => n.delete(k));
+                  else sections.forEach((k) => n.add(k));
+                  return n;
+                });
               return (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => toggleSuspended(k)}
-                  className={cn(
-                    "px-2.5 py-1 rounded-md text-xs font-medium border transition-colors",
-                    on
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-card text-foreground/80 border-border hover:border-primary/60 hover:text-primary"
-                  )}
-                >
-                  {k}
-                </button>
+                <div key={grade} className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={toggleAll}
+                    className={cn(
+                      "shrink-0 w-14 sm:w-16 text-left px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors",
+                      allOn
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : anyOn
+                          ? "bg-primary-soft text-primary border-primary/40"
+                          : "bg-card text-foreground/70 border-border hover:border-primary/50"
+                    )}
+                    aria-pressed={allOn}
+                  >
+                    Class {grade}
+                  </button>
+                  <div className="flex flex-wrap gap-1.5">
+                    {sections.map((k) => {
+                      const on = suspended.has(k);
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => toggleSuspended(k)}
+                          className={cn(
+                            "min-w-[42px] px-2 py-1 rounded-md text-xs font-medium border transition-colors",
+                            on
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-card text-foreground/80 border-border hover:border-primary/60 hover:text-primary"
+                          )}
+                        >
+                          {k.split(" ")[1]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               );
             })}
           </div>
