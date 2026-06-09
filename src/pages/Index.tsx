@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { GraduationCap, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import combinedLogo from "@/assets/kvs-pmshri.png.asset.json";
+import combinedLogo from "@/assets/kvs-pmshri-combined.png";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const Index = () => {
@@ -14,10 +14,12 @@ const Index = () => {
         <section className="container py-10 sm:py-16 w-full">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
             <img
-              src={combinedLogo.url}
+              src={combinedLogo}
               alt="Kendriya Vidyalaya Sangathan · PM SHRI"
-              className="h-24 sm:h-32 lg:h-36 w-auto object-contain mb-6 animate-scale-in"
+              className="h-24 sm:h-32 lg:h-36 w-auto object-contain mb-6 animate-scale-in select-none no-save"
               draggable={false}
+              fetchPriority="high"
+              decoding="async"
             />
             <h1
               className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-foreground mb-3 animate-fade-up"

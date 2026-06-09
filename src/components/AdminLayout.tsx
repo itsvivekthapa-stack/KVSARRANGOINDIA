@@ -1,8 +1,7 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock, Sparkles } from "lucide-react";
-import kvsLogoAsset from "@/assets/kvs-logo-official.jpg.asset.json";
-const kvsLogo = kvsLogoAsset.url;
+import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
 
 import { Button } from "@/components/ui/button";

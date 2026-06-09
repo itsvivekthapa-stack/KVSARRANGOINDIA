@@ -36,10 +36,13 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
     </Tooltip>
   );
 
-  const versionClass = inverted ? "text-primary-foreground/60" : "text-muted-foreground/70";
+  const badgeClass = inverted
+    ? "border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground/90"
+    : "border-border bg-card text-foreground/80";
+  const dotClass = inverted ? "bg-emerald-300" : "bg-emerald-500";
   return (
     <TooltipProvider delayDuration={120}>
-      <div className={`flex items-center justify-center gap-2 text-[11px] sm:text-xs text-center leading-relaxed ${baseClass} ${className}`}>
+      <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-center leading-relaxed ${baseClass} ${className}`}>
         <p>
           {variant === "home" ? (
             <>Developed &amp; Programmed by {vivek} · Idea by {nikunj}</>
@@ -49,8 +52,21 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
             <>Developed &amp; Programmed by {vivek}</>
           )}
         </p>
-        <span aria-hidden className={`${versionClass}`}>·</span>
-        <span className={`tabular-nums tracking-wide ${versionClass}`}>v1.0.0</span>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium tabular-nums tracking-wide ${badgeClass}`}
+              aria-label="Application version 1.0.1, stable"
+            >
+              <span className={`relative flex h-1.5 w-1.5`}>
+                <span className={`absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping ${dotClass}`} />
+                <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${dotClass}`} />
+              </span>
+              v1.0.1
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="top">Stable · KVS Arrango v1.0.1</TooltipContent>
+        </Tooltip>
       </div>
     </TooltipProvider>
   );

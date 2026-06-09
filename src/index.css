@@ -74,6 +74,12 @@
     font-family: 'Fraunces', Georgia, serif;
     letter-spacing: -0.015em;
   }
+  /* Deter casual image saving across the whole app */
+  img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
 }
 
 @layer components {
