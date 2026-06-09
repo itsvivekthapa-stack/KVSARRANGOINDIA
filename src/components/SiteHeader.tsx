@@ -1,20 +1,20 @@
 import { Link, NavLink } from "react-router-dom";
-import siteIcon from "@/assets/site-icon.png.asset.json";
+import arrangoLogo from "@/assets/arrango-wordmark.png";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader(_props: { variant?: "home" | "student" } = {}) {
-  // Always visible & sticky from page load.
   return (
     <header className="sticky top-0 z-30 w-full glass-header">
       <div className="container flex h-16 items-center justify-between gap-2">
-        <Link to="/" aria-label="KVS Arrango — Home" className="focus-ring rounded-md -m-1 p-1 flex items-center gap-2.5 min-w-0">
-          <img src={siteIcon.url} alt="" className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />
-          <div className="min-w-0 leading-tight">
-            <p className="font-serif text-base sm:text-lg font-semibold tracking-tight truncate">KVS Arrango</p>
-            <p className="hidden sm:block text-[10px] uppercase tracking-[0.18em] text-muted-foreground font-medium truncate">
-              PM SHRI KVS No. 2 · Shift II
-            </p>
-          </div>
+        <Link to="/" aria-label="KVS Arrango — Home" className="focus-ring rounded-md -m-1 p-1 flex items-center min-w-0">
+          <img
+            src={arrangoLogo}
+            alt="KVS Arrango"
+            className="h-7 sm:h-8 w-auto object-contain select-none no-save"
+            draggable={false}
+            fetchPriority="high"
+            decoding="async"
+          />
         </Link>
         <nav className="flex items-center gap-1.5 shrink-0">
           <HeaderLink to="/student">Student</HeaderLink>
