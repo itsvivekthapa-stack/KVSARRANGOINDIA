@@ -1,0 +1,31 @@
+{
+  "name": "KVS Arrango — PM SHRI KV No. 2 Delhi Cantt",
+  "short_name": "KVS Arrango",
+  "description": "Daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt, Shift II.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5efe1",
+  "theme_color": "#0b1e4a",
+  "icons": [
+    {
+      "src": "/arrango-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/arrango-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/arrango-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
