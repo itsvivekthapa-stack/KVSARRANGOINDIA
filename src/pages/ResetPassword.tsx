@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/PasswordInput";
 import { toast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const schema = z.object({
   password: z.string().min(8, "At least 8 characters").max(128),
@@ -17,6 +18,7 @@ const schema = z.object({
 }).refine((d) => d.password === d.confirm, { message: "Passwords do not match", path: ["confirm"] });
 
 export default function ResetPassword() {
+  useDocumentTitle("Reset password");
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -60,7 +62,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-primary-soft/40">
+    <div className="min-h-dvh flex flex-col bg-gradient-to-br from-background via-background to-primary-soft/40">
       <main className="flex-1 flex items-center justify-center px-4 py-12 animate-fade-up">
         <div className="w-full max-w-md">
           <div className="flex justify-center mb-7"><Brand size="lg" showText={false} /></div>

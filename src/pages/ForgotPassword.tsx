@@ -9,10 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const schema = z.object({ email: z.string().trim().email("Enter a valid email").max(255) });
 
 export default function ForgotPassword() {
+  useDocumentTitle("Forgot password");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -40,7 +42,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-primary-soft/40">
+    <div className="min-h-dvh flex flex-col bg-gradient-to-br from-background via-background to-primary-soft/40">
       <header className="container py-6">
         <Button asChild variant="ghost" size="sm" className="gap-2">
           <Link to="/auth"><ChevronLeft className="h-4 w-4" />Back to sign in</Link>

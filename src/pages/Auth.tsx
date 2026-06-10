@@ -73,14 +73,14 @@ export default function Auth() {
 
   if (loading || user) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-muted-foreground">
+      <div className="min-h-dvh flex items-center justify-center text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-dvh flex flex-col bg-background">
       <SiteHeader />
       <main className="flex-1 flex items-center justify-center px-4 py-10 sm:py-14 animate-fade-up">
         <div className="w-full max-w-md">
