@@ -117,7 +117,7 @@ export default function Student() {
           )}
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter home />
     </div>
   );
 }

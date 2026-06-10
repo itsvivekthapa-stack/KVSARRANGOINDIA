@@ -30,7 +30,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     return (
       <div className="min-h-dvh flex items-center justify-center p-6 text-center bg-background">
         <div className="max-w-sm">
-          <div className="h-14 w-14 rounded-full bg-accent-soft text-accent flex items-center justify-center mx-auto mb-5">
+          <div className="h-14 w-14 rounded-full bg-accent-soft text-primary flex items-center justify-center mx-auto mb-5">
             <Clock className="h-6 w-6" />
           </div>
           <h1 className="font-serif text-2xl font-semibold mb-2">Awaiting approval</h1>

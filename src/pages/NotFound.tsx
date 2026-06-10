@@ -1,22 +1,35 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { Button } from "@/components/ui/button";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
-
+  useDocumentTitle("Page not found");
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
+    <div className="min-h-dvh flex flex-col bg-background">
+      <SiteHeader />
+      <main className="flex-1 dotted-bg flex items-center justify-center px-4 py-12">
+        <div className="institutional-card w-full max-w-md p-8 sm:p-10 text-center animate-fade-up">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-primary font-semibold mb-3">
+            Error 404
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-foreground mb-3">
+            Page not found
+          </h1>
+          <p className="text-sm text-muted-foreground mb-7 leading-relaxed">
+            The page you are looking for does not exist or has been moved.
+          </p>
+          <Button asChild size="lg" className="gap-2">
+            <Link to="/">
+              <ArrowLeft className="h-4 w-4" />
+              Back to home
+            </Link>
+          </Button>
+        </div>
+      </main>
+      <SiteFooter />
     </div>
   );
 };

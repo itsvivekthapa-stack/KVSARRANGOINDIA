@@ -37,9 +37,8 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
   );
 
   const badgeClass = inverted
-    ? "border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground/90"
-    : "border-border bg-card text-foreground/80";
-  const dotClass = inverted ? "bg-emerald-300" : "bg-emerald-500";
+    ? "border-primary-foreground/40 text-primary-foreground/90"
+    : "border-foreground/25 text-foreground/75";
   return (
     <TooltipProvider delayDuration={120}>
       <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-center leading-relaxed ${baseClass} ${className}`}>
@@ -55,17 +54,13 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
         <Tooltip>
           <TooltipTrigger asChild>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium tabular-nums tracking-wide ${badgeClass}`}
-              aria-label="Application version 1.0.1, stable"
+              className={`inline-flex items-center rounded-sm border px-2 py-[3px] text-[10px] font-medium uppercase tracking-wider tabular-nums ${badgeClass}`}
+              aria-label="KVS Arrango version 1.0.2"
             >
-              <span className={`relative flex h-1.5 w-1.5`}>
-                <span className={`absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping ${dotClass}`} />
-                <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${dotClass}`} />
-              </span>
-              v1.0.1
+              KVS Arrango · v1.0.2
             </span>
           </TooltipTrigger>
-          <TooltipContent side="top">Stable · KVS Arrango v1.0.1</TooltipContent>
+          <TooltipContent side="top">Build 1.0.2 — Production Release</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>
