@@ -16,7 +16,7 @@ const Index = () => {
             <img
               src={combinedLogo}
               alt="Kendriya Vidyalaya Sangathan · PM SHRI"
-              className="h-28 sm:h-36 lg:h-40 w-auto object-contain mb-6 animate-scale-in select-none no-save"
+              className="h-24 sm:h-28 lg:h-32 w-auto object-contain mb-6 animate-scale-in select-none no-save"
               draggable={false}
               fetchPriority="high"
               decoding="async"
@@ -25,7 +25,7 @@ const Index = () => {
               className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-foreground mb-3 animate-fade-up"
               style={{ animationDelay: "80ms" }}
             >
-              PM SHRI Kendriya Vidyalaya No. 2
+              PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantt — Shift II
             </h1>
             <p
               className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-primary font-semibold animate-fade-up"

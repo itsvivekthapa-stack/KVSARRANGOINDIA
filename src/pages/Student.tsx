@@ -28,7 +28,7 @@ const isVisible = (a: Arrangement, now: number) =>
   (a.status === "scheduled" && a.scheduled_publish_at && new Date(a.scheduled_publish_at).getTime() <= now);
 
 export default function Student() {
-  useDocumentTitle("Student Portal");
+  useDocumentTitle("Today's Arrangement — KVS Arrango | PM SHRI KV No. 2 Delhi Cantt");
   const [all, setAll] = useState<Arrangement[]>([]);
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(Date.now());
