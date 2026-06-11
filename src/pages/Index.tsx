@@ -25,7 +25,7 @@ const Index = () => {
               className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-foreground mb-3 animate-fade-up"
               style={{ animationDelay: "80ms" }}
             >
-              PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantt — Shift II
+              PM SHRI Kendriya Vidyalaya No. 2
             </h1>
             <p
               className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-primary font-semibold animate-fade-up"
@@ -52,21 +52,14 @@ const Index = () => {
             </div>
           </div>
 
-          <section
-            aria-label="About KVS Arrango"
-            className="max-w-2xl mx-auto mt-16 sm:mt-20 text-center text-muted-foreground"
-          >
-            <h2 className="font-serif text-base sm:text-lg font-semibold text-foreground/80 mb-3">
-              KVS Arrango — Official Arrangement Portal
-            </h2>
-            <p className="text-xs sm:text-sm leading-relaxed mb-3">
-              KVS Arrango is the official daily teacher arrangement portal for{" "}
-              <strong className="font-medium text-foreground/80">PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantonment, Shift II</strong>.
-              Teachers, students, and parents can access today's arrangement sheet, substitute duty assignments, and class schedules published by the school administration.
+          {/* SEO content — kept in DOM for crawlers, visually hidden to preserve the clean homepage layout */}
+          <section aria-label="About KVS Arrango" className="sr-only">
+            <h2>KVS Arrango — Official Arrangement Portal</h2>
+            <p>
+              KVS Arrango is the official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantonment, Shift II. Teachers, students, and parents can access today's arrangement sheet, substitute duty assignments, and class schedules published by the school administration.
             </p>
-            <p className="text-[11px] sm:text-xs leading-relaxed">
-              This portal is maintained by{" "}
-              <strong className="font-medium text-foreground/80">Kendriya Vidyalaya Sangathan (KVS)</strong> — an autonomous body under the Ministry of Education, Government of India. Also known as KVS Arrangement Portal, Arrango Portal, KV Arrango, and KVS Daily Arrangement.
+            <p>
+              This portal is maintained by Kendriya Vidyalaya Sangathan (KVS) — an autonomous body under the Ministry of Education, Government of India. Also known as KVS Arrangement Portal, Arrango Portal, KV Arrango, and KVS Daily Arrangement.
             </p>
           </section>
         </section>
