@@ -10,7 +10,7 @@ export function SiteHeader(_props: { variant?: "home" | "student" } = {}) {
           <img
             src={arrangoLogo}
             alt="KVS Arrango"
-            className="w-[140px] sm:w-[160px] lg:w-[180px] h-auto object-contain select-none no-save"
+            className="w-[105px] sm:w-[120px] lg:w-[135px] h-auto object-contain select-none no-save"
             draggable={false}
             fetchPriority="high"
             decoding="async"
