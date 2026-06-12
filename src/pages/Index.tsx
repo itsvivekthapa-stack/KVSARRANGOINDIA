@@ -16,7 +16,7 @@ const Index = () => {
             <img
               src={combinedLogo}
               alt="Kendriya Vidyalaya Sangathan · PM SHRI"
-              className="h-24 sm:h-28 lg:h-32 w-auto object-contain mb-6 animate-scale-in select-none no-save"
+              className="w-[180px] sm:w-[240px] lg:w-[300px] h-auto object-contain mb-6 animate-scale-in select-none no-save"
               draggable={false}
               fetchPriority="high"
               decoding="async"
