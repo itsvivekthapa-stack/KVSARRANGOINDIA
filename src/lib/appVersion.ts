@@ -25,19 +25,10 @@ async function fetchDeployedVersion(): Promise<string | null> {
 function shouldSkip(): boolean {
   if (typeof window === "undefined") return true;
   const host = window.location.hostname;
-  // Skip in Lovable preview / dev hosts
-  if (
-    host === "localhost" ||
-    host === "127.0.0.1" ||
-    host.startsWith("id-preview--") ||
-    host.startsWith("preview--") ||
-    host.endsWith(".lovableproject.com") ||
-    host.endsWith(".lovableproject-dev.com") ||
-    host.endsWith(".lovable.app") === false && host.endsWith(".lovable.dev")
-  ) {
-    // Only allow real production hosts
-    return !(host.endsWith(".web.app") || host.endsWith(".firebaseapp.com") || host.endsWith(".lovable.app") || host === "kvsarrango.web.app");
-  }
+  // Skip in local dev and Lovable preview/editor hosts only.
+  if (host === "localhost" || host === "127.0.0.1") return true;
+  if (host.startsWith("id-preview--") || host.startsWith("preview--")) return true;
+  if (host.endsWith(".lovableproject.com") || host.endsWith(".lovableproject-dev.com")) return true;
   return false;
 }
 
