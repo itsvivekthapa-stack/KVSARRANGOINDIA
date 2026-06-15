@@ -74,7 +74,7 @@ export default function Student() {
   }, [all, now]);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-background overflow-x-hidden">
+    <div className="min-h-dvh flex flex-col bg-white overflow-x-hidden">
       <SiteHeader variant="student" />
 
       <main className="flex-1 container py-6 sm:py-10 animate-fade-in">
