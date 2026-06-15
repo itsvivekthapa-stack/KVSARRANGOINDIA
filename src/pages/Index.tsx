@@ -8,9 +8,9 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 const Index = () => {
   useDocumentTitle("");
   return (
-    <div className="min-h-dvh flex flex-col bg-white">
+    <div className="min-h-dvh flex flex-col bg-background">
       <SiteHeader />
-      <main className="flex-1 bg-white flex items-center">
+      <main className="flex-1 dotted-bg flex items-center">
         <section className="container py-10 sm:py-16 w-full">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
             <img
@@ -64,9 +64,9 @@ function RoleCard({ to, title }: { to: string; title: string }) {
   return (
     <Link
       to={to}
-      className="group relative block overflow-hidden rounded-2xl bg-white aspect-square focus-ring transition-all duration-300 hover:-translate-y-1.5"
+      className="group institutional-card aura-hover relative focus-ring block overflow-hidden p-0"
       aria-label={title}
-      style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.07)" }}
+      style={{ height: "180px" }}
     >
       <AnimatedFanCard label={title} />
     </Link>

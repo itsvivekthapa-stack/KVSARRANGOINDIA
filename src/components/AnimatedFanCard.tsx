@@ -30,15 +30,12 @@ function colorForIndex(i: number): string {
   return `rgb(${r},${g},${bl})`;
 }
 
-const LINE_COUNT = 70;
-const SEGMENTS = 40;
-
 export function AnimatedFanCard({ label }: AnimatedFanCardProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
   const hoverRef = useRef(false);
-  const opacityRef = useRef(0.7);
+  const opacityRef = useRef(0.5);
   const logicalWRef = useRef(0);
   const logicalHRef = useRef(0);
   const touchTimeoutRef = useRef<number | null>(null);
@@ -54,13 +51,13 @@ export function AnimatedFanCard({ label }: AnimatedFanCardProps) {
       const rect = container.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * 0.65 * dpr));
       canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
+      canvas.style.height = `${rect.height * 0.65}px`;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.scale(dpr, dpr);
       logicalWRef.current = rect.width;
-      logicalHRef.current = rect.height;
+      logicalHRef.current = rect.height * 0.65;
     };
 
     resize();
@@ -76,60 +73,36 @@ export function AnimatedFanCard({ label }: AnimatedFanCardProps) {
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, w, h);
 
-          const target = hoverRef.current ? 1.0 : 0.7;
+          const target = hoverRef.current ? 1.0 : 0.5;
           opacityRef.current += (target - opacityRef.current) * 0.08;
 
-          const time = performance.now() / 1000;
+          const t = performance.now() / 1000;
           const startX = w / 2;
-          const startY = h + 6;
+          const startY = h + 5;
 
-          // Amplitude scales with card size so waves are visible at any aspect.
-          const amp = Math.min(w, h) * 0.09;
-
-          ctx.globalAlpha = opacityRef.current * 0.85;
-          ctx.lineWidth = 0.9;
+          ctx.globalAlpha = opacityRef.current * 0.78;
+          ctx.lineWidth = 0.85;
           ctx.lineCap = "round";
-          ctx.lineJoin = "round";
 
-          for (let i = 0; i < LINE_COUNT; i++) {
-            const endX = (i / (LINE_COUNT - 1)) * w;
+          for (let i = 0; i < 70; i++) {
+            const endX = (i / 69) * w;
             const endY = 0;
-            const dx = endX - startX;
-            const dy = endY - startY;
-            const len = Math.hypot(dx, dy) || 1;
-            // unit perpendicular (rotate direction 90deg)
-            const nx = -dy / len;
-            const ny = dx / len;
-
+            const cpX = (startX + endX) / 2;
+            const cpY = (startY + endY) / 2 - 60 + Math.sin(t * 0.75 + i * 0.14) * 32;
             ctx.strokeStyle = colorForIndex(i);
             ctx.beginPath();
-
-            for (let s = 0; s <= SEGMENTS; s++) {
-              const t = s / SEGMENTS;
-              // base position along straight line from focal to top edge
-              const bx = startX + dx * t;
-              const by = startY + dy * t;
-              // wave envelope: zero at endpoints, peak in middle
-              const env = Math.sin(t * Math.PI);
-              // multi-peak wave along the line, phase-shifted per line for ripple
-              const wave =
-                Math.sin(t * Math.PI * 2.6 + time * 0.9 + i * 0.18) * env * amp;
-              const px = bx + nx * wave;
-              const py = by + ny * wave;
-              if (s === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
+            ctx.moveTo(startX, startY);
+            ctx.quadraticCurveTo(cpX, cpY, endX, endY);
             ctx.stroke();
           }
 
-          // Top fade so lines dissolve into white at the top of the card.
           ctx.globalAlpha = 1;
-          const grad = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+          const grad = ctx.createLinearGradient(0, 0, 0, h * 0.5);
           grad.addColorStop(0, "rgba(255,255,255,1)");
-          grad.addColorStop(0.55, "rgba(255,255,255,0.45)");
+          grad.addColorStop(0.6, "rgba(255,255,255,0.4)");
           grad.addColorStop(1, "rgba(255,255,255,0)");
           ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, w, h * 0.55);
+          ctx.fillRect(0, 0, w, h * 0.5);
         }
         rafRef.current = requestAnimationFrame(draw);
       } catch {
@@ -159,11 +132,12 @@ export function AnimatedFanCard({ label }: AnimatedFanCardProps) {
       onMouseEnter={() => (hoverRef.current = true)}
       onMouseLeave={() => (hoverRef.current = false)}
       onTouchStart={handleTouch}
-      className="relative w-full h-full overflow-hidden bg-white"
+      className="relative w-full h-full overflow-hidden"
     >
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none"
+        className="absolute left-0 bottom-0 w-full pointer-events-none"
+        style={{ height: "65%" }}
         aria-hidden="true"
       />
       <span
@@ -173,11 +147,9 @@ export function AnimatedFanCard({ label }: AnimatedFanCardProps) {
           left: 0,
           padding: "26px 0 0 26px",
           fontWeight: 700,
-          letterSpacing: "-0.01em",
-          fontSize: "1.4rem",
-          color: "#111111",
-          fontFamily:
-            "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
+          letterSpacing: "0.18em",
+          fontSize: "1.05rem",
+          color: "#1a1a1a",
         }}
       >
         {label}
