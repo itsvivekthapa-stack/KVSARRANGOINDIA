@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { GraduationCap, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { AnimatedFanCard } from "@/components/AnimatedFanCard";
 import combinedLogo from "@/assets/kvs-pmshri-combined.png";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -37,22 +37,13 @@ const Index = () => {
 
           <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto mt-10 sm:mt-14">
             <div className="animate-fade-up" style={{ animationDelay: "240ms" }}>
-              <RoleCard
-                to="/student"
-                icon={<GraduationCap className="h-5 w-5" />}
-                title="STUDENT"
-              />
+              <RoleCard to="/student" title="STUDENT" />
             </div>
             <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
-              <RoleCard
-                to="/auth"
-                icon={<ShieldCheck className="h-5 w-5" />}
-                title="ADMIN"
-              />
+              <RoleCard to="/auth" title="ADMIN" />
             </div>
           </div>
 
-          {/* SEO content — kept in DOM for crawlers, visually hidden to preserve the clean homepage layout */}
           <section aria-label="About KVS Arrango" className="sr-only">
             <h2>KVS Arrango — Official Arrangement Portal</h2>
             <p>
@@ -69,24 +60,15 @@ const Index = () => {
   );
 };
 
-function RoleCard({
-  to, icon, title,
-}: { to: string; icon: React.ReactNode; title: string }) {
+function RoleCard({ to, title }: { to: string; title: string }) {
   return (
     <Link
       to={to}
-      className="group institutional-card aura-hover relative p-6 sm:p-7 focus-ring block"
+      className="group institutional-card aura-hover relative focus-ring block overflow-hidden p-0"
       aria-label={title}
+      style={{ height: "180px" }}
     >
-      <div className="flex items-center justify-between mb-7 sm:mb-9">
-        <div className="inline-flex items-center justify-center h-11 w-11 rounded-lg bg-primary-soft text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-[1.04]">
-          {icon}
-        </div>
-        <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground group-hover:scale-110" />
-      </div>
-      <h2 className="font-serif text-xl sm:text-2xl font-semibold tracking-[0.2em]">
-        {title}
-      </h2>
+      <AnimatedFanCard label={title} />
     </Link>
   );
 }
