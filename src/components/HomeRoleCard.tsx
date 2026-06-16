@@ -312,12 +312,11 @@ export function HomeRoleCard({ to, label, theme, iconSrc, ariaLabel }: Props) {
         style={{
           fontFamily: "Inter, system-ui, sans-serif",
           fontWeight: 900,
-          fontSize: "clamp(28px, 7.2cqw, 56px)",
+          fontSize: "clamp(28px, 13cqw, 64px)",
           letterSpacing: "-0.02em",
           lineHeight: 1,
           textShadow: "0 6px 16px rgba(0,0,0,0.18)",
           willChange: "transform",
-          containerType: "inline-size",
         }}
       >
         {label}
