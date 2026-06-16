@@ -216,6 +216,7 @@ export function HomeRoleCard({ to, label, theme, iconSrc, ariaLabel }: Props) {
         aspectRatio: "450 / 240",
         boxShadow: t.shadow,
         WebkitTapHighlightColor: "transparent",
+        containerType: "inline-size",
       }}
     >
       {/* Layer 1 — gradient */}
