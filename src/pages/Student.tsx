@@ -37,7 +37,7 @@ export default function Student() {
     await publishDueArrangements(true);
     const { data } = await supabase
       .from("arrangements")
-      .select("*")
+      .select("id,title,file_url,file_type,status,notes,arrangement_date,uploaded_at,uploaded_by_name,scheduled_publish_at")
       .order("uploaded_at", { ascending: false })
       .limit(60);
     setAll((data ?? []) as Arrangement[]);
@@ -46,9 +46,22 @@ export default function Student() {
 
   useEffect(() => {
     reload();
-    const tick = setInterval(() => setNow(Date.now()), 1000);
-    const refresh = setInterval(reload, 20_000);
-    return () => { clearInterval(tick); clearInterval(refresh); };
+    let tick: ReturnType<typeof setInterval> | null = null;
+    let refresh: ReturnType<typeof setInterval> | null = null;
+    const start = () => {
+      if (!tick) tick = setInterval(() => setNow(Date.now()), 1000);
+      if (!refresh) refresh = setInterval(reload, 20_000);
+    };
+    const stop = () => {
+      if (tick) { clearInterval(tick); tick = null; }
+      if (refresh) { clearInterval(refresh); refresh = null; }
+    };
+    const onVis = () => {
+      if (document.visibilityState === "visible") { reload(); start(); } else { stop(); }
+    };
+    start();
+    document.addEventListener("visibilitychange", onVis);
+    return () => { stop(); document.removeEventListener("visibilitychange", onVis); };
   }, []);
 
   // When a scheduled arrangement passes its publish time, force a reload so it
