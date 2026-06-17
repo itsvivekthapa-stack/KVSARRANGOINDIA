@@ -21,17 +21,13 @@ export default function AdminDashboard() {
   const [latest, setLatest] = useState<{ title: string; arrangement_date: string } | null>(null);
 
   const load = useCallback(async () => {
-    const [{ count: total }, { count: active }, { data: roleRows }, { data: profIds }, { data: latestRow }] = await Promise.all([
-      supabase.from("arrangements").select("*", { count: "exact", head: true }),
-      supabase.from("arrangements").select("*", { count: "exact", head: true }).eq("status", "active"),
-      supabase.from("user_roles").select("user_id, role").in("role", ["admin", "super_admin"]),
-      supabase.from("profiles").select("id"),
+    const [{ count: total }, { count: active }, { data: roleRows }, { data: latestRow }] = await Promise.all([
+      supabase.from("arrangements").select("id", { count: "exact", head: true }),
+      supabase.from("arrangements").select("id", { count: "exact", head: true }).eq("status", "active"),
+      supabase.from("user_roles").select("user_id").in("role", ["admin", "super_admin"]),
       supabase.from("arrangements").select("title, arrangement_date").eq("status", "active").maybeSingle(),
     ]);
-    const validIds = new Set((profIds ?? []).map((p: any) => p.id));
-    const uniqueAdmins = new Set(
-      (roleRows ?? []).map((r: any) => r.user_id).filter((id: string) => validIds.has(id))
-    ).size;
+    const uniqueAdmins = new Set((roleRows ?? []).map((r: any) => r.user_id)).size;
     setStats({ total: total ?? 0, active: active ?? 0, admins: uniqueAdmins });
     setLatest(latestRow as any);
   }, []);
