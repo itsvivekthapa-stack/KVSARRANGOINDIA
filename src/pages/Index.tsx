@@ -1,9 +1,8 @@
+import { Link } from "react-router-dom";
+import { GraduationCap, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { HomeRoleCard } from "@/components/HomeRoleCard";
 import combinedLogo from "@/assets/kvs-pmshri-combined.png";
-import adminIconAsset from "@/assets/admin-icon.png.asset.json";
-import studentIconAsset from "@/assets/student-icon.png.asset.json";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const Index = () => {
@@ -38,21 +37,17 @@ const Index = () => {
 
           <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto mt-10 sm:mt-14">
             <div className="animate-fade-up" style={{ animationDelay: "240ms" }}>
-              <HomeRoleCard
+              <RoleCard
                 to="/student"
-                label="STUDENT"
-                theme="student"
-                iconSrc={studentIconAsset.url}
-                ariaLabel="Student — view today's arrangement"
+                icon={<GraduationCap className="h-5 w-5" />}
+                title="STUDENT"
               />
             </div>
             <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
-              <HomeRoleCard
+              <RoleCard
                 to="/auth"
-                label="ADMIN"
-                theme="admin"
-                iconSrc={adminIconAsset.url}
-                ariaLabel="Admin — staff portal access"
+                icon={<ShieldCheck className="h-5 w-5" />}
+                title="ADMIN"
               />
             </div>
           </div>
@@ -74,5 +69,26 @@ const Index = () => {
   );
 };
 
-export default Index;
+function RoleCard({
+  to, icon, title,
+}: { to: string; icon: React.ReactNode; title: string }) {
+  return (
+    <Link
+      to={to}
+      className="group institutional-card aura-hover relative p-6 sm:p-7 focus-ring block"
+      aria-label={title}
+    >
+      <div className="flex items-center justify-between mb-7 sm:mb-9">
+        <div className="inline-flex items-center justify-center h-11 w-11 rounded-lg bg-primary-soft text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-[1.04]">
+          {icon}
+        </div>
+        <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground group-hover:scale-110" />
+      </div>
+      <h2 className="font-serif text-xl sm:text-2xl font-semibold tracking-[0.2em]">
+        {title}
+      </h2>
+    </Link>
+  );
+}
 
+export default Index;
