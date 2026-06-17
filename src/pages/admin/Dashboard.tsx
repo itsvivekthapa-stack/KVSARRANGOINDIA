@@ -7,6 +7,8 @@ import { useAuth } from "@/lib/auth";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
+import { parseDateOnly } from "@/lib/utils";
 
 interface Stats {
   total: number;
@@ -38,6 +40,8 @@ export default function AdminDashboard() {
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   }, [load]);
+
+  useArrangementsRealtime(() => { load(); });
 
   const firstName = (profile?.name || "Admin").split(" ")[0];
 
@@ -71,7 +75,7 @@ export default function AdminDashboard() {
           <div>
             <p className="font-serif text-xl sm:text-2xl font-semibold mb-1">{latest.title}</p>
             <p className="text-sm text-muted-foreground">
-              {format(new Date(latest.arrangement_date), "EEEE, d MMMM yyyy")}
+              {format(parseDateOnly(latest.arrangement_date), "EEEE, d MMMM yyyy")}
             </p>
           </div>
         ) : (

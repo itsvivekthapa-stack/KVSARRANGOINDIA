@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
+import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
+import { parseDateOnly } from "@/lib/utils";
 
 interface Arrangement {
   id: string;
@@ -47,14 +49,11 @@ export default function Student() {
   useEffect(() => {
     reload();
     let tick: ReturnType<typeof setInterval> | null = null;
-    let refresh: ReturnType<typeof setInterval> | null = null;
     const start = () => {
       if (!tick) tick = setInterval(() => setNow(Date.now()), 1000);
-      if (!refresh) refresh = setInterval(reload, 20_000);
     };
     const stop = () => {
       if (tick) { clearInterval(tick); tick = null; }
-      if (refresh) { clearInterval(refresh); refresh = null; }
     };
     const onVis = () => {
       if (document.visibilityState === "visible") { reload(); start(); } else { stop(); }
@@ -63,6 +62,8 @@ export default function Student() {
     document.addEventListener("visibilitychange", onVis);
     return () => { stop(); document.removeEventListener("visibilitychange", onVis); };
   }, []);
+
+  useArrangementsRealtime(() => { reload(); });
 
   // When a scheduled arrangement passes its publish time, force a reload so it
   // is promoted to active and shown immediately.
@@ -93,7 +94,7 @@ export default function Student() {
       <main className="flex-1 container py-6 sm:py-10 animate-fade-in">
         <div className="mb-6 sm:mb-10">
           <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
-            {active ? format(new Date(active.arrangement_date), "EEEE, d MMMM yyyy") : "No arrangement today"}
+            {active ? format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy") : "No arrangement today"}
           </h1>
         </div>
 
@@ -152,7 +153,7 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
           <h3 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight mb-3">{a.title}</h3>
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
             <Calendar className="h-4 w-4" />
-            {format(new Date(a.arrangement_date), "EEEE, d MMMM yyyy")}
+            {format(parseDateOnly(a.arrangement_date), "EEEE, d MMMM yyyy")}
           </div>
           {a.notes && (
             <p className="text-sm text-foreground/80 leading-relaxed mb-6 border-l-2 border-primary/30 pl-3">{a.notes}</p>
@@ -197,7 +198,7 @@ function UpcomingCard({ a, now }: { a: Arrangement; now: number }) {
         </div>
         <div className="min-w-0 flex-1">
           <h4 className="font-medium text-sm sm:text-base truncate">{a.title}</h4>
-          <p className="text-xs text-muted-foreground mt-0.5">{format(new Date(a.arrangement_date), "EEEE, d MMM")}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{format(parseDateOnly(a.arrangement_date), "EEEE, d MMM")}</p>
         </div>
       </div>
       <div className="rounded-md bg-primary-soft/50 border border-primary/15 px-3 py-2">
@@ -219,7 +220,7 @@ function PreviousCard({ a }: { a: Arrangement }) {
         </div>
         <div className="min-w-0 flex-1">
           <h4 className="font-medium text-sm sm:text-base truncate group-hover:text-primary transition-colors">{a.title}</h4>
-          <p className="text-xs text-muted-foreground mt-1">{format(new Date(a.arrangement_date), "d MMM yyyy")}</p>
+          <p className="text-xs text-muted-foreground mt-1">{format(parseDateOnly(a.arrangement_date), "d MMM yyyy")}</p>
         </div>
       </div>
     </a>
