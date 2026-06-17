@@ -1,62 +1,59 @@
-## Root cause of the student-view bug
+# Fix date bug + realtime + faster loads
 
-The last security migration tightened privileges on `arrangements` so that anonymous (logged-out) visitors can read every column EXCEPT `uploaded_by` (the UUID). That's correct, but `src/pages/Student.tsx` queries with `.select("*")`. PostgREST treats that as "give me every column including `uploaded_by`", which the anon role is not allowed to read — so the entire query is rejected and the page silently shows **no active arrangement and no previous arrangements**.
+## 1. Date showing one day earlier (17 June → 16 June)
 
-On top of that, the same migration revoked `EXECUTE` on `publish_due_arrangements()` from `anon` and `authenticated`. Student.tsx calls that RPC on every load to promote due "scheduled" rows to "active". For non-admin visitors this call now fails silently, so scheduled arrangements that should have flipped to active never do until an admin opens the page.
+`arrangement_date` is a Postgres `date` and arrives as the string `"2026-06-17"`. The code does `new Date("2026-06-17")` everywhere, which JavaScript parses as **UTC midnight**. On any device whose timezone is behind UTC (or on browsers/smartboards with odd TZ settings), that renders as the previous day. This is exactly the kind of bug `new Date(isoDateOnly)` causes.
 
-Admins (VBT1) didn't see the bug because they read through the admin policy path that returns all columns and their role is allowed to execute the RPC indirectly via cached state — anyone without that role gets an empty page.
+**Fix:** add a tiny `parseDateOnly(str)` helper in `src/lib/utils.ts` that builds a **local** Date from `YYYY-MM-DD` (`new Date(y, m-1, d)`), and use it everywhere `arrangement_date` is formatted:
 
-## Fix plan
+- `src/pages/Student.tsx` (3 spots: heading, active card, upcoming card, previous card)
+- `src/pages/admin/Arrangements.tsx`
+- `src/pages/admin/Dashboard.tsx`
 
-### 1. Student page query — select explicit columns (no `uploaded_by`)
+`uploaded_at` / `scheduled_publish_at` are real timestamps — leave those with `new Date()`.
 
-File: `src/pages/Student.tsx`
+## 2. Real-time arrangement updates
 
-- Replace `.select("*")` with the explicit column list the UI actually uses: `id, title, file_url, file_type, status, notes, arrangement_date, uploaded_at, uploaded_by_name, scheduled_publish_at`.
-- This matches the columns anon was granted in the security migration, so the query succeeds for everyone.
+Right now Student/Arrangements/Dashboard poll. Replace polling with Supabase Realtime so any upload, schedule change, or status flip appears instantly on every open device (smartboards included).
 
-### 2. Re-allow the auto-publish RPC for visitors
+**Migration:**
 
-Migration:
+```sql
+ALTER PUBLICATION supabase_realtime ADD TABLE public.arrangements;
+ALTER TABLE public.arrangements REPLICA IDENTITY FULL;
+```
 
-- `GRANT EXECUTE ON FUNCTION public.publish_due_arrangements() TO anon, authenticated;`
+**Client:** new hook `src/hooks/useArrangementsRealtime.ts` that subscribes to `postgres_changes` on `public.arrangements` and calls a passed-in `reload()`. Used by:
 
-This function is `SECURITY DEFINER` and only does one thing — flip `scheduled` rows whose `scheduled_publish_at <= now()` to `active`. It is intentionally safe to call from any visitor; the throttle in `src/lib/publishScheduled.ts` keeps it cheap.
+- `src/pages/Student.tsx` — remove the 20s `setInterval`; keep only the 1s countdown ticker (visibility-gated) and the realtime subscription. Still call `publishDueArrangements()` on mount and when a scheduled row's `scheduled_publish_at` passes (handled by existing `upcomingDue` effect).
+- `src/pages/admin/Arrangements.tsx` — subscribe and refetch on change.
+- `src/pages/admin/Dashboard.tsx` — subscribe and refetch counts on change.
 
-### 3. Speed up every page ("lightning fast")
+Channel is created inside `useEffect` and removed on unmount (no render-loop leaks).
 
-Migration — add indexes the app already filters/sorts on:
+## 3. Loading speed
 
-- `arrangements(status)`
-- `arrangements(scheduled_publish_at)` (partial: `WHERE status = 'scheduled'`)
-- `arrangements(uploaded_at DESC)`
-- `user_roles(user_id)`
+- `src/pages/admin/Arrangements.tsx`: replace `select("*")` with the explicit column list already used by the `Item` interface so payloads are smaller.
+- `src/pages/Student.tsx`: drop the 20s polling interval (realtime replaces it). Keep visibility-gated 1s ticker.
+- Skeletons are already in place; first paint stays the same but subsequent updates are push-based and feel instant.
 
-Client changes:
-
-- `src/pages/admin/Dashboard.tsx`: query only needed columns (`id` instead of `*`) for the count queries and drop the redundant `profiles.id` round-trip — count `user_roles` directly with `IN ('admin','super_admin')` since `user_roles` always has a matching profile via the signup trigger.
-- `src/pages/Student.tsx`: only run the 20s background refresh and the 1s countdown ticker while the tab is visible (use `document.visibilityState`). Stops needless work and re-renders.
-- `src/pages/admin/Arrangements.tsx` and `src/pages/admin/Admins.tsx`: same explicit-columns treatment so payloads are smaller (read-only audit, change only if they currently use `select("*")`).
-
-### 4. Security memory note
-
-Update `@security-memory` to record that `publish_due_arrangements()` is intentionally executable by `anon` and `authenticated` because it is the trigger that releases scheduled arrangements to non-admin visitors. Keep the existing notes about `uploaded_by` being hidden from anon.
+No DB index changes — the previous migration already added the indexes the app uses.
 
 ## Files touched
 
-- `supabase/migrations/<new>.sql` — grant + indexes
-- `src/pages/Student.tsx` — explicit columns, visibility-gated timers
-- `src/pages/admin/Dashboard.tsx` — leaner queries
-- `src/pages/admin/Arrangements.tsx`, `src/pages/admin/Admins.tsx` — explicit columns if currently `*`
-- security memory update
+- `src/lib/utils.ts` — add `parseDateOnly`
+- `src/hooks/useArrangementsRealtime.ts` — new
+- `src/pages/Student.tsx` — date helper, realtime, drop polling
+- `src/pages/admin/Arrangements.tsx` — date helper, realtime, explicit columns
+- `src/pages/admin/Dashboard.tsx` — date helper, realtime
+- `supabase/migrations/<new>.sql` — enable Realtime on `arrangements`
 
 ## Not touched
 
-- Auth flow, routing, RLS policies, storage bucket, icon/version files, header/footer sizing, anything unrelated to the data-visibility and speed issues.
+Auth, RLS, storage, version system, header/footer, icons, security memory.
 
 ## Expected result
 
-- Any device (logged-in or not) opening `/student` immediately sees today's active arrangement and the previous list.
-- Scheduled arrangements flip to active on time even when only non-admin visitors are viewing.
-- Dashboard, Arrangements, Admins, and Student pages render faster thanks to smaller payloads, visibility-gated polling, and the new indexes.  
-  
+- 17 June stays 17 June on every device, regardless of timezone.
+- Uploads/schedule changes appear on student smartboards and admin pages within ~1s with no reload.
+- Admin and student pages stop doing redundant 20s polls.
