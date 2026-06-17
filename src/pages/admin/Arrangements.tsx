@@ -14,6 +14,8 @@ import {
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
+import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
+import { parseDateOnly } from "@/lib/utils";
 
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
@@ -27,13 +29,16 @@ export default function Arrangements() {
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    setLoading(true);
     await publishDueArrangements();
-    const { data } = await supabase.from("arrangements").select("*").order("uploaded_at", { ascending: false });
+    const { data } = await supabase
+      .from("arrangements")
+      .select("id,title,status,file_url,file_type,arrangement_date,uploaded_at,uploaded_by_name,scheduled_publish_at")
+      .order("uploaded_at", { ascending: false });
     setItems((data ?? []) as Item[]);
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
+  useArrangementsRealtime(() => { load(); });
 
   const setActive = async (it: Item) => {
     const { error } = await supabase.from("arrangements").update({ status: "active" }).eq("id", it.id);
@@ -93,7 +98,7 @@ export default function Arrangements() {
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {format(new Date(it.arrangement_date), "d MMM yyyy")}
+                    {format(parseDateOnly(it.arrangement_date), "d MMM yyyy")}
                     {it.status === "scheduled" && it.scheduled_publish_at && (
                       <> · publishes {format(new Date(it.scheduled_publish_at), "d MMM, HH:mm")}</>
                     )}
