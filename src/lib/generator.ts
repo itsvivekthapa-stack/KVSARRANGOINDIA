@@ -48,6 +48,7 @@ export interface ArrangementCell {
   substituteId: string | null;
   substituteName: string | null;
   manual?: boolean;
+  locked?: boolean;        // when true, regenerate-keeping-locked preserves this cell
   fallback?: "SELF STUDY";
 }
 
