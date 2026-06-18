@@ -133,6 +133,18 @@ function buildTeachers(): Teacher[] {
 
 export const TEACHERS: Teacher[] = buildTeachers();
 
+// Mutable period count: defaults to 8 but can be overridden by an uploaded timetable.
+export let PERIOD_COUNT = 8;
+export function setPeriodCount(n: number) {
+  if (n >= 1 && n <= 12) PERIOD_COUNT = n;
+}
+
+// Replace TEACHERS in-place so the exported reference stays stable for any
+// component that captured it.
+export function replaceTeachers(next: Teacher[]) {
+  TEACHERS.splice(0, TEACHERS.length, ...next);
+}
+
 export function teacherById(id: string) {
   return TEACHERS.find((t) => t.id === id);
 }

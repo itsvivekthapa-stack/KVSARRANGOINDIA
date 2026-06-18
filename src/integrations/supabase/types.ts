@@ -107,6 +107,89 @@ export type Database = {
         }
         Relationships: []
       }
+      teachers: {
+        Row: {
+          created_at: string
+          designation: string | null
+          honorific: string | null
+          id: string
+          name: string
+          schedule: Json
+          sort_order: number
+          updated_at: string
+          version_id: string
+        }
+        Insert: {
+          created_at?: string
+          designation?: string | null
+          honorific?: string | null
+          id?: string
+          name: string
+          schedule?: Json
+          sort_order?: number
+          updated_at?: string
+          version_id: string
+        }
+        Update: {
+          created_at?: string
+          designation?: string | null
+          honorific?: string | null
+          id?: string
+          name?: string
+          schedule?: Json
+          sort_order?: number
+          updated_at?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teachers_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "timetable_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      timetable_versions: {
+        Row: {
+          days: string[]
+          id: string
+          is_active: boolean
+          label: string
+          notes: string | null
+          period_count: number
+          raw_sheets: Json
+          uploaded_at: string
+          uploaded_by: string | null
+          uploaded_by_name: string | null
+        }
+        Insert: {
+          days: string[]
+          id?: string
+          is_active?: boolean
+          label: string
+          notes?: string | null
+          period_count: number
+          raw_sheets?: Json
+          uploaded_at?: string
+          uploaded_by?: string | null
+          uploaded_by_name?: string | null
+        }
+        Update: {
+          days?: string[]
+          id?: string
+          is_active?: boolean
+          label?: string
+          notes?: string | null
+          period_count?: number
+          raw_sheets?: Json
+          uploaded_at?: string
+          uploaded_by?: string | null
+          uploaded_by_name?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

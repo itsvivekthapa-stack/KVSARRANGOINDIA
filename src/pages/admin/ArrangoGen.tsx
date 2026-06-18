@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
 import { CreditLine } from "@/components/CreditLine";
 import {
   Calendar as CalendarIcon, Sparkles, Download, FileImage, Printer,
-  Search, Loader2, AlertTriangle,
+  Search, Loader2, AlertTriangle, Pin, PinOff, Eraser, Wand2, RefreshCw, Undo2, Redo2,
 } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { ArrangementSheet } from "@/components/ArrangementSheet";
@@ -20,9 +20,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN } from "@/lib/timetable";
+import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
-  availableSubstitutes, applyEdit,
+  availableSubstitutes, applyEdit, toggleLock, clearRow, autofillRow,
+  regenerateKeepingLocked, subLoadSummary,
 } from "@/lib/generator";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -36,6 +38,7 @@ const STATUSES: AttendanceStatus[] = [
 
 export default function ArrangoGen() {
   useDocumentTitle("Arrango Gen");
+  useTimetableSync();
   const [date, setDate] = useState<Date>(new Date());
   const [periodCount, setPeriodCount] = useState(8);
   const [att, setAtt] = useState<Record<string, AttendanceEntry>>(() =>
@@ -45,7 +48,45 @@ export default function ArrangoGen() {
   const [suspended, setSuspended] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<ArrangementResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [highlightSubId, setHighlightSubId] = useState<string | null>(null);
+  const undoStack = useRef<ArrangementResult[]>([]);
+  const redoStack = useRef<ArrangementResult[]>([]);
   const sheetRef = useRef<HTMLDivElement>(null);
+
+  // If teachers list changes (uploaded new timetable while page is open), reset attendance.
+  useEffect(() => {
+    setAtt((cur) => {
+      const next: Record<string, AttendanceEntry> = {};
+      TEACHERS.forEach((t) => {
+        next[t.id] = cur[t.id] ?? { teacherId: t.id, status: "PRESENT" as AttendanceStatus };
+      });
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [TEACHERS.length]);
+
+  // Wrapper that mutates result via undo/redo stack.
+  const pushResult = (next: ArrangementResult | null) => {
+    if (result && next) {
+      undoStack.current.push(result);
+      redoStack.current = [];
+      if (undoStack.current.length > 50) undoStack.current.shift();
+    }
+    setResult(next);
+  };
+  const undo = () => {
+    const prev = undoStack.current.pop();
+    if (!prev) return;
+    if (result) redoStack.current.push(result);
+    setResult(prev);
+  };
+  const redo = () => {
+    const nxt = redoStack.current.pop();
+    if (!nxt) return;
+    if (result) undoStack.current.push(result);
+    setResult(nxt);
+  };
+
 
   const day = dayFromDate(date);
   const nthSat = nthSaturdayOfMonth(date);
@@ -103,6 +144,7 @@ export default function ArrangoGen() {
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
       const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended));
+      undoStack.current = []; redoStack.current = [];
       setResult(r);
       toast({
         title: "Arrangement generated",
@@ -132,7 +174,6 @@ export default function ArrangoGen() {
 
   const handleCellEdit = (rowTeacherId: string, period: number, subId: string | null) => {
     if (!result) return;
-    // validate
     if (subId) {
       const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended)).some((t) => t.id === subId);
       if (!ok) {
@@ -140,8 +181,29 @@ export default function ArrangoGen() {
         return;
       }
     }
-    setResult(applyEdit(result, rowTeacherId, period, subId));
+    pushResult(applyEdit(result, rowTeacherId, period, subId));
   };
+
+  const handleToggleLock = (rowTeacherId: string, period: number) => {
+    if (!result) return;
+    pushResult(toggleLock(result, rowTeacherId, period));
+  };
+  const handleAutofillRow = (rowTeacherId: string) => {
+    if (!result) return;
+    pushResult(autofillRow(result, rowTeacherId, Array.from(suspended)));
+  };
+  const handleClearRow = (rowTeacherId: string) => {
+    if (!result) return;
+    pushResult(clearRow(result, rowTeacherId));
+  };
+  const handleRegenKeepLocked = () => {
+    if (!result) return;
+    pushResult(regenerateKeepingLocked(result, Array.from(suspended)));
+    toast({ title: "Re-generated", description: "Locked and manually edited cells were kept." });
+  };
+
+  const loadSummary = useMemo(() => result ? subLoadSummary(result, 5) : [], [result]);
+
 
   return (
     <AdminLayout>
@@ -400,15 +462,57 @@ export default function ArrangoGen() {
                     )}
                   </div>
                 </div>
+
+                {/* Toolbar: undo/redo + regenerate-keep-locked */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button size="sm" variant="outline" className="gap-1" onClick={undo} disabled={undoStack.current.length === 0}>
+                    <Undo2 className="h-3.5 w-3.5" /> Undo
+                  </Button>
+                  <Button size="sm" variant="outline" className="gap-1" onClick={redo} disabled={redoStack.current.length === 0}>
+                    <Redo2 className="h-3.5 w-3.5" /> Redo
+                  </Button>
+                  <Button size="sm" variant="outline" className="gap-1" onClick={handleRegenKeepLocked}>
+                    <RefreshCw className="h-3.5 w-3.5" /> Re-generate (keep locked)
+                  </Button>
+                  <span className="text-[11px] text-muted-foreground ml-1">
+                    Pin a cell to lock it before re-generating.
+                  </span>
+                </div>
+
+                {/* Sub load summary chips */}
+                {loadSummary.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-md bg-muted/40 border px-3 py-2">
+                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground mr-1">Top covers today:</span>
+                    {loadSummary.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setHighlightSubId(highlightSubId === s.id ? null : s.id)}
+                        className={cn(
+                          "text-[11px] px-2 py-0.5 rounded-full border transition-colors",
+                          highlightSubId === s.id
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-card hover:border-primary/50",
+                        )}
+                      >
+                        {s.name} · {s.count}
+                      </button>
+                    ))}
+                    {highlightSubId && (
+                      <button onClick={() => setHighlightSubId(null)} className="text-[11px] text-muted-foreground underline ml-1">clear</button>
+                    )}
+                  </div>
+                )}
+
                 <div className="overflow-auto border rounded-md -mx-1 sm:mx-0">
                   <table className="w-full text-sm">
-
                     <thead className="bg-muted/50">
                       <tr>
                         <th className="px-3 py-2 text-left">Teacher</th>
                         {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => (
                           <th key={p} className="px-2 py-2 text-center">{ROMAN[p - 1]}</th>
                         ))}
+                        <th className="px-2 py-2 text-center">Row</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -422,14 +526,34 @@ export default function ArrangoGen() {
                             const c = row.cells[p];
                             if (!c) return <td key={p} className="px-2 py-2 text-center text-xs text-muted-foreground">—</td>;
                             const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended));
+                            const isHighlighted = highlightSubId && c.substituteId === highlightSubId;
                             return (
-                              <td key={p} className="px-2 py-2 min-w-[140px]">
-                                <div className="text-[10px] text-muted-foreground mb-1">{c.classLabel}</div>
+                              <td key={p} className={cn("px-2 py-2 min-w-[160px]", isHighlighted && "bg-primary/10 rounded")}>
+                                <div className="flex items-center justify-between gap-1 mb-1">
+                                  <div className="text-[10px] text-muted-foreground">{c.classLabel}</div>
+                                  <button
+                                    type="button"
+                                    title={c.locked ? "Unlock" : "Lock (preserve on re-generate)"}
+                                    onClick={() => handleToggleLock(row.teacherId, p)}
+                                    className={cn(
+                                      "p-0.5 rounded hover:bg-muted transition-colors",
+                                      c.locked ? "text-primary" : "text-muted-foreground/60",
+                                    )}
+                                  >
+                                    {c.locked ? <Pin className="h-3 w-3 fill-current" /> : <PinOff className="h-3 w-3" />}
+                                  </button>
+                                </div>
                                 <Select
                                   value={c.substituteId ?? "__self"}
                                   onValueChange={(v) => handleCellEdit(row.teacherId, p, v === "__self" ? null : v)}
+                                  disabled={c.locked}
                                 >
-                                  <SelectTrigger className={cn("h-8 text-xs", c.fallback === "SELF STUDY" && "border-destructive text-destructive font-semibold", c.manual && "font-semibold")}>
+                                  <SelectTrigger className={cn(
+                                    "h-8 text-xs",
+                                    c.fallback === "SELF STUDY" && "border-destructive text-destructive font-semibold",
+                                    c.manual && "font-semibold",
+                                    c.locked && "ring-1 ring-primary/40",
+                                  )}>
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -445,6 +569,28 @@ export default function ArrangoGen() {
                               </td>
                             );
                           })}
+                          <td className="px-2 py-2 whitespace-nowrap">
+                            <div className="flex gap-1 justify-center">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                title="Auto-fill self-study cells in this row"
+                                className="h-7 px-2 gap-1"
+                                onClick={() => handleAutofillRow(row.teacherId)}
+                              >
+                                <Wand2 className="h-3 w-3" /> Fill
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                title="Clear this row to SELF STUDY"
+                                className="h-7 px-2 gap-1 text-destructive hover:text-destructive"
+                                onClick={() => handleClearRow(row.teacherId)}
+                              >
+                                <Eraser className="h-3 w-3" /> Clear
+                              </Button>
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>

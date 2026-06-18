@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock, Sparkles } from "lucide-react";
+import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock, Sparkles, CalendarRange, GraduationCap } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
 
@@ -14,6 +14,8 @@ const nav = [
   { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Sparkles },
   { to: "/admin/upload", label: "Upload Arrangement", icon: Upload },
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: Files },
+  { to: "/admin/timetable", label: "Manage Timetable", icon: CalendarRange },
+  { to: "/admin/teachers", label: "Manage Teachers", icon: GraduationCap },
   { to: "/admin/admins", label: "Manage Admins", icon: Users, superOnly: true },
   { to: "/admin/profile", label: "Profile", icon: UserCircle },
 ];
