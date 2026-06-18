@@ -38,6 +38,7 @@ const STATUSES: AttendanceStatus[] = [
 
 export default function ArrangoGen() {
   useDocumentTitle("Arrango Gen");
+  useTimetableSync();
   const [date, setDate] = useState<Date>(new Date());
   const [periodCount, setPeriodCount] = useState(8);
   const [att, setAtt] = useState<Record<string, AttendanceEntry>>(() =>
@@ -47,7 +48,45 @@ export default function ArrangoGen() {
   const [suspended, setSuspended] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<ArrangementResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [highlightSubId, setHighlightSubId] = useState<string | null>(null);
+  const undoStack = useRef<ArrangementResult[]>([]);
+  const redoStack = useRef<ArrangementResult[]>([]);
   const sheetRef = useRef<HTMLDivElement>(null);
+
+  // If teachers list changes (uploaded new timetable while page is open), reset attendance.
+  useEffect(() => {
+    setAtt((cur) => {
+      const next: Record<string, AttendanceEntry> = {};
+      TEACHERS.forEach((t) => {
+        next[t.id] = cur[t.id] ?? { teacherId: t.id, status: "PRESENT" as AttendanceStatus };
+      });
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [TEACHERS.length]);
+
+  // Wrapper that mutates result via undo/redo stack.
+  const pushResult = (next: ArrangementResult | null) => {
+    if (result && next) {
+      undoStack.current.push(result);
+      redoStack.current = [];
+      if (undoStack.current.length > 50) undoStack.current.shift();
+    }
+    setResult(next);
+  };
+  const undo = () => {
+    const prev = undoStack.current.pop();
+    if (!prev) return;
+    if (result) redoStack.current.push(result);
+    setResult(prev);
+  };
+  const redo = () => {
+    const nxt = redoStack.current.pop();
+    if (!nxt) return;
+    if (result) undoStack.current.push(result);
+    setResult(nxt);
+  };
+
 
   const day = dayFromDate(date);
   const nthSat = nthSaturdayOfMonth(date);
