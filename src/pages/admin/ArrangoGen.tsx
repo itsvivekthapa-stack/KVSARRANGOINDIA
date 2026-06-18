@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
 import { CreditLine } from "@/components/CreditLine";
 import {
   Calendar as CalendarIcon, Sparkles, Download, FileImage, Printer,
-  Search, Loader2, AlertTriangle,
+  Search, Loader2, AlertTriangle, Pin, PinOff, Eraser, Wand2, RefreshCw, Undo2, Redo2,
 } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { ArrangementSheet } from "@/components/ArrangementSheet";
@@ -20,9 +20,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN } from "@/lib/timetable";
+import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
-  availableSubstitutes, applyEdit,
+  availableSubstitutes, applyEdit, toggleLock, clearRow, autofillRow,
+  regenerateKeepingLocked, subLoadSummary,
 } from "@/lib/generator";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
