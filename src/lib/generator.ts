@@ -288,3 +288,112 @@ export function applyEdit(
   );
   return next;
 }
+
+// Toggle the lock flag on a cell. Locked cells are preserved by regenerateKeepingLocked.
+export function toggleLock(result: ArrangementResult, rowTeacherId: string, period: number): ArrangementResult {
+  const next: ArrangementResult = {
+    ...result,
+    rows: result.rows.map((r) => ({ ...r, cells: { ...r.cells } })),
+  };
+  const row = next.rows.find((r) => r.teacherId === rowTeacherId);
+  if (!row) return next;
+  const cell = row.cells[period];
+  if (!cell) return next;
+  row.cells[period] = { ...cell, locked: !cell.locked };
+  return next;
+}
+
+// Set every cell in a row back to SELF STUDY.
+export function clearRow(result: ArrangementResult, rowTeacherId: string): ArrangementResult {
+  const next: ArrangementResult = {
+    ...result,
+    rows: result.rows.map((r) => ({ ...r, cells: { ...r.cells } })),
+  };
+  const row = next.rows.find((r) => r.teacherId === rowTeacherId);
+  if (!row) return next;
+  for (let p = 1; p <= result.periodCount; p++) {
+    const c = row.cells[p];
+    if (!c || c.locked) continue;
+    row.cells[p] = { ...c, substituteId: null, substituteName: "SELF STUDY", fallback: "SELF STUDY", manual: true };
+  }
+  next.conflicts = next.rows.reduce(
+    (n, r) => n + Object.values(r.cells).filter((c) => c && c.fallback === "SELF STUDY").length, 0,
+  );
+  return next;
+}
+
+// Re-run the algorithm but preserve any cell marked locked or manual.
+export function regenerateKeepingLocked(
+  result: ArrangementResult,
+  suspendedClasses: string[] = [],
+): ArrangementResult {
+  // Snapshot locked/manual cells per (rowTeacherId, period)
+  const preserved = new Map<string, ArrangementCell>();
+  result.rows.forEach((r) => {
+    for (let p = 1; p <= result.periodCount; p++) {
+      const c = r.cells[p];
+      if (c && (c.locked || c.manual)) preserved.set(`${r.teacherId}:${p}`, c);
+    }
+  });
+  const fresh = generateArrangement(result.date, result.day, result.periodCount, result.attendance, suspendedClasses);
+  // Re-apply preserved cells on top.
+  fresh.rows.forEach((r) => {
+    for (let p = 1; p <= fresh.periodCount; p++) {
+      const key = `${r.teacherId}:${p}`;
+      const keep = preserved.get(key);
+      if (keep) r.cells[p] = { ...keep };
+    }
+  });
+  fresh.conflicts = fresh.rows.reduce(
+    (n, r) => n + Object.values(r.cells).filter((c) => c && c.fallback === "SELF STUDY").length, 0,
+  );
+  return fresh;
+}
+
+// Fill only the self-study cells in a single row, leaving the rest untouched.
+export function autofillRow(
+  result: ArrangementResult,
+  rowTeacherId: string,
+  suspendedClasses: string[] = [],
+): ArrangementResult {
+  const next: ArrangementResult = {
+    ...result,
+    rows: result.rows.map((r) => ({ ...r, cells: { ...r.cells } })),
+  };
+  const row = next.rows.find((r) => r.teacherId === rowTeacherId);
+  if (!row) return next;
+  for (let p = 1; p <= result.periodCount; p++) {
+    const c = row.cells[p];
+    if (!c || c.locked) continue;
+    if (c.substituteId) continue; // already covered
+    const cands = availableSubstitutes(next, rowTeacherId, p, suspendedClasses);
+    if (cands.length === 0) continue;
+    // Pick lowest load today (count assignments in this result)
+    const load = new Map<string, number>();
+    next.rows.forEach((r2) => Object.values(r2.cells).forEach((cc) => {
+      if (cc?.substituteId) load.set(cc.substituteId, (load.get(cc.substituteId) ?? 0) + 1);
+    }));
+    cands.sort((a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0) || a.displayName.localeCompare(b.displayName));
+    const pick = cands[0];
+    row.cells[p] = { ...c, substituteId: pick.id, substituteName: pick.displayName, fallback: undefined, manual: true };
+  }
+  next.conflicts = next.rows.reduce(
+    (n, r) => n + Object.values(r.cells).filter((c) => c && c.fallback === "SELF STUDY").length, 0,
+  );
+  return next;
+}
+
+// Returns top-N substitute teachers by today's count, for the load-summary chip row.
+export function subLoadSummary(result: ArrangementResult, n = 5): { id: string; name: string; count: number }[] {
+  const counts = new Map<string, { name: string; count: number }>();
+  result.rows.forEach((r) => Object.values(r.cells).forEach((c) => {
+    if (!c?.substituteId) return;
+    const cur = counts.get(c.substituteId);
+    if (cur) cur.count++;
+    else counts.set(c.substituteId, { name: c.substituteName ?? "?", count: 1 });
+  }));
+  return Array.from(counts.entries())
+    .map(([id, v]) => ({ id, ...v }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, n);
+}
