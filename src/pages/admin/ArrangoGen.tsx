@@ -144,6 +144,7 @@ export default function ArrangoGen() {
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
       const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended));
+      undoStack.current = []; redoStack.current = [];
       setResult(r);
       toast({
         title: "Arrangement generated",
@@ -173,7 +174,6 @@ export default function ArrangoGen() {
 
   const handleCellEdit = (rowTeacherId: string, period: number, subId: string | null) => {
     if (!result) return;
-    // validate
     if (subId) {
       const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended)).some((t) => t.id === subId);
       if (!ok) {
@@ -181,8 +181,29 @@ export default function ArrangoGen() {
         return;
       }
     }
-    setResult(applyEdit(result, rowTeacherId, period, subId));
+    pushResult(applyEdit(result, rowTeacherId, period, subId));
   };
+
+  const handleToggleLock = (rowTeacherId: string, period: number) => {
+    if (!result) return;
+    pushResult(toggleLock(result, rowTeacherId, period));
+  };
+  const handleAutofillRow = (rowTeacherId: string) => {
+    if (!result) return;
+    pushResult(autofillRow(result, rowTeacherId, Array.from(suspended)));
+  };
+  const handleClearRow = (rowTeacherId: string) => {
+    if (!result) return;
+    pushResult(clearRow(result, rowTeacherId));
+  };
+  const handleRegenKeepLocked = () => {
+    if (!result) return;
+    pushResult(regenerateKeepingLocked(result, Array.from(suspended)));
+    toast({ title: "Re-generated", description: "Locked and manually edited cells were kept." });
+  };
+
+  const loadSummary = useMemo(() => result ? subLoadSummary(result, 5) : [], [result]);
+
 
   return (
     <AdminLayout>
