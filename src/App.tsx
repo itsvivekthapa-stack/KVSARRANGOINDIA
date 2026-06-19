@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth";
 import Index from "./pages/Index";
@@ -36,8 +36,9 @@ const App = () => (
             <Route path="/admin/admins" element={<Admins />} />
             <Route path="/admin/profile" element={<Profile />} />
             <Route path="/admin/arrango-gen" element={<ArrangoGen />} />
-            <Route path="/admin/timetable" element={<Timetable />} />
-            <Route path="/admin/teachers" element={<Teachers />} />
+            {/* Beta features — disabled in v1.0.4, redirect to dashboard */}
+            <Route path="/admin/timetable" element={<Navigate to="/admin" replace />} />
+            <Route path="/admin/teachers" element={<Navigate to="/admin" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
