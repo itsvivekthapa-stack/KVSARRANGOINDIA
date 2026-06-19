@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { CreditLine } from "@/components/CreditLine";
 import {
   Calendar as CalendarIcon, Sparkles, Download, FileImage, Printer,
-  Search, Loader2, AlertTriangle, Pin, PinOff, Eraser, Wand2, RefreshCw, Undo2, Redo2,
+  Search, Loader2, AlertTriangle, Pencil, Check, X,
 } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { ArrangementSheet } from "@/components/ArrangementSheet";
@@ -23,8 +23,7 @@ import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN } from "@/lib/tim
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
-  availableSubstitutes, applyEdit, toggleLock, clearRow, autofillRow,
-  regenerateKeepingLocked, subLoadSummary,
+  availableSubstitutes, applyEdit, renameCellSubstitute,
 } from "@/lib/generator";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -48,12 +47,10 @@ export default function ArrangoGen() {
   const [suspended, setSuspended] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<ArrangementResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [highlightSubId, setHighlightSubId] = useState<string | null>(null);
-  const undoStack = useRef<ArrangementResult[]>([]);
-  const redoStack = useRef<ArrangementResult[]>([]);
+  const [editingCell, setEditingCell] = useState<{ rowId: string; period: number } | null>(null);
+  const [editingValue, setEditingValue] = useState("");
   const sheetRef = useRef<HTMLDivElement>(null);
 
-  // If teachers list changes (uploaded new timetable while page is open), reset attendance.
   useEffect(() => {
     setAtt((cur) => {
       const next: Record<string, AttendanceEntry> = {};
@@ -65,27 +62,6 @@ export default function ArrangoGen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [TEACHERS.length]);
 
-  // Wrapper that mutates result via undo/redo stack.
-  const pushResult = (next: ArrangementResult | null) => {
-    if (result && next) {
-      undoStack.current.push(result);
-      redoStack.current = [];
-      if (undoStack.current.length > 50) undoStack.current.shift();
-    }
-    setResult(next);
-  };
-  const undo = () => {
-    const prev = undoStack.current.pop();
-    if (!prev) return;
-    if (result) redoStack.current.push(result);
-    setResult(prev);
-  };
-  const redo = () => {
-    const nxt = redoStack.current.pop();
-    if (!nxt) return;
-    if (result) undoStack.current.push(result);
-    setResult(nxt);
-  };
 
 
   const day = dayFromDate(date);
