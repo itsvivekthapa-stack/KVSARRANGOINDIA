@@ -106,6 +106,13 @@ function buildCtx(
   suspended: Set<string>,
   weeklyCounts: Map<string, number>,
 ): Ctx {
+  const halfDay = new Set<string>();
+  attendance.forEach((a) => {
+    if (a.status === "1ST HALF OD" || a.status === "2ND HALF OD"
+      || a.status === "LEAVE 1ST HALF" || a.status === "LEAVE 2ND HALF") {
+      halfDay.add(a.teacherId);
+    }
+  });
   const ctx: Ctx = {
     day, periodCount,
     attendance: new Map(attendance.map((a) => [a.teacherId, a])),
@@ -116,6 +123,8 @@ function buildCtx(
     weekly: new Map(weeklyCounts),
     totalLoad: new Map(),
     suspended,
+    coveredFor: new Map(),
+    halfDayLeave: halfDay,
   };
   for (let p = 1; p <= periodCount; p++) ctx.assignedPerPeriod.set(p, new Set());
   TEACHERS.forEach((t) => {
