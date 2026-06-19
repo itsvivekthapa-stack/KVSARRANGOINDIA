@@ -1,6 +1,7 @@
 import {
   TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
   teacherCategory, canCoverCell, WEEKLY_SUB_CAP,
+  teacherSubject, cellSubject,
 } from "./timetable";
 
 export type AttendanceStatus =
@@ -86,6 +87,10 @@ interface Ctx {
   weekly: Map<string, number>;               // teacher weekly count incl. picks made this run
   totalLoad: Map<string, number>;
   suspended: Set<string>;
+  // Per-absent-teacher coverage memory: absentId -> set of substitute ids that already covered them today.
+  coveredFor: Map<string, Set<string>>;
+  // Teachers who are on a half-day leave today (used for the half-day-return bonus).
+  halfDayLeave: Set<string>;
 }
 
 function isSuspendedCell(cell: string, suspended: Set<string>): boolean {
@@ -101,6 +106,13 @@ function buildCtx(
   suspended: Set<string>,
   weeklyCounts: Map<string, number>,
 ): Ctx {
+  const halfDay = new Set<string>();
+  attendance.forEach((a) => {
+    if (a.status === "1ST HALF OD" || a.status === "2ND HALF OD"
+      || a.status === "LEAVE 1ST HALF" || a.status === "LEAVE 2ND HALF") {
+      halfDay.add(a.teacherId);
+    }
+  });
   const ctx: Ctx = {
     day, periodCount,
     attendance: new Map(attendance.map((a) => [a.teacherId, a])),
@@ -111,6 +123,8 @@ function buildCtx(
     weekly: new Map(weeklyCounts),
     totalLoad: new Map(),
     suspended,
+    coveredFor: new Map(),
+    halfDayLeave: halfDay,
   };
   for (let p = 1; p <= periodCount; p++) ctx.assignedPerPeriod.set(p, new Set());
   TEACHERS.forEach((t) => {
@@ -168,19 +182,42 @@ function sharedSlotCovered(ctx: Ctx, absentTeacherId: string, period: number, ra
   });
 }
 
-// Score lower = better. Fairness-first.
-function scoreCandidate(ctx: Ctx, t: Teacher, period: number): number {
+// Score lower = better. Fairness-first with continuity / subject / half-day bonuses.
+function scoreCandidate(
+  ctx: Ctx,
+  t: Teacher,
+  period: number,
+  absentTeacherId: string,
+  rawClass: string,
+): number {
   const weekly = ctx.weekly.get(t.id) ?? 0;
   const today = ctx.loadToday.get(t.id) ?? 0;
   const periods = ctx.assignedPeriods.get(t.id)!;
   const adjacent = periods.has(period - 1) || periods.has(period + 1) ? 1 : 0;
-  // Weights ordered: weekly >> today >> adjacent
-  return weekly * 1000 + today * 50 + adjacent * 5;
+  const continuity = ctx.coveredFor.get(absentTeacherId)?.has(t.id) ? 1 : 0;
+  const cSub = cellSubject(rawClass);
+  const tSub = teacherSubject(t);
+  const subjectMatch = cSub && tSub && cSub === tSub ? 1 : 0;
+  const halfDayReturn = ctx.halfDayLeave.has(t.id) ? 1 : 0;
+  return (
+    weekly * 1000 +
+    today * 50 +
+    adjacent * 5 -
+    continuity * 8 -
+    subjectMatch * 6 -
+    halfDayReturn * 4
+  );
 }
 
-function pickBest(ctx: Ctx, cands: Teacher[], period: number): Teacher {
+function pickBest(
+  ctx: Ctx,
+  cands: Teacher[],
+  period: number,
+  absentTeacherId: string,
+  rawClass: string,
+): Teacher {
   return cands
-    .map((t) => ({ t, s: scoreCandidate(ctx, t, period) }))
+    .map((t) => ({ t, s: scoreCandidate(ctx, t, period, absentTeacherId, rawClass) }))
     .sort((a, b) => a.s - b.s || a.t.displayName.localeCompare(b.t.displayName))[0].t;
 }
 
@@ -261,10 +298,10 @@ export function generateArrangement(
     let pick: Teacher;
     let overCap = false;
     if (underCap.length > 0) {
-      pick = pickBest(ctx, underCap, slot.period);
+      pick = pickBest(ctx, underCap, slot.period, slot.teacherId, slot.rawClass);
     } else {
       // Everyone eligible is at cap — pick least-loaded and flag.
-      pick = pickBest(ctx, eligible, slot.period);
+      pick = pickBest(ctx, eligible, slot.period, slot.teacherId, slot.rawClass);
       overCap = true;
       overCapCount++;
     }
@@ -273,6 +310,8 @@ export function generateArrangement(
     ctx.weekly.set(pick.id, (ctx.weekly.get(pick.id) ?? 0) + 1);
     ctx.assignedPerPeriod.get(slot.period)!.add(pick.id);
     ctx.assignedPeriods.get(pick.id)!.add(slot.period);
+    if (!ctx.coveredFor.has(slot.teacherId)) ctx.coveredFor.set(slot.teacherId, new Set());
+    ctx.coveredFor.get(slot.teacherId)!.add(pick.id);
 
     row.cells[slot.period] = {
       classLabel: formatClassLabel(slot.rawClass),

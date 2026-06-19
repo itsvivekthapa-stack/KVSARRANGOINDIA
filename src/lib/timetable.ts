@@ -131,6 +131,61 @@ export function canCoverCell(category: TeacherCategory, cell: string): boolean {
 
 export const WEEKLY_SUB_CAP = 36;
 
+// Subject tokens we recognise on teacher designations and on raw schedule cells.
+const SUBJECT_TOKENS = [
+  "MATHS","MATH","PHYSICS","PHY","CHEMISTRY","CHEM","BIOLOGY","BIO",
+  "ENGLISH","ENG","HINDI","HIN","SANSKRIT","SKT",
+  "SST","SS","HISTORY","HIST","GEOGRAPHY","GEO","POLITICAL","POL",
+  "ECONOMICS","ECO","BUSINESS","BST","ACCOUNTANCY","ACC","ACCOUNTS",
+  "COMPUTER","CS","IP","INFORMATICS",
+  "PE","PHE","PHYSICAL","SPORTS",
+  "ART","VA","MUSIC","VE",
+];
+
+// Map raw token -> canonical bucket so MATH and MATHS, PHY and PHYSICS match.
+const SUBJECT_CANON: Record<string, string> = {
+  MATH: "MATHS", MATHS: "MATHS",
+  PHY: "PHY", PHYSICS: "PHY",
+  CHEM: "CHEM", CHEMISTRY: "CHEM",
+  BIO: "BIO", BIOLOGY: "BIO",
+  ENG: "ENG", ENGLISH: "ENG",
+  HIN: "HIN", HINDI: "HIN",
+  SKT: "SKT", SANSKRIT: "SKT",
+  SST: "SST", SS: "SST",
+  HIST: "HIST", HISTORY: "HIST",
+  GEO: "GEO", GEOGRAPHY: "GEO",
+  POL: "POL", POLITICAL: "POL",
+  ECO: "ECO", ECONOMICS: "ECO",
+  BST: "BST", BUSINESS: "BST",
+  ACC: "ACC", ACCOUNTANCY: "ACC", ACCOUNTS: "ACC",
+  CS: "CS", COMPUTER: "CS",
+  IP: "IP", INFORMATICS: "IP",
+  PE: "PE", PHE: "PE", PHYSICAL: "PE", SPORTS: "PE",
+  ART: "ART", VA: "ART",
+  MUSIC: "MUSIC",
+  VE: "VE",
+};
+
+function firstSubjectToken(s: string): string | null {
+  const up = (s || "").toUpperCase();
+  for (const tok of SUBJECT_TOKENS) {
+    const re = new RegExp(`\\b${tok}\\b`);
+    if (re.test(up)) return SUBJECT_CANON[tok] ?? tok;
+  }
+  return null;
+}
+
+// Subject the teacher teaches, parsed from designation (e.g. "PGT MATHS" -> "MATHS").
+export function teacherSubject(t: { designation?: string }): string | null {
+  return firstSubjectToken(t.designation || "");
+}
+
+// Subject embedded in a schedule cell, if any (e.g. "XI E MATHS" -> "MATHS").
+export function cellSubject(cell: string): string | null {
+  if (!cell) return null;
+  return firstSubjectToken(cell);
+}
+
 function buildTeachers(): Teacher[] {
   const list: Teacher[] = [];
   (raw as RawTeacher[]).forEach((r, idx) => {
