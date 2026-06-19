@@ -432,46 +432,9 @@ export default function ArrangoGen() {
                   </div>
                 </div>
 
-                {/* Toolbar: undo/redo + regenerate-keep-locked */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button size="sm" variant="outline" className="gap-1" onClick={undo} disabled={undoStack.current.length === 0}>
-                    <Undo2 className="h-3.5 w-3.5" /> Undo
-                  </Button>
-                  <Button size="sm" variant="outline" className="gap-1" onClick={redo} disabled={redoStack.current.length === 0}>
-                    <Redo2 className="h-3.5 w-3.5" /> Redo
-                  </Button>
-                  <Button size="sm" variant="outline" className="gap-1" onClick={handleRegenKeepLocked}>
-                    <RefreshCw className="h-3.5 w-3.5" /> Re-generate (keep locked)
-                  </Button>
-                  <span className="text-[11px] text-muted-foreground ml-1">
-                    Pin a cell to lock it before re-generating.
-                  </span>
-                </div>
-
-                {/* Sub load summary chips */}
-                {loadSummary.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 rounded-md bg-muted/40 border px-3 py-2">
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground mr-1">Top covers today:</span>
-                    {loadSummary.map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setHighlightSubId(highlightSubId === s.id ? null : s.id)}
-                        className={cn(
-                          "text-[11px] px-2 py-0.5 rounded-full border transition-colors",
-                          highlightSubId === s.id
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "bg-card hover:border-primary/50",
-                        )}
-                      >
-                        {s.name} · {s.count}
-                      </button>
-                    ))}
-                    {highlightSubId && (
-                      <button onClick={() => setHighlightSubId(null)} className="text-[11px] text-muted-foreground underline ml-1">clear</button>
-                    )}
-                  </div>
-                )}
+                <p className="text-xs text-muted-foreground">
+                  Pick a free teacher from the dropdown. Click the pencil to tweak the displayed name (for typos, short forms, etc.) — it only changes how this cell prints, never the master teacher record.
+                </p>
 
                 <div className="overflow-auto border rounded-md -mx-1 sm:mx-0">
                   <table className="w-full text-sm">
@@ -481,7 +444,6 @@ export default function ArrangoGen() {
                         {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => (
                           <th key={p} className="px-2 py-2 text-center">{ROMAN[p - 1]}</th>
                         ))}
-                        <th className="px-2 py-2 text-center">Row</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -495,71 +457,68 @@ export default function ArrangoGen() {
                             const c = row.cells[p];
                             if (!c) return <td key={p} className="px-2 py-2 text-center text-xs text-muted-foreground">—</td>;
                             const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended));
-                            const isHighlighted = highlightSubId && c.substituteId === highlightSubId;
+                            const isEditing = editingCell?.rowId === row.teacherId && editingCell?.period === p;
                             return (
-                              <td key={p} className={cn("px-2 py-2 min-w-[160px]", isHighlighted && "bg-primary/10 rounded")}>
-                                <div className="flex items-center justify-between gap-1 mb-1">
-                                  <div className="text-[10px] text-muted-foreground">{c.classLabel}</div>
-                                  <button
-                                    type="button"
-                                    title={c.locked ? "Unlock" : "Lock (preserve on re-generate)"}
-                                    onClick={() => handleToggleLock(row.teacherId, p)}
-                                    className={cn(
-                                      "p-0.5 rounded hover:bg-muted transition-colors",
-                                      c.locked ? "text-primary" : "text-muted-foreground/60",
+                              <td key={p} className="px-2 py-2 min-w-[170px]">
+                                <div className="text-[10px] text-muted-foreground mb-1">{c.classLabel}</div>
+                                {isEditing ? (
+                                  <div className="flex items-center gap-1">
+                                    <Input
+                                      autoFocus
+                                      value={editingValue}
+                                      onChange={(e) => setEditingValue(e.target.value)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Enter") commitRename();
+                                        else if (e.key === "Escape") cancelRename();
+                                      }}
+                                      className="h-8 text-xs"
+                                    />
+                                    <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={commitRename} title="Save">
+                                      <Check className="h-3.5 w-3.5 text-primary" />
+                                    </Button>
+                                    <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={cancelRename} title="Cancel">
+                                      <X className="h-3.5 w-3.5" />
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center gap-1">
+                                    <Select
+                                      value={c.substituteId ?? "__self"}
+                                      onValueChange={(v) => handleCellEdit(row.teacherId, p, v === "__self" ? null : v)}
+                                    >
+                                      <SelectTrigger className={cn(
+                                        "h-8 text-xs flex-1",
+                                        c.fallback === "SELF STUDY" && "border-destructive text-destructive font-semibold",
+                                        c.manual && "font-semibold",
+                                      )}>
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="__self">SELF STUDY</SelectItem>
+                                        {c.substituteId && !subs.some((s) => s.id === c.substituteId) && (
+                                          <SelectItem value={c.substituteId}>{c.substituteName} (current)</SelectItem>
+                                        )}
+                                        {subs.map((t) => (
+                                          <SelectItem key={t.id} value={t.id}>{t.displayName}</SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    {c.substituteId && (
+                                      <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-7 w-7 shrink-0 text-muted-foreground hover:text-primary"
+                                        title="Edit displayed name (this cell only)"
+                                        onClick={() => startRename(row.teacherId, p, c.substituteName ?? "")}
+                                      >
+                                        <Pencil className="h-3 w-3" />
+                                      </Button>
                                     )}
-                                  >
-                                    {c.locked ? <Pin className="h-3 w-3 fill-current" /> : <PinOff className="h-3 w-3" />}
-                                  </button>
-                                </div>
-                                <Select
-                                  value={c.substituteId ?? "__self"}
-                                  onValueChange={(v) => handleCellEdit(row.teacherId, p, v === "__self" ? null : v)}
-                                  disabled={c.locked}
-                                >
-                                  <SelectTrigger className={cn(
-                                    "h-8 text-xs",
-                                    c.fallback === "SELF STUDY" && "border-destructive text-destructive font-semibold",
-                                    c.manual && "font-semibold",
-                                    c.locked && "ring-1 ring-primary/40",
-                                  )}>
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="__self">SELF STUDY</SelectItem>
-                                    {c.substituteId && !subs.some((s) => s.id === c.substituteId) && (
-                                      <SelectItem value={c.substituteId}>{c.substituteName} (current)</SelectItem>
-                                    )}
-                                    {subs.map((t) => (
-                                      <SelectItem key={t.id} value={t.id}>{t.displayName}</SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
+                                  </div>
+                                )}
                               </td>
                             );
                           })}
-                          <td className="px-2 py-2 whitespace-nowrap">
-                            <div className="flex gap-1 justify-center">
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                title="Auto-fill self-study cells in this row"
-                                className="h-7 px-2 gap-1"
-                                onClick={() => handleAutofillRow(row.teacherId)}
-                              >
-                                <Wand2 className="h-3 w-3" /> Fill
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                title="Clear this row to SELF STUDY"
-                                className="h-7 px-2 gap-1 text-destructive hover:text-destructive"
-                                onClick={() => handleClearRow(row.teacherId)}
-                              >
-                                <Eraser className="h-3 w-3" /> Clear
-                              </Button>
-                            </div>
-                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -569,6 +528,7 @@ export default function ArrangoGen() {
             )}
           </>
         )}
+
 
         <div className="pt-4 border-t border-border/60">
           <CreditLine variant="backend" />
