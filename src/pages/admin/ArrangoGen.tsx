@@ -528,9 +528,15 @@ export default function ArrangoGen() {
                                         {c.substituteId && !subs.some((s) => s.id === c.substituteId) && (
                                           <SelectItem value={c.substituteId}>{c.substituteName} (current)</SelectItem>
                                         )}
-                                        {subs.map((t) => (
-                                          <SelectItem key={t.id} value={t.id}>{t.displayName}</SelectItem>
-                                        ))}
+                                        {subs.map((t) => {
+                                          const wk = (weeklyCounts.get(t.id) ?? 0) + (result.todayAssignments[t.id] ?? 0);
+                                          const cat = teacherCategory(t);
+                                          return (
+                                            <SelectItem key={t.id} value={t.id}>
+                                              {t.displayName} <span className="text-muted-foreground">· {cat} · {wk}/{WEEKLY_SUB_CAP}</span>
+                                            </SelectItem>
+                                          );
+                                        })}
                                       </SelectContent>
                                     </Select>
                                     {c.substituteId && (
