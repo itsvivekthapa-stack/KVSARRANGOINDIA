@@ -298,10 +298,10 @@ export function generateArrangement(
     let pick: Teacher;
     let overCap = false;
     if (underCap.length > 0) {
-      pick = pickBest(ctx, underCap, slot.period);
+      pick = pickBest(ctx, underCap, slot.period, slot.teacherId, slot.rawClass);
     } else {
       // Everyone eligible is at cap — pick least-loaded and flag.
-      pick = pickBest(ctx, eligible, slot.period);
+      pick = pickBest(ctx, eligible, slot.period, slot.teacherId, slot.rawClass);
       overCap = true;
       overCapCount++;
     }
@@ -310,6 +310,8 @@ export function generateArrangement(
     ctx.weekly.set(pick.id, (ctx.weekly.get(pick.id) ?? 0) + 1);
     ctx.assignedPerPeriod.get(slot.period)!.add(pick.id);
     ctx.assignedPeriods.get(pick.id)!.add(slot.period);
+    if (!ctx.coveredFor.has(slot.teacherId)) ctx.coveredFor.set(slot.teacherId, new Set());
+    ctx.coveredFor.get(slot.teacherId)!.add(pick.id);
 
     row.cells[slot.period] = {
       classLabel: formatClassLabel(slot.rawClass),
