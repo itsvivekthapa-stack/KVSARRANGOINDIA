@@ -41,6 +41,42 @@ export type Database = {
         }
         Relationships: []
       }
+      arrangement_runs: {
+        Row: {
+          arrangement_date: string
+          assignments: Json
+          created_at: string
+          day: string
+          generated_by: string | null
+          generated_by_name: string | null
+          id: string
+          period_count: number
+          updated_at: string
+        }
+        Insert: {
+          arrangement_date: string
+          assignments?: Json
+          created_at?: string
+          day: string
+          generated_by?: string | null
+          generated_by_name?: string | null
+          id?: string
+          period_count?: number
+          updated_at?: string
+        }
+        Update: {
+          arrangement_date?: string
+          assignments?: Json
+          created_at?: string
+          day?: string
+          generated_by?: string | null
+          generated_by_name?: string | null
+          id?: string
+          period_count?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       arrangements: {
         Row: {
           arrangement_date: string

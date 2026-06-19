@@ -19,12 +19,14 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN } from "@/lib/timetable";
+import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, WEEKLY_SUB_CAP, teacherCategory } from "@/lib/timetable";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit, renameCellSubstitute,
 } from "@/lib/generator";
+import { loadWeeklySubCounts, saveArrangementRun } from "@/lib/weeklyLoad";
+import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { searchCandidates, rankCandidates } from "@/lib/fuzzy";
@@ -49,6 +51,7 @@ export default function ArrangoGen() {
   const [busy, setBusy] = useState(false);
   const [editingCell, setEditingCell] = useState<{ rowId: string; period: number } | null>(null);
   const [editingValue, setEditingValue] = useState("");
+  const [weeklyCounts, setWeeklyCounts] = useState<Map<string, number>>(new Map());
   const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -110,7 +113,7 @@ export default function ArrangoGen() {
     toast({ title: "Cleared", description: "All teachers marked present." });
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     if (sunday) {
       toast({ title: "School closed", description: "Sundays are non-working.", variant: "destructive" });
       return;
@@ -119,11 +122,22 @@ export default function ArrangoGen() {
     try {
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
-      const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended));
+      // Load weekly substitution counts (Mon–Sat) excluding today's previous run.
+      const wc = await loadWeeklySubCounts(date, iso);
+      setWeeklyCounts(wc);
+      const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended), wc);
       setResult(r);
+      // Persist today's run so other days in the week see this teacher's load.
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        const name = (user?.user_metadata as any)?.name ?? user?.email ?? null;
+        await saveArrangementRun(iso, day as string, periodCount, r.todayAssignments, user?.id ?? null, name);
+      } catch { /* non-fatal */ }
       toast({
         title: "Arrangement generated",
-        description: r.conflicts > 0 ? `${r.conflicts} self-study cell(s).` : `${r.rows.length} row(s).`,
+        description: r.conflicts > 0
+          ? `${r.conflicts} self-study, ${r.overCapCount} over-cap.`
+          : `${r.rows.length} row(s)${r.overCapCount ? `, ${r.overCapCount} over-cap` : ""}.`,
       });
     } catch (e: any) {
       toast({ title: "Generation failed", description: e?.message ?? "Unknown error", variant: "destructive" });
@@ -147,16 +161,22 @@ export default function ArrangoGen() {
     }
   };
 
-  const handleCellEdit = (rowTeacherId: string, period: number, subId: string | null) => {
+  const handleCellEdit = async (rowTeacherId: string, period: number, subId: string | null) => {
     if (!result) return;
     if (subId) {
-      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended)).some((t) => t.id === subId);
+      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended), weeklyCounts).some((t) => t.id === subId);
       if (!ok) {
-        toast({ title: "Conflict", description: "That teacher isn't free this period.", variant: "destructive" });
+        toast({ title: "Conflict", description: "That teacher isn't free or isn't eligible for this class.", variant: "destructive" });
         return;
       }
     }
-    setResult(applyEdit(result, rowTeacherId, period, subId));
+    const next = applyEdit(result, rowTeacherId, period, subId);
+    setResult(next);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const name = (user?.user_metadata as any)?.name ?? user?.email ?? null;
+      await saveArrangementRun(next.date, next.day as string, next.periodCount, next.todayAssignments, user?.id ?? null, name);
+    } catch { /* non-fatal */ }
   };
 
   const startRename = (rowTeacherId: string, period: number, currentName: string) => {
@@ -429,11 +449,16 @@ export default function ArrangoGen() {
                         {result.conflicts} self-study
                       </Badge>
                     )}
+                    {result.overCapCount > 0 && (
+                      <Badge className="bg-amber-500 text-white text-[11px]">
+                        {result.overCapCount} over cap
+                      </Badge>
+                    )}
                   </div>
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  Pick a free teacher from the dropdown. Click the pencil to tweak the displayed name (for typos, short forms, etc.) — it only changes how this cell prints, never the master teacher record.
+                  TGT staff are restricted to classes VI–X; only PGT staff can cover XI/XII. Each teacher is capped at {WEEKLY_SUB_CAP} substitutions per week (Mon–Sat) and the generator spreads the load fairly. Click the pencil to tweak the displayed name for one cell only.
                 </p>
 
                 <div className="overflow-auto border rounded-md -mx-1 sm:mx-0">
@@ -456,11 +481,16 @@ export default function ArrangoGen() {
                           {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => {
                             const c = row.cells[p];
                             if (!c) return <td key={p} className="px-2 py-2 text-center text-xs text-muted-foreground">—</td>;
-                            const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended));
+                            const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended), weeklyCounts);
                             const isEditing = editingCell?.rowId === row.teacherId && editingCell?.period === p;
                             return (
-                              <td key={p} className="px-2 py-2 min-w-[170px]">
-                                <div className="text-[10px] text-muted-foreground mb-1">{c.classLabel}</div>
+                              <td key={p} className="px-2 py-2 min-w-[180px]">
+                                <div className="flex items-center justify-between gap-1 mb-1">
+                                  <span className="text-[10px] text-muted-foreground">{c.classLabel}</span>
+                                  {c.overCap && (
+                                    <span className="text-[9px] font-semibold uppercase tracking-wide text-amber-600 bg-amber-50 border border-amber-200 rounded px-1">over cap</span>
+                                  )}
+                                </div>
                                 {isEditing ? (
                                   <div className="flex items-center gap-1">
                                     <Input
@@ -498,9 +528,15 @@ export default function ArrangoGen() {
                                         {c.substituteId && !subs.some((s) => s.id === c.substituteId) && (
                                           <SelectItem value={c.substituteId}>{c.substituteName} (current)</SelectItem>
                                         )}
-                                        {subs.map((t) => (
-                                          <SelectItem key={t.id} value={t.id}>{t.displayName}</SelectItem>
-                                        ))}
+                                        {subs.map((t) => {
+                                          const wk = (weeklyCounts.get(t.id) ?? 0) + (result.todayAssignments[t.id] ?? 0);
+                                          const cat = teacherCategory(t);
+                                          return (
+                                            <SelectItem key={t.id} value={t.id}>
+                                              {t.displayName} <span className="text-muted-foreground">· {cat} · {wk}/{WEEKLY_SUB_CAP}</span>
+                                            </SelectItem>
+                                          );
+                                        })}
                                       </SelectContent>
                                     </Select>
                                     {c.substituteId && (

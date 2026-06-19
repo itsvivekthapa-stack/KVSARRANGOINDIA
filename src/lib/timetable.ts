@@ -110,6 +110,27 @@ export function isCoverableClass(cell: string): boolean {
   return true;
 }
 
+// Teacher category derived from designation (e.g. "PGT MATHS", "TGT SCIENCE", "LIBRARIAN").
+export type TeacherCategory = "PGT" | "TGT" | "OTHER";
+export function teacherCategory(t: { designation?: string }): TeacherCategory {
+  const d = (t.designation || "").trim().toUpperCase();
+  if (d.startsWith("PGT")) return "PGT";
+  if (d.startsWith("TGT")) return "TGT";
+  return "OTHER";
+}
+
+// Senior-secondary classes (XI/XII) — only PGT can cover them.
+const SENIOR_GRADES = new Set(["XI", "XII"]);
+export function canCoverCell(category: TeacherCategory, cell: string): boolean {
+  const key = classKey(cell);
+  if (!key) return true; // non-graded slot
+  const grade = key.split(" ")[0];
+  if (SENIOR_GRADES.has(grade)) return category === "PGT";
+  return true;
+}
+
+export const WEEKLY_SUB_CAP = 36;
+
 function buildTeachers(): Teacher[] {
   const list: Teacher[] = [];
   (raw as RawTeacher[]).forEach((r, idx) => {
