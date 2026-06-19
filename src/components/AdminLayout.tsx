@@ -14,8 +14,8 @@ const nav = [
   { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Sparkles },
   { to: "/admin/upload", label: "Upload Arrangement", icon: Upload },
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: Files },
-  { to: "/admin/timetable", label: "Manage Timetable", icon: CalendarRange },
-  { to: "/admin/teachers", label: "Manage Teachers", icon: GraduationCap },
+  { to: "/admin/timetable", label: "Manage Timetable", icon: CalendarRange, disabled: true },
+  { to: "/admin/teachers", label: "Manage Teachers", icon: GraduationCap, disabled: true },
   { to: "/admin/admins", label: "Manage Admins", icon: Users, superOnly: true },
   { to: "/admin/profile", label: "Profile", icon: UserCircle },
 ];
@@ -49,6 +49,22 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     <nav className="flex-1 px-3 py-4 space-y-0.5">
       {nav.filter((n) => !n.superOnly || isSuperAdmin).map((n) => {
         const Icon = n.icon;
+        if (n.disabled) {
+          return (
+            <div
+              key={n.to}
+              aria-disabled="true"
+              title="Coming soon"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-sidebar-foreground/40 cursor-not-allowed select-none"
+            >
+              <Icon className="h-4 w-4" />
+              <span className="flex-1">{n.label}</span>
+              <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-sidebar-foreground/10 text-sidebar-foreground/70">
+                Beta
+              </span>
+            </div>
+          );
+        }
         return (
           <NavLink
             key={n.to}
