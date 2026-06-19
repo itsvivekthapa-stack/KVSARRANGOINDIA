@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth";
 import Index from "./pages/Index";
@@ -13,8 +13,7 @@ import Arrangements from "./pages/admin/Arrangements";
 import Admins from "./pages/admin/Admins";
 import Profile from "./pages/admin/Profile";
 import ArrangoGen from "./pages/admin/ArrangoGen";
-import Timetable from "./pages/admin/Timetable";
-import Teachers from "./pages/admin/Teachers";
+// Manage Timetable & Manage Teachers are Beta — disabled in v1.0.4
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,8 +35,9 @@ const App = () => (
             <Route path="/admin/admins" element={<Admins />} />
             <Route path="/admin/profile" element={<Profile />} />
             <Route path="/admin/arrango-gen" element={<ArrangoGen />} />
-            <Route path="/admin/timetable" element={<Timetable />} />
-            <Route path="/admin/teachers" element={<Teachers />} />
+            {/* Beta features — disabled in v1.0.4, redirect to dashboard */}
+            <Route path="/admin/timetable" element={<Navigate to="/admin" replace />} />
+            <Route path="/admin/teachers" element={<Navigate to="/admin" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

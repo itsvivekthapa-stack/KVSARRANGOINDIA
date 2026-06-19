@@ -48,12 +48,18 @@ const DAY_TOKENS: Record<string, Day> = {
 };
 
 function norm(s: string) {
-  return s.replace(/[\s_\-]+/g, " ").trim().toUpperCase();
+  return String(s ?? "").replace(/\u00a0/g, " ").replace(/[\s_\-]+/g, " ").trim().toUpperCase();
 }
 
 function findSheet(names: string[], wanted: readonly string[]): string | undefined {
   const wantedNorm = wanted.map(norm);
-  return names.find((n) => wantedNorm.includes(norm(n)));
+  // Exact match first, then prefix match (Excel truncates sheet names to 31 chars).
+  const exact = names.find((n) => wantedNorm.includes(norm(n)));
+  if (exact) return exact;
+  return names.find((n) => {
+    const nn = norm(n);
+    return wantedNorm.some((w) => w.startsWith(nn) || nn.startsWith(w));
+  });
 }
 
 function sheetToGrid(ws: XLSX.WorkSheet): any[][] {
@@ -61,7 +67,7 @@ function sheetToGrid(ws: XLSX.WorkSheet): any[][] {
 }
 
 function parseNameDesignation(raw: string): { honorific: string; name: string; designation: string } {
-  let s = String(raw || "").replace(/\s+/g, " ").trim();
+  let s = String(raw || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
   if (!s) return { honorific: "", name: "", designation: "" };
   let designation = "";
   const m = s.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
@@ -82,117 +88,85 @@ function parseNameDesignation(raw: string): { honorific: string; name: string; d
   return { honorific, name, designation };
 }
 
-// Detect the header row + period columns in the TEACHERWISE sheet.
-// Returns { headerRowIdx, periodCount, nameCol, dayBlocks: { day: { period: colIdx } } }
-function detectTeacherwiseLayout(grid: any[][]) {
-  // Find the row where most cells are DAY tokens or period numbers.
-  let bestRow = -1;
-  let bestScore = 0;
-  for (let r = 0; r < Math.min(grid.length, 15); r++) {
-    const row = grid[r] || [];
-    let score = 0;
-    row.forEach((cell) => {
-      const s = norm(String(cell));
-      if (DAY_TOKENS[s]) score += 5;
-      if (/^[1-9]$/.test(s)) score += 1;
-    });
-    if (score > bestScore) { bestScore = score; bestRow = r; }
-  }
-  if (bestRow < 0) return null;
-  const header = grid[bestRow] || [];
-  const subHeader = grid[bestRow + 1] || [];
-
-  // Determine name column: usually the first non-empty cell in the data row that has a teacher-like value
-  // For our parsing assume name is in column 1 (index 1) or 0.
-  let nameCol = 0;
-  for (let c = 0; c < 4; c++) {
-    const cellHeader = norm(String(header[c] ?? ""));
-    if (cellHeader.includes("NAME") || cellHeader.includes("TEACHER")) { nameCol = c; break; }
-  }
-
-  // Build day blocks: walk header, when we hit a DAY token, claim the next N columns until next DAY or end.
-  const days: Day[] = [];
-  const dayBlocks: Record<string, Record<number, number>> = {};
-  let maxPeriod = 0;
-
-  // Some sheets put days on header row and period numbers on the row below.
-  // Others put "MON-1, MON-2..." inline. Handle both.
-  const dayPositions: { day: Day; col: number }[] = [];
-  header.forEach((cell, idx) => {
-    const s = norm(String(cell));
-    if (DAY_TOKENS[s]) dayPositions.push({ day: DAY_TOKENS[s], col: idx });
-  });
-
-  if (dayPositions.length > 0) {
-    for (let i = 0; i < dayPositions.length; i++) {
-      const { day, col } = dayPositions[i];
-      const end = i + 1 < dayPositions.length ? dayPositions[i + 1].col : header.length;
-      const periods: Record<number, number> = {};
-      let p = 1;
-      for (let c = col; c < end; c++) {
-        // If subHeader has a digit, use it
-        const sub = norm(String(subHeader[c] ?? ""));
-        if (/^\d+$/.test(sub)) {
-          periods[Number(sub)] = c;
-          maxPeriod = Math.max(maxPeriod, Number(sub));
-        } else if (sub === "" && c !== col) {
-          periods[p] = c;
-          maxPeriod = Math.max(maxPeriod, p);
-          p++;
-        } else if (c === col) {
-          // Day label cell itself — also a period if not labeled
-          periods[p] = c;
-          maxPeriod = Math.max(maxPeriod, p);
-          p++;
-        }
-      }
-      dayBlocks[day] = periods;
-      if (!days.includes(day)) days.push(day);
-    }
-  } else {
-    // Fallback: scan inline tokens like "MON1" or pairs
-    header.forEach((cell, idx) => {
-      const s = norm(String(cell)).replace(/\s+/g, "");
-      const m = s.match(/^(MON|TUE|WED|THU|FRI|SAT)[-_]?(\d+)$/);
-      if (m) {
-        const d = m[1] as Day;
-        const p = Number(m[2]);
-        if (!dayBlocks[d]) dayBlocks[d] = {};
-        dayBlocks[d][p] = idx;
-        if (!days.includes(d)) days.push(d);
-        maxPeriod = Math.max(maxPeriod, p);
-      }
-    });
-  }
-
-  if (days.length === 0 || maxPeriod === 0) return null;
-  return { headerRowIdx: bestRow, dataStartRow: bestRow + 2, nameCol, days, dayBlocks, periodCount: maxPeriod };
-}
-
-function parseTeachers(grid: any[][], layout: ReturnType<typeof detectTeacherwiseLayout>) {
+// The TEACHERWISE sheet in this workbook is a series of repeating blocks:
+//   row n:   teacher name (col 0), other cols empty
+//   row n+1: "PD/DAY" "I" "II" "III" ...  (period header)
+//   rows n+2..n+7: MON/TUE/WED/THU/FRI/SAT with class labels per period
+// We walk the sheet looking for these blocks instead of guessing a single header.
+function parseTeacherwiseBlocks(grid: any[][]): {
+  teachers: ImportedTeacher[]; periodCount: number; days: Day[];
+} {
   const teachers: ImportedTeacher[] = [];
-  if (!layout) return teachers;
-  for (let r = layout.dataStartRow; r < grid.length; r++) {
+  let periodCount = 0;
+  const daysSeen = new Set<Day>();
+
+  for (let r = 0; r < grid.length; r++) {
     const row = grid[r] || [];
-    const rawName = String(row[layout.nameCol] ?? "").trim();
-    if (!rawName) continue;
-    if (/^(TEACHER|NAME|S\.?\s*NO|SR\.?\s*NO|TOTAL)/i.test(rawName)) continue;
+    const first = norm(row[0]);
+    // The period header is unmistakable: starts with "PD" (or "PD/DAY") followed by roman numerals.
+    if (!(first === "PD/DAY" || first === "PD DAY" || first === "PD")) continue;
+    // Locate teacher-name row above (skip blank rows).
+    let nameRowIdx = -1;
+    for (let k = r - 1; k >= Math.max(0, r - 4); k--) {
+      const candidate = String((grid[k] || [])[0] ?? "").replace(/\u00a0/g, " ").trim();
+      if (!candidate) continue;
+      // Skip if it's another structural marker.
+      if (/^(PD|PD\/DAY|MON|TUE|WED|THU|FRI|SAT|SUN)$/i.test(candidate)) continue;
+      nameRowIdx = k;
+      break;
+    }
+    if (nameRowIdx < 0) continue;
+    const rawName = String(grid[nameRowIdx][0]).replace(/\u00a0/g, " ").trim();
     const { honorific, name, designation } = parseNameDesignation(rawName);
     if (!name) continue;
+
+    // Map period columns from this header row.
+    const periodCols: Record<number, number> = {};
+    for (let c = 1; c < row.length; c++) {
+      const val = norm(row[c]);
+      if (!val) continue;
+      // Accept roman numerals I..X or plain digits.
+      const roman: Record<string, number> = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
+      if (roman[val]) periodCols[roman[val]] = c;
+      else if (/^\d+$/.test(val)) periodCols[Number(val)] = c;
+    }
+    const periods = Object.keys(periodCols).map(Number).sort((a, b) => a - b);
+    if (periods.length === 0) continue;
+    periodCount = Math.max(periodCount, periods[periods.length - 1]);
+
+    // Read the next up-to-7 rows, looking for a day token in col 0.
     const schedule: Record<Day, Record<string, string>> = {} as any;
-    layout.days.forEach((d) => {
-      schedule[d] = {};
-      const block = layout.dayBlocks[d] || {};
-      for (let p = 1; p <= layout.periodCount; p++) {
-        const c = block[p];
-        if (c == null) continue;
-        const val = String(row[c] ?? "").replace(/\s+/g, " ").trim();
-        schedule[d][String(p)] = val;
+    for (let dr = r + 1; dr < Math.min(grid.length, r + 9); dr++) {
+      const drow = grid[dr] || [];
+      const dayTok = DAY_TOKENS[norm(drow[0])];
+      if (!dayTok) {
+        // Stop if we hit a new teacher block (non-day text in col 0 with empty rest)
+        const tok = norm(drow[0]);
+        if (tok && !DAY_TOKENS[tok]) break;
+        continue;
+      }
+      daysSeen.add(dayTok);
+      schedule[dayTok] = schedule[dayTok] ?? {};
+      periods.forEach((p) => {
+        const val = String(drow[periodCols[p]] ?? "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+        schedule[dayTok][String(p)] = val;
+      });
+    }
+    // Fill missing days with empty maps for safety.
+    (Object.values(DAY_TOKENS) as Day[]).forEach((d) => {
+      if (!schedule[d]) {
+        schedule[d] = {};
+        periods.forEach((p) => { schedule[d][String(p)] = ""; });
       }
     });
+
     teachers.push({ honorific, name, designation, schedule });
+    // Jump past this block to avoid re-detecting.
+    r = r + 7;
   }
-  return teachers;
+
+  const days = (Object.values(DAY_TOKENS) as Day[]).filter((d, i, a) => a.indexOf(d) === i && daysSeen.has(d));
+  return { teachers, periodCount: periodCount || 8, days: days.length ? days : [...DEFAULT_DAYS] };
 }
 
 export async function parseTimetableFile(file: File, label: string): Promise<ImportResult> {
@@ -221,15 +195,14 @@ export async function parseTimetableFile(file: File, label: string): Promise<Imp
 
     if (detected.teacherwise) {
       const grid = rawSheets[detected.teacherwise];
-      const layout = detectTeacherwiseLayout(grid);
-      if (!layout) {
-        errors.push("TEACHERWISE sheet found but its layout (days × periods) could not be detected.");
+      const parsed = parseTeacherwiseBlocks(grid);
+      periodCount = parsed.periodCount;
+      days = parsed.days;
+      teachers = parsed.teachers;
+      if (teachers.length === 0) {
+        errors.push("TEACHERWISE sheet found but no teacher blocks could be detected.");
       } else {
-        periodCount = layout.periodCount;
-        days = layout.days;
-        teachers = parseTeachers(grid, layout);
-        if (teachers.length === 0) errors.push("TEACHERWISE sheet parsed 0 teachers.");
-        if (teachers.length > 0 && teachers.length < 20) warnings.push(`Only ${teachers.length} teachers parsed — verify the file is complete.`);
+        if (teachers.length < 20) warnings.push(`Only ${teachers.length} teachers parsed — verify the file is complete.`);
         const seen = new Map<string, number>();
         teachers.forEach((t) => seen.set(t.name, (seen.get(t.name) ?? 0) + 1));
         seen.forEach((n, name) => { if (n > 1) warnings.push(`Duplicate teacher name "${name}" appears ${n} times.`); });
