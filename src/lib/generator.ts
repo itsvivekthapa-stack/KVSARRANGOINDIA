@@ -182,19 +182,42 @@ function sharedSlotCovered(ctx: Ctx, absentTeacherId: string, period: number, ra
   });
 }
 
-// Score lower = better. Fairness-first.
-function scoreCandidate(ctx: Ctx, t: Teacher, period: number): number {
+// Score lower = better. Fairness-first with continuity / subject / half-day bonuses.
+function scoreCandidate(
+  ctx: Ctx,
+  t: Teacher,
+  period: number,
+  absentTeacherId: string,
+  rawClass: string,
+): number {
   const weekly = ctx.weekly.get(t.id) ?? 0;
   const today = ctx.loadToday.get(t.id) ?? 0;
   const periods = ctx.assignedPeriods.get(t.id)!;
   const adjacent = periods.has(period - 1) || periods.has(period + 1) ? 1 : 0;
-  // Weights ordered: weekly >> today >> adjacent
-  return weekly * 1000 + today * 50 + adjacent * 5;
+  const continuity = ctx.coveredFor.get(absentTeacherId)?.has(t.id) ? 1 : 0;
+  const cSub = cellSubject(rawClass);
+  const tSub = teacherSubject(t);
+  const subjectMatch = cSub && tSub && cSub === tSub ? 1 : 0;
+  const halfDayReturn = ctx.halfDayLeave.has(t.id) ? 1 : 0;
+  return (
+    weekly * 1000 +
+    today * 50 +
+    adjacent * 5 -
+    continuity * 8 -
+    subjectMatch * 6 -
+    halfDayReturn * 4
+  );
 }
 
-function pickBest(ctx: Ctx, cands: Teacher[], period: number): Teacher {
+function pickBest(
+  ctx: Ctx,
+  cands: Teacher[],
+  period: number,
+  absentTeacherId: string,
+  rawClass: string,
+): Teacher {
   return cands
-    .map((t) => ({ t, s: scoreCandidate(ctx, t, period) }))
+    .map((t) => ({ t, s: scoreCandidate(ctx, t, period, absentTeacherId, rawClass) }))
     .sort((a, b) => a.s - b.s || a.t.displayName.localeCompare(b.t.displayName))[0].t;
 }
 
