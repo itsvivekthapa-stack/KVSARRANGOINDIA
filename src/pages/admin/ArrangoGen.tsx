@@ -449,11 +449,16 @@ export default function ArrangoGen() {
                         {result.conflicts} self-study
                       </Badge>
                     )}
+                    {result.overCapCount > 0 && (
+                      <Badge className="bg-amber-500 text-white text-[11px]">
+                        {result.overCapCount} over cap
+                      </Badge>
+                    )}
                   </div>
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  Pick a free teacher from the dropdown. Click the pencil to tweak the displayed name (for typos, short forms, etc.) — it only changes how this cell prints, never the master teacher record.
+                  TGT staff are restricted to classes VI–X; only PGT staff can cover XI/XII. Each teacher is capped at {WEEKLY_SUB_CAP} substitutions per week (Mon–Sat) and the generator spreads the load fairly. Click the pencil to tweak the displayed name for one cell only.
                 </p>
 
                 <div className="overflow-auto border rounded-md -mx-1 sm:mx-0">
@@ -476,11 +481,16 @@ export default function ArrangoGen() {
                           {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => {
                             const c = row.cells[p];
                             if (!c) return <td key={p} className="px-2 py-2 text-center text-xs text-muted-foreground">—</td>;
-                            const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended));
+                            const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended), weeklyCounts);
                             const isEditing = editingCell?.rowId === row.teacherId && editingCell?.period === p;
                             return (
-                              <td key={p} className="px-2 py-2 min-w-[170px]">
-                                <div className="text-[10px] text-muted-foreground mb-1">{c.classLabel}</div>
+                              <td key={p} className="px-2 py-2 min-w-[180px]">
+                                <div className="flex items-center justify-between gap-1 mb-1">
+                                  <span className="text-[10px] text-muted-foreground">{c.classLabel}</span>
+                                  {c.overCap && (
+                                    <span className="text-[9px] font-semibold uppercase tracking-wide text-amber-600 bg-amber-50 border border-amber-200 rounded px-1">over cap</span>
+                                  )}
+                                </div>
                                 {isEditing ? (
                                   <div className="flex items-center gap-1">
                                     <Input
