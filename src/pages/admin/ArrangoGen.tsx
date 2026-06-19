@@ -19,12 +19,14 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN } from "@/lib/timetable";
+import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, WEEKLY_SUB_CAP, teacherCategory } from "@/lib/timetable";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit, renameCellSubstitute,
 } from "@/lib/generator";
+import { loadWeeklySubCounts, saveArrangementRun } from "@/lib/weeklyLoad";
+import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { searchCandidates, rankCandidates } from "@/lib/fuzzy";
@@ -49,6 +51,7 @@ export default function ArrangoGen() {
   const [busy, setBusy] = useState(false);
   const [editingCell, setEditingCell] = useState<{ rowId: string; period: number } | null>(null);
   const [editingValue, setEditingValue] = useState("");
+  const [weeklyCounts, setWeeklyCounts] = useState<Map<string, number>>(new Map());
   const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -110,7 +113,7 @@ export default function ArrangoGen() {
     toast({ title: "Cleared", description: "All teachers marked present." });
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     if (sunday) {
       toast({ title: "School closed", description: "Sundays are non-working.", variant: "destructive" });
       return;
@@ -119,11 +122,22 @@ export default function ArrangoGen() {
     try {
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
-      const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended));
+      // Load weekly substitution counts (Mon–Sat) excluding today's previous run.
+      const wc = await loadWeeklySubCounts(date, iso);
+      setWeeklyCounts(wc);
+      const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended), wc);
       setResult(r);
+      // Persist today's run so other days in the week see this teacher's load.
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        const name = (user?.user_metadata as any)?.name ?? user?.email ?? null;
+        await saveArrangementRun(iso, day as string, periodCount, r.todayAssignments, user?.id ?? null, name);
+      } catch { /* non-fatal */ }
       toast({
         title: "Arrangement generated",
-        description: r.conflicts > 0 ? `${r.conflicts} self-study cell(s).` : `${r.rows.length} row(s).`,
+        description: r.conflicts > 0
+          ? `${r.conflicts} self-study, ${r.overCapCount} over-cap.`
+          : `${r.rows.length} row(s)${r.overCapCount ? `, ${r.overCapCount} over-cap` : ""}.`,
       });
     } catch (e: any) {
       toast({ title: "Generation failed", description: e?.message ?? "Unknown error", variant: "destructive" });
