@@ -13,8 +13,7 @@ import Arrangements from "./pages/admin/Arrangements";
 import Admins from "./pages/admin/Admins";
 import Profile from "./pages/admin/Profile";
 import ArrangoGen from "./pages/admin/ArrangoGen";
-import Timetable from "./pages/admin/Timetable";
-import Teachers from "./pages/admin/Teachers";
+// Manage Timetable & Manage Teachers are Beta — disabled in v1.0.4
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
