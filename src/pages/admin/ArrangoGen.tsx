@@ -161,16 +161,22 @@ export default function ArrangoGen() {
     }
   };
 
-  const handleCellEdit = (rowTeacherId: string, period: number, subId: string | null) => {
+  const handleCellEdit = async (rowTeacherId: string, period: number, subId: string | null) => {
     if (!result) return;
     if (subId) {
-      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended)).some((t) => t.id === subId);
+      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended), weeklyCounts).some((t) => t.id === subId);
       if (!ok) {
-        toast({ title: "Conflict", description: "That teacher isn't free this period.", variant: "destructive" });
+        toast({ title: "Conflict", description: "That teacher isn't free or isn't eligible for this class.", variant: "destructive" });
         return;
       }
     }
-    setResult(applyEdit(result, rowTeacherId, period, subId));
+    const next = applyEdit(result, rowTeacherId, period, subId);
+    setResult(next);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const name = (user?.user_metadata as any)?.name ?? user?.email ?? null;
+      await saveArrangementRun(next.date, next.day as string, next.periodCount, next.todayAssignments, user?.id ?? null, name);
+    } catch { /* non-fatal */ }
   };
 
   const startRename = (rowTeacherId: string, period: number, currentName: string) => {
