@@ -1,186 +1,71 @@
-# KVS Arrango — Timetable upload, teacher management, and Review & Edit upgrade
+## KVS Arrango v1.0.4 — Review & Edit rework + disable beta tabs
 
-Three independent features built on top of the existing 2026 timetable system. Today `src/lib/timetable-data.json` is bundled at build time and `TEACHERS` is derived from it. To let teachers manage data without redeploying, we move the timetable + teacher list into the database and load it at runtime, with the bundled JSON as a one-time seed fallback.
+### 1. Remove the recent Review & Edit upgrades
 
----
+In `src/pages/admin/ArrangoGen.tsx` and `src/lib/generator.ts`, strip out everything added last turn:
 
-## Feature 1 — Manual timetable upload (admin)
+- Remove the **Pin / Lock** toggle on every cell (the pin icon column in the screenshot).
+- Remove the **Re-generate (keep locked)** button and the "Pin a cell to lock it…" helper text.
+- Remove **Undo / Redo** buttons and the in-memory history stack (this is what's making the table feel slow — every edit was cloning state into a 50-deep stack).
+- Remove the **Top covers today** chip row.
+- Remove the per-row **Fill** and **Clear** buttons shown in the screenshot.
+- Keep what was already working before: the absent/covered counters, the per-cell teacher `Select` dropdown, the PDF/PNG/Print export, and the live preview.
 
-New admin page **Manage Timetable** (`/admin/timetable`) with:
+Result: Review & Edit goes back to the lean version — one dropdown per cell, nothing else above the table.
 
-- File picker (`.xlsx`, `.xls`), drag-and-drop, 10 MB cap.
-- Parses the workbook in the browser using `xlsx` (SheetJS).
-- Auto-detects sheets by **fuzzy name match** (case/space/underscore-insensitive), not hardcoded indices:
-  - `CLASS TEACHERS AND CO-CLASS TEACHERS`
-  - `CLASS DISTRIBUTION`
-  - `TEACHERWISE` (primary source for periods)
-  - `CLASSWISE`
-  - `SUBJECT TEACHERS`
-  - `LAB TT`
-- Auto-detects **periods per day** from the TEACHERWISE header row (handles 6, 7, 8, or other counts — no hardcoding).
-- Auto-detects days present (MON–SAT, or fewer).
-- **Validation report** shown before commit:
-  - Missing sheet → red error chip + "file is incomplete, may not work properly".
-  - Missing days/periods, blank teacher rows, duplicate teacher names, CLASSWISE vs TEACHERWISE cross-check mismatches → yellow warnings with row numbers.
-  - User can still **Publish anyway** (with a confirm dialog) or **Cancel**.
-- **Preview** tab: shows parsed teacher count, period count, days, and a sample of the TEACHERWISE grid so the teacher sees what was read before publishing.
-- On Publish:
-  - Writes a new row into `timetable_versions` (label e.g. "2026", uploaded_by, uploaded_at, period_count, days, raw sheets JSON).
-  - Replaces `teachers` rows for the active version.
-  - Marks the new version `is_active = true` and deactivates the previous one.
-  - Logs to `activity_logs`.
-- Sidebar list of past uploads with **Activate** / **Delete** (super_admin only for delete).
+### 2. Add "Edit teacher display name" inside Review & Edit
 
-The seed migration imports the existing `src/lib/timetable-data.json` as version "2026" so nothing breaks on first deploy.
+New, lightweight feature that does **not** touch the database or the timetable:
 
----
+- Next to each teacher dropdown, add a small pencil icon.
+- Clicking it turns the cell into an inline text input pre-filled with the currently-selected teacher's display name.
+- On save (Enter / blur), the arrangement cell stores the typed string as a **display override** for that single cell only. The underlying `teacher_id` selection is preserved, so generator logic, conflict detection, and saved arrangements stay intact.
+- The override is what gets rendered in the preview, the PDF, the PNG, and the published student view.
+- A tiny "reset" affordance (×) reverts the cell back to the teacher's real name.
+- Overrides live only in the in-memory arrangement being edited and in the exported/published payload — the `teachers` table and timetable data are never mutated.
 
-## Feature 2 — Manage teachers (add / edit / remove)
+This gives the admin the "fix a typo / shorten a long name for today's sheet" capability the user is asking for, with zero data-integrity risk.
 
-New admin page **Manage Teachers** (`/admin/teachers`), and the same controls embedded in the timetable page.
+### 3. Disable Manage Teachers and Manage Timetable in the sidebar
 
-- Table of all teachers in the active version: honorific, display name, designation/subject, period count for the week.
-- **Add teacher** dialog: honorific (MR/MRS/MS/DR/SHRI/SMT), name, designation (subject — Math, Science, etc.), optional starting schedule (blank by default).
-- **Edit teacher** dialog: rename, change honorific, change subject.
-  - On rename, we update the `teachers` row only. Because all references in the app go through `teacherById(id)`/`TEACHERS`, downstream views (generator, schedule cells, arrangement history rendering) read the new name automatically — no need to rewrite history rows in `arrangements`.
-  - The `teachers.id` stays stable so saved arrangements keep working.
-- **Remove teacher** with confirm. Blocks removal if the teacher appears in any non-empty schedule cell as the *owner* (we offer "remove + clear their schedule" as the explicit second step). Substitute references in past arrangements are left intact (historical record).
-- Inline search + fuzzy "did you mean" (reuse `src/lib/fuzzy.ts`).
-- All actions write to `activity_logs`.
+In `src/components/AdminLayout.tsx`:
 
-Permissions: any admin can add/edit; only super_admin can remove.
+- Keep both entries visible in the sidebar but render them as non-clickable (no `NavLink`, just a `div` with reduced opacity and `cursor-not-allowed`).
+- Add a small `Beta · Coming soon` badge next to each label.
+- Guard the routes themselves in `src/App.tsx` so direct URL access (`/admin/timetable`, `/admin/teachers`) redirects back to `/admin` — nobody can reach them for now.
+- The page files stay in the repo so we can re-enable them later without re-implementing.
 
----
+### 4. Fix the broken timetable parser (so it's ready when we re-enable)
 
-## Feature 3 — Review & Edit upgrades (Arrango Gen)
+The screenshot shows the parser is treating the day-of-week headers (`MON`, `TUE`, `WED`, …) as teacher names, which is why you saw "492 teachers" and "Duplicate teacher name 'WED' appears 62 times". It is reading the wrong row as the teacher list. While the tab is disabled for users, fix `src/lib/timetableImport.ts` so:
 
-Keep the existing per-cell substitute `Select` exactly as-is. Add **on top of it**:
+- The TEACHERWISE sheet is parsed by locating the header row that contains the period labels (I, II, III…) and treating the column to its left as the teacher name — not by scanning every non-empty row.
+- The `CLASS TEACHERS AND CO-CLASS TEACHERS` sheet name match is made case- and whitespace-insensitive (the user's file likely has it; the strict match is what's flagging "Missing sheet").
+- Day-of-week tokens (`MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`, `PD`) are filtered out of the teacher list.
+- Re-test against the uploaded `Time Table wef 01.05.2026-2.xlsx` and confirm the teacher count is realistic (~60, not 492) and no false "missing sheet" error.
 
-1. **Cell-level**
-  - **Swap** button on each filled cell — pick another assigned cell in the same period to exchange substitutes (only offers swaps that stay conflict-free).
-  - **Lock** toggle (pin icon) — marks the cell as manual so a re-generate won't overwrite it.
-  - **Note** field (small popover) — short free-text remark printed under the sub name on the sheet (e.g. "until recess", "send work").
-  - **Clear** action — sets back to SELF STUDY in one click.
-2. **Row-level (per absent teacher)**
-  - **Auto-fill row** — re-runs the picker only for empty/self-study cells in that row.
-  - **Clear row** — reset all cells in the row to SELF STUDY.
-  - **Change reason** dropdown — edit the displayed reason label (ABSENT/OD/LEAVE/etc.) without re-opening Attendance.
-3. **Table-level toolbar above the grid**
-  - **Re-balance loads** — redistribute substitutes so no teacher gets more than X covers (slider 1–4, default 2).
-  - **Re-generate (keep locked)** — re-runs the algorithm but preserves cells marked locked or manually edited.
-  - **Show only conflicts** filter — hides rows with no self-study.
-  - **Sub load summary** chip row — top 5 teachers by today's substitution count, click to highlight their cells in the grid.
-  - **Undo / Redo** for edits in this session (in-memory stack, no persistence).
+Even though the tab is hidden, this means when we flip it back on it actually works.
 
-Each addition is small and isolated; nothing removes existing behaviour.
+### 5. Bump version to 1.0.4
 
----
+- Update `public/app-version.json` to `1.0.4`.
+- Update `package.json` version field to `1.0.4`.
+- The footer chip ("KVS ARRANGO · V1.0.3") reads from this, so it'll show `V1.0.4` automatically.
 
-## Technical notes
+### Out of scope (explicitly)
 
-### Data model (Supabase migration)
+- No "Arrango AI" auto-detection of timetable structure — that's a larger project; we'll revisit after the parser fix above is verified.
+- No changes to Student view, Dashboard, Upload, Manage Arrangements, or Manage Admins.
+- No database migrations.
 
-```sql
--- versions of the master timetable
-create table public.timetable_versions (
-  id uuid primary key default gen_random_uuid(),
-  label text not null,                -- "2026"
-  period_count int not null,
-  days text[] not null,               -- e.g. {MON,TUE,WED,THU,FRI,SAT}
-  raw_sheets jsonb not null,          -- normalised parse of every detected sheet
-  is_active boolean not null default false,
-  uploaded_by uuid,
-  uploaded_by_name text,
-  uploaded_at timestamptz not null default now()
-);
+### Files touched
 
--- teachers belong to a version
-create table public.teachers (
-  id uuid primary key default gen_random_uuid(),
-  version_id uuid not null references public.timetable_versions(id) on delete cascade,
-  honorific text,                     -- MR / MRS / MS / DR / SHRI / SMT
-  name text not null,                 -- "ABHIMANYU SINGH"
-  designation text,                   -- "PGT MATHS"
-  schedule jsonb not null default '{}'::jsonb,   -- { MON: { "1": "XII E", ... }, ... }
-  sort_order int not null default 0,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-```
-
-Both tables: `GRANT SELECT, INSERT, UPDATE, DELETE … TO authenticated; GRANT SELECT TO anon; GRANT ALL TO service_role;`, RLS enabled, policies:
-
-- `SELECT` allowed to anon+authenticated (active version is needed by student view if ever surfaced, and by admins).
-- `INSERT/UPDATE` allowed when `is_admin(auth.uid())`.
-- `DELETE` allowed when `has_role(auth.uid(),'super_admin')`.
-
-Add realtime on both tables so multiple admins stay in sync.
-
-### Code changes
-
-- `src/lib/timetableStore.ts` — new module, fetches active version + teachers from Supabase, caches in memory, exposes the same `TEACHERS`, `teacherById`, `DAYS`, `PERIODS` API the app already uses. Bundled JSON becomes the fallback only when the table is empty (first-run seed via migration).
-- `src/lib/timetable.ts` — refactored to consume `timetableStore` instead of importing the JSON directly; existing helpers (`formatClassLabel`, `classKey`, `cleanSubName`, `isCoverableClass`, `dayFromDate`, `nthSaturdayOfMonth`, `splitTeachers`) stay unchanged.
-- `src/lib/timetableImport.ts` — new SheetJS-based parser that returns `{ periodCount, days, teachers[], warnings[], errors[] }`.
-- `src/pages/admin/Timetable.tsx` — new upload UI.
-- `src/pages/admin/Teachers.tsx` — new teacher CRUD UI.
-- `src/pages/admin/ArrangoGen.tsx` — wires up the new Review & Edit controls; algorithm changes live in `src/lib/generator.ts` (`autofillRow`, `swapCells`, `rebalance`, `regenerateKeepingLocked`).
-- `src/components/AdminLayout.tsx` — add nav links for "Timetable" and "Teachers".
-- `src/App.tsx` — register the two new routes.
-- New dep: `xlsx` (SheetJS community build).
-
-### Out of scope
-
-- Auto-generation of timetable from constraints (explicitly deferred by you).
-- Per-teacher personal timetable upload.
-- Editing the *raw sheets* (CLASSWISE, LAB TT, etc.) cell-by-cell in the UI — for now those come only from the uploaded file. We can add cell editors later.
-
----
-
-Reply with anything you want changed (different controls in Review & Edit, different permissions, only some sheets required, etc.) and I'll revise. Otherwise I'll start building once you approve.  
-  
+- `src/pages/admin/ArrangoGen.tsx` — remove upgrades, add inline name-edit
+- `src/lib/generator.ts` — drop lock/pin plumbing
+- `src/components/AdminLayout.tsx` — disable two nav entries + Beta badges
+- `src/App.tsx` — redirect guards for `/admin/timetable` and `/admin/teachers`
+- `src/lib/timetableImport.ts` — parser fixes
+- `public/app-version.json`, `package.json` — version bump  
   
 
-
-Separately: improve the existing Review and Edit section
-
-Keep the current functionality as-is (selecting from the list of available teachers) — don't remove that. On top of it, please add more editing options in that same section, beyond just selecting. Think through what additional edits would make sense there and suggest options.  
-  
-Hello Lovable, hope you're doing well.
-
-I want to add two more features to the KVS Arrango project, building on the 2026 timetable data I already gave you.
-
-Feature 1: Manual timetable upload by teachers
-
-Right now, only developers can update the timetable data because only they have access to Lovable. I want teachers to be able to upload the timetable directly from the KVS Arrango dashboard instead, so they don't have to depend on developers going into Lovable every time.
-
-This is the main school timetable (PM Shree KVS No. 2, Shift 2), not individual personal timetables.
-
-When a teacher uploads the Excel file, the system should auto-detect and read everything in it correctly, the same way it currently reads the sheets in the 2026 file: CLASS TEACHERS AND CO-CLASS TEACHERS, CLASS DISTRIBUTION, TEACHERWISE, CLASSWISE, SUBJECT TEACHERS, and LAB TT.
-
-If the uploaded file is missing any of these required sheets/data, the system should warn the teacher that the file is incomplete and may not work properly, rather than failing silently or breaking.
-
-The structure may change in future (for example, periods per day could change from 8 to 6, or stay the same), and in future years we'll upload a 2027 version, so the system should be able to handle these changes, not just be hardcoded to the 2026 format.
-
-For now, this upload is manual. In the future we plan to add an automatic timetable generator, but that's not part of this request.
-
-Feature 2: Add, edit, and remove teachers
-
-Right now we have about 62 TGTs in the system. I want a way to manage them directly:
-
-Add new teachers, along with their subject (Math, Science, etc.)
-
-Edit existing teacher names (in case there's a typo or mistake in the current data)
-
-Remove teachers (for example, when someone is transferred out)
-
-If a teacher's name is edited, make sure that change updates correctly everywhere that teacher's name is referenced in the existing data, so it doesn't break the timetable or any other linked data.
-
-In the Review and Edit section, right now we can only select from the existing list of teachers. I want more editing options here, not just selecting from a dropdown. Please think through what additional edits would make sense in that section and suggest options.
-
-Everything should work seamlessly and handle errors properly. If something breaks or doesn't work as expected, please fix it before considering this done.  
-  
-  
-  
-Separately: improve the existing Review and Edit section
-
-Keep the current functionality as-is (selecting from the list of available teachers) — don't remove that. On top of it, please add more editing options in that same section, beyond just selecting. Think through what additional edits would make sense there and suggest options.
+  Lovable bro, what the useless, uh, thing that you added in the review and edit section. Why there the pin lock or the, uh, regenerate keep logged not working, uh, uh, and undo/redo as well working but very slow and as well the pin lock system, I don't get it why it is there. The, uh, upgrades that you did in review and edit one, which is not that good. Uh, we need that in, uh, review and edit, we can actually edit teacher's name. It don't harm the data, but it just, uh, we can edit if there is a name. Okay? So this is the review and edit one. Uh, uh, the upgrades that you had done in the this version, I want to that remove, uh, those, remove those things, uh, the current upgrades that you did, but additionally, do something better one which actually needs. Don't do the unless and wasteless, uh, upgrades. Okay? So you must improve the review and edit one upgrades and remove the current one 'cause it is very bad and useless things. Now, the feature to the manage teacher is currently not working as well 'cause it require the manage timetable one. So what you can do the manage the teachers one, you can disable it in the tab and say beta feature, uh, and upcoming soon like something this. And as well as the... on the tab section, you can put a benchmark of beta or something upcoming soon. Just disable that so no one can click Manage Teachers. As well as, as well as manage timetable. Bro, the data currently you have, okay, Lovable, the data currently you have the Excel one. The same data I provided to the manage timetable. I, uh, uploaded the same Excel file, but it give me so many errors and the, the file that he had made it, it is not even the accurate as what the file that I given him. So you must work very hard or you can make our own Erango AI inside that so it can detect and without any missing files or anything it can go from it. Okay? So I will send you the current ti- uh, timetable as you already have the data, but still I will give and see the screenshots. There are so many errors. I don't want that. As well as, uh, try to fix the manage timetable as well and also disable it from tab and say beta feature and as well as upcoming soon one. So these all are the, uh, pro- uh, fixes you have to do and as well as, uh, upgrade the version, uh, KVS Erango version one point zero point four. and the data i have sgared you is the same data which i uplaoded in timetable but bro this much problem? why? fix each everythgin ewrosecase to each thign and yes disable the tab as well so for cureent no one can use improve the review and edi one with more good features!
