@@ -195,15 +195,14 @@ export async function parseTimetableFile(file: File, label: string): Promise<Imp
 
     if (detected.teacherwise) {
       const grid = rawSheets[detected.teacherwise];
-      const layout = detectTeacherwiseLayout(grid);
-      if (!layout) {
-        errors.push("TEACHERWISE sheet found but its layout (days × periods) could not be detected.");
+      const parsed = parseTeacherwiseBlocks(grid);
+      periodCount = parsed.periodCount;
+      days = parsed.days;
+      teachers = parsed.teachers;
+      if (teachers.length === 0) {
+        errors.push("TEACHERWISE sheet found but no teacher blocks could be detected.");
       } else {
-        periodCount = layout.periodCount;
-        days = layout.days;
-        teachers = parseTeachers(grid, layout);
-        if (teachers.length === 0) errors.push("TEACHERWISE sheet parsed 0 teachers.");
-        if (teachers.length > 0 && teachers.length < 20) warnings.push(`Only ${teachers.length} teachers parsed — verify the file is complete.`);
+        if (teachers.length < 20) warnings.push(`Only ${teachers.length} teachers parsed — verify the file is complete.`);
         const seen = new Map<string, number>();
         teachers.forEach((t) => seen.set(t.name, (seen.get(t.name) ?? 0) + 1));
         seen.forEach((n, name) => { if (n > 1) warnings.push(`Duplicate teacher name "${name}" appears ${n} times.`); });
