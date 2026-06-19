@@ -1,6 +1,7 @@
 import {
   TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
   teacherCategory, canCoverCell, WEEKLY_SUB_CAP,
+  teacherSubject, cellSubject,
 } from "./timetable";
 
 export type AttendanceStatus =
