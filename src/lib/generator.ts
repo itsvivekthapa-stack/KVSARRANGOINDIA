@@ -87,6 +87,10 @@ interface Ctx {
   weekly: Map<string, number>;               // teacher weekly count incl. picks made this run
   totalLoad: Map<string, number>;
   suspended: Set<string>;
+  // Per-absent-teacher coverage memory: absentId -> set of substitute ids that already covered them today.
+  coveredFor: Map<string, Set<string>>;
+  // Teachers who are on a half-day leave today (used for the half-day-return bonus).
+  halfDayLeave: Set<string>;
 }
 
 function isSuspendedCell(cell: string, suspended: Set<string>): boolean {
