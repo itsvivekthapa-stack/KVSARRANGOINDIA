@@ -620,9 +620,11 @@ export default function ArrangoGen() {
                                         {subs.map((t) => {
                                           const wk = (weeklyCounts.get(t.id) ?? 0) + (result.todayAssignments[t.id] ?? 0);
                                           const cat = teacherCategory(t);
+                                          const atCap = wk >= WEEKLY_SUB_CAP;
+                                          const disabled = atCap && !allowOverCap;
                                           return (
-                                            <SelectItem key={t.id} value={t.id}>
-                                              {t.displayName} <span className="text-muted-foreground">· {cat} · {wk}/{WEEKLY_SUB_CAP}</span>
+                                            <SelectItem key={t.id} value={t.id} disabled={disabled}>
+                                              {t.displayName} <span className="text-muted-foreground">· {cat} · {wk}/{WEEKLY_SUB_CAP}{atCap ? " · at cap" : ""}</span>
                                             </SelectItem>
                                           );
                                         })}
