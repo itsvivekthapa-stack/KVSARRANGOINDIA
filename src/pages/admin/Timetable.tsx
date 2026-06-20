@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Upload as UploadIcon, FileSpreadsheet, AlertTriangle, CheckCircle2, Loader2, Trash2, Check } from "lucide-react";
+import { Upload as UploadIcon, FileSpreadsheet, AlertTriangle, CheckCircle2, Loader2, Trash2, Check, Sparkles } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import { logActivity } from "@/lib/activity";
-import { parseTimetableFile, ImportResult } from "@/lib/timetableImport";
+import { parseTimetableFile, parseLooksClean, mergeAiResult, ImportResult } from "@/lib/timetableImport";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -44,6 +43,7 @@ export default function Timetable() {
   const [publishing, setPublishing] = useState(false);
   const [versions, setVersions] = useState<VersionRow[]>([]);
   const [confirmPublish, setConfirmPublish] = useState(false);
+  const [aiChecking, setAiChecking] = useState(false);
 
   const loadVersions = async () => {
     const { data } = await supabase
@@ -99,7 +99,7 @@ export default function Timetable() {
       }).select("id").single();
       if (vErr) throw vErr;
 
-      // 3. Insert teachers
+      // 3. Insert teachers in chunks of 20 to keep payload size sane and to allow retry.
       if (parsed.teachers.length > 0) {
         const rows = parsed.teachers.map((t, i) => ({
           version_id: vRow.id,
@@ -109,8 +109,20 @@ export default function Timetable() {
           schedule: t.schedule as any,
           sort_order: i,
         }));
-        const { error: tErr } = await supabase.from("teachers").insert(rows);
-        if (tErr) throw tErr;
+        const CHUNK = 20;
+        for (let i = 0; i < rows.length; i += CHUNK) {
+          const slice = rows.slice(i, i + CHUNK);
+          let attempt = 0;
+          // Retry up to 3 times on transient network errors.
+          // eslint-disable-next-line no-constant-condition
+          while (true) {
+            const { error: tErr } = await supabase.from("teachers").insert(slice);
+            if (!tErr) break;
+            attempt++;
+            if (attempt >= 3) throw tErr;
+            await new Promise((r) => setTimeout(r, 400 * attempt));
+          }
+        }
       }
 
       await logActivity("timetable.publish", `Published ${parsed.teachers.length} teachers (${label})`);
@@ -141,6 +153,48 @@ export default function Timetable() {
     await logActivity("timetable.delete", `Deleted version ${id}`);
     toast({ title: "Deleted" });
     loadVersions();
+  };
+
+  // Run the AI-fallback edge function across all detected sheets and merge results.
+  const runAiCheck = async () => {
+    if (!parsed) return;
+    setAiChecking(true);
+    try {
+      const calls: Array<{ kind: string; sheet: string }> = [];
+      const d = parsed.detected;
+      if (d.teacherwise)       calls.push({ kind: "teacherwise",       sheet: d.teacherwise });
+      if (d.classwise)         calls.push({ kind: "classwise",         sheet: d.classwise });
+      if (d.labTT)             calls.push({ kind: "labtt",             sheet: d.labTT });
+      if (d.classTeachers)     calls.push({ kind: "classTeachers",     sheet: d.classTeachers });
+      if (d.classDistribution) calls.push({ kind: "classDistribution", sheet: d.classDistribution });
+      if (d.subjectTeachers)   calls.push({ kind: "subjectTeachers",   sheet: d.subjectTeachers });
+
+      const aiAgg: any = { warnings: [], errors: [] };
+      for (const c of calls) {
+        const grid = parsed.rawSheets[c.sheet];
+        if (!grid) continue;
+        const { data, error } = await supabase.functions.invoke("parse-timetable-ai", {
+          body: { sheetName: c.sheet, grid, kind: c.kind },
+        });
+        if (error) { aiAgg.errors.push(`${c.sheet}: ${error.message}`); continue; }
+        if (data?.teachers)          aiAgg.teachers = data.teachers.map((t: any) => ({ ...t, schedule: t.schedule ?? {} }));
+        if (data?.classBlocks)       aiAgg.classBlocks = data.classBlocks;
+        if (data?.labBlocks)         aiAgg.labBlocks = data.labBlocks;
+        if (data?.classTeachers)     aiAgg.classTeachers = data.classTeachers;
+        if (data?.classDistribution) aiAgg.classDistribution = data.classDistribution;
+        if (data?.subjectTeachers)   aiAgg.subjectTeachers = data.subjectTeachers;
+        if (Array.isArray(data?.warnings)) aiAgg.warnings.push(...data.warnings.map((w: string) => `${c.sheet}: ${w}`));
+        if (Array.isArray(data?.errors))   aiAgg.errors.push(...data.errors.map((e: string) => `${c.sheet}: ${e}`));
+      }
+
+      const merged = mergeAiResult(parsed, aiAgg);
+      setParsed(merged);
+      toast({ title: "AI check complete", description: `${merged.teachers.length} teachers · ${aiAgg.warnings.length} AI warning(s)` });
+    } catch (e: any) {
+      toast({ title: "AI check failed", description: e?.message ?? String(e), variant: "destructive" });
+    } finally {
+      setAiChecking(false);
+    }
   };
 
   return (
@@ -253,15 +307,24 @@ export default function Timetable() {
                 </div>
               )}
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button onClick={() => setConfirmPublish(true)} disabled={publishing || parsed.teachers.length === 0} className="gap-2">
                   {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   Publish & activate
+                </Button>
+                <Button variant="secondary" onClick={runAiCheck} disabled={aiChecking || !parsed} className="gap-2">
+                  {aiChecking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  AI second opinion
                 </Button>
                 <Button variant="outline" onClick={() => { setFile(null); setParsed(null); if (fileInput.current) fileInput.current.value = ""; }}>
                   Cancel
                 </Button>
               </div>
+              {!parseLooksClean(parsed) && (
+                <p className="text-xs text-muted-foreground">
+                  Parser is unsure about this file — click <span className="font-medium">AI second opinion</span> to have the AI re-check it.
+                </p>
+              )}
             </div>
           )}
         </Card>
