@@ -38,6 +38,12 @@ export async function loadWeeklySubCounts(
   return counts;
 }
 
+// Same as loadWeeklySubCounts but never excludes a date — used by the
+// "This week's workload" panel which wants the full Mon..Sat picture.
+export async function loadWeeklySubCountsLive(date: Date): Promise<Map<string, number>> {
+  return loadWeeklySubCounts(date);
+}
+
 export async function saveArrangementRun(
   dateISO: string,
   day: string,
