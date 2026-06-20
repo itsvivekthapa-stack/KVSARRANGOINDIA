@@ -180,9 +180,13 @@ function findBlocks(grid: any[][]): Array<{
   stats?: { allotted?: number; free?: number; teachingPeriods?: number };
   dayRowCount: number;
 }> {
-  const blocks: typeof out = [];
-  const out: any[] = [];
-  void blocks;
+  const out: Array<{
+    identity: string; pdRowIdx: number; pdCol: number;
+    periodCols: Record<number, number>;
+    schedule: Record<Day, Record<string, string>>;
+    stats?: { allotted?: number; free?: number; teachingPeriods?: number };
+    dayRowCount: number;
+  }> = [];
   const daysSet = new Set(Object.keys(DAY_TOKENS));
 
   for (let r = 0; r < grid.length; r++) {
