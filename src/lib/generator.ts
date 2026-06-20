@@ -1,6 +1,6 @@
 import {
   TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
-  teacherCategory, canCoverCell, WEEKLY_SUB_CAP,
+  teacherCategory, canCoverCell,
   teacherSubject, cellSubject,
 } from "./timetable";
 
@@ -275,7 +275,7 @@ export function generateArrangement(
   };
 
   let conflicts = 0;
-  let overCapCount = 0;
+  const overCapCount = 0;
 
   for (const slot of slots) {
     const eligible = freeCandidates(ctx, slot.teacherId, slot.period, slot.rawClass);
@@ -293,18 +293,7 @@ export function generateArrangement(
       continue;
     }
 
-    // Hard cap: drop teachers already at WEEKLY_SUB_CAP.
-    const underCap = eligible.filter((t) => (ctx.weekly.get(t.id) ?? 0) < WEEKLY_SUB_CAP);
-    let pick: Teacher;
-    let overCap = false;
-    if (underCap.length > 0) {
-      pick = pickBest(ctx, underCap, slot.period, slot.teacherId, slot.rawClass);
-    } else {
-      // Everyone eligible is at cap — pick least-loaded and flag.
-      pick = pickBest(ctx, eligible, slot.period, slot.teacherId, slot.rawClass);
-      overCap = true;
-      overCapCount++;
-    }
+    const pick: Teacher = pickBest(ctx, eligible, slot.period, slot.teacherId, slot.rawClass);
 
     ctx.loadToday.set(pick.id, (ctx.loadToday.get(pick.id) ?? 0) + 1);
     ctx.weekly.set(pick.id, (ctx.weekly.get(pick.id) ?? 0) + 1);
@@ -318,7 +307,6 @@ export function generateArrangement(
       rawClass: slot.rawClass,
       substituteId: pick.id,
       substituteName: pick.displayName,
-      overCap: overCap || undefined,
     };
   }
 
