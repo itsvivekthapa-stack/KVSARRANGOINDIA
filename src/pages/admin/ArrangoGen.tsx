@@ -52,7 +52,22 @@ export default function ArrangoGen() {
   const [editingCell, setEditingCell] = useState<{ rowId: string; period: number } | null>(null);
   const [editingValue, setEditingValue] = useState("");
   const [weeklyCounts, setWeeklyCounts] = useState<Map<string, number>>(new Map());
+  const [liveWeekly, setLiveWeekly] = useState<Map<string, number>>(new Map());
+  const [allowOverCap, setAllowOverCap] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
+
+  // Live Mon..Sat load for the workload panel — refreshes on date change.
+  useEffect(() => {
+    let cancelled = false;
+    loadWeeklySubCountsLive(date).then((m) => { if (!cancelled) setLiveWeekly(m); });
+    return () => { cancelled = true; };
+  }, [date]);
+
+  // Refresh the live panel after a generate/edit too.
+  const refreshLiveWeekly = async () => {
+    const m = await loadWeeklySubCountsLive(date);
+    setLiveWeekly(m);
+  };
 
   useEffect(() => {
     setAtt((cur) => {
