@@ -155,6 +155,48 @@ export default function Timetable() {
     loadVersions();
   };
 
+  // Run the AI-fallback edge function across all detected sheets and merge results.
+  const runAiCheck = async () => {
+    if (!parsed) return;
+    setAiChecking(true);
+    try {
+      const calls: Array<{ kind: string; sheet: string }> = [];
+      const d = parsed.detected;
+      if (d.teacherwise)       calls.push({ kind: "teacherwise",       sheet: d.teacherwise });
+      if (d.classwise)         calls.push({ kind: "classwise",         sheet: d.classwise });
+      if (d.labTT)             calls.push({ kind: "labtt",             sheet: d.labTT });
+      if (d.classTeachers)     calls.push({ kind: "classTeachers",     sheet: d.classTeachers });
+      if (d.classDistribution) calls.push({ kind: "classDistribution", sheet: d.classDistribution });
+      if (d.subjectTeachers)   calls.push({ kind: "subjectTeachers",   sheet: d.subjectTeachers });
+
+      const aiAgg: any = { warnings: [], errors: [] };
+      for (const c of calls) {
+        const grid = parsed.rawSheets[c.sheet];
+        if (!grid) continue;
+        const { data, error } = await supabase.functions.invoke("parse-timetable-ai", {
+          body: { sheetName: c.sheet, grid, kind: c.kind },
+        });
+        if (error) { aiAgg.errors.push(`${c.sheet}: ${error.message}`); continue; }
+        if (data?.teachers)          aiAgg.teachers = data.teachers.map((t: any) => ({ ...t, schedule: t.schedule ?? {} }));
+        if (data?.classBlocks)       aiAgg.classBlocks = data.classBlocks;
+        if (data?.labBlocks)         aiAgg.labBlocks = data.labBlocks;
+        if (data?.classTeachers)     aiAgg.classTeachers = data.classTeachers;
+        if (data?.classDistribution) aiAgg.classDistribution = data.classDistribution;
+        if (data?.subjectTeachers)   aiAgg.subjectTeachers = data.subjectTeachers;
+        if (Array.isArray(data?.warnings)) aiAgg.warnings.push(...data.warnings.map((w: string) => `${c.sheet}: ${w}`));
+        if (Array.isArray(data?.errors))   aiAgg.errors.push(...data.errors.map((e: string) => `${c.sheet}: ${e}`));
+      }
+
+      const merged = mergeAiResult(parsed, aiAgg);
+      setParsed(merged);
+      toast({ title: "AI check complete", description: `${merged.teachers.length} teachers · ${aiAgg.warnings.length} AI warning(s)` });
+    } catch (e: any) {
+      toast({ title: "AI check failed", description: e?.message ?? String(e), variant: "destructive" });
+    } finally {
+      setAiChecking(false);
+    }
+  };
+
   return (
     <AdminLayout>
       <div className="space-y-6 animate-fade-in">
