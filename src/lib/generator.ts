@@ -274,8 +274,8 @@ export function generateArrangement(
     return r;
   };
 
-  const conflictsAndOver = { c: 0 };
   let conflicts = 0;
+  const overCapCount = 0;
 
   for (const slot of slots) {
     const eligible = freeCandidates(ctx, slot.teacherId, slot.period, slot.rawClass);
