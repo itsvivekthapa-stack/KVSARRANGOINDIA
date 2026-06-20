@@ -420,6 +420,64 @@ export default function ArrangoGen() {
           </div>
         </Card>
 
+        {/* Weekly workload (Mon–Sat) — live from arrangement_runs */}
+        <Card className="p-4 sm:p-6 space-y-3">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+              <h2 className="font-serif text-lg sm:text-xl font-semibold">This week's workload</h2>
+              <p className="text-xs text-muted-foreground">
+                {(() => { const w = weekWindow(date); return `Mon ${w.startISO} → Sat ${w.endISO}`; })()} ·
+                {" "}live count of arrangement duties per teacher (cap {WEEKLY_SUB_CAP}).
+              </p>
+            </div>
+            <Badge variant="secondary" className="text-[11px]">{liveWeekly.size} teachers with load</Badge>
+          </div>
+          {liveWeekly.size === 0 ? (
+            <p className="text-xs text-muted-foreground">No arrangements recorded yet for this week.</p>
+          ) : (
+            <div className="max-h-[260px] overflow-y-auto border rounded-md">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50 sticky top-0">
+                  <tr className="text-left">
+                    <th className="px-3 py-2">Teacher</th>
+                    <th className="px-3 py-2 w-24 text-right">This week</th>
+                    <th className="px-3 py-2">Load</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from(liveWeekly.entries())
+                    .map(([tid, n]) => ({ t: TEACHERS.find((x) => x.id === tid), n }))
+                    .filter((x) => x.t)
+                    .sort((a, b) => b.n - a.n || a.t!.formalName.localeCompare(b.t!.formalName))
+                    .map(({ t, n }) => {
+                      const pct = Math.min(100, Math.round((n / WEEKLY_SUB_CAP) * 100));
+                      const tone = n >= WEEKLY_SUB_CAP ? "bg-destructive" : n >= 30 ? "bg-amber-500" : "bg-primary";
+                      return (
+                        <tr key={t!.id} className="border-t">
+                          <td className="px-3 py-2">
+                            <div className="font-medium">{t!.formalName}</div>
+                            <div className="text-[11px] text-muted-foreground">{t!.designation}</div>
+                          </td>
+                          <td className={cn(
+                            "px-3 py-2 text-right font-semibold tabular-nums",
+                            n >= WEEKLY_SUB_CAP ? "text-destructive" : n >= 30 ? "text-amber-600" : "text-foreground",
+                          )}>
+                            {n}/{WEEKLY_SUB_CAP}
+                          </td>
+                          <td className="px-3 py-2">
+                            <div className="h-1.5 rounded bg-muted overflow-hidden">
+                              <div className={cn("h-full", tone)} style={{ width: `${pct}%` }} />
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
         {/* Generate */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
           <Button size="lg" onClick={handleGenerate} disabled={busy || sunday} className="gap-2 w-full sm:w-auto">
