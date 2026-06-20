@@ -120,23 +120,13 @@ export default function ArrangoGen() {
     try {
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
-      // Load weekly substitution counts (Mon–Sat) excluding today's previous run.
-      const wc = await loadWeeklySubCounts(date, iso);
-      setWeeklyCounts(wc);
-      const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended), wc);
+      const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended));
       setResult(r);
-      // Persist today's run so other days in the week see this teacher's load.
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        const name = (user?.user_metadata as any)?.name ?? user?.email ?? null;
-        await saveArrangementRun(iso, day as string, periodCount, r.todayAssignments, user?.id ?? null, name);
-        await refreshLiveWeekly();
-      } catch { /* non-fatal */ }
       toast({
         title: "Arrangement generated",
         description: r.conflicts > 0
-          ? `${r.conflicts} self-study, ${r.overCapCount} over-cap.`
-          : `${r.rows.length} row(s)${r.overCapCount ? `, ${r.overCapCount} over-cap` : ""}.`,
+          ? `${r.conflicts} self-study cell(s).`
+          : `${r.rows.length} row(s).`,
       });
     } catch (e: any) {
       toast({ title: "Generation failed", description: e?.message ?? "Unknown error", variant: "destructive" });
@@ -163,7 +153,7 @@ export default function ArrangoGen() {
   const handleCellEdit = async (rowTeacherId: string, period: number, subId: string | null) => {
     if (!result) return;
     if (subId) {
-      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended), weeklyCounts).some((t) => t.id === subId);
+      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended)).some((t) => t.id === subId);
       if (!ok) {
         toast({ title: "Conflict", description: "That teacher isn't free or isn't eligible for this class.", variant: "destructive" });
         return;
@@ -171,12 +161,6 @@ export default function ArrangoGen() {
     }
     const next = applyEdit(result, rowTeacherId, period, subId);
     setResult(next);
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      const name = (user?.user_metadata as any)?.name ?? user?.email ?? null;
-      await saveArrangementRun(next.date, next.day as string, next.periodCount, next.todayAssignments, user?.id ?? null, name);
-      await refreshLiveWeekly();
-    } catch { /* non-fatal */ }
   };
 
   const startRename = (rowTeacherId: string, period: number, currentName: string) => {
