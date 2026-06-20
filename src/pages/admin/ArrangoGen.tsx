@@ -192,6 +192,7 @@ export default function ArrangoGen() {
       const { data: { user } } = await supabase.auth.getUser();
       const name = (user?.user_metadata as any)?.name ?? user?.email ?? null;
       await saveArrangementRun(next.date, next.day as string, next.periodCount, next.todayAssignments, user?.id ?? null, name);
+      await refreshLiveWeekly();
     } catch { /* non-fatal */ }
   };
 
