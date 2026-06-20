@@ -265,15 +265,24 @@ export default function Timetable() {
                 </div>
               )}
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button onClick={() => setConfirmPublish(true)} disabled={publishing || parsed.teachers.length === 0} className="gap-2">
                   {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   Publish & activate
+                </Button>
+                <Button variant="secondary" onClick={runAiCheck} disabled={aiChecking || !parsed} className="gap-2">
+                  {aiChecking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  AI second opinion
                 </Button>
                 <Button variant="outline" onClick={() => { setFile(null); setParsed(null); if (fileInput.current) fileInput.current.value = ""; }}>
                   Cancel
                 </Button>
               </div>
+              {!parseLooksClean(parsed) && (
+                <p className="text-xs text-muted-foreground">
+                  Parser is unsure about this file — click <span className="font-medium">AI second opinion</span> to have the AI re-check it.
+                </p>
+              )}
             </div>
           )}
         </Card>
