@@ -19,13 +19,12 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, WEEKLY_SUB_CAP, teacherCategory } from "@/lib/timetable";
+import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, teacherCategory } from "@/lib/timetable";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit, renameCellSubstitute,
 } from "@/lib/generator";
-import { loadWeeklySubCounts, loadWeeklySubCountsLive, saveArrangementRun, weekWindow } from "@/lib/weeklyLoad";
 import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -51,23 +50,7 @@ export default function ArrangoGen() {
   const [busy, setBusy] = useState(false);
   const [editingCell, setEditingCell] = useState<{ rowId: string; period: number } | null>(null);
   const [editingValue, setEditingValue] = useState("");
-  const [weeklyCounts, setWeeklyCounts] = useState<Map<string, number>>(new Map());
-  const [liveWeekly, setLiveWeekly] = useState<Map<string, number>>(new Map());
-  const [allowOverCap, setAllowOverCap] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
-
-  // Live Mon..Sat load for the workload panel — refreshes on date change.
-  useEffect(() => {
-    let cancelled = false;
-    loadWeeklySubCountsLive(date).then((m) => { if (!cancelled) setLiveWeekly(m); });
-    return () => { cancelled = true; };
-  }, [date]);
-
-  // Refresh the live panel after a generate/edit too.
-  const refreshLiveWeekly = async () => {
-    const m = await loadWeeklySubCountsLive(date);
-    setLiveWeekly(m);
-  };
 
   useEffect(() => {
     setAtt((cur) => {
