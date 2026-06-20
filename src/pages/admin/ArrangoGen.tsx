@@ -25,7 +25,7 @@ import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit, renameCellSubstitute,
 } from "@/lib/generator";
-import { loadWeeklySubCounts, saveArrangementRun } from "@/lib/weeklyLoad";
+import { loadWeeklySubCounts, loadWeeklySubCountsLive, saveArrangementRun, weekWindow } from "@/lib/weeklyLoad";
 import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
