@@ -536,6 +536,20 @@ export default function ArrangoGen() {
                   TGT staff are restricted to classes VI–X; only PGT staff can cover XI/XII. Each teacher is capped at {WEEKLY_SUB_CAP} substitutions per week (Mon–Sat) and the generator spreads the load fairly. Click the pencil to tweak the displayed name for one cell only.
                 </p>
 
+                {result.overCapCount > 0 && (
+                  <div className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+                    <div>
+                      <strong>{result.overCapCount}</strong> cell(s) exceed the {WEEKLY_SUB_CAP}/week cap because no under-cap teacher was free and eligible. Consider editing manually or accepting SELF STUDY.
+                    </div>
+                  </div>
+                )}
+
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Checkbox checked={allowOverCap} onCheckedChange={(v) => setAllowOverCap(!!v)} />
+                  Allow assigning teachers already at the {WEEKLY_SUB_CAP}/week cap (override)
+                </label>
+
                 <div className="overflow-auto border rounded-md -mx-1 sm:mx-0">
                   <table className="w-full text-sm">
                     <thead className="bg-muted/50">
