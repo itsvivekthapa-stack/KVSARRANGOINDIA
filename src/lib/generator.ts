@@ -1,6 +1,6 @@
 import {
   TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
-  teacherCategory, canCoverCell, WEEKLY_SUB_CAP,
+  teacherCategory, canCoverCell,
   teacherSubject, cellSubject,
 } from "./timetable";
 
