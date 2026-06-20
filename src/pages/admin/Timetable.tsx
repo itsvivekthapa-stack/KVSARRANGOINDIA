@@ -99,7 +99,7 @@ export default function Timetable() {
       }).select("id").single();
       if (vErr) throw vErr;
 
-      // 3. Insert teachers
+      // 3. Insert teachers in chunks of 20 to keep payload size sane and to allow retry.
       if (parsed.teachers.length > 0) {
         const rows = parsed.teachers.map((t, i) => ({
           version_id: vRow.id,
@@ -109,8 +109,20 @@ export default function Timetable() {
           schedule: t.schedule as any,
           sort_order: i,
         }));
-        const { error: tErr } = await supabase.from("teachers").insert(rows);
-        if (tErr) throw tErr;
+        const CHUNK = 20;
+        for (let i = 0; i < rows.length; i += CHUNK) {
+          const slice = rows.slice(i, i + CHUNK);
+          let attempt = 0;
+          // Retry up to 3 times on transient network errors.
+          // eslint-disable-next-line no-constant-condition
+          while (true) {
+            const { error: tErr } = await supabase.from("teachers").insert(slice);
+            if (!tErr) break;
+            attempt++;
+            if (attempt >= 3) throw tErr;
+            await new Promise((r) => setTimeout(r, 400 * attempt));
+          }
+        }
       }
 
       await logActivity("timetable.publish", `Published ${parsed.teachers.length} teachers (${label})`);
