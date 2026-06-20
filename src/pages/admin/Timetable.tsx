@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Upload as UploadIcon, FileSpreadsheet, AlertTriangle, CheckCircle2, Loader2, Trash2, Check } from "lucide-react";
+import { Upload as UploadIcon, FileSpreadsheet, AlertTriangle, CheckCircle2, Loader2, Trash2, Check, Sparkles } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import { logActivity } from "@/lib/activity";
-import { parseTimetableFile, ImportResult } from "@/lib/timetableImport";
+import { parseTimetableFile, parseLooksClean, mergeAiResult, ImportResult } from "@/lib/timetableImport";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -44,6 +43,7 @@ export default function Timetable() {
   const [publishing, setPublishing] = useState(false);
   const [versions, setVersions] = useState<VersionRow[]>([]);
   const [confirmPublish, setConfirmPublish] = useState(false);
+  const [aiChecking, setAiChecking] = useState(false);
 
   const loadVersions = async () => {
     const { data } = await supabase
