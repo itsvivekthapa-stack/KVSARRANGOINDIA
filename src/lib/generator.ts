@@ -155,6 +155,30 @@ function isOwnClassFree(ctx: Ctx, t: Teacher, p: number) {
   return false;
 }
 
+// Layer 2 filter — Lunch & Corridor duty protection.
+// P5 free-natively = strictly reserved for lunch supervision.
+// P4 free AND P5 also free = corridor duty block, not eligible for P4.
+// P4 free but P5 has a native class = P4 is fair game.
+function checkDutyBlock(ctx: Ctx, t: Teacher, period: number): boolean {
+  if (period !== 4 && period !== 5) return true;
+  const p4 = t.schedule[ctx.day][4] || "";
+  const p5 = t.schedule[ctx.day][5] || "";
+  const p4Free = !isCoverableClass(p4) || isSuspendedCell(p4, ctx.suspended);
+  const p5Free = !isCoverableClass(p5) || isSuspendedCell(p5, ctx.suspended);
+  if (period === 5 && p5Free) return false;
+  if (period === 4 && p4Free && p5Free) return false;
+  return true;
+}
+
+// Layer 3 filter — Fatigue circuit-breaker.
+// Never allow a 3rd back-to-back arrangement period.
+function checkConsecutive(ctx: Ctx, t: Teacher, period: number): boolean {
+  const periods = ctx.assignedPeriods.get(t.id)!;
+  if (period >= 3 && periods.has(period - 1) && periods.has(period - 2)) return false;
+  if (period >= 2 && periods.has(period - 1) && periods.has(period + 1)) return false;
+  return true;
+}
+
 // Free + eligible for the given class cell.
 function freeCandidates(
   ctx: Ctx,
@@ -165,13 +189,41 @@ function freeCandidates(
   const out: Teacher[] = [];
   TEACHERS.forEach((t) => {
     if (t.id === absentTeacherId) return;
-    if (ctx.absentSet.get(t.id)!.has(period)) return;
-    if (!isOwnClassFree(ctx, t, period)) return;
+    if (ctx.absentSet.get(t.id)!.has(period)) return;   // half-day / leave windows
+    if (!isOwnClassFree(ctx, t, period)) return;         // native class in progress
     if (ctx.assignedPerPeriod.get(period)!.has(t.id)) return;
-    if (rawClass && !canCoverCell(teacherCategory(t), rawClass)) return;
+    if (rawClass && !canCoverCell(teacherCategory(t), rawClass)) return; // TGT vs XI/XII
+    if ((ctx.weekly.get(t.id) ?? 0) >= 36) return;       // Layer 2 weekly cap
+    if (!checkDutyBlock(ctx, t, period)) return;         // lunch / corridor
+    if (!checkConsecutive(ctx, t, period)) return;       // fatigue
     out.push(t);
   });
   return out;
+}
+
+// Find a teacher who is natively teaching the same grade (different section)
+// during the same period. Used by Layer 4 to merge sections.
+function findMergePartner(
+  ctx: Ctx,
+  period: number,
+  rawClass: string,
+): { teacher: Teacher; partnerKey: string } | null {
+  const orphanKey = classKey(rawClass);
+  if (!orphanKey) return null;
+  const [grade, section] = orphanKey.split(" ");
+  for (const t of TEACHERS) {
+    if (ctx.absentSet.get(t.id)!.has(period)) continue;
+    if (ctx.assignedPerPeriod.get(period)!.has(t.id)) continue;
+    const nativeCell = t.schedule[ctx.day][period] || "";
+    const nativeKey = classKey(nativeCell);
+    if (!nativeKey) continue;
+    if (isSuspendedCell(nativeCell, ctx.suspended)) continue;
+    const [nGrade, nSection] = nativeKey.split(" ");
+    if (nGrade !== grade) continue;      // never cross grades
+    if (nSection === section) continue;  // same section — nothing to merge
+    return { teacher: t, partnerKey: nativeKey };
+  }
+  return null;
 }
 
 function sharedSlotCovered(ctx: Ctx, absentTeacherId: string, period: number, rawClass: string): boolean {
