@@ -9,7 +9,7 @@ const BLACK = "#000000";
 const WHITE = "#ffffff";
 const GRAY = "#f2f2f2";
 const RED = "#b00020";
-const FONT = 'Arial, Helvetica, "Liberation Sans", sans-serif';
+const FONT = 'Montserrat, "Segoe UI", Arial, Helvetica, "Liberation Sans", sans-serif';
 
 function fmtDate(iso: string): { d: string; day: string } {
   const dt = new Date(iso + "T00:00:00");
