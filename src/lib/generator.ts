@@ -306,13 +306,6 @@ export function generateArrangement(
     });
   });
 
-  // Schedule the hardest slots first (fewest eligible candidates).
-  slots.sort((a, b) => {
-    const ca = freeCandidates(ctx, a.teacherId, a.period, a.rawClass).length;
-    const cb = freeCandidates(ctx, b.teacherId, b.period, b.rawClass).length;
-    return ca - cb || a.period - b.period;
-  });
-
   const rowMap = new Map<string, ArrangementRow>();
   const ensureRow = (teacherId: string): ArrangementRow => {
     let r = rowMap.get(teacherId);
@@ -330,16 +323,139 @@ export function generateArrangement(
     return r;
   };
 
+  // Layer 5 accountability helper — is this absent teacher the primary Class
+  // Teacher for the room they were supposed to be in?
+  const cellLabel = (raw: string, absentId: string): string => {
+    const base = formatClassLabel(raw);
+    const key = classKey(raw);
+    const primary = getClassTeacher(key);
+    const isPrimary = !!primary && primary.id === absentId;
+    return withClassTeacherPrefix(base, isPrimary);
+  };
+
+  // Layer 3 — Pre-scan multi-period blocks: (PRAC), LAB, or the same class
+  // running back-to-back for the same absent teacher. If a single free +
+  // eligible teacher can cover the whole block, assign them to every period
+  // atomically so students see one substitute instead of a rotating carousel.
+  const consumed = new Set<string>();
+  const key = (s: Slot) => `${s.teacherId}|${s.period}`;
+  const byTeacher = new Map<string, Slot[]>();
+  slots.forEach((s) => {
+    if (!byTeacher.has(s.teacherId)) byTeacher.set(s.teacherId, []);
+    byTeacher.get(s.teacherId)!.push(s);
+  });
+
   let conflicts = 0;
   const overCapCount = 0;
+  const norm = (s: string) => s.replace(/\s+/g, " ").trim().toUpperCase();
 
-  for (const slot of slots) {
-    const eligible = freeCandidates(ctx, slot.teacherId, slot.period, slot.rawClass);
+  byTeacher.forEach((teacherSlots, absentId) => {
+    teacherSlots.sort((a, b) => a.period - b.period);
+    let i = 0;
+    while (i < teacherSlots.length) {
+      const start = teacherSlots[i];
+      const isPracLab = /(\(PRAC\)|\bPRAC\b|\bLAB\b)/i.test(start.rawClass);
+      let end = i;
+      while (
+        end + 1 < teacherSlots.length &&
+        teacherSlots[end + 1].period === teacherSlots[end].period + 1 &&
+        norm(teacherSlots[end + 1].rawClass) === norm(start.rawClass)
+      ) end++;
+      const block = teacherSlots.slice(i, end + 1);
+      i = end + 1;
+      if (block.length < 2 && !isPracLab) continue; // single-period → handled below
+
+      // Candidates free & eligible for every period in the block.
+      const pool = freeCandidates(ctx, absentId, block[0].period, block[0].rawClass)
+        .filter((t) => block.every((s) => freeCandidates(ctx, absentId, s.period, s.rawClass).some((c) => c.id === t.id)));
+      if (pool.length === 0) continue; // fall through to per-period logic
+
+      const pick = pickBest(ctx, pool, block[0].period, absentId, block[0].rawClass);
+      const row = ensureRow(absentId);
+      block.forEach((s) => {
+        ctx.loadToday.set(pick.id, (ctx.loadToday.get(pick.id) ?? 0) + 1);
+        ctx.weekly.set(pick.id, (ctx.weekly.get(pick.id) ?? 0) + 1);
+        ctx.assignedPerPeriod.get(s.period)!.add(pick.id);
+        ctx.assignedPeriods.get(pick.id)!.add(s.period);
+        if (!ctx.coveredFor.has(absentId)) ctx.coveredFor.set(absentId, new Set());
+        ctx.coveredFor.get(absentId)!.add(pick.id);
+        row.cells[s.period] = {
+          classLabel: cellLabel(s.rawClass, absentId),
+          rawClass: s.rawClass,
+          substituteId: pick.id,
+          substituteName: pick.displayName,
+        };
+        consumed.add(key(s));
+      });
+    }
+  });
+
+  // Remaining single-period slots: hardest first (fewest candidates).
+  const remaining = slots.filter((s) => !consumed.has(key(s)));
+  remaining.sort((a, b) => {
+    const ca = freeCandidates(ctx, a.teacherId, a.period, a.rawClass).length;
+    const cb = freeCandidates(ctx, b.teacherId, b.period, b.rawClass).length;
+    return ca - cb || a.period - b.period;
+  });
+
+  for (const slot of remaining) {
     const row = ensureRow(slot.teacherId);
+    const label = cellLabel(slot.rawClass, slot.teacherId);
+
+    // Layer 5 — Co-Class Teacher absolute priority for P7 / P8.
+    if (slot.period >= 7) {
+      const co = getCoClassTeacher(classKey(slot.rawClass));
+      if (co && co.id !== slot.teacherId) {
+        const eligibleForCo = freeCandidates(ctx, slot.teacherId, slot.period, slot.rawClass)
+          .some((t) => t.id === co.id);
+        if (eligibleForCo) {
+          ctx.loadToday.set(co.id, (ctx.loadToday.get(co.id) ?? 0) + 1);
+          ctx.weekly.set(co.id, (ctx.weekly.get(co.id) ?? 0) + 1);
+          ctx.assignedPerPeriod.get(slot.period)!.add(co.id);
+          ctx.assignedPeriods.get(co.id)!.add(slot.period);
+          if (!ctx.coveredFor.has(slot.teacherId)) ctx.coveredFor.set(slot.teacherId, new Set());
+          ctx.coveredFor.get(slot.teacherId)!.add(co.id);
+          row.cells[slot.period] = {
+            classLabel: label,
+            rawClass: slot.rawClass,
+            substituteId: co.id,
+            substituteName: co.displayName,
+            coClassAnchor: true,
+          };
+          continue;
+        }
+      }
+    }
+
+    const eligible = freeCandidates(ctx, slot.teacherId, slot.period, slot.rawClass);
 
     if (eligible.length === 0) {
+      // Layer 4 — Emergency section merge before self-study.
+      const partner = findMergePartner(ctx, slot.period, slot.rawClass);
+      if (partner) {
+        const orphanKey = classKey(slot.rawClass);
+        const [grade, section] = (orphanKey ?? "").split(" ");
+        const [, partnerSection] = partner.partnerKey.split(" ");
+        const mergedLabel = grade && section && partnerSection
+          ? `${grade} ${partnerSection}+${section}`
+          : label;
+        row.cells[slot.period] = {
+          classLabel: withClassTeacherPrefix(
+            mergedLabel,
+            (getClassTeacher(orphanKey)?.id ?? "") === slot.teacherId,
+          ),
+          rawClass: slot.rawClass,
+          substituteId: partner.teacher.id,
+          substituteName: partner.teacher.displayName,
+          merged: true,
+        };
+        // Note: we do NOT increment ctx counters — the partner is already
+        // teaching natively; the merge just expands their room.
+        continue;
+      }
+
       row.cells[slot.period] = {
-        classLabel: formatClassLabel(slot.rawClass),
+        classLabel: label,
         rawClass: slot.rawClass,
         substituteId: null,
         substituteName: "SELF STUDY",
@@ -359,7 +475,7 @@ export function generateArrangement(
     ctx.coveredFor.get(slot.teacherId)!.add(pick.id);
 
     row.cells[slot.period] = {
-      classLabel: formatClassLabel(slot.rawClass),
+      classLabel: label,
       rawClass: slot.rawClass,
       substituteId: pick.id,
       substituteName: pick.displayName,
