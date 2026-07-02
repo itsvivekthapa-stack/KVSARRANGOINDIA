@@ -54,6 +54,8 @@ export interface ArrangementCell {
   manual?: boolean;
   fallback?: "SELF STUDY";
   overCap?: boolean;
+  merged?: boolean;          // Layer 4 — this cell was resolved by section merge.
+  coClassAnchor?: boolean;   // Layer 5 — filled by the room's Co-Class Teacher.
 }
 
 export interface ArrangementRow {
