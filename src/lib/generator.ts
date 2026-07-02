@@ -2,7 +2,9 @@ import {
   TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
   teacherCategory, canCoverCell,
   teacherSubject, cellSubject,
+  withClassTeacherPrefix,
 } from "./timetable";
+import { getClassTeacher, getCoClassTeacher } from "./classTeachers";
 
 export type AttendanceStatus =
   | "PRESENT" | "ABSENT" | "OD" | "LEAVE"
