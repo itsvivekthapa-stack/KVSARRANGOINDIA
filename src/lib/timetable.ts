@@ -75,28 +75,12 @@ export function formatClassLabel(cell: string): string {
   if (/^(CLA)$/i.test(t)) return "CLA";
   const key = classKey(t);
   if (key) {
-    // Preserve special-location markers so the substitute knows where the
-    // students physically are (lab, ground, AI room, CS room, yoga hall).
+    // Append PRAC / LAB only when the slot is genuinely a practical/lab session.
     if (/\(?\bPRAC\b\)?/i.test(t)) return `${key} (PRAC)`;
     if (/\bLAB\b/i.test(t)) return `${key} LAB`;
-    if (/\bGAMES\b/i.test(t)) return `${key} GAMES`;
-    if (/\bYOGA\b/i.test(t)) return `${key} YOGA`;
-    if (/\bAI\b/i.test(t)) return `${key} AI`;
-    if (/\bCS\b/i.test(t)) return `${key} CS`;
     return key;
   }
   return t.toUpperCase();
-}
-
-// Compose a class label with the "CLA-" accountability prefix when the
-// absent teacher is the primary Class Teacher of the room. The prefix is
-// display-only — downstream code must never parse it back into structured
-// data.
-export function withClassTeacherPrefix(label: string, isPrimaryClassTeacher: boolean): string {
-  if (!label) return label;
-  if (!isPrimaryClassTeacher) return label;
-  if (label.startsWith("CLA-")) return label;
-  return `CLA-${label}`;
 }
 
 // Extract a normalised "class key" like "XI A", "VI D" — used for suspended class matching.
