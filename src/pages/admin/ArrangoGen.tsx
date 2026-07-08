@@ -344,6 +344,42 @@ export default function ArrangoGen() {
             </div>
           </div>
 
+          {/* Godmode rule toggles */}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-1">
+            <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
+              <UtensilsCrossed className="h-4 w-4 mt-0.5 text-muted-foreground" />
+              <div className="flex-1">
+                <div className="text-sm font-medium">Lunch protection</div>
+                <div className="text-xs text-muted-foreground">Block subs on P4 &amp; P5</div>
+              </div>
+              <Switch checked={lunchProtection} onCheckedChange={setLunchProtection} />
+            </label>
+            <label className={cn("flex items-start gap-3 rounded-md border p-3 cursor-pointer", !lunchProtection && "opacity-50")}>
+              <AlertTriangle className="h-4 w-4 mt-0.5 text-muted-foreground" />
+              <div className="flex-1">
+                <div className="text-sm font-medium">Lunch override</div>
+                <div className="text-xs text-muted-foreground">Allow subs on P4/P5 today only</div>
+              </div>
+              <Switch checked={lunchOverride} onCheckedChange={setLunchOverride} disabled={!lunchProtection} />
+            </label>
+            <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
+              <ClipboardList className="h-4 w-4 mt-0.5 text-muted-foreground" />
+              <div className="flex-1">
+                <div className="text-sm font-medium">Monthly test column</div>
+                <div className="text-xs text-muted-foreground">Add a MONTHLY TEST column to the sheet</div>
+              </div>
+              <Switch checked={monthlyTest} onCheckedChange={setMonthlyTest} />
+            </label>
+            <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
+              <Sparkles className="h-4 w-4 mt-0.5 text-muted-foreground" />
+              <div className="flex-1">
+                <div className="text-sm font-medium">Auto section merge</div>
+                <div className="text-xs text-muted-foreground">Combine same-grade sections when short on subs</div>
+              </div>
+              <Switch checked={autoMerge} onCheckedChange={setAutoMerge} />
+            </label>
+          </div>
+
           {sunday && (
             <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
               <AlertTriangle className="h-4 w-4 mt-0.5" />
