@@ -72,7 +72,6 @@ export interface ArrangementCell {
   substituteName: string | null;
   manual?: boolean;
   fallback?: "SELF STUDY" | "VACANT";
-  lunch?: boolean;
   cla?: boolean;
   merged?: string[]; // e.g. ["IX A", "IX B"]
   monthlyTest?: { className: string; invigilator: string };
@@ -87,6 +86,11 @@ export interface ArrangementRow {
   monthlyTest?: { className: string; invigilator: string };
 }
 
+export interface LunchDutyPick {
+  teacherId: string;
+  teacherName: string;
+}
+
 export interface ArrangementResult {
   date: string;
   day: Day;
@@ -94,8 +98,9 @@ export interface ArrangementResult {
   rows: ArrangementRow[];
   conflicts: number;      // VACANT / self-study
   overCapCount: number;
-  lunchProtection: boolean;
-  monthlyTest: boolean;
+  lunchProtection: boolean; // kept for back-compat; always false now
+  monthlyTest: boolean;     // always true — column is permanent
+  lunchDuty: LunchDutyPick[];
   attendance: AttendanceEntry[];
   weeklyCountsBefore: Record<string, number>;
   weeklyCountsAfter: Record<string, number>;
