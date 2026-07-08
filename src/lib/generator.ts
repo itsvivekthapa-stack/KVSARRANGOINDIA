@@ -461,10 +461,31 @@ export function generateArrangement(
     (n, r) => n + Object.values(r.cells).filter((c) => c?.overCap).length, 0,
   );
 
+  // Lunch Duty roster — pick present teachers whose P4 AND P5 are free and
+  // who aren't already covering a sub in either P4 or P5. Sorted by lowest
+  // weekly load so we spread the duty fairly.
+  const lunchDuty: LunchDutyPick[] = [];
+  const dutyCandidates = TEACHERS
+    .filter((t) => {
+      const absentP = ctx.absentSet.get(t.id);
+      if (absentP && (absentP.has(4) || absentP.has(5))) return false;
+      if (!isOwnClassFree(ctx, t, 4)) return false;
+      if (!isOwnClassFree(ctx, t, 5)) return false;
+      if (ctx.assignedPerPeriod.get(4)?.has(t.id)) return false;
+      if (ctx.assignedPerPeriod.get(5)?.has(t.id)) return false;
+      return true;
+    })
+    .map((t) => ({ t, w: ctx.weekly.get(t.id) ?? 0 }))
+    .sort((a, b) => a.w - b.w || a.t.displayName.localeCompare(b.t.displayName))
+    .slice(0, LUNCH_DUTY_COUNT)
+    .map(({ t }) => ({ teacherId: t.id, teacherName: t.displayName }));
+  lunchDuty.push(...dutyCandidates);
+
   return {
     date, day, periodCount, rows, conflicts, overCapCount,
-    lunchProtection: ctx.opts.lunchProtection && !ctx.opts.lunchOverride,
-    monthlyTest: ctx.opts.monthlyTest,
+    lunchProtection: false,
+    monthlyTest: true,
+    lunchDuty,
     attendance,
     weeklyCountsBefore: weeklyBeforeSnapshot,
     weeklyCountsAfter: weeklyAfter,
