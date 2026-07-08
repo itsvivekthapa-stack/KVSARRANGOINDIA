@@ -173,14 +173,10 @@ export default function ArrangoGen() {
       const r = generateArrangement(iso, day as Day, periodCount, attendance, {
         suspendedClasses: Array.from(suspended),
         weeklyCounts,
-        lunchProtection,
-        lunchOverride,
         overCapOverride,
         autoMerge,
-        monthlyTest,
       });
       setResult(r);
-      setAiReview(null);
       toast({
         title: "Arrangement generated",
         description: r.conflicts > 0 ? `${r.conflicts} VACANT cell(s).` : `${r.rows.length} row(s).`,
