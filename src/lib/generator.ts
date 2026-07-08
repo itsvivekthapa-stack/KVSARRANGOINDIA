@@ -245,7 +245,6 @@ function scoreCandidate(
     weekly * 100 +           // fairness across the week (primary)
     today * 40 +             // spread today's load
     nearCap * 500 +          // strongly avoid pushing anyone toward the cap
-    lunchSoft * 300 +        // under override, still avoid lunch
     adjacent * 5 -           // small penalty for adjacent to avoid burnout
     continuity * 40 -        // prefer same sub for same absent teacher
     subjectMatch * 60 -      // prefer subject match (especially for senior)
