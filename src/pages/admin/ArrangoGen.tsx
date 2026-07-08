@@ -528,42 +528,23 @@ export default function ArrangoGen() {
 
         {result && (
           <>
-            {aiReview && (
-              <Card className="p-4 sm:p-5 space-y-3 border-primary/40 bg-primary-soft/40">
+            {result.lunchDuty && result.lunchDuty.length > 0 && (
+              <Card className="p-4 sm:p-5 space-y-2 border-accent/40 bg-accent-soft/40">
                 <div className="flex items-center gap-2">
-                  <Brain className="h-4 w-4 text-primary" />
-                  <h3 className="font-serif text-base sm:text-lg font-semibold">AI review</h3>
+                  <UtensilsCrossed className="h-4 w-4 text-accent" />
+                  <h3 className="font-serif text-base sm:text-lg font-semibold">Lunch duty (between P4 & P5)</h3>
                 </div>
-                {aiReview.summary && <p className="text-sm">{aiReview.summary}</p>}
-                {Array.isArray(aiReview.warnings) && aiReview.warnings.length > 0 && (
-                  <ul className="space-y-1 text-xs">
-                    {aiReview.warnings.map((w: any, i: number) => (
-                      <li key={i} className={cn(
-                        "px-2 py-1 rounded-md",
-                        w.level === "error" ? "bg-destructive/10 text-destructive" :
-                        w.level === "warn" ? "bg-accent-soft text-accent-foreground" : "bg-muted",
-                      )}>
-                        <strong className="uppercase mr-1">{w.level}:</strong>{w.message}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {Array.isArray(aiReview.suggestions) && aiReview.suggestions.length > 0 && (
-                  <div className="space-y-1">
-                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Suggestions</div>
-                    <ul className="space-y-1 text-xs">
-                      {aiReview.suggestions.slice(0, 8).map((s: any, i: number) => (
-                        <li key={i} className="px-2 py-1 rounded-md border bg-card">
-                          <strong>{s.absent}</strong> · Period {s.period} → <em>{s.action}</em>
-                          {s.proposedSubstitute && <> {s.proposedSubstitute}</>}
-                          {s.reason && <span className="text-muted-foreground"> — {s.reason}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                <div className="flex flex-wrap gap-2">
+                  {result.lunchDuty.map((d) => (
+                    <Badge key={d.teacherId} variant="secondary" className="text-xs">{d.teacherName}</Badge>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Auto-picked from teachers free during both P4 and P5, prioritising lowest weekly load.
+                </p>
               </Card>
             )}
+
 
             {/* Weekly load panel (real DB counts) */}
             <Card className="p-4 sm:p-5 space-y-2">
