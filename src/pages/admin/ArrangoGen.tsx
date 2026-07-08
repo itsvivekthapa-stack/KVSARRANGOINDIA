@@ -451,7 +451,7 @@ export default function ArrangoGen() {
                         </Select>
                       </td>
                       <td className="px-3 py-2">
-                        {a.status === "PARTIAL" ? (
+                        {a.status === "PARTIAL" || a.status === "SHORT LEAVE" ? (
                           <div className="flex flex-wrap gap-2">
                             {Array.from({ length: periodCount }, (_, k) => k + 1).map((p) => (
                               <label key={p} className="flex items-center gap-1 text-xs">
