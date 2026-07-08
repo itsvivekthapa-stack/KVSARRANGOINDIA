@@ -224,30 +224,19 @@ export default function ArrangoGen() {
     cancelRename();
   };
 
-  const handleAiReview = async () => {
+  const updateMonthlyTest = (rowTeacherId: string, patch: Partial<{ className: string; invigilator: string }>) => {
     if (!result) return;
-    setAiBusy(true);
-    try {
-      const counts: Record<string, number> = {};
-      weeklyCounts.forEach((v, k) => {
-        const t = TEACHERS.find((x) => x.id === k);
-        if (t) counts[t.displayName] = v;
-      });
-      const { data, error } = await supabase.functions.invoke("arrango-ai-assist", {
-        body: {
-          date: result.date, day: result.day, periodCount: result.periodCount,
-          rows: result.rows, weeklyCounts: counts, cap: WEEKLY_CAP,
-        },
-      });
-      if (error) throw error;
-      setAiReview(data as any);
-      toast({ title: "AI review ready" });
-    } catch (e: any) {
-      toast({ title: "AI review failed", description: e?.message ?? "Unknown error", variant: "destructive" });
-    } finally {
-      setAiBusy(false);
-    }
+    setResult({
+      ...result,
+      rows: result.rows.map((r) => {
+        if (r.teacherId !== rowTeacherId) return r;
+        const cur = r.monthlyTest ?? { className: "", invigilator: "" };
+        return { ...r, monthlyTest: { ...cur, ...patch } };
+      }),
+    });
   };
+
+
 
   const handlePublishCounter = async () => {
     if (!result) return;
