@@ -324,10 +324,10 @@ export default function ArrangoGen() {
             </div>
           </div>
 
-          {/* Godmode rule toggles */}
+          {/* Rule toggles */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-1">
             <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
-            <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
+
               <Sparkles className="h-4 w-4 mt-0.5 text-muted-foreground" />
               <div className="flex-1">
                 <div className="text-sm font-medium">Auto section merge</div>
