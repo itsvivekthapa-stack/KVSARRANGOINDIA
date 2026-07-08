@@ -704,6 +704,41 @@ export default function ArrangoGen() {
                               </td>
                             );
                           })}
+                          <td className="px-2 py-2 min-w-[220px] bg-accent-soft/20">
+                            <div className="flex flex-col gap-1">
+                              <Select
+                                value={row.monthlyTest?.className ?? "__none"}
+                                onValueChange={(v) => updateMonthlyTest(row.teacherId, { className: v === "__none" ? "" : v })}
+                              >
+                                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Class" /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="__none">— none —</SelectItem>
+                                  {["VI","VII","VIII","IX","X","XI","XII"].flatMap((g) =>
+                                    ["A","B","C","D","E","F"].map((s) => `${g} ${s}`)
+                                  ).map((cls) => (
+                                    <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                                  ))}
+                                  {["VI","VII","VIII","IX","X","XI","XII"].flatMap((g) => [
+                                    `${g} A+B`, `${g} C+D`, `${g} E+F`,
+                                  ]).map((cls) => (
+                                    <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <Select
+                                value={row.monthlyTest?.invigilator ?? "__none"}
+                                onValueChange={(v) => updateMonthlyTest(row.teacherId, { invigilator: v === "__none" ? "" : v })}
+                              >
+                                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Invigilator" /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="__none">— none —</SelectItem>
+                                  {TEACHERS.map((t) => (
+                                    <SelectItem key={t.id} value={t.displayName}>{t.displayName}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
