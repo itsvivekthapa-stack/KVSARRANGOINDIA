@@ -63,17 +63,12 @@ export default function ArrangoGen() {
   const [editingValue, setEditingValue] = useState("");
   const sheetRef = useRef<HTMLDivElement>(null);
 
-  // Godmode options
-  const [lunchProtection, setLunchProtection] = useState(true);
-  const [lunchOverride, setLunchOverride] = useState(false);
-  const [monthlyTest, setMonthlyTest] = useState(false);
+  // Rule toggles kept minimal — only ones staff actually need.
   const [autoMerge, setAutoMerge] = useState(true);
   const [overCapOverride, setOverCapOverride] = useState(false);
 
   // Weekly counts from the DB (source of truth for the 36-cap)
   const [weeklyCounts, setWeeklyCounts] = useState<Map<string, number>>(new Map());
-  const [aiReview, setAiReview] = useState<null | { summary: string; warnings: any[]; suggestions: any[] }>(null);
-  const [aiBusy, setAiBusy] = useState(false);
   const [publishing, setPublishing] = useState(false);
 
   useEffect(() => {
