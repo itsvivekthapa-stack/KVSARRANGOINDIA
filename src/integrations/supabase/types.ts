@@ -45,6 +45,7 @@ export type Database = {
         Row: {
           arrangement_date: string
           assignments: Json
+          cells: Json
           created_at: string
           day: string
           generated_by: string | null
@@ -56,6 +57,7 @@ export type Database = {
         Insert: {
           arrangement_date: string
           assignments?: Json
+          cells?: Json
           created_at?: string
           day: string
           generated_by?: string | null
@@ -67,6 +69,7 @@ export type Database = {
         Update: {
           arrangement_date?: string
           assignments?: Json
+          cells?: Json
           created_at?: string
           day?: string
           generated_by?: string | null
@@ -140,6 +143,27 @@ export type Database = {
           id?: string
           last_login?: string | null
           name?: string
+        }
+        Relationships: []
+      }
+      teacher_aliases: {
+        Row: {
+          alias: string
+          canonical_name: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          alias: string
+          canonical_name: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          alias?: string
+          canonical_name?: string
+          created_at?: string
+          id?: string
         }
         Relationships: []
       }
@@ -247,11 +271,63 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_sub_count: {
+        Row: {
+          id: string
+          sub_periods_count: number
+          teacher_id: string
+          teacher_name: string
+          updated_at: string
+          week_start: string
+        }
+        Insert: {
+          id?: string
+          sub_periods_count?: number
+          teacher_id: string
+          teacher_name: string
+          updated_at?: string
+          week_start: string
+        }
+        Update: {
+          id?: string
+          sub_periods_count?: number
+          teacher_id?: string
+          teacher_name?: string
+          updated_at?: string
+          week_start?: string
+        }
+        Relationships: []
+      }
+      weekly_sub_ledger: {
+        Row: {
+          arrangement_date: string
+          id: string
+          period: number
+          teacher_id: string
+        }
+        Insert: {
+          arrangement_date: string
+          id?: string
+          period: number
+          teacher_id: string
+        }
+        Update: {
+          arrangement_date?: string
+          id?: string
+          period?: number
+          teacher_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      apply_weekly_sub_counts: {
+        Args: { _date: string; _entries: Json }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

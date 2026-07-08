@@ -1,1 +1,5 @@
-{ "version": "1.0.9" }
+{
+  "version": "1.1.0",
+  "released": "2026-07-08",
+  "notes": "Godmode arrangement engine: 36/week cap from real published data, lunch protection on P4/P5, section merging, PRAC grouping, Saturday CLA, subject-matched scoring, AI review (Lovable AI)."
+}
