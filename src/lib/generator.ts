@@ -183,10 +183,9 @@ function isOwnClassFree(ctx: Ctx, t: Teacher, p: number) {
   return false;
 }
 
-function isLunchBlocked(ctx: Ctx, period: number): boolean {
-  if (!ctx.opts.lunchProtection) return false;
-  if (!LUNCH_PERIODS.has(period)) return false;
-  return !ctx.opts.lunchOverride; // hard-blocked unless override is enabled
+function isLunchBlocked(_ctx: Ctx, _period: number): boolean {
+  // Lunch is BETWEEN P4 and P5 — not a period itself. Never block a period.
+  return false;
 }
 
 function overCap(ctx: Ctx, teacherId: string): boolean {
