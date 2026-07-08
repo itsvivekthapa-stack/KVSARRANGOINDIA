@@ -241,7 +241,6 @@ function scoreCandidate(
   const subjectMatch = cSub && tSub && cSub === tSub ? 1 : 0;
   const halfDayReturn = ctx.halfDayLeave.has(t.id) ? 1 : 0;
   const nearCap = weekly >= WEEKLY_CAP - 3 ? 1 : 0;
-  const lunchSoft = LUNCH_PERIODS.has(period) ? 1 : 0;
   return (
     weekly * 100 +           // fairness across the week (primary)
     today * 40 +             // spread today's load
