@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { CreditLine } from "@/components/CreditLine";
 import {
   Calendar as CalendarIcon, Sparkles, Download, FileImage, Printer,
-  Search, Loader2, AlertTriangle, Pencil, Check, X,
+  Search, Loader2, AlertTriangle, Pencil, Check, X, Brain, Save, UtensilsCrossed, ClipboardList,
 } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { ArrangementSheet } from "@/components/ArrangementSheet";
@@ -18,12 +18,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
 import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, teacherCategory } from "@/lib/timetable";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
-  availableSubstitutes, applyEdit, renameCellSubstitute,
+  availableSubstitutes, applyEdit, renameCellSubstitute, setMonthlyTest, WEEKLY_CAP,
 } from "@/lib/generator";
 import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
@@ -33,8 +34,18 @@ import { cn } from "@/lib/utils";
 
 const STATUSES: AttendanceStatus[] = [
   "PRESENT", "ABSENT", "OD", "LEAVE",
-  "1ST HALF OD", "2ND HALF OD", "LEAVE 1ST HALF", "LEAVE 2ND HALF", "PARTIAL",
+  "1ST HALF OD", "2ND HALF OD", "LEAVE 1ST HALF", "LEAVE 2ND HALF",
+  "SHORT LEAVE", "PARTIAL",
 ];
+
+function weekStartOf(d: Date): string {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  const dow = x.getDay();
+  const offset = dow === 0 ? -6 : 1 - dow;
+  x.setDate(x.getDate() + offset);
+  return format(x, "yyyy-MM-dd");
+}
 
 export default function ArrangoGen() {
   useDocumentTitle("Arrango Gen");
@@ -52,6 +63,19 @@ export default function ArrangoGen() {
   const [editingValue, setEditingValue] = useState("");
   const sheetRef = useRef<HTMLDivElement>(null);
 
+  // Godmode options
+  const [lunchProtection, setLunchProtection] = useState(true);
+  const [lunchOverride, setLunchOverride] = useState(false);
+  const [monthlyTest, setMonthlyTest] = useState(false);
+  const [autoMerge, setAutoMerge] = useState(true);
+  const [overCapOverride, setOverCapOverride] = useState(false);
+
+  // Weekly counts from the DB (source of truth for the 36-cap)
+  const [weeklyCounts, setWeeklyCounts] = useState<Map<string, number>>(new Map());
+  const [aiReview, setAiReview] = useState<null | { summary: string; warnings: any[]; suggestions: any[] }>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+
   useEffect(() => {
     setAtt((cur) => {
       const next: Record<string, AttendanceEntry> = {};
@@ -63,7 +87,24 @@ export default function ArrangoGen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [TEACHERS.length]);
 
-
+  // Load weekly counts for the selected week from weekly_sub_count.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const wk = weekStartOf(date);
+      const { data, error } = await supabase
+        .from("weekly_sub_count" as any)
+        .select("teacher_id, sub_periods_count")
+        .eq("week_start", wk);
+      if (cancelled) return;
+      if (!error && data) {
+        const m = new Map<string, number>();
+        (data as any[]).forEach((r) => m.set(r.teacher_id, Number(r.sub_periods_count) || 0));
+        setWeeklyCounts(m);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [date]);
 
   const day = dayFromDate(date);
   const nthSat = nthSaturdayOfMonth(date);
@@ -75,7 +116,6 @@ export default function ArrangoGen() {
     [query],
   );
 
-  // Fuzzy "did you mean" — only when filtered list is empty (or weak)
   const fuzzySuggestions = useMemo(() => {
     const q = query.trim();
     if (!q || q.length < 2 || filteredTeachers.length > 0) return [];
@@ -90,20 +130,30 @@ export default function ArrangoGen() {
     });
   const clearSuspended = () => setSuspended(new Set());
 
-
   const absentCount = useMemo(
     () => Object.values(att).filter((a) => a.status !== "PRESENT").length,
     [att],
   );
 
   const setStatus = (id: string, status: AttendanceStatus) =>
-    setAtt((p) => ({ ...p, [id]: { ...p[id], status, customPeriods: status === "PARTIAL" ? (p[id].customPeriods ?? []) : undefined } }));
+    setAtt((p) => ({
+      ...p,
+      [id]: {
+        ...p[id],
+        status,
+        customPeriods:
+          status === "PARTIAL" || status === "SHORT LEAVE"
+            ? (p[id].customPeriods ?? [])
+            : undefined,
+      },
+    }));
 
   const togglePartial = (id: string, period: number) =>
     setAtt((p) => {
       const cur = new Set(p[id].customPeriods ?? []);
       if (cur.has(period)) cur.delete(period); else cur.add(period);
-      return { ...p, [id]: { ...p[id], status: "PARTIAL", customPeriods: Array.from(cur).sort((a, b) => a - b) } };
+      const status = p[id].status === "SHORT LEAVE" ? "SHORT LEAVE" : ("PARTIAL" as AttendanceStatus);
+      return { ...p, [id]: { ...p[id], status, customPeriods: Array.from(cur).sort((a, b) => a - b) } };
     });
 
   const markAllPresent = () => {
@@ -120,13 +170,20 @@ export default function ArrangoGen() {
     try {
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
-      const r = generateArrangement(iso, day as Day, periodCount, attendance, Array.from(suspended));
+      const r = generateArrangement(iso, day as Day, periodCount, attendance, {
+        suspendedClasses: Array.from(suspended),
+        weeklyCounts,
+        lunchProtection,
+        lunchOverride,
+        overCapOverride,
+        autoMerge,
+        monthlyTest,
+      });
       setResult(r);
+      setAiReview(null);
       toast({
         title: "Arrangement generated",
-        description: r.conflicts > 0
-          ? `${r.conflicts} self-study cell(s).`
-          : `${r.rows.length} row(s).`,
+        description: r.conflicts > 0 ? `${r.conflicts} VACANT cell(s).` : `${r.rows.length} row(s).`,
       });
     } catch (e: any) {
       toast({ title: "Generation failed", description: e?.message ?? "Unknown error", variant: "destructive" });
@@ -153,9 +210,10 @@ export default function ArrangoGen() {
   const handleCellEdit = async (rowTeacherId: string, period: number, subId: string | null) => {
     if (!result) return;
     if (subId) {
-      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended)).some((t) => t.id === subId);
+      const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended), weeklyCounts, overCapOverride)
+        .some((t) => t.id === subId);
       if (!ok) {
-        toast({ title: "Conflict", description: "That teacher isn't free or isn't eligible for this class.", variant: "destructive" });
+        toast({ title: "Conflict", description: "That teacher isn't free, isn't eligible, or is over 36/week.", variant: "destructive" });
         return;
       }
     }
@@ -173,6 +231,69 @@ export default function ArrangoGen() {
     const v = editingValue.trim();
     if (v) setResult(renameCellSubstitute(result, editingCell.rowId, editingCell.period, v));
     cancelRename();
+  };
+
+  const handleAiReview = async () => {
+    if (!result) return;
+    setAiBusy(true);
+    try {
+      const counts: Record<string, number> = {};
+      weeklyCounts.forEach((v, k) => {
+        const t = TEACHERS.find((x) => x.id === k);
+        if (t) counts[t.displayName] = v;
+      });
+      const { data, error } = await supabase.functions.invoke("arrango-ai-assist", {
+        body: {
+          date: result.date, day: result.day, periodCount: result.periodCount,
+          rows: result.rows, weeklyCounts: counts, cap: WEEKLY_CAP,
+        },
+      });
+      if (error) throw error;
+      setAiReview(data as any);
+      toast({ title: "AI review ready" });
+    } catch (e: any) {
+      toast({ title: "AI review failed", description: e?.message ?? "Unknown error", variant: "destructive" });
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const handlePublishCounter = async () => {
+    if (!result) return;
+    setPublishing(true);
+    try {
+      const entries: Array<{ teacher_id: string; teacher_name: string; period: number }> = [];
+      result.rows.forEach((r) => {
+        Object.entries(r.cells).forEach(([p, c]) => {
+          if (c?.substituteId) {
+            const t = TEACHERS.find((x) => x.id === c.substituteId);
+            entries.push({
+              teacher_id: c.substituteId,
+              teacher_name: t?.displayName ?? c.substituteName ?? c.substituteId,
+              period: Number(p),
+            });
+          }
+        });
+      });
+      const { error } = await supabase.rpc("apply_weekly_sub_counts" as any, {
+        _date: result.date, _entries: entries as any,
+      });
+      if (error) throw error;
+      // Refresh local counts
+      const wk = weekStartOf(new Date(result.date + "T00:00:00"));
+      const { data } = await supabase
+        .from("weekly_sub_count" as any)
+        .select("teacher_id, sub_periods_count")
+        .eq("week_start", wk);
+      const m = new Map<string, number>();
+      (data as any[] || []).forEach((r) => m.set(r.teacher_id, Number(r.sub_periods_count) || 0));
+      setWeeklyCounts(m);
+      toast({ title: "Weekly counter updated", description: `${entries.length} assignments recorded.` });
+    } catch (e: any) {
+      toast({ title: "Publish failed", description: e?.message ?? "Unknown error", variant: "destructive" });
+    } finally {
+      setPublishing(false);
+    }
   };
 
 
