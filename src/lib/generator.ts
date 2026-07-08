@@ -120,7 +120,7 @@ interface Ctx {
   suspended: Set<string>;
   coveredFor: Map<string, Set<string>>;
   halfDayLeave: Set<string>;
-  opts: Required<Pick<GeneratorOptions, "lunchProtection" | "lunchOverride" | "overCapOverride" | "autoMerge" | "monthlyTest">>;
+  opts: Required<Pick<GeneratorOptions, "overCapOverride" | "autoMerge">>;
 }
 
 function isSuspendedCell(cell: string, suspended: Set<string>): boolean {
