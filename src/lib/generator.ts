@@ -17,17 +17,15 @@ export interface AttendanceEntry {
 
 export const WEEKLY_CAP = 36;
 
-// The two hard-blocked lunch periods for KVS Shift-II. Applies Mon–Sat.
-export const LUNCH_PERIODS = new Set([4, 5]);
+// Lunch BREAK is between P4 and P5 — P4/P5 themselves are normal teaching periods.
+// We pick a small roster of free teachers as Lunch Duty during that break.
+export const LUNCH_DUTY_COUNT = 3;
 
 export interface GeneratorOptions {
   suspendedClasses?: string[];
   weeklyCounts?: Map<string, number>;   // teacher_id -> periods this week (before today)
-  lunchProtection?: boolean;            // default true
-  lunchOverride?: boolean;              // when true and lunchProtection, admin allowed to schedule but heavily penalised
   overCapOverride?: boolean;            // when true, allow sub past 36
   autoMerge?: boolean;                  // section merging on/off
-  monthlyTest?: boolean;                // add a MONTHLY TEST column
 }
 
 export function absentPeriods(e: AttendanceEntry, periodCount: number): number[] {
