@@ -365,19 +365,8 @@ export function generateArrangement(
     const first = group[0];
     const row = ensureRow(first.teacherId);
 
-    if (isLunchBlocked(ctx, first.period)) {
-      // Skip — lunch period will render as LUNCH in the sheet, not as a sub slot.
-      for (const s of group) {
-        row.cells[s.period] = {
-          classLabel: "LUNCH",
-          rawClass: s.rawClass,
-          substituteId: null,
-          substituteName: null,
-          lunch: true,
-        };
-      }
-      continue;
-    }
+    // (lunch break is between P4 and P5 — never blocks a period.)
+
 
     // Candidates eligible for EVERY period in the group.
     let commonCands: Teacher[] | null = null;
