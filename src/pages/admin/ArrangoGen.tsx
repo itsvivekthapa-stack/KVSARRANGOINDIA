@@ -24,7 +24,7 @@ import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, teacherCategory 
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
-  availableSubstitutes, applyEdit, renameCellSubstitute, setMonthlyTest, WEEKLY_CAP,
+  availableSubstitutes, applyEdit, renameCellSubstitute, WEEKLY_CAP,
 } from "@/lib/generator";
 import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
