@@ -7,12 +7,27 @@ import {
 export type AttendanceStatus =
   | "PRESENT" | "ABSENT" | "OD" | "LEAVE"
   | "1ST HALF OD" | "2ND HALF OD" | "LEAVE 1ST HALF" | "LEAVE 2ND HALF"
-  | "PARTIAL";
+  | "SHORT LEAVE" | "PARTIAL";
 
 export interface AttendanceEntry {
   teacherId: string;
   status: AttendanceStatus;
   customPeriods?: number[];
+}
+
+export const WEEKLY_CAP = 36;
+
+// The two hard-blocked lunch periods for KVS Shift-II. Applies Mon–Sat.
+export const LUNCH_PERIODS = new Set([4, 5]);
+
+export interface GeneratorOptions {
+  suspendedClasses?: string[];
+  weeklyCounts?: Map<string, number>;   // teacher_id -> periods this week (before today)
+  lunchProtection?: boolean;            // default true
+  lunchOverride?: boolean;              // when true and lunchProtection, admin allowed to schedule but heavily penalised
+  overCapOverride?: boolean;            // when true, allow sub past 36
+  autoMerge?: boolean;                  // section merging on/off
+  monthlyTest?: boolean;                // add a MONTHLY TEST column
 }
 
 export function absentPeriods(e: AttendanceEntry, periodCount: number): number[] {
@@ -28,6 +43,7 @@ export function absentPeriods(e: AttendanceEntry, periodCount: number): number[]
     case "LEAVE 1ST HALF": return first;
     case "2ND HALF OD":
     case "LEAVE 2ND HALF": return second;
+    case "SHORT LEAVE":
     case "PARTIAL": return (e.customPeriods ?? []).filter((p) => p <= periodCount);
   }
 }
@@ -41,8 +57,15 @@ export const REASON_LABEL: Record<AttendanceStatus, string> = {
   "2ND HALF OD": "2ND HF OD",
   "LEAVE 1ST HALF": "LEAVE 1ST HF",
   "LEAVE 2ND HALF": "LEAVE 2ND HF",
+  "SHORT LEAVE": "SHORT LEAVE",
   PARTIAL: "PARTIAL",
 };
+
+// PRAC/LAB/FULL tag detection on a raw cell.
+function hasPracTag(cell: string): boolean {
+  const t = (cell || "").toUpperCase();
+  return /\b(PRAC|LAB|FULL)\b/.test(t);
+}
 
 export interface ArrangementCell {
   classLabel: string;
@@ -50,7 +73,11 @@ export interface ArrangementCell {
   substituteId: string | null;
   substituteName: string | null;
   manual?: boolean;
-  fallback?: "SELF STUDY";
+  fallback?: "SELF STUDY" | "VACANT";
+  lunch?: boolean;
+  cla?: boolean;
+  merged?: string[]; // e.g. ["IX A", "IX B"]
+  monthlyTest?: { className: string; invigilator: string };
   overCap?: boolean;
 }
 
@@ -59,6 +86,7 @@ export interface ArrangementRow {
   teacherName: string;
   reason: string;
   cells: Record<number, ArrangementCell | null>;
+  monthlyTest?: { className: string; invigilator: string };
 }
 
 export interface ArrangementResult {
@@ -66,10 +94,10 @@ export interface ArrangementResult {
   day: Day;
   periodCount: number;
   rows: ArrangementRow[];
-  conflicts: number;
+  conflicts: number;      // VACANT / self-study
   overCapCount: number;
-  rulesUsed?: { weeklyCap: number };
-  rows_meta?: undefined;
+  lunchProtection: boolean;
+  monthlyTest: boolean;
   attendance: AttendanceEntry[];
   weeklyCountsBefore: Record<string, number>;
   weeklyCountsAfter: Record<string, number>;
@@ -82,15 +110,14 @@ interface Ctx {
   attendance: Map<string, AttendanceEntry>;
   absentSet: Map<string, Set<number>>;
   assignedPerPeriod: Map<number, Set<string>>;
-  assignedPeriods: Map<string, Set<number>>; // teacherId -> set of periods covered today
+  assignedPeriods: Map<string, Set<number>>;
   loadToday: Map<string, number>;
-  weekly: Map<string, number>;               // teacher weekly count incl. picks made this run
+  weekly: Map<string, number>;
   totalLoad: Map<string, number>;
   suspended: Set<string>;
-  // Per-absent-teacher coverage memory: absentId -> set of substitute ids that already covered them today.
   coveredFor: Map<string, Set<string>>;
-  // Teachers who are on a half-day leave today (used for the half-day-return bonus).
   halfDayLeave: Set<string>;
+  opts: Required<Pick<GeneratorOptions, "lunchProtection" | "lunchOverride" | "overCapOverride" | "autoMerge" | "monthlyTest">>;
 }
 
 function isSuspendedCell(cell: string, suspended: Set<string>): boolean {
@@ -105,6 +132,7 @@ function buildCtx(
   attendance: AttendanceEntry[],
   suspended: Set<string>,
   weeklyCounts: Map<string, number>,
+  opts: Ctx["opts"],
 ): Ctx {
   const halfDay = new Set<string>();
   attendance.forEach((a) => {
@@ -125,6 +153,7 @@ function buildCtx(
     suspended,
     coveredFor: new Map(),
     halfDayLeave: halfDay,
+    opts,
   };
   for (let p = 1; p <= periodCount; p++) ctx.assignedPerPeriod.set(p, new Set());
   TEACHERS.forEach((t) => {
@@ -151,7 +180,16 @@ function isOwnClassFree(ctx: Ctx, t: Teacher, p: number) {
   return false;
 }
 
-// Free + eligible for the given class cell.
+function isLunchBlocked(ctx: Ctx, period: number): boolean {
+  if (!ctx.opts.lunchProtection) return false;
+  if (!LUNCH_PERIODS.has(period)) return false;
+  return !ctx.opts.lunchOverride; // hard-blocked unless override is enabled
+}
+
+function overCap(ctx: Ctx, teacherId: string): boolean {
+  return (ctx.weekly.get(teacherId) ?? 0) >= WEEKLY_CAP;
+}
+
 function freeCandidates(
   ctx: Ctx,
   absentTeacherId: string,
@@ -165,6 +203,7 @@ function freeCandidates(
     if (!isOwnClassFree(ctx, t, period)) return;
     if (ctx.assignedPerPeriod.get(period)!.has(t.id)) return;
     if (rawClass && !canCoverCell(teacherCategory(t), rawClass)) return;
+    if (overCap(ctx, t.id) && !ctx.opts.overCapOverride) return;
     out.push(t);
   });
   return out;
@@ -182,7 +221,7 @@ function sharedSlotCovered(ctx: Ctx, absentTeacherId: string, period: number, ra
   });
 }
 
-// Score lower = better. Fairness-first with continuity / subject / half-day bonuses.
+// Godmode scoring: lower = better.
 function scoreCandidate(
   ctx: Ctx,
   t: Teacher,
@@ -199,13 +238,17 @@ function scoreCandidate(
   const tSub = teacherSubject(t);
   const subjectMatch = cSub && tSub && cSub === tSub ? 1 : 0;
   const halfDayReturn = ctx.halfDayLeave.has(t.id) ? 1 : 0;
+  const nearCap = weekly >= WEEKLY_CAP - 3 ? 1 : 0;
+  const lunchSoft = LUNCH_PERIODS.has(period) ? 1 : 0;
   return (
-    weekly * 1000 +
-    today * 50 +
-    adjacent * 5 -
-    continuity * 8 -
-    subjectMatch * 6 -
-    halfDayReturn * 4
+    weekly * 100 +           // fairness across the week (primary)
+    today * 40 +             // spread today's load
+    nearCap * 500 +          // strongly avoid pushing anyone toward the cap
+    lunchSoft * 300 +        // under override, still avoid lunch
+    adjacent * 5 -           // small penalty for adjacent to avoid burnout
+    continuity * 40 -        // prefer same sub for same absent teacher
+    subjectMatch * 60 -      // prefer subject match (especially for senior)
+    halfDayReturn * 20       // prefer half-day returning teacher for their free half
   );
 }
 
@@ -221,20 +264,63 @@ function pickBest(
     .sort((a, b) => a.s - b.s || a.t.displayName.localeCompare(b.t.displayName))[0].t;
 }
 
+// Group consecutive PRAC/FULL slots for the same absent teacher so the same
+// substitute is assigned across the run.
+interface Slot { teacherId: string; period: number; rawClass: string; prac: boolean; groupKey?: string; }
+function buildSlotGroups(slots: Slot[]): Slot[][] {
+  // Sort by teacher then period
+  const byTeacher = new Map<string, Slot[]>();
+  slots.forEach((s) => {
+    if (!byTeacher.has(s.teacherId)) byTeacher.set(s.teacherId, []);
+    byTeacher.get(s.teacherId)!.push(s);
+  });
+  const groups: Slot[][] = [];
+  byTeacher.forEach((list) => {
+    list.sort((a, b) => a.period - b.period);
+    let cur: Slot[] = [];
+    for (const s of list) {
+      if (
+        cur.length &&
+        s.prac &&
+        cur[cur.length - 1].prac &&
+        s.period === cur[cur.length - 1].period + 1 &&
+        s.rawClass.replace(/\s+/g, " ").toUpperCase() === cur[cur.length - 1].rawClass.replace(/\s+/g, " ").toUpperCase()
+      ) {
+        cur.push(s);
+      } else {
+        if (cur.length) groups.push(cur);
+        cur = [s];
+      }
+    }
+    if (cur.length) groups.push(cur);
+  });
+  return groups;
+}
+
 export function generateArrangement(
   date: string,
   day: Day,
   periodCount: number,
   attendance: AttendanceEntry[],
-  suspendedClasses: string[] = [],
-  weeklyCounts: Map<string, number> = new Map(),
+  suspendedOrOpts: string[] | GeneratorOptions = [],
+  legacyWeeklyCounts: Map<string, number> = new Map(),
 ): ArrangementResult {
-  const suspended = new Set(suspendedClasses.map((s) => s.toUpperCase().trim()));
-  const ctx = buildCtx(day, periodCount, attendance, suspended, weeklyCounts);
+  // Back-compat: old signature was (..., suspendedClasses[], weeklyCounts)
+  const opts: GeneratorOptions = Array.isArray(suspendedOrOpts)
+    ? { suspendedClasses: suspendedOrOpts, weeklyCounts: legacyWeeklyCounts }
+    : suspendedOrOpts;
+  const suspended = new Set((opts.suspendedClasses ?? []).map((s) => s.toUpperCase().trim()));
+  const weeklyCounts = opts.weeklyCounts ?? new Map();
+  const ctx = buildCtx(day, periodCount, attendance, suspended, weeklyCounts, {
+    lunchProtection: opts.lunchProtection ?? true,
+    lunchOverride: opts.lunchOverride ?? false,
+    overCapOverride: opts.overCapOverride ?? false,
+    autoMerge: opts.autoMerge ?? true,
+    monthlyTest: opts.monthlyTest ?? false,
+  });
   const weeklyBeforeSnapshot: Record<string, number> = {};
   ctx.weekly.forEach((v, k) => { if (v > 0) weeklyBeforeSnapshot[k] = v; });
 
-  interface Slot { teacherId: string; period: number; rawClass: string; }
   const slots: Slot[] = [];
 
   attendance.forEach((e) => {
@@ -246,15 +332,8 @@ export function generateArrangement(
       if (!isCoverableClass(raw)) return;
       if (isSuspendedCell(raw, suspended)) return;
       if (sharedSlotCovered(ctx, t.id, p, raw)) return;
-      slots.push({ teacherId: t.id, period: p, rawClass: raw });
+      slots.push({ teacherId: t.id, period: p, rawClass: raw, prac: hasPracTag(raw) });
     });
-  });
-
-  // Schedule the hardest slots first (fewest eligible candidates).
-  slots.sort((a, b) => {
-    const ca = freeCandidates(ctx, a.teacherId, a.period, a.rawClass).length;
-    const cb = freeCandidates(ctx, b.teacherId, b.period, b.rawClass).length;
-    return ca - cb || a.period - b.period;
   });
 
   const rowMap = new Map<string, ArrangementRow>();
@@ -275,39 +354,114 @@ export function generateArrangement(
   };
 
   let conflicts = 0;
-  const overCapCount = 0;
 
-  for (const slot of slots) {
-    const eligible = freeCandidates(ctx, slot.teacherId, slot.period, slot.rawClass);
-    const row = ensureRow(slot.teacherId);
+  // Group PRAC/FULL runs so the same sub takes the whole block.
+  const groups = buildSlotGroups(slots);
+  // Sort groups by difficulty (hardest first)
+  groups.sort((a, b) => {
+    const ca = freeCandidates(ctx, a[0].teacherId, a[0].period, a[0].rawClass).length;
+    const cb = freeCandidates(ctx, b[0].teacherId, b[0].period, b[0].rawClass).length;
+    return ca - cb || a[0].period - b[0].period;
+  });
 
-    if (eligible.length === 0) {
-      row.cells[slot.period] = {
-        classLabel: formatClassLabel(slot.rawClass),
-        rawClass: slot.rawClass,
-        substituteId: null,
-        substituteName: "SELF STUDY",
-        fallback: "SELF STUDY",
-      };
-      conflicts++;
+  for (const group of groups) {
+    const first = group[0];
+    const row = ensureRow(first.teacherId);
+
+    if (isLunchBlocked(ctx, first.period)) {
+      // Skip — lunch period will render as LUNCH in the sheet, not as a sub slot.
+      for (const s of group) {
+        row.cells[s.period] = {
+          classLabel: "LUNCH",
+          rawClass: s.rawClass,
+          substituteId: null,
+          substituteName: null,
+          lunch: true,
+        };
+      }
       continue;
     }
 
-    const pick: Teacher = pickBest(ctx, eligible, slot.period, slot.teacherId, slot.rawClass);
+    // Candidates eligible for EVERY period in the group.
+    let commonCands: Teacher[] | null = null;
+    for (const s of group) {
+      const c = freeCandidates(ctx, s.teacherId, s.period, s.rawClass);
+      commonCands = commonCands === null ? c : commonCands.filter((t) => c.some((x) => x.id === t.id));
+      if (!commonCands.length) break;
+    }
 
-    ctx.loadToday.set(pick.id, (ctx.loadToday.get(pick.id) ?? 0) + 1);
-    ctx.weekly.set(pick.id, (ctx.weekly.get(pick.id) ?? 0) + 1);
-    ctx.assignedPerPeriod.get(slot.period)!.add(pick.id);
-    ctx.assignedPeriods.get(pick.id)!.add(slot.period);
-    if (!ctx.coveredFor.has(slot.teacherId)) ctx.coveredFor.set(slot.teacherId, new Set());
-    ctx.coveredFor.get(slot.teacherId)!.add(pick.id);
+    if (!commonCands || commonCands.length === 0) {
+      // fall back to per-period assignment
+      for (const s of group) {
+        const eligible = freeCandidates(ctx, s.teacherId, s.period, s.rawClass);
+        if (eligible.length === 0) {
+          row.cells[s.period] = {
+            classLabel: formatClassLabel(s.rawClass),
+            rawClass: s.rawClass,
+            substituteId: null,
+            substituteName: "VACANT",
+            fallback: "VACANT",
+          };
+          conflicts++;
+        } else {
+          const pick = pickBest(ctx, eligible, s.period, s.teacherId, s.rawClass);
+          commitAssignment(ctx, row, s, pick);
+        }
+      }
+      continue;
+    }
 
-    row.cells[slot.period] = {
-      classLabel: formatClassLabel(slot.rawClass),
-      rawClass: slot.rawClass,
-      substituteId: pick.id,
-      substituteName: pick.displayName,
-    };
+    const pick = pickBest(ctx, commonCands, first.period, first.teacherId, first.rawClass);
+    for (const s of group) commitAssignment(ctx, row, s, pick);
+  }
+
+  // Auto section-merge: for any VACANT cell in a period, try to merge with an
+  // adjacent same-grade covered cell in the same period.
+  if (ctx.opts.autoMerge) {
+    for (let p = 1; p <= periodCount; p++) {
+      const rows = Array.from(rowMap.values());
+      const covered = rows
+        .map((r) => ({ r, cell: r.cells[p] }))
+        .filter((x) => x.cell && x.cell.substituteId);
+      const vacant = rows
+        .map((r) => ({ r, cell: r.cells[p] }))
+        .filter((x) => x.cell && x.cell.fallback === "VACANT");
+
+      for (const v of vacant) {
+        const vk = classKey(v.cell!.rawClass);
+        if (!vk) continue;
+        const vg = vk.split(" ")[0];
+        const match = covered.find((c) => {
+          const ck = classKey(c.cell!.rawClass);
+          if (!ck) return false;
+          return ck.split(" ")[0] === vg && ck !== vk;
+        });
+        if (!match) continue;
+        const cKey = classKey(match.cell!.rawClass)!;
+        const mergedLabel = `${vg} ${cKey.split(" ")[1]}+${vk.split(" ")[1]}`;
+        match.cell!.merged = [cKey, vk];
+        match.cell!.classLabel = mergedLabel;
+        v.cell!.substituteId = match.cell!.substituteId;
+        v.cell!.substituteName = match.cell!.substituteName;
+        v.cell!.fallback = undefined;
+        v.cell!.merged = [cKey, vk];
+        v.cell!.classLabel = `merged → ${mergedLabel}`;
+        conflicts--;
+      }
+    }
+  }
+
+  // Saturday CLA labels: periods 7 & 8 on SAT become CLA - <class>
+  if (day === "SAT") {
+    for (const row of rowMap.values()) {
+      for (const p of [7, 8]) {
+        const c = row.cells[p];
+        if (c && c.fallback === "VACANT") {
+          c.cla = true;
+          c.classLabel = `CLA - ${formatClassLabel(c.rawClass)}`;
+        }
+      }
+    }
   }
 
   const rows = Array.from(rowMap.values()).sort((a, b) => a.teacherName.localeCompare(b.teacherName));
@@ -317,11 +471,34 @@ export function generateArrangement(
   const weeklyAfter: Record<string, number> = {};
   ctx.weekly.forEach((v, k) => { if (v > 0) weeklyAfter[k] = v; });
 
+  const overCapCount = Array.from(rowMap.values()).reduce(
+    (n, r) => n + Object.values(r.cells).filter((c) => c?.overCap).length, 0,
+  );
+
   return {
-    date, day, periodCount, rows, conflicts, overCapCount, attendance,
+    date, day, periodCount, rows, conflicts, overCapCount,
+    lunchProtection: ctx.opts.lunchProtection && !ctx.opts.lunchOverride,
+    monthlyTest: ctx.opts.monthlyTest,
+    attendance,
     weeklyCountsBefore: weeklyBeforeSnapshot,
     weeklyCountsAfter: weeklyAfter,
     todayAssignments,
+  };
+}
+
+function commitAssignment(ctx: Ctx, row: ArrangementRow, s: Slot, pick: Teacher) {
+  ctx.loadToday.set(pick.id, (ctx.loadToday.get(pick.id) ?? 0) + 1);
+  ctx.weekly.set(pick.id, (ctx.weekly.get(pick.id) ?? 0) + 1);
+  ctx.assignedPerPeriod.get(s.period)!.add(pick.id);
+  ctx.assignedPeriods.get(pick.id)!.add(s.period);
+  if (!ctx.coveredFor.has(s.teacherId)) ctx.coveredFor.set(s.teacherId, new Set());
+  ctx.coveredFor.get(s.teacherId)!.add(pick.id);
+  row.cells[s.period] = {
+    classLabel: formatClassLabel(s.rawClass),
+    rawClass: s.rawClass,
+    substituteId: pick.id,
+    substituteName: pick.displayName,
+    overCap: (ctx.weekly.get(pick.id) ?? 0) > WEEKLY_CAP,
   };
 }
 
@@ -331,9 +508,16 @@ export function availableSubstitutes(
   period: number,
   suspendedClasses: string[] = [],
   weeklyCounts: Map<string, number> = new Map(),
+  overCapOverride = false,
 ): Teacher[] {
   const suspended = new Set(suspendedClasses.map((s) => s.toUpperCase().trim()));
-  const ctx = buildCtx(result.day, result.periodCount, result.attendance, suspended, weeklyCounts);
+  const ctx = buildCtx(result.day, result.periodCount, result.attendance, suspended, weeklyCounts, {
+    lunchProtection: result.lunchProtection,
+    lunchOverride: false,
+    overCapOverride,
+    autoMerge: true,
+    monthlyTest: result.monthlyTest,
+  });
   result.rows.forEach((r) => {
     for (let p = 1; p <= result.periodCount; p++) {
       const c = r.cells[p];
@@ -342,7 +526,6 @@ export function availableSubstitutes(
       ctx.assignedPerPeriod.get(p)!.add(c.substituteId);
     }
   });
-  // Find the row's raw class for this period to enforce eligibility.
   const row = result.rows.find((r) => r.teacherId === rowTeacherId);
   const raw = row?.cells[period]?.rawClass ?? "";
   return freeCandidates(ctx, rowTeacherId, period, raw);
@@ -350,7 +533,7 @@ export function availableSubstitutes(
 
 function recomputeConflicts(r: ArrangementResult): number {
   return r.rows.reduce(
-    (n, row) => n + Object.values(row.cells).filter((c) => c && c.fallback === "SELF STUDY").length,
+    (n, row) => n + Object.values(row.cells).filter((c) => c && (c.fallback === "VACANT" || c.fallback === "SELF STUDY")).length,
     0,
   );
 }
@@ -371,8 +554,8 @@ export function applyEdit(
   if (!cell) return next;
   if (!newSubId) {
     row.cells[period] = {
-      ...cell, substituteId: null, substituteName: "SELF STUDY",
-      fallback: "SELF STUDY", manual: true, overCap: undefined,
+      ...cell, substituteId: null, substituteName: "VACANT",
+      fallback: "VACANT", manual: true, overCap: undefined, merged: undefined,
     };
   } else {
     const t = TEACHERS.find((x) => x.id === newSubId)!;
@@ -382,7 +565,6 @@ export function applyEdit(
     };
   }
   next.conflicts = recomputeConflicts(next);
-  // Recompute today's assignments map.
   const today: Record<string, number> = {};
   next.rows.forEach((r) => {
     Object.values(r.cells).forEach((c) => {
@@ -393,7 +575,6 @@ export function applyEdit(
   return next;
 }
 
-// Override only the displayed substitute name for a single cell.
 export function renameCellSubstitute(
   result: ArrangementResult,
   rowTeacherId: string,
@@ -411,5 +592,21 @@ export function renameCellSubstitute(
   const trimmed = (newName || "").trim();
   if (!trimmed) return next;
   row.cells[period] = { ...cell, substituteName: trimmed, manual: true };
+  return next;
+}
+
+// Set the Monthly Test entry for a row.
+export function setMonthlyTest(
+  result: ArrangementResult,
+  rowTeacherId: string,
+  className: string,
+  invigilator: string,
+): ArrangementResult {
+  const next: ArrangementResult = {
+    ...result,
+    rows: result.rows.map((r) => ({ ...r })),
+  };
+  const row = next.rows.find((r) => r.teacherId === rowTeacherId);
+  if (row) row.monthlyTest = { className, invigilator };
   return next;
 }

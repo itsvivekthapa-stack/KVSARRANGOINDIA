@@ -2,12 +2,12 @@ import { forwardRef, Fragment } from "react";
 import { ArrangementResult } from "@/lib/generator";
 import { ROMAN } from "@/lib/timetable";
 
-// CRITICAL: pure inline styles, no Tailwind tokens, no oklch, no CSS vars.
-// Exported via html2canvas-pro — Arial/Helvetica for reliable glyph metrics.
-
 const BLACK = "#000000";
 const WHITE = "#ffffff";
 const GRAY = "#f2f2f2";
+const LUNCH_BG = "#e8e8e8";
+const CLA_BG = "#eeeeee";
+const MERGE_BG = "#fff8e1";
 const RED = "#b00020";
 const FONT = 'Arial, Helvetica, "Liberation Sans", sans-serif';
 
@@ -18,15 +18,13 @@ function fmtDate(iso: string): { d: string; day: string } {
   return { d, day: dayName };
 }
 
-interface Props {
-  result: ArrangementResult;
-}
+interface Props { result: ArrangementResult; }
 
 export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, ref) => {
   const { d, day } = fmtDate(result.date);
   const periods = Array.from({ length: result.periodCount }, (_, i) => i + 1);
+  const showMT = !!result.monthlyTest;
 
-  // Density tiers: shrink font/padding as rows grow so wide tables never clip or shake.
   const n = result.rows.length;
   const tier = n > 18 ? 3 : n > 12 ? 2 : n > 8 ? 1 : 0;
   const baseFs = [12, 11.5, 10.5, 10][tier];
@@ -47,8 +45,6 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
     whiteSpace: "normal",
     wordBreak: "break-word",
     overflowWrap: "break-word",
-    wordSpacing: "normal",
-    letterSpacing: "normal",
   };
   const headTd: React.CSSProperties = {
     ...cellTd,
@@ -62,15 +58,8 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
     <div
       ref={ref}
       style={{
-        width: "1123px",
-        minHeight: "794px",
-        padding: "30px 32px 36px",
-        backgroundColor: WHITE,
-        color: BLACK,
-        fontFamily: FONT,
-        boxSizing: "border-box",
-        letterSpacing: "normal",
-        wordSpacing: "normal",
+        width: "1123px", minHeight: "794px", padding: "30px 32px 36px",
+        backgroundColor: WHITE, color: BLACK, fontFamily: FONT, boxSizing: "border-box",
       }}
     >
       <div style={{ textAlign: "center", marginBottom: "6px", fontFamily: FONT }}>
@@ -95,11 +84,12 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
           width: "100%", borderCollapse: "collapse", border: `1.5px solid ${BLACK}`,
           tableLayout: "fixed", fontFamily: FONT,
         }}>
-        <colgroup>
-          <col style={{ width: tier >= 2 ? "36px" : "44px" }} />
-          <col style={{ width: tier >= 2 ? "170px" : "200px" }} />
-          {periods.map((p) => <col key={p} />)}
-        </colgroup>
+          <colgroup>
+            <col style={{ width: tier >= 2 ? "36px" : "44px" }} />
+            <col style={{ width: tier >= 2 ? "160px" : "190px" }} />
+            {periods.map((p) => <col key={p} />)}
+            {showMT && <col style={{ width: "150px" }} />}
+          </colgroup>
           <thead>
             <tr>
               <th style={headTd}>S.NO.</th>
@@ -107,6 +97,7 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
               {periods.map((p) => (
                 <th key={p} style={headTd}>{ROMAN[p - 1]}</th>
               ))}
+              {showMT && <th style={headTd}>MONTHLY TEST</th>}
             </tr>
           </thead>
           <tbody>
@@ -117,26 +108,44 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
                   <td style={{ ...cellTd, textAlign: "left", fontWeight: 700, padding: dense ? "5px 7px" : "6px 8px" }}>{row.teacherName}</td>
                   {periods.map((p) => {
                     const c = row.cells[p];
+                    if (!c) return <td key={p} style={cellTd}></td>;
+                    let bg = WHITE;
+                    let label = c.classLabel;
+                    if (c.lunch) { bg = LUNCH_BG; label = "LUNCH"; }
+                    else if (c.cla) { bg = CLA_BG; }
+                    else if (c.merged) { bg = MERGE_BG; }
                     return (
-                      <td key={p} style={{ ...cellTd, fontWeight: 600 }}>
-                        {c ? c.classLabel : ""}
-                      </td>
+                      <td key={p} style={{ ...cellTd, backgroundColor: bg, fontWeight: 600 }}>{label}</td>
                     );
                   })}
+                  {showMT && (
+                    <td rowSpan={2} style={{ ...cellTd, fontWeight: 600 }}>
+                      {row.monthlyTest ? (
+                        <>
+                          <div style={{ fontWeight: 700 }}>{row.monthlyTest.className}</div>
+                          <div style={{ fontSize: `${baseFs - 1}px`, fontStyle: "italic" }}>{row.monthlyTest.invigilator}</div>
+                        </>
+                      ) : ""}
+                    </td>
+                  )}
                 </tr>
                 <tr key={`${row.teacherId}-b`}>
                   <td style={{ ...cellTd, textAlign: "left", fontStyle: "italic", padding: dense ? "5px 7px" : "6px 8px", fontSize: `${baseFs - 0.5}px` }}>{row.reason}</td>
                   {periods.map((p) => {
                     const c = row.cells[p];
                     if (!c) return <td key={p} style={cellTd} />;
-                    const isSelf = c.fallback === "SELF STUDY";
+                    if (c.lunch) return <td key={p} style={{ ...cellTd, backgroundColor: LUNCH_BG }} />;
+                    const isVacant = c.fallback === "VACANT" || c.fallback === "SELF STUDY";
+                    const bg = c.cla ? CLA_BG : c.merged ? MERGE_BG : WHITE;
                     return (
                       <td
                         key={p}
                         style={{
                           ...cellTd,
-                          color: isSelf ? RED : BLACK,
-                          fontWeight: isSelf || c.manual ? 700 : 500,
+                          backgroundColor: bg,
+                          color: isVacant ? RED : BLACK,
+                          fontStyle: isVacant ? "italic" : "normal",
+                          fontWeight: isVacant || c.manual ? 700 : 500,
                         }}
                       >
                         {c.substituteName ?? ""}
@@ -152,12 +161,12 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
 
       {result.conflicts > 0 && (
         <div style={{ marginTop: "10px", fontSize: "11.5px", color: RED, fontWeight: 700, fontFamily: FONT }}>
-          {result.conflicts} period(s) marked as SELF STUDY - no free teacher available.
+          {result.conflicts} period(s) VACANT - no free teacher available.
         </div>
       )}
 
       <div style={{ marginTop: "14px", display: "flex", justifyContent: "space-between", fontSize: "10.5px", color: "#555", fontFamily: FONT }}>
-        <span>Generated by Arrango · PM SHRI KVS No. 2 Delhi Cantt (Shift-II)</span>
+        <span>Generated by Arrango · PM SHRI KVS No. 2 Delhi Cantt (Shift-II){result.lunchProtection ? " · Lunch protected" : ""}</span>
         <span>{d}</span>
       </div>
     </div>
