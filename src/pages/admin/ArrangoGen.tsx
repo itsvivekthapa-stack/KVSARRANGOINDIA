@@ -551,7 +551,7 @@ export default function ArrangoGen() {
             Generate arrangement
           </Button>
           {result && (
-            <div className="grid grid-cols-3 sm:flex gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
               <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("pdf")}>
                 <Download className="h-4 w-4" /> PDF
               </Button>
@@ -561,12 +561,91 @@ export default function ArrangoGen() {
               <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("print")}>
                 <Printer className="h-4 w-4" /> Print
               </Button>
+              <Button variant="secondary" size="lg" className="gap-2" onClick={handleAiReview} disabled={aiBusy}>
+                {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Brain className="h-4 w-4" />} AI review
+              </Button>
+              <Button size="lg" className="gap-2" onClick={handlePublishCounter} disabled={publishing}>
+                {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save &amp; count
+              </Button>
             </div>
           )}
         </div>
 
         {result && (
           <>
+            {aiReview && (
+              <Card className="p-4 sm:p-5 space-y-3 border-primary/40 bg-primary-soft/40">
+                <div className="flex items-center gap-2">
+                  <Brain className="h-4 w-4 text-primary" />
+                  <h3 className="font-serif text-base sm:text-lg font-semibold">AI review</h3>
+                </div>
+                {aiReview.summary && <p className="text-sm">{aiReview.summary}</p>}
+                {Array.isArray(aiReview.warnings) && aiReview.warnings.length > 0 && (
+                  <ul className="space-y-1 text-xs">
+                    {aiReview.warnings.map((w: any, i: number) => (
+                      <li key={i} className={cn(
+                        "px-2 py-1 rounded-md",
+                        w.level === "error" ? "bg-destructive/10 text-destructive" :
+                        w.level === "warn" ? "bg-accent-soft text-accent-foreground" : "bg-muted",
+                      )}>
+                        <strong className="uppercase mr-1">{w.level}:</strong>{w.message}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {Array.isArray(aiReview.suggestions) && aiReview.suggestions.length > 0 && (
+                  <div className="space-y-1">
+                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Suggestions</div>
+                    <ul className="space-y-1 text-xs">
+                      {aiReview.suggestions.slice(0, 8).map((s: any, i: number) => (
+                        <li key={i} className="px-2 py-1 rounded-md border bg-card">
+                          <strong>{s.absent}</strong> · Period {s.period} → <em>{s.action}</em>
+                          {s.proposedSubstitute && <> {s.proposedSubstitute}</>}
+                          {s.reason && <span className="text-muted-foreground"> — {s.reason}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </Card>
+            )}
+
+            {/* Weekly load panel (real DB counts) */}
+            <Card className="p-4 sm:p-5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-serif text-base sm:text-lg font-semibold">This week's load</h3>
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary" className="text-[11px]">Cap {WEEKLY_CAP}/week</Badge>
+                  <label className="flex items-center gap-1 text-xs">
+                    <Checkbox checked={overCapOverride} onCheckedChange={(v) => setOverCapOverride(!!v)} />
+                    Allow over-cap
+                  </label>
+                </div>
+              </div>
+              <div className="grid gap-1 max-h-56 overflow-y-auto pr-1">
+                {(() => {
+                  const entries = Array.from(weeklyCounts.entries())
+                    .map(([id, n]) => ({ t: TEACHERS.find((x) => x.id === id), n }))
+                    .filter((x) => x.t && x.n > 0)
+                    .sort((a, b) => b.n - a.n);
+                  if (!entries.length) return <div className="text-xs text-muted-foreground">No published subs this week yet.</div>;
+                  return entries.map(({ t, n }) => {
+                    const pct = Math.min(100, Math.round((n / WEEKLY_CAP) * 100));
+                    const over = n >= WEEKLY_CAP;
+                    return (
+                      <div key={t!.id} className="flex items-center gap-2 text-xs">
+                        <span className="w-40 truncate">{t!.displayName}</span>
+                        <div className="flex-1 h-2 rounded bg-muted overflow-hidden">
+                          <div className={cn("h-full", over ? "bg-destructive" : n >= WEEKLY_CAP - 3 ? "bg-accent" : "bg-primary")} style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className={cn("w-12 text-right tabular-nums", over && "text-destructive font-semibold")}>{n}/{WEEKLY_CAP}</span>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            </Card>
+
             <Card className="p-3 sm:p-5">
               <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
               <div className="overflow-x-auto border rounded-md bg-white">
