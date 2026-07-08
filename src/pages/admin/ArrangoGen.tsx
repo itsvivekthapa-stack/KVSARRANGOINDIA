@@ -519,9 +519,6 @@ export default function ArrangoGen() {
               <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("print")}>
                 <Printer className="h-4 w-4" /> Print
               </Button>
-              <Button variant="secondary" size="lg" className="gap-2" onClick={handleAiReview} disabled={aiBusy}>
-                {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Brain className="h-4 w-4" />} AI review
-              </Button>
               <Button size="lg" className="gap-2" onClick={handlePublishCounter} disabled={publishing}>
                 {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save &amp; count
               </Button>
