@@ -111,8 +111,7 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
                     if (!c) return <td key={p} style={cellTd}></td>;
                     let bg = WHITE;
                     let label = c.classLabel;
-                    if (c.lunch) { bg = LUNCH_BG; label = "LUNCH"; }
-                    else if (c.cla) { bg = CLA_BG; }
+                    if (c.cla) { bg = CLA_BG; }
                     else if (c.merged) { bg = MERGE_BG; }
                     return (
                       <td key={p} style={{ ...cellTd, backgroundColor: bg, fontWeight: 600 }}>{label}</td>
@@ -134,7 +133,6 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
                   {periods.map((p) => {
                     const c = row.cells[p];
                     if (!c) return <td key={p} style={cellTd} />;
-                    if (c.lunch) return <td key={p} style={{ ...cellTd, backgroundColor: LUNCH_BG }} />;
                     const isVacant = c.fallback === "VACANT" || c.fallback === "SELF STUDY";
                     const bg = c.cla ? CLA_BG : c.merged ? MERGE_BG : WHITE;
                     return (

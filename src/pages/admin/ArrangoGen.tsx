@@ -63,17 +63,12 @@ export default function ArrangoGen() {
   const [editingValue, setEditingValue] = useState("");
   const sheetRef = useRef<HTMLDivElement>(null);
 
-  // Godmode options
-  const [lunchProtection, setLunchProtection] = useState(true);
-  const [lunchOverride, setLunchOverride] = useState(false);
-  const [monthlyTest, setMonthlyTest] = useState(false);
+  // Rule toggles kept minimal — only ones staff actually need.
   const [autoMerge, setAutoMerge] = useState(true);
   const [overCapOverride, setOverCapOverride] = useState(false);
 
   // Weekly counts from the DB (source of truth for the 36-cap)
   const [weeklyCounts, setWeeklyCounts] = useState<Map<string, number>>(new Map());
-  const [aiReview, setAiReview] = useState<null | { summary: string; warnings: any[]; suggestions: any[] }>(null);
-  const [aiBusy, setAiBusy] = useState(false);
   const [publishing, setPublishing] = useState(false);
 
   useEffect(() => {
@@ -173,14 +168,10 @@ export default function ArrangoGen() {
       const r = generateArrangement(iso, day as Day, periodCount, attendance, {
         suspendedClasses: Array.from(suspended),
         weeklyCounts,
-        lunchProtection,
-        lunchOverride,
         overCapOverride,
         autoMerge,
-        monthlyTest,
       });
       setResult(r);
-      setAiReview(null);
       toast({
         title: "Arrangement generated",
         description: r.conflicts > 0 ? `${r.conflicts} VACANT cell(s).` : `${r.rows.length} row(s).`,
@@ -233,30 +224,19 @@ export default function ArrangoGen() {
     cancelRename();
   };
 
-  const handleAiReview = async () => {
+  const updateMonthlyTest = (rowTeacherId: string, patch: Partial<{ className: string; invigilator: string }>) => {
     if (!result) return;
-    setAiBusy(true);
-    try {
-      const counts: Record<string, number> = {};
-      weeklyCounts.forEach((v, k) => {
-        const t = TEACHERS.find((x) => x.id === k);
-        if (t) counts[t.displayName] = v;
-      });
-      const { data, error } = await supabase.functions.invoke("arrango-ai-assist", {
-        body: {
-          date: result.date, day: result.day, periodCount: result.periodCount,
-          rows: result.rows, weeklyCounts: counts, cap: WEEKLY_CAP,
-        },
-      });
-      if (error) throw error;
-      setAiReview(data as any);
-      toast({ title: "AI review ready" });
-    } catch (e: any) {
-      toast({ title: "AI review failed", description: e?.message ?? "Unknown error", variant: "destructive" });
-    } finally {
-      setAiBusy(false);
-    }
+    setResult({
+      ...result,
+      rows: result.rows.map((r) => {
+        if (r.teacherId !== rowTeacherId) return r;
+        const cur = r.monthlyTest ?? { className: "", invigilator: "" };
+        return { ...r, monthlyTest: { ...cur, ...patch } };
+      }),
+    });
   };
+
+
 
   const handlePublishCounter = async () => {
     if (!result) return;
@@ -344,33 +324,10 @@ export default function ArrangoGen() {
             </div>
           </div>
 
-          {/* Godmode rule toggles */}
+          {/* Rule toggles */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-1">
             <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
-              <UtensilsCrossed className="h-4 w-4 mt-0.5 text-muted-foreground" />
-              <div className="flex-1">
-                <div className="text-sm font-medium">Lunch protection</div>
-                <div className="text-xs text-muted-foreground">Block subs on P4 &amp; P5</div>
-              </div>
-              <Switch checked={lunchProtection} onCheckedChange={setLunchProtection} />
-            </label>
-            <label className={cn("flex items-start gap-3 rounded-md border p-3 cursor-pointer", !lunchProtection && "opacity-50")}>
-              <AlertTriangle className="h-4 w-4 mt-0.5 text-muted-foreground" />
-              <div className="flex-1">
-                <div className="text-sm font-medium">Lunch override</div>
-                <div className="text-xs text-muted-foreground">Allow subs on P4/P5 today only</div>
-              </div>
-              <Switch checked={lunchOverride} onCheckedChange={setLunchOverride} disabled={!lunchProtection} />
-            </label>
-            <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
-              <ClipboardList className="h-4 w-4 mt-0.5 text-muted-foreground" />
-              <div className="flex-1">
-                <div className="text-sm font-medium">Monthly test column</div>
-                <div className="text-xs text-muted-foreground">Add a MONTHLY TEST column to the sheet</div>
-              </div>
-              <Switch checked={monthlyTest} onCheckedChange={setMonthlyTest} />
-            </label>
-            <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
+
               <Sparkles className="h-4 w-4 mt-0.5 text-muted-foreground" />
               <div className="flex-1">
                 <div className="text-sm font-medium">Auto section merge</div>
@@ -379,6 +336,7 @@ export default function ArrangoGen() {
               <Switch checked={autoMerge} onCheckedChange={setAutoMerge} />
             </label>
           </div>
+
 
           {sunday && (
             <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
@@ -561,9 +519,6 @@ export default function ArrangoGen() {
               <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("print")}>
                 <Printer className="h-4 w-4" /> Print
               </Button>
-              <Button variant="secondary" size="lg" className="gap-2" onClick={handleAiReview} disabled={aiBusy}>
-                {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Brain className="h-4 w-4" />} AI review
-              </Button>
               <Button size="lg" className="gap-2" onClick={handlePublishCounter} disabled={publishing}>
                 {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save &amp; count
               </Button>
@@ -573,42 +528,23 @@ export default function ArrangoGen() {
 
         {result && (
           <>
-            {aiReview && (
-              <Card className="p-4 sm:p-5 space-y-3 border-primary/40 bg-primary-soft/40">
+            {result.lunchDuty && result.lunchDuty.length > 0 && (
+              <Card className="p-4 sm:p-5 space-y-2 border-accent/40 bg-accent-soft/40">
                 <div className="flex items-center gap-2">
-                  <Brain className="h-4 w-4 text-primary" />
-                  <h3 className="font-serif text-base sm:text-lg font-semibold">AI review</h3>
+                  <UtensilsCrossed className="h-4 w-4 text-accent" />
+                  <h3 className="font-serif text-base sm:text-lg font-semibold">Lunch duty (between P4 & P5)</h3>
                 </div>
-                {aiReview.summary && <p className="text-sm">{aiReview.summary}</p>}
-                {Array.isArray(aiReview.warnings) && aiReview.warnings.length > 0 && (
-                  <ul className="space-y-1 text-xs">
-                    {aiReview.warnings.map((w: any, i: number) => (
-                      <li key={i} className={cn(
-                        "px-2 py-1 rounded-md",
-                        w.level === "error" ? "bg-destructive/10 text-destructive" :
-                        w.level === "warn" ? "bg-accent-soft text-accent-foreground" : "bg-muted",
-                      )}>
-                        <strong className="uppercase mr-1">{w.level}:</strong>{w.message}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {Array.isArray(aiReview.suggestions) && aiReview.suggestions.length > 0 && (
-                  <div className="space-y-1">
-                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Suggestions</div>
-                    <ul className="space-y-1 text-xs">
-                      {aiReview.suggestions.slice(0, 8).map((s: any, i: number) => (
-                        <li key={i} className="px-2 py-1 rounded-md border bg-card">
-                          <strong>{s.absent}</strong> · Period {s.period} → <em>{s.action}</em>
-                          {s.proposedSubstitute && <> {s.proposedSubstitute}</>}
-                          {s.reason && <span className="text-muted-foreground"> — {s.reason}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                <div className="flex flex-wrap gap-2">
+                  {result.lunchDuty.map((d) => (
+                    <Badge key={d.teacherId} variant="secondary" className="text-xs">{d.teacherName}</Badge>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Auto-picked from teachers free during both P4 and P5, prioritising lowest weekly load.
+                </p>
               </Card>
             )}
+
 
             {/* Weekly load panel (real DB counts) */}
             <Card className="p-4 sm:p-5 space-y-2">
@@ -685,6 +621,7 @@ export default function ArrangoGen() {
                         {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => (
                           <th key={p} className="px-2 py-2 text-center">{ROMAN[p - 1]}</th>
                         ))}
+                        <th className="px-2 py-2 text-center bg-accent-soft/60 min-w-[220px]">MONTHLY TEST</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -767,6 +704,41 @@ export default function ArrangoGen() {
                               </td>
                             );
                           })}
+                          <td className="px-2 py-2 min-w-[220px] bg-accent-soft/20">
+                            <div className="flex flex-col gap-1">
+                              <Select
+                                value={row.monthlyTest?.className ?? "__none"}
+                                onValueChange={(v) => updateMonthlyTest(row.teacherId, { className: v === "__none" ? "" : v })}
+                              >
+                                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Class" /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="__none">— none —</SelectItem>
+                                  {["VI","VII","VIII","IX","X","XI","XII"].flatMap((g) =>
+                                    ["A","B","C","D","E","F"].map((s) => `${g} ${s}`)
+                                  ).map((cls) => (
+                                    <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                                  ))}
+                                  {["VI","VII","VIII","IX","X","XI","XII"].flatMap((g) => [
+                                    `${g} A+B`, `${g} C+D`, `${g} E+F`,
+                                  ]).map((cls) => (
+                                    <SelectItem key={cls} value={cls}>{cls}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <Select
+                                value={row.monthlyTest?.invigilator ?? "__none"}
+                                onValueChange={(v) => updateMonthlyTest(row.teacherId, { invigilator: v === "__none" ? "" : v })}
+                              >
+                                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Invigilator" /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="__none">— none —</SelectItem>
+                                  {TEACHERS.map((t) => (
+                                    <SelectItem key={t.id} value={t.displayName}>{t.displayName}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>

@@ -17,17 +17,15 @@ export interface AttendanceEntry {
 
 export const WEEKLY_CAP = 36;
 
-// The two hard-blocked lunch periods for KVS Shift-II. Applies Mon–Sat.
-export const LUNCH_PERIODS = new Set([4, 5]);
+// Lunch BREAK is between P4 and P5 — P4/P5 themselves are normal teaching periods.
+// We pick a small roster of free teachers as Lunch Duty during that break.
+export const LUNCH_DUTY_COUNT = 3;
 
 export interface GeneratorOptions {
   suspendedClasses?: string[];
   weeklyCounts?: Map<string, number>;   // teacher_id -> periods this week (before today)
-  lunchProtection?: boolean;            // default true
-  lunchOverride?: boolean;              // when true and lunchProtection, admin allowed to schedule but heavily penalised
   overCapOverride?: boolean;            // when true, allow sub past 36
   autoMerge?: boolean;                  // section merging on/off
-  monthlyTest?: boolean;                // add a MONTHLY TEST column
 }
 
 export function absentPeriods(e: AttendanceEntry, periodCount: number): number[] {
@@ -74,7 +72,6 @@ export interface ArrangementCell {
   substituteName: string | null;
   manual?: boolean;
   fallback?: "SELF STUDY" | "VACANT";
-  lunch?: boolean;
   cla?: boolean;
   merged?: string[]; // e.g. ["IX A", "IX B"]
   monthlyTest?: { className: string; invigilator: string };
@@ -89,6 +86,11 @@ export interface ArrangementRow {
   monthlyTest?: { className: string; invigilator: string };
 }
 
+export interface LunchDutyPick {
+  teacherId: string;
+  teacherName: string;
+}
+
 export interface ArrangementResult {
   date: string;
   day: Day;
@@ -96,8 +98,9 @@ export interface ArrangementResult {
   rows: ArrangementRow[];
   conflicts: number;      // VACANT / self-study
   overCapCount: number;
-  lunchProtection: boolean;
-  monthlyTest: boolean;
+  lunchProtection: boolean; // kept for back-compat; always false now
+  monthlyTest: boolean;     // always true — column is permanent
+  lunchDuty: LunchDutyPick[];
   attendance: AttendanceEntry[];
   weeklyCountsBefore: Record<string, number>;
   weeklyCountsAfter: Record<string, number>;
@@ -117,7 +120,7 @@ interface Ctx {
   suspended: Set<string>;
   coveredFor: Map<string, Set<string>>;
   halfDayLeave: Set<string>;
-  opts: Required<Pick<GeneratorOptions, "lunchProtection" | "lunchOverride" | "overCapOverride" | "autoMerge" | "monthlyTest">>;
+  opts: Required<Pick<GeneratorOptions, "overCapOverride" | "autoMerge">>;
 }
 
 function isSuspendedCell(cell: string, suspended: Set<string>): boolean {
@@ -180,10 +183,9 @@ function isOwnClassFree(ctx: Ctx, t: Teacher, p: number) {
   return false;
 }
 
-function isLunchBlocked(ctx: Ctx, period: number): boolean {
-  if (!ctx.opts.lunchProtection) return false;
-  if (!LUNCH_PERIODS.has(period)) return false;
-  return !ctx.opts.lunchOverride; // hard-blocked unless override is enabled
+function isLunchBlocked(_ctx: Ctx, _period: number): boolean {
+  // Lunch is BETWEEN P4 and P5 — not a period itself. Never block a period.
+  return false;
 }
 
 function overCap(ctx: Ctx, teacherId: string): boolean {
@@ -239,12 +241,10 @@ function scoreCandidate(
   const subjectMatch = cSub && tSub && cSub === tSub ? 1 : 0;
   const halfDayReturn = ctx.halfDayLeave.has(t.id) ? 1 : 0;
   const nearCap = weekly >= WEEKLY_CAP - 3 ? 1 : 0;
-  const lunchSoft = LUNCH_PERIODS.has(period) ? 1 : 0;
   return (
     weekly * 100 +           // fairness across the week (primary)
     today * 40 +             // spread today's load
     nearCap * 500 +          // strongly avoid pushing anyone toward the cap
-    lunchSoft * 300 +        // under override, still avoid lunch
     adjacent * 5 -           // small penalty for adjacent to avoid burnout
     continuity * 40 -        // prefer same sub for same absent teacher
     subjectMatch * 60 -      // prefer subject match (especially for senior)
@@ -312,11 +312,8 @@ export function generateArrangement(
   const suspended = new Set((opts.suspendedClasses ?? []).map((s) => s.toUpperCase().trim()));
   const weeklyCounts = opts.weeklyCounts ?? new Map();
   const ctx = buildCtx(day, periodCount, attendance, suspended, weeklyCounts, {
-    lunchProtection: opts.lunchProtection ?? true,
-    lunchOverride: opts.lunchOverride ?? false,
     overCapOverride: opts.overCapOverride ?? false,
     autoMerge: opts.autoMerge ?? true,
-    monthlyTest: opts.monthlyTest ?? false,
   });
   const weeklyBeforeSnapshot: Record<string, number> = {};
   ctx.weekly.forEach((v, k) => { if (v > 0) weeklyBeforeSnapshot[k] = v; });
@@ -368,19 +365,8 @@ export function generateArrangement(
     const first = group[0];
     const row = ensureRow(first.teacherId);
 
-    if (isLunchBlocked(ctx, first.period)) {
-      // Skip — lunch period will render as LUNCH in the sheet, not as a sub slot.
-      for (const s of group) {
-        row.cells[s.period] = {
-          classLabel: "LUNCH",
-          rawClass: s.rawClass,
-          substituteId: null,
-          substituteName: null,
-          lunch: true,
-        };
-      }
-      continue;
-    }
+    // (lunch break is between P4 and P5 — never blocks a period.)
+
 
     // Candidates eligible for EVERY period in the group.
     let commonCands: Teacher[] | null = null;
@@ -475,10 +461,31 @@ export function generateArrangement(
     (n, r) => n + Object.values(r.cells).filter((c) => c?.overCap).length, 0,
   );
 
+  // Lunch Duty roster — pick present teachers whose P4 AND P5 are free and
+  // who aren't already covering a sub in either P4 or P5. Sorted by lowest
+  // weekly load so we spread the duty fairly.
+  const lunchDuty: LunchDutyPick[] = [];
+  const dutyCandidates = TEACHERS
+    .filter((t) => {
+      const absentP = ctx.absentSet.get(t.id);
+      if (absentP && (absentP.has(4) || absentP.has(5))) return false;
+      if (!isOwnClassFree(ctx, t, 4)) return false;
+      if (!isOwnClassFree(ctx, t, 5)) return false;
+      if (ctx.assignedPerPeriod.get(4)?.has(t.id)) return false;
+      if (ctx.assignedPerPeriod.get(5)?.has(t.id)) return false;
+      return true;
+    })
+    .map((t) => ({ t, w: ctx.weekly.get(t.id) ?? 0 }))
+    .sort((a, b) => a.w - b.w || a.t.displayName.localeCompare(b.t.displayName))
+    .slice(0, LUNCH_DUTY_COUNT)
+    .map(({ t }) => ({ teacherId: t.id, teacherName: t.displayName }));
+  lunchDuty.push(...dutyCandidates);
+
   return {
     date, day, periodCount, rows, conflicts, overCapCount,
-    lunchProtection: ctx.opts.lunchProtection && !ctx.opts.lunchOverride,
-    monthlyTest: ctx.opts.monthlyTest,
+    lunchProtection: false,
+    monthlyTest: true,
+    lunchDuty,
     attendance,
     weeklyCountsBefore: weeklyBeforeSnapshot,
     weeklyCountsAfter: weeklyAfter,
@@ -512,11 +519,8 @@ export function availableSubstitutes(
 ): Teacher[] {
   const suspended = new Set(suspendedClasses.map((s) => s.toUpperCase().trim()));
   const ctx = buildCtx(result.day, result.periodCount, result.attendance, suspended, weeklyCounts, {
-    lunchProtection: result.lunchProtection,
-    lunchOverride: false,
     overCapOverride,
     autoMerge: true,
-    monthlyTest: result.monthlyTest,
   });
   result.rows.forEach((r) => {
     for (let p = 1; p <= result.periodCount; p++) {
