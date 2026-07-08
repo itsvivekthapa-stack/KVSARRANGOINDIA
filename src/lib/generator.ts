@@ -312,11 +312,8 @@ export function generateArrangement(
   const suspended = new Set((opts.suspendedClasses ?? []).map((s) => s.toUpperCase().trim()));
   const weeklyCounts = opts.weeklyCounts ?? new Map();
   const ctx = buildCtx(day, periodCount, attendance, suspended, weeklyCounts, {
-    lunchProtection: opts.lunchProtection ?? true,
-    lunchOverride: opts.lunchOverride ?? false,
     overCapOverride: opts.overCapOverride ?? false,
     autoMerge: opts.autoMerge ?? true,
-    monthlyTest: opts.monthlyTest ?? false,
   });
   const weeklyBeforeSnapshot: Record<string, number> = {};
   ctx.weekly.forEach((v, k) => { if (v > 0) weeklyBeforeSnapshot[k] = v; });
