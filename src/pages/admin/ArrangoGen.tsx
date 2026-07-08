@@ -621,6 +621,7 @@ export default function ArrangoGen() {
                         {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => (
                           <th key={p} className="px-2 py-2 text-center">{ROMAN[p - 1]}</th>
                         ))}
+                        <th className="px-2 py-2 text-center bg-accent-soft/60 min-w-[220px]">MONTHLY TEST</th>
                       </tr>
                     </thead>
                     <tbody>
