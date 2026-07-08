@@ -519,11 +519,8 @@ export function availableSubstitutes(
 ): Teacher[] {
   const suspended = new Set(suspendedClasses.map((s) => s.toUpperCase().trim()));
   const ctx = buildCtx(result.day, result.periodCount, result.attendance, suspended, weeklyCounts, {
-    lunchProtection: result.lunchProtection,
-    lunchOverride: false,
     overCapOverride,
     autoMerge: true,
-    monthlyTest: result.monthlyTest,
   });
   result.rows.forEach((r) => {
     for (let p = 1; p <= result.periodCount; p++) {
