@@ -113,7 +113,7 @@ export default function Arrangements() {
         <section className="mb-5 sm:mb-6">
           <div className="overflow-hidden rounded-[22px] sm:rounded-[30px] shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] bg-white ring-1 ring-black/5">
             <img
-              src={arrangementsHero.url}
+              src={arrangementsHero}
               alt="All arrangements — browse, filter and manage every uploaded arrangement"
               className="mx-auto block w-full select-none object-contain object-center h-[150px] sm:h-[210px] md:h-[280px] lg:h-[340px] xl:h-[380px]"
               draggable={false}
