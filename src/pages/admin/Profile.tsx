@@ -209,11 +209,11 @@ export default function Profile() {
     <AdminLayout>
       <PageHeader title="Your profile" subtitle="Your account details, role, and security settings." />
 
-      {/* Hero identity card — white reference-styled */}
-      <div className="mb-8 flex justify-center">
-        <div className="relative w-full max-w-md rounded-[28px] bg-white text-neutral-900 p-3 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.25)] ring-1 ring-neutral-200">
+      {/* Hero identity card — full width, responsive */}
+      <div className="mb-8">
+        <div className="relative w-full rounded-[28px] bg-white text-neutral-900 p-2.5 sm:p-3 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.25)] ring-1 ring-neutral-200 overflow-hidden">
           {/* Banner */}
-          <div className="relative h-36 rounded-[20px] overflow-hidden bg-neutral-100">
+          <div className="relative h-40 sm:h-52 md:h-64 lg:h-72 rounded-[22px] overflow-hidden bg-neutral-100">
             {bannerUrl ? (
               <img src={bannerUrl} alt="Profile banner" className="absolute inset-0 h-full w-full object-cover" />
             ) : (
@@ -257,29 +257,32 @@ export default function Profile() {
                 e.target.value = "";
               }}
             />
+          </div>
 
-            {/* Avatar overlap */}
-            <div className="absolute -bottom-9 left-5">
+          {/* Avatar — overlaps banner/body seam with curved white cutout */}
+          <div className="relative px-5 sm:px-8">
+            <div className="absolute left-5 sm:left-8 -top-14 sm:-top-16">
               <div className="relative">
-                <div
-                  className="h-[74px] w-[74px] rounded-full flex items-center justify-center text-white font-semibold text-xl ring-4 ring-white shadow-md overflow-hidden"
-                  style={!avatarUrl ? { background: avatarGradient(emailStr || "profile") } : undefined}
-                  aria-hidden
-                >
+                <div className="absolute inset-0 -m-1.5 rounded-full bg-white" aria-hidden />
+                <div className="relative h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 rounded-full flex items-center justify-center bg-neutral-100 ring-4 ring-white shadow-lg overflow-hidden">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="Profile" className="h-full w-full object-cover" />
                   ) : (
-                    initials(profile?.name ?? "", emailStr)
+                    <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden>
+                      <rect width="64" height="64" fill="#e5e7eb" />
+                      <circle cx="32" cy="25" r="11" fill="#9ca3af" />
+                      <path d="M12 58c2-11 11-17 20-17s18 6 20 17v2H12v-2z" fill="#9ca3af" />
+                    </svg>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => avatarInput.current?.click()}
                   disabled={uploadingAvatar}
-                  className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full bg-neutral-900 text-white flex items-center justify-center ring-2 ring-white hover:bg-neutral-700 transition-colors disabled:opacity-60"
+                  className="absolute bottom-0 right-0 h-9 w-9 rounded-full bg-neutral-900 text-white flex items-center justify-center ring-2 ring-white hover:bg-neutral-700 transition-colors disabled:opacity-60 shadow-md"
                   aria-label="Change profile picture"
                 >
-                  {uploadingAvatar ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
+                  {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
                 </button>
                 <input
                   ref={avatarInput}
@@ -297,70 +300,54 @@ export default function Profile() {
           </div>
 
           {/* Body */}
-          <div className="pt-12 px-4 pb-4">
-            <div className="flex items-start justify-between gap-3">
+          <div className="pt-16 sm:pt-20 px-5 sm:px-8 pb-6 sm:pb-8">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="font-serif text-[22px] leading-tight font-semibold truncate">{displayName}</h2>
-                <p className="text-[13px] text-neutral-500 truncate">{displayTagline}</p>
+                <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl leading-tight font-semibold break-words">
+                  {displayName}
+                </h2>
+                <p className="text-sm sm:text-base text-neutral-500 mt-1 break-words">{displayTagline}</p>
+                <p className="mt-1.5 text-[12px] sm:text-[13px] text-neutral-500 flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{emailStr}</span>
+                </p>
               </div>
               <button
                 type="button"
                 onClick={scrollToEdit}
                 aria-label="Edit profile details"
-                className="h-9 w-9 rounded-full bg-neutral-100 hover:bg-neutral-200 transition-colors flex items-center justify-center ring-1 ring-neutral-200 shrink-0"
+                className="self-start h-10 w-10 rounded-full bg-neutral-100 hover:bg-neutral-200 transition-colors flex items-center justify-center ring-1 ring-neutral-200 shrink-0"
               >
                 <Pencil className="h-4 w-4 text-neutral-700" />
               </button>
             </div>
 
-            {/* Stat pills */}
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <div className="flex items-center gap-2 rounded-2xl bg-neutral-50 px-3 py-2.5 ring-1 ring-neutral-200">
-                <span className="h-7 w-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
-                  <Crown className="h-3.5 w-3.5" />
+            {/* Role pill — big and prominent (only stat) */}
+            <div className="mt-5 sm:mt-6">
+              <div className="inline-flex items-center gap-3 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/60 px-4 sm:px-5 py-3 sm:py-3.5 ring-1 ring-amber-200/70">
+                <span className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center">
+                  <Crown className="h-5 w-5 sm:h-6 sm:w-6" />
                 </span>
-                <div className="min-w-0 leading-tight">
-                  <p className="text-[13px] font-semibold truncate">{isSuperAdmin ? "Super" : "Admin"}</p>
-                  <p className="text-[10px] text-neutral-500">Role</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 rounded-2xl bg-neutral-50 px-3 py-2.5 ring-1 ring-neutral-200">
-                <span className="h-7 w-7 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center">
-                  <Calendar className="h-3.5 w-3.5" />
-                </span>
-                <div className="min-w-0 leading-tight">
-                  <p className="text-[13px] font-semibold truncate">{daysJoined ?? "—"}</p>
-                  <p className="text-[10px] text-neutral-500">Days in</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 rounded-2xl bg-neutral-50 px-3 py-2.5 ring-1 ring-neutral-200">
-                <span className="h-7 w-7 rounded-full bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center">
-                  <Clock className="h-3.5 w-3.5" />
-                </span>
-                <div className="min-w-0 leading-tight">
-                  <p className="text-[13px] font-semibold truncate">{lastSignInShort}</p>
-                  <p className="text-[10px] text-neutral-500">Last seen</p>
+                <div className="leading-tight">
+                  <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-700/80 font-medium">Role</p>
+                  <p className="text-lg sm:text-xl font-semibold text-neutral-900">
+                    {isSuperAdmin ? "Super Administrator" : "Administrator"}
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* CTA — outline pill like the white reference */}
             <button
               type="button"
               onClick={scrollToEdit}
-              className="mt-3 w-full rounded-full bg-white hover:bg-neutral-50 transition-colors py-3 text-sm font-semibold text-neutral-900 ring-1 ring-neutral-300"
+              className="mt-5 sm:mt-6 w-full sm:w-auto sm:min-w-[220px] rounded-full bg-white hover:bg-neutral-50 transition-colors px-6 py-3 text-sm font-semibold text-neutral-900 ring-1 ring-neutral-300"
             >
               Edit profile
             </button>
-
-            <p className="mt-3 text-[11px] text-neutral-500 text-center flex items-center justify-center gap-1.5">
-              <Mail className="h-3 w-3" /> {emailStr}
-            </p>
           </div>
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6 max-w-5xl">
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Personal details */}
         <form id="personal-details" onSubmit={saveDetails} className="institutional-card p-6 sm:p-7 space-y-4 scroll-mt-24">
           <div>
@@ -496,7 +483,7 @@ export default function Profile() {
         </form>
       </div>
 
-      <div className="mt-6 max-w-5xl">
+      <div className="mt-6">
         <div className="institutional-card p-6 sm:p-7">
           <h3 className="font-serif text-lg font-semibold">Account details</h3>
           <div className="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
