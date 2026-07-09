@@ -329,9 +329,8 @@ export default function Admins() {
           {/* Hero row: heading + pending strip */}
           <div className="px-3 sm:px-8 grid lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Hero title card */}
-            <div className="lg:col-span-2 relative rounded-2xl sm:rounded-3xl bg-[#e8deff] p-5 sm:p-8 overflow-hidden">
-              <div className="relative z-10 max-w-md pr-16 sm:pr-0">
-                <p className="text-[10px] sm:text-xs font-medium text-[#6b5cb2] tracking-wide uppercase mb-1.5 sm:mb-2">{"\n"}</p>
+            <div className="lg:col-span-2 relative rounded-2xl sm:rounded-3xl bg-[#eef1f8] ring-1 ring-[#dfe4ef] p-5 sm:p-8 overflow-hidden">
+              <div className="relative z-10 max-w-lg">
                 <h1 className="font-serif text-[26px] leading-[1.15] sm:text-4xl sm:leading-tight text-neutral-900">
                   Manage your&nbsp;administrators
                 </h1>
@@ -346,10 +345,8 @@ export default function Admins() {
                   <UserPlus className="h-4 w-4" /> Add administrator
                 </button>
               </div>
-              <div className="absolute -right-10 -top-10 h-32 w-32 sm:h-48 sm:w-48 rounded-full bg-white/40" />
-              <div className="absolute right-6 top-10 h-14 w-14 sm:right-10 sm:top-16 sm:h-20 sm:w-20 rounded-full bg-[#c9b8ff]/70" />
-              <div className="absolute -right-4 bottom-4 h-12 w-12 sm:-right-6 sm:bottom-6 sm:h-16 sm:w-16 rounded-full bg-[#ffd9b8]/70" />
-              <Sparkles className="absolute right-10 bottom-8 sm:right-16 sm:bottom-10 h-4 w-4 sm:h-5 sm:w-5 text-white/80" />
+              <GraduationCap className="hidden sm:block absolute right-8 top-1/2 -translate-y-1/2 h-24 w-24 text-[#c7cfe0]" strokeWidth={1.25} />
+              <GraduationCap className="sm:hidden absolute right-4 top-4 h-12 w-12 text-[#c7cfe0]" strokeWidth={1.25} />
             </div>
 
             {/* Right small calendar-like snapshot */}
