@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock,
-  Sparkles, CalendarRange, GraduationCap,
+  Home, Briefcase, BookOpen, LayoutGrid, Users, UserCircle, LogOut, Menu, Clock,
+  Settings, CalendarRange, GraduationCap, Bookmark,
 } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
@@ -14,15 +14,15 @@ import { CreditLine } from "@/components/CreditLine";
 import { cn } from "@/lib/utils";
 
 const nav = [
-  { to: "/admin", end: true, label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Sparkles },
-  { to: "/admin/upload", label: "Upload Arrangement", icon: Upload },
-  { to: "/admin/arrangements", label: "Manage Arrangements", icon: Files },
+  { to: "/admin", end: true, label: "Dashboard", icon: Home },
+  { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Briefcase },
+  { to: "/admin/upload", label: "Upload Arrangement", icon: BookOpen },
+  { to: "/admin/arrangements", label: "Manage Arrangements", icon: LayoutGrid },
   { to: "/admin/timetable", label: "Manage Timetable", icon: CalendarRange, disabled: true },
   { to: "/admin/teachers", label: "Manage Teachers", icon: GraduationCap, disabled: true },
   { to: "/admin/admins", label: "Manage Admins", icon: Users, superOnly: true },
-  { to: "/admin/profile", label: "Profile", icon: UserCircle },
 ];
+
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isAdmin, isSuperAdmin, loading, profile, signOut } = useAuth();
