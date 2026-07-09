@@ -43,15 +43,15 @@ export default function AdminDashboard() {
   const firstName = (profile?.name || "Admin").split(" ")[0];
 
   return (
-    <AdminLayout>
-      <div className="space-y-5 sm:space-y-6">
+    <AdminLayout fullWidth>
+      <div className="w-full space-y-5 sm:space-y-6">
         {/* HERO CARD — greeting left, character right */}
         <section className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-[linear-gradient(135deg,#faf3ea_0%,#f6ebe0_60%,#f3e2d1_100%)] ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,30,0.22)]">
           {/* soft blobs */}
           <div aria-hidden className="pointer-events-none absolute -top-16 -left-10 h-56 w-56 rounded-full bg-[#f2d4c0]/40 blur-2xl" />
           <div aria-hidden className="pointer-events-none absolute -bottom-20 right-1/3 h-64 w-64 rounded-full bg-[#efc9d3]/35 blur-2xl" />
 
-          <div className="relative grid md:grid-cols-[1.15fr_1fr] gap-4 md:gap-6 items-center px-5 sm:px-8 lg:px-10 pt-6 pb-4 sm:py-8 lg:py-10">
+          <div className="relative grid md:grid-cols-[minmax(0,1fr)_minmax(280px,0.85fr)] xl:grid-cols-[minmax(0,0.95fr)_minmax(360px,0.8fr)] gap-4 md:gap-8 xl:gap-10 items-center px-5 sm:px-8 lg:px-10 xl:px-12 pt-6 pb-4 sm:py-8 lg:py-10 xl:py-12">
             {/* Left */}
             <div className="min-w-0 order-2 md:order-1">
               <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-[#a97286] mb-2 sm:mb-3">Dashboard</p>
@@ -60,7 +60,7 @@ export default function AdminDashboard() {
                 <br />
                 <span className="text-[#8a5a6e]">{firstName}.</span>
               </h1>
-              <p className="mt-3 text-[13px] sm:text-[15px] text-neutral-600 max-w-md leading-relaxed">
+              <p className="mt-3 text-[13px] sm:text-[15px] text-neutral-600 max-w-xl leading-relaxed">
                 Manage today's arrangements, review activity and keep the school schedule running smoothly.
               </p>
               <div className="mt-5 sm:mt-6 flex items-center gap-3 flex-wrap">
@@ -79,12 +79,12 @@ export default function AdminDashboard() {
               </div>
             </div>
             {/* Right — character */}
-            <div className="relative flex items-center justify-center md:justify-end order-1 md:order-2 -mx-4 md:mx-0 md:-mr-4 lg:-mr-6">
+            <div className="relative flex items-center justify-center md:justify-end order-1 md:order-2 -mx-4 md:mx-0 md:-mr-4 lg:-mr-6 xl:-mr-8">
               <img
                 src={characterImg}
                 alt=""
                 loading="eager"
-                className="h-64 sm:h-80 md:h-[22rem] lg:h-[26rem] xl:h-[28rem] w-auto object-contain select-none pointer-events-none"
+                className="h-64 sm:h-80 md:h-[22rem] lg:h-[26rem] xl:h-[31rem] 2xl:h-[34rem] w-auto max-w-full object-contain select-none pointer-events-none"
                 draggable={false}
               />
             </div>
@@ -92,7 +92,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* STATS ROW */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5 xl:gap-6">
           <StatCard label="Total arrangements" value={stats.total} tone="mauve" icon={<FileText className="h-4 w-4" strokeWidth={1.75} />} />
           <StatCard label="Currently active" value={stats.active} tone="sage" icon={<LogIn className="h-4 w-4" strokeWidth={1.75} />} />
           <StatCard label="Administrators" value={stats.admins} tone="apricot" icon={<Users className="h-4 w-4" strokeWidth={1.75} />} />
