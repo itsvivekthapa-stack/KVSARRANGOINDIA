@@ -454,10 +454,19 @@ export default function Admins() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: Math.min(index * 0.025, 0.18), duration: 0.28 }}
                     >
-                      <button
-                        type="button"
+                      <motion.div
+                        role="button"
+                        tabIndex={0}
                         onClick={() => setDetail(r)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            setDetail(r);
+                          }
+                        }}
                         className="group relative min-h-[116px] w-full text-left rounded-2xl sm:rounded-3xl bg-white ring-1 ring-black/5 hover:ring-[#c9b8ff] hover:shadow-[0_18px_35px_-24px_rgba(80,60,180,0.55)] transition-all duration-300 p-3.5 sm:p-5 flex items-start gap-3 sm:gap-4 overflow-hidden"
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.995 }}
                       >
                         <span className={`absolute inset-y-0 left-0 w-1.5 ${r.role === "super_admin" ? "bg-[#c9b8ff]" : "bg-[#a0e0b8]"}`} />
                         <Avatar url={avatarMap[r.user_id] ?? null} size={48} ring="ring-2 ring-white shadow-sm" />
@@ -522,7 +531,7 @@ export default function Admins() {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                      </button>
+                      </motion.div>
                     </motion.li>
                   );
                 })}
@@ -633,6 +642,7 @@ export default function Admins() {
       {/* Profile detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
         <DialogContent className="w-[calc(100vw-1rem)] max-w-[460px] rounded-[24px] sm:rounded-[30px] p-0 overflow-hidden max-h-[92vh] overflow-y-auto gap-0 border-0 bg-white shadow-[0_24px_70px_-34px_rgba(25,20,60,0.7)]">
+          <DialogTitle className="sr-only">Administrator profile details</DialogTitle>
           {detail && (
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.98 }}
