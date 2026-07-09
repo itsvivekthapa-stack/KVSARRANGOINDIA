@@ -92,10 +92,10 @@ export default function AdminDashboard() {
         </section>
 
         {/* STATS ROW */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5 xl:gap-6">
-          <StatCard label="Total arrangements" value={stats.total} tone="mauve" icon={<FileText className="h-4 w-4" strokeWidth={1.75} />} />
-          <StatCard label="Currently active" value={stats.active} tone="sage" icon={<LogIn className="h-4 w-4" strokeWidth={1.75} />} />
-          <StatCard label="Administrators" value={stats.admins} tone="apricot" icon={<Users className="h-4 w-4" strokeWidth={1.75} />} />
+        <section className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5 xl:gap-6">
+          <StatCard label="Total arrangements" shortLabel="Total" value={stats.total} tone="mauve" icon={<FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />} />
+          <StatCard label="Currently active" shortLabel="Active" value={stats.active} tone="sage" icon={<LogIn className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />} />
+          <StatCard label="Administrators" shortLabel="Admins" value={stats.admins} tone="apricot" icon={<Users className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />} />
         </section>
 
         {/* ACTIVE ARRANGEMENT — clean full-width card */}
@@ -146,8 +146,8 @@ export default function AdminDashboard() {
   );
 }
 
-function StatCard({ label, value, tone, icon }: {
-  label: string; value: number; tone: "mauve" | "sage" | "apricot"; icon: React.ReactNode;
+function StatCard({ label, shortLabel, value, tone, icon }: {
+  label: string; shortLabel: string; value: number; tone: "mauve" | "sage" | "apricot"; icon: React.ReactNode;
 }) {
   const styles = {
     mauve: {
@@ -168,14 +168,17 @@ function StatCard({ label, value, tone, icon }: {
   }[tone];
 
   return (
-    <div className={`relative overflow-hidden rounded-[20px] ${styles.bg} ring-1 ring-white/60 shadow-[0_6px_20px_-16px_rgba(80,60,60,0.18)] px-5 py-4 sm:py-5`}>
-      <div className="flex items-center justify-between gap-3">
-        <p className={`text-[10.5px] uppercase tracking-[0.16em] font-semibold ${styles.label}`}>{label}</p>
-        <div className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${styles.iconBg}`}>
+    <div className={`relative overflow-hidden rounded-[18px] sm:rounded-[20px] ${styles.bg} ring-1 ring-white/60 shadow-[0_8px_24px_-18px_rgba(80,60,60,0.22)] px-3 py-3 min-h-[98px] sm:min-h-[122px] sm:px-5 sm:py-5 lg:min-h-[132px]`}>
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <p className={`min-w-0 text-[9px] sm:text-[10.5px] uppercase tracking-[0.13em] sm:tracking-[0.16em] leading-[1.35] font-semibold ${styles.label}`}>
+          <span className="sm:hidden">{shortLabel}</span>
+          <span className="hidden sm:inline">{label}</span>
+        </p>
+        <div className={`h-7 w-7 sm:h-8 sm:w-8 rounded-xl flex items-center justify-center shrink-0 ${styles.iconBg}`}>
           {icon}
         </div>
       </div>
-      <p className="mt-2.5 text-[30px] sm:text-[34px] font-sans font-extrabold leading-none tabular-nums text-neutral-900 tracking-[-0.02em]">
+      <p className="mt-4 sm:mt-3 text-[26px] sm:text-[34px] lg:text-[38px] font-sans font-extrabold leading-none tabular-nums text-neutral-900 tracking-tight">
         {value}
       </p>
     </div>
