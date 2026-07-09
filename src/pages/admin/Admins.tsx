@@ -228,7 +228,7 @@ export default function Admins() {
     <AdminLayout>
       <PageHeader
         title="Administrators"
-        description="Manage who can access and control the arrangement system."
+        subtitle="Manage who can access and control the arrangement system."
       />
 
       {/* Stat strip */}
