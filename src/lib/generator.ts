@@ -19,7 +19,15 @@ export const WEEKLY_CAP = 36;
 
 // Lunch BREAK is between P4 and P5 — P4/P5 themselves are normal teaching periods.
 // We pick a small roster of free teachers as Lunch Duty during that break.
-export const LUNCH_DUTY_COUNT = 3;
+export const LUNCH_DUTY_COUNT = 5;
+
+export interface MonthlyTestEntry {
+  id: string;
+  className: string;
+  invigilatorId?: string;
+  invigilatorName: string;
+  note?: string;
+}
 
 export interface GeneratorOptions {
   suspendedClasses?: string[];
