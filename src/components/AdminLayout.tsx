@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { NavLink, Navigate, useNavigate } from "react-router-dom";
+import { NavLink, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   Home, Briefcase, BookOpen, LayoutGrid, Users, LogOut, Menu, Clock,
   Settings, CalendarRange, GraduationCap, Bookmark,
@@ -35,6 +35,7 @@ const desktopNavOrder = [
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isAdmin, isSuperAdmin, loading, profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   if (loading) {
     return <div className="min-h-dvh flex items-center justify-center text-muted-foreground">Loading…</div>;
@@ -61,11 +62,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const desktopNav = desktopNavOrder
     .map((path) => visibleNav.find((item) => item.to === path && !item.disabled))
     .filter(Boolean) as typeof nav;
+  const isRouteActive = (item: typeof nav[number]) =>
+    item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
 
   // ============================================================
   // Desktop: slim floating icon rail
   // ============================================================
-  const RailIcon = ({ item }: { item: typeof nav[number] }) => {
+  const RailIcon = ({ item, active = false }: { item: typeof nav[number]; active?: boolean }) => {
     const Icon = item.icon;
 
     if (item.disabled) {
@@ -90,12 +93,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <NavLink
             to={item.to}
             end={item.end}
-            className={({ isActive }) =>
-              cn(
-                "ref-sidebar-slot relative flex items-center justify-center",
-                isActive && "ref-sidebar-slot-active"
-              )
-            }
+            className={cn(
+              "ref-sidebar-slot relative flex items-center justify-center",
+              active && "ref-sidebar-slot-active"
+            )}
           >
             <Icon className="h-[16px] w-[16px]" strokeWidth={1.75} />
           </NavLink>
@@ -128,7 +129,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
         <nav className="mt-[30px] flex flex-col items-center gap-[14px]">
           {desktopNav.map((item) => (
-            <RailIcon key={item.to} item={item} />
+            <RailIcon key={item.to} item={item} active={isRouteActive(item)} />
           ))}
         </nav>
 
