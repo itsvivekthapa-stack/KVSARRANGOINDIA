@@ -607,8 +607,8 @@ export default function Admins() {
       {/* Approve dialog */}
       <Dialog open={!!approving} onOpenChange={(o) => !o && setApproving(null)}>
         <DialogContent className="w-[calc(100vw-1rem)] max-w-[490px] rounded-[28px] sm:rounded-[32px] p-0 overflow-hidden border-0 bg-[#fffdf8] shadow-[0_24px_80px_-36px_rgba(20,18,35,0.75)] gap-0">
-          <div className="relative bg-[linear-gradient(135deg,#efe7ff_0%,#ffd9bd_52%,#ffc7da_100%)] px-5 sm:px-8 pt-8 pb-16 overflow-visible">
-            <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.85)_1px,transparent_1px)] [background-size:18px_18px]" />
+          <div className="relative bg-[linear-gradient(180deg,#f7f2ea_0%,#efe8dc_100%)] px-5 sm:px-8 pt-8 pb-16 overflow-visible border-b border-[#e8e0d1]">
+            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#c9a84c]/40 to-transparent" />
             <DialogHeader className="relative text-center space-y-1 pr-6">
               <DialogTitle className="font-serif text-[24px] sm:text-[28px] leading-tight text-neutral-950">Assign role</DialogTitle>
               <DialogDescription className="text-[13px] text-neutral-700">
