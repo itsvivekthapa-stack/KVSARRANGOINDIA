@@ -880,7 +880,7 @@ export default function ArrangoGen() {
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               Regenerate
             </Button>
-            <Button size="sm" className={cn("gap-1.5 relative shadow-md", dirty && "ring-2 ring-accent/60 ring-offset-1 ring-offset-background animate-pulse-slow")}
+            <Button size="sm" className={cn("gap-1.5 relative shadow-md", dirty && "ring-2 ring-accent/60 ring-offset-1 ring-offset-background animate-pulse")}
               onClick={handlePublishCounter} disabled={publishing}>
               {publishing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
               Save &amp; count
