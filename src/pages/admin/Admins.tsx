@@ -362,12 +362,12 @@ export default function Admins() {
 
           {/* Pending requests */}
           {pending.length > 0 && (
-            <section className="px-5 sm:px-8 mt-6">
+            <section className="px-3 sm:px-8 mt-5 sm:mt-6">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="font-serif text-xl font-semibold text-neutral-900">
+                <h2 className="font-serif text-lg sm:text-xl font-semibold text-neutral-900">
                   Pending requests
                 </h2>
-                <span className="text-xs text-neutral-500">{pending.length} waiting</span>
+                <span className="text-[11px] sm:text-xs text-neutral-500">{pending.length} waiting</span>
               </div>
               <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 {pending.map((p, i) => {
