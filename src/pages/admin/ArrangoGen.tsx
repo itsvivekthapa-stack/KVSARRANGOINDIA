@@ -375,7 +375,7 @@ export default function ArrangoGen() {
       <div className="space-y-5 sm:space-y-6 animate-fade-in pb-24">
         <div className="flex items-end justify-between gap-3 flex-wrap">
           <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">Arrango Gen</h1>
-          <Badge variant="outline" className="text-[10px] tracking-wider">v1.0.7</Badge>
+          <Badge variant="outline" className="text-[10px] tracking-wider">v1.1.1</Badge>
         </div>
 
         {/* Setup */}
