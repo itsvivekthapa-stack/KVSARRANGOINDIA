@@ -88,14 +88,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             end={item.end}
             className={({ isActive }) =>
               cn(
-                "relative h-12 w-12 rounded-2xl flex items-center justify-center transition-all",
-                "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/70",
+                "relative h-11 w-11 rounded-full flex items-center justify-center transition-all",
+                "text-sidebar-foreground/55 hover:text-sidebar-foreground hover:bg-white/[0.04]",
                 isActive &&
-                  "bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_6px_16px_-6px_rgba(0,0,0,0.55)] hover:bg-sidebar-primary hover:text-sidebar-primary-foreground"
+                  "bg-black/70 text-sidebar-primary ring-1 ring-white/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_14px_-6px_rgba(0,0,0,0.7)] hover:bg-black/70 hover:text-sidebar-primary"
               )
             }
           >
-            <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
+            <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
           </NavLink>
         </TooltipTrigger>
         <TooltipContent side="right" className="font-medium">
@@ -108,12 +108,16 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const DesktopRail = (
     <TooltipProvider delayDuration={120}>
       <aside
-        className="h-[calc(100dvh-24px)] my-3 ml-3 w-[76px] rounded-3xl bg-sidebar text-sidebar-foreground flex flex-col items-center py-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45)] border border-sidebar-border/60"
+        className="h-[calc(100dvh-20px)] my-2.5 ml-2.5 w-[72px] rounded-[28px] bg-sidebar text-sidebar-foreground flex flex-col items-center py-5 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/[0.04]"
         aria-label="Primary"
+        style={{
+          background:
+            "linear-gradient(180deg, hsl(0 40% 10%) 0%, hsl(0 42% 7%) 50%, hsl(0 45% 5%) 100%)",
+        }}
       >
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="kvs-logo-tile h-11 w-11 flex items-center justify-center rounded-2xl bg-white/95 shrink-0">
+            <div className="h-11 w-11 flex items-center justify-center rounded-2xl bg-white shrink-0 shadow-[0_4px_14px_-4px_rgba(0,0,0,0.6)]">
               <img src={kvsLogo} alt="KVS Arrango" className="h-9 w-9 object-contain" />
             </div>
           </TooltipTrigger>
@@ -126,21 +130,18 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </TooltipContent>
         </Tooltip>
 
-        <div className="mt-5 h-px w-8 bg-sidebar-border/70" />
-
-        <nav className="flex-1 mt-4 flex flex-col items-center gap-1.5">
+        <nav className="flex-1 mt-8 flex flex-col items-center gap-3">
           {visibleNav.map((item) => (
             <RailIcon key={item.to} item={item} />
           ))}
         </nav>
 
-        <div className="mt-4 flex flex-col items-center gap-2">
-          <div className="h-px w-8 bg-sidebar-border/70" />
+        <div className="mt-4 flex flex-col items-center gap-3">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 onClick={() => navigate("/admin/profile")}
-                className="h-10 w-10 rounded-full overflow-hidden ring-1 ring-sidebar-border/70 bg-sidebar-accent/60 text-sidebar-foreground flex items-center justify-center text-[13px] font-semibold hover:ring-sidebar-primary/60 transition"
+                className="h-10 w-10 rounded-full overflow-hidden ring-1 ring-white/10 bg-black/40 text-sidebar-foreground flex items-center justify-center text-[13px] font-semibold hover:ring-sidebar-primary/60 transition"
                 aria-label="Profile"
               >
                 {profile?.avatar_url ? (
@@ -160,10 +161,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <TooltipTrigger asChild>
               <button
                 onClick={async () => { await signOut(); navigate("/"); }}
-                className="h-10 w-10 rounded-2xl flex items-center justify-center text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/70 transition"
+                className="h-11 w-11 rounded-full flex items-center justify-center text-sidebar-foreground/55 hover:text-sidebar-foreground hover:bg-white/[0.04] transition"
                 aria-label="Sign out"
               >
-                <LogOut className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                <LogOut className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </button>
             </TooltipTrigger>
             <TooltipContent side="right" className="font-medium">Sign out</TooltipContent>
@@ -249,11 +250,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh flex bg-background">
-      <div className="hidden lg:block sticky top-0 h-dvh">{DesktopRail}</div>
+      <div className="hidden md:block sticky top-0 h-dvh">{DesktopRail}</div>
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile header */}
-        <header className="lg:hidden sticky top-0 z-30 glass-header">
+        <header className="md:hidden sticky top-0 z-30 glass-header">
           <div className="flex h-16 items-center justify-between px-3 sm:px-4 gap-2">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <div className="kvs-logo-tile shrink-0"><img src={kvsLogo} alt="KVS" className="h-9 w-9 object-contain block" /></div>
