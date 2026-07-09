@@ -464,46 +464,45 @@ export default function Admins() {
                             setDetail(r);
                           }
                         }}
-                        className="group relative min-h-[116px] w-full text-left rounded-2xl sm:rounded-3xl bg-white ring-1 ring-black/5 hover:ring-[#c9b8ff] hover:shadow-[0_18px_35px_-24px_rgba(80,60,180,0.55)] transition-all duration-300 p-3.5 sm:p-5 flex items-start gap-3 sm:gap-4 overflow-hidden"
-                        whileHover={{ y: -2 }}
+                        className="group relative w-full text-left rounded-xl bg-white border border-[#e5e1d8] hover:border-[#d1cdc9] shadow-[0_2px_4px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_16px_-4px_rgba(28,25,23,0.06)] transition-all duration-300 p-4 sm:p-5 flex items-start gap-3 sm:gap-4 overflow-hidden"
+                        whileHover={{ y: -1 }}
                         whileTap={{ scale: 0.995 }}
                       >
-                        <span className={`absolute inset-y-0 left-0 w-1.5 ${r.role === "super_admin" ? "bg-[#c9b8ff]" : "bg-[#a0e0b8]"}`} />
-                        <Avatar url={avatarMap[r.user_id] ?? null} size={48} ring="ring-2 ring-white shadow-sm" />
-                        <div className="min-w-0 flex-1">
+                        <Avatar url={avatarMap[r.user_id] ?? null} size={56} ring="ring-1 ring-[#e5e1d8]" />
+                        <div className="min-w-0 flex-1 pr-7">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <p className="font-serif text-[15px] sm:text-base font-semibold text-neutral-900 leading-tight break-words line-clamp-2">
+                            <h3 className="font-serif text-[15px] sm:text-[17px] font-semibold text-[#1c1917] leading-tight break-words line-clamp-2">
                               {r.name || "—"}
-                            </p>
+                            </h3>
                             {isSelf && (
-                              <span className="text-[10px] uppercase tracking-wide rounded-full bg-neutral-100 text-neutral-600 px-1.5 py-0.5 shrink-0">You</span>
+                              <span className="text-[10px] uppercase tracking-wide rounded-md bg-[#f5f2ed] text-[#78716c] px-1.5 py-0.5 shrink-0 border border-[#e5e1d8]">You</span>
                             )}
                           </div>
-                          <p className="text-[11px] sm:text-xs text-neutral-500 truncate mt-1">{r.email}</p>
-                          <div className="mt-2 flex items-center gap-2 flex-wrap">
+                          <p className="font-sans text-[12px] sm:text-[13px] text-[#78716c] truncate mt-0.5">{r.email}</p>
+                          <div className="mt-3 flex items-center gap-x-3 gap-y-1.5 flex-wrap">
                             {r.role === "super_admin" ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-[#e5e1d8] bg-[#fbfaf7] text-[#57534e] text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5">
                                 <Crown className="h-3 w-3" /> Super Admin
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#cff0dc] text-[#1f6a3a] text-[11px] font-medium px-2.5 py-1">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-[#e5e1d8] bg-[#fbfaf7] text-[#57534e] text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5">
                                 <ShieldCheck className="h-3 w-3" /> Admin
                               </span>
                             )}
-                            <span className="inline-flex items-center gap-1 text-[11px] text-neutral-500">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#a8a29e]">
                               <Clock className="h-3 w-3" />
                               {r.last_login
                                 ? formatDistanceToNow(new Date(r.last_login), { addSuffix: true })
-                                : "Never"}
+                                : "Never logged in"}
                             </span>
                           </div>
                         </div>
-                        <div onClick={(e) => e.stopPropagation()} className="shrink-0">
+                        <div onClick={(e) => e.stopPropagation()} className="absolute top-3 right-2 sm:top-4 sm:right-3">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <button
                                 type="button"
-                                className="h-8 w-8 rounded-full flex items-center justify-center text-neutral-500 hover:bg-neutral-100 transition"
+                                className="h-8 w-8 rounded-md flex items-center justify-center text-[#a39e8e] hover:text-[#1c1917] hover:bg-[#f5f2ed] transition"
                                 aria-label="Actions"
                               >
                                 <MoreVertical className="h-4 w-4" />
