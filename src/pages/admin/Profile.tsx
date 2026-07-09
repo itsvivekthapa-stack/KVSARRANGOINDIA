@@ -300,13 +300,16 @@ export default function Profile() {
             <div className="min-w-0 flex-1 pt-1">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h2 className="font-serif text-lg sm:text-xl font-semibold leading-tight break-words">
-                    {displayName}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 break-words">{displayTagline}</p>
-                  <p className="mt-1 text-[11px] sm:text-xs text-neutral-500 flex items-center gap-1">
-                    <Mail className="h-3 w-3 shrink-0" /> <span className="truncate">{emailStr}</span>
-                  </p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="font-serif text-lg sm:text-xl font-semibold leading-tight break-words">
+                      {displayName}
+                    </h2>
+                    <span className="inline-flex items-center rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 ring-1 ring-neutral-200 uppercase tracking-wide">
+                      {isSuperAdmin ? "Super Admin" : "Admin"}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-neutral-500 mt-1 break-words">{displayTagline}</p>
+                  <p className="mt-1 text-[11px] sm:text-xs text-neutral-400 truncate">{emailStr}</p>
                 </div>
                 <button
                   type="button"
@@ -317,16 +320,8 @@ export default function Profile() {
                   <Pencil className="h-3.5 w-3.5 text-neutral-700" />
                 </button>
               </div>
-
-              {/* Role pill — compact */}
-              <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-1.5 ring-1 ring-neutral-200">
-                <Shield className="h-3.5 w-3.5 text-neutral-600 shrink-0" strokeWidth={1.75} />
-                <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-medium">Role</span>
-                <span className="text-xs sm:text-sm font-semibold text-neutral-900">
-                  {isSuperAdmin ? "Super Administrator" : "Administrator"}
-                </span>
-              </div>
             </div>
+
           </div>
         </div>
       </div>
