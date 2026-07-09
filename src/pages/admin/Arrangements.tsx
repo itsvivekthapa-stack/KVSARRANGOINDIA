@@ -17,7 +17,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
 import { parseDateOnly } from "@/lib/utils";
-import arrangementsHero from "@/assets/arrangements-hero.png.asset.json";
+import arrangementsHero from "@/assets/arrangements-hero.png";
 
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
