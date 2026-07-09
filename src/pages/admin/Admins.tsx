@@ -355,7 +355,7 @@ export default function Admins() {
                 <p className="font-serif text-base sm:text-lg font-semibold">
                   {format(new Date(), "MMMM yyyy")}
                 </p>
-                <span className="text-[11px] sm:text-xs text-neutral-500">{format(new Date(), "EEEE")}</span>
+                <p className="text-[11px] sm:text-xs text-neutral-500">{format(new Date(), "EEEE")}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                 <MiniStat label="Total" value={rows.length} pastel={0} />
