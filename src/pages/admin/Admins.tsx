@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Trash2, ShieldCheck, UserPlus, Mail, MoreVertical,
-  ArrowUp, ArrowDown, Search, Users, Crown, Clock, CheckCircle2, XCircle, Bell, Sparkles,
+  ArrowUp, ArrowDown, Search, Crown, Clock, CheckCircle2, XCircle, Bell, Sparkles,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { motion } from "framer-motion";
@@ -54,18 +54,21 @@ async function signedUrlFor(path: string | null | undefined): Promise<string | n
   return data?.signedUrl ?? null;
 }
 
-/** WhatsApp / Instagram style default user glyph. */
+/** Stable WhatsApp-style default silhouette. Kept fully inside the circle to avoid clipping. */
 function DefaultAvatar({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 64 64"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio="xMidYMid meet"
       className={className}
       aria-hidden
     >
-      <rect width="64" height="64" fill="#dfe3e8" />
-      <circle cx="32" cy="26" r="12" fill="#ffffff" />
-      <ellipse cx="32" cy="60" rx="22" ry="16" fill="#ffffff" />
+      <circle cx="32" cy="32" r="32" fill="#e4e8ed" />
+      <circle cx="32" cy="24" r="11" fill="#ffffff" />
+      <path
+        d="M13 56c2.7-12.3 10.1-18.8 19-18.8S48.3 43.7 51 56H13Z"
+        fill="#ffffff"
+      />
     </svg>
   );
 }
@@ -79,7 +82,7 @@ function Avatar({
       style={{ width: size, height: size }}
     >
       {url ? (
-        <img src={url} alt="" className="h-full w-full object-cover" />
+        <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
       ) : (
         <DefaultAvatar className="h-full w-full" />
       )}
@@ -109,6 +112,7 @@ export default function Admins() {
   const [addOpen, setAddOpen] = useState(false);
   const [detail, setDetail] = useState<AdminRow | null>(null);
   const [detailBanner, setDetailBanner] = useState<string | null>(null);
+  const pendingRef = useRef<HTMLElement | null>(null);
 
   const [approving, setApproving] = useState<PendingRow | null>(null);
   const [approveRole, setApproveRole] = useState<"admin" | "super_admin">("admin");
@@ -262,6 +266,16 @@ export default function Admins() {
   const superCount = rows.filter((r) => r.role === "super_admin").length;
   const adminCount = rows.length - superCount;
 
+  const openNotifications = () => {
+    if (pending.length > 0) {
+      setApproveRole("admin");
+      setApproving(pending[0]);
+      requestAnimationFrame(() => pendingRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      return;
+    }
+    toast({ title: "No pending requests", description: "New admin requests will appear here." });
+  };
+
   if (!isSuperAdmin) {
     return (
       <AdminLayout>
@@ -295,12 +309,16 @@ export default function Admins() {
             </div>
             <button
               type="button"
+              onClick={openNotifications}
               className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full bg-neutral-100/80 flex items-center justify-center text-neutral-700 hover:bg-neutral-200 transition"
-              aria-label="Notifications"
+              aria-label={pending.length > 0 ? `Open ${pending.length} pending admin request${pending.length === 1 ? "" : "s"}` : "No pending admin requests"}
             >
               <Bell className="h-4 w-4" />
               {pending.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#ff4d6d] ring-2 ring-white" />
+                <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff4d6d] opacity-60" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ff4d6d] ring-2 ring-white" />
+                </span>
               )}
             </button>
             <div className="hidden sm:block">
@@ -353,7 +371,7 @@ export default function Admins() {
 
           {/* Pending requests */}
           {pending.length > 0 && (
-            <section className="px-3 sm:px-8 mt-5 sm:mt-6">
+            <section ref={pendingRef} className="scroll-mt-24 px-3 sm:px-8 mt-5 sm:mt-6">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-semibold text-neutral-900">
                   Pending requests
@@ -425,17 +443,24 @@ export default function Admins() {
                 {rows.length === 0 ? "No administrators yet." : "No one matches your filters."}
               </div>
             ) : (
-              <ul className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                {filtered.map((r) => {
+              <motion.ul layout className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                {filtered.map((r, index) => {
                   const isSelf = r.user_id === user?.id;
                   return (
-                    <li key={r.user_id}>
+                    <motion.li
+                      key={r.user_id}
+                      layout
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: Math.min(index * 0.025, 0.18), duration: 0.28 }}
+                    >
                       <button
                         type="button"
                         onClick={() => setDetail(r)}
-                        className="group w-full text-left rounded-2xl sm:rounded-3xl bg-white ring-1 ring-black/5 hover:ring-[#c9b8ff] hover:shadow-lg transition p-3.5 sm:p-5 flex items-start gap-3 sm:gap-4"
+                        className="group relative min-h-[116px] w-full text-left rounded-2xl sm:rounded-3xl bg-white ring-1 ring-black/5 hover:ring-[#c9b8ff] hover:shadow-[0_18px_35px_-24px_rgba(80,60,180,0.55)] transition-all duration-300 p-3.5 sm:p-5 flex items-start gap-3 sm:gap-4 overflow-hidden"
                       >
-                        <Avatar url={avatarMap[r.user_id] ?? null} size={48} ring="ring-2 ring-white" />
+                        <span className={`absolute inset-y-0 left-0 w-1.5 ${r.role === "super_admin" ? "bg-[#c9b8ff]" : "bg-[#a0e0b8]"}`} />
+                        <Avatar url={avatarMap[r.user_id] ?? null} size={48} ring="ring-2 ring-white shadow-sm" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <p className="font-serif text-[15px] sm:text-base font-semibold text-neutral-900 leading-tight break-words line-clamp-2">
@@ -498,10 +523,10 @@ export default function Admins() {
                           </DropdownMenu>
                         </div>
                       </button>
-                    </li>
+                    </motion.li>
                   );
                 })}
-              </ul>
+              </motion.ul>
             )}
           </section>
         </div>
@@ -509,16 +534,25 @@ export default function Admins() {
 
       {/* Add administrator dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl">
-          <DialogHeader>
-            <DialogTitle className="font-serif text-2xl">Add administrator</DialogTitle>
-            <DialogDescription>
-              The person must have signed in at least once before you can grant access.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={grant} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="add-email">Email address</Label>
+        <DialogContent className="w-[calc(100vw-1rem)] sm:max-w-lg rounded-[24px] sm:rounded-[30px] p-0 overflow-hidden border-0 bg-white shadow-[0_24px_70px_-34px_rgba(25,20,60,0.65)]">
+          <div className="relative bg-[#e8deff] px-5 sm:px-7 pt-7 pb-6 overflow-hidden">
+            <div className="absolute -right-12 -top-14 h-36 w-36 rounded-full bg-white/45" />
+            <div className="absolute right-12 bottom-4 h-12 w-12 rounded-full bg-[#ffd9b8]/70" />
+            <div className="relative flex items-start gap-3 pr-7">
+              <div className="h-11 w-11 rounded-2xl bg-white/80 shadow-sm flex items-center justify-center shrink-0">
+                <UserPlus className="h-5 w-5 text-neutral-900" />
+              </div>
+              <DialogHeader className="text-left space-y-1">
+                <DialogTitle className="font-serif text-[24px] sm:text-[28px] leading-tight text-neutral-950">Add administrator</DialogTitle>
+                <DialogDescription className="text-[13px] sm:text-sm text-neutral-700">
+                  Grant access to a registered staff account.
+                </DialogDescription>
+              </DialogHeader>
+            </div>
+          </div>
+          <form onSubmit={grant} className="space-y-5 px-5 sm:px-7 py-5 sm:py-6">
+            <div className="space-y-2">
+              <Label htmlFor="add-email" className="text-xs uppercase tracking-wide text-neutral-500">Email address</Label>
               <Input
                 id="add-email"
                 type="email"
@@ -526,13 +560,13 @@ export default function Admins() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@kvs.gov.in"
                 required
-                className="h-11 rounded-full"
+                className="h-12 rounded-2xl border-neutral-200 bg-neutral-50 px-4 focus-visible:ring-[#c9b8ff]"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label>Role</Label>
-              <RadioGroup value={role} onValueChange={(v) => setRole(v as any)} className="grid grid-cols-1 gap-2">
-                <label className={`flex items-start gap-3 rounded-2xl border p-3 cursor-pointer transition-colors ${role === "admin" ? "border-[#c9b8ff] bg-[#f4f0ff]" : "border-neutral-200 hover:bg-neutral-50"}`}>
+            <div className="space-y-2">
+              <Label className="text-xs uppercase tracking-wide text-neutral-500">Access level</Label>
+              <RadioGroup value={role} onValueChange={(v) => setRole(v as any)} className="grid grid-cols-1 gap-2.5">
+                <label className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-all ${role === "admin" ? "border-[#a0e0b8] bg-[#f1fbf5] shadow-sm" : "border-neutral-200 hover:bg-neutral-50"}`}>
                   <RadioGroupItem value="admin" className="mt-0.5" />
                   <div>
                     <p className="font-medium text-sm flex items-center gap-1.5">
@@ -541,7 +575,7 @@ export default function Admins() {
                     <p className="text-xs text-neutral-500">Manage and publish arrangements.</p>
                   </div>
                 </label>
-                <label className={`flex items-start gap-3 rounded-2xl border p-3 cursor-pointer transition-colors ${role === "super_admin" ? "border-[#c9b8ff] bg-[#f4f0ff]" : "border-neutral-200 hover:bg-neutral-50"}`}>
+                <label className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-all ${role === "super_admin" ? "border-[#c9b8ff] bg-[#f4f0ff] shadow-sm" : "border-neutral-200 hover:bg-neutral-50"}`}>
                   <RadioGroupItem value="super_admin" className="mt-0.5" />
                   <div>
                     <p className="font-medium text-sm flex items-center gap-1.5">
@@ -552,9 +586,9 @@ export default function Admins() {
                 </label>
               </RadioGroup>
             </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" className="rounded-full" onClick={() => setAddOpen(false)}>Cancel</Button>
-              <Button type="submit" className="rounded-full gap-2 bg-neutral-900 hover:bg-neutral-800" disabled={busy}>
+            <DialogFooter className="gap-2 sm:gap-2 sm:space-x-0">
+              <Button type="button" variant="outline" className="rounded-full h-11" onClick={() => setAddOpen(false)}>Cancel</Button>
+              <Button type="submit" className="rounded-full h-11 gap-2 bg-neutral-900 hover:bg-neutral-800" disabled={busy}>
                 <UserPlus className="h-4 w-4" /> Grant access
               </Button>
             </DialogFooter>
@@ -598,7 +632,7 @@ export default function Admins() {
 
       {/* Profile detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-md rounded-[22px] sm:rounded-3xl p-0 overflow-hidden max-h-[92vh] overflow-y-auto gap-0">
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-[460px] rounded-[24px] sm:rounded-[30px] p-0 overflow-hidden max-h-[92vh] overflow-y-auto gap-0 border-0 bg-white shadow-[0_24px_70px_-34px_rgba(25,20,60,0.7)]">
           {detail && (
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -610,22 +644,22 @@ export default function Admins() {
                 className="relative h-24 sm:h-32 bg-gradient-to-br from-[#e8deff] via-[#ffd9b8] to-[#ffc9de]"
                 style={detailBanner ? { backgroundImage: `url(${detailBanner})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
               />
-              <div className="px-5 sm:px-6 pb-5 flex flex-col items-center text-center">
+              <div className="px-5 sm:px-7 pb-5 sm:pb-6 flex flex-col items-center text-center">
                 <motion.div
                   initial={{ scale: 0.6, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ delay: 0.05, type: "spring", stiffness: 300, damping: 20 }}
-                  className="-mt-10 sm:-mt-12 rounded-full bg-white p-1 shadow-md"
+                  className="-mt-10 sm:-mt-12 rounded-full bg-white p-1 shadow-md ring-1 ring-black/5"
                 >
-                  <Avatar url={avatarMap[detail.user_id] ?? null} size={80} ring="" />
+                  <Avatar url={avatarMap[detail.user_id] ?? null} size={82} ring="" />
                 </motion.div>
 
-                <p className="mt-3 font-serif text-lg sm:text-xl font-semibold leading-tight break-words">
+                <p className="mt-3 font-serif text-xl sm:text-[22px] font-semibold leading-tight break-words max-w-full">
                   {detail.name || "—"}
                 </p>
-                <p className="mt-1 text-[12px] sm:text-xs text-neutral-500 break-all flex items-center gap-1 justify-center max-w-full">
+                <p className="mt-1 text-[12px] sm:text-xs text-neutral-500 break-all flex items-start gap-1 justify-center max-w-full leading-relaxed">
                   <Mail className="h-3 w-3 shrink-0" />
-                  <span className="truncate max-w-[240px] sm:max-w-[280px]">{detail.email}</span>
+                  <span className="break-all max-w-[290px] sm:max-w-[340px]">{detail.email}</span>
                 </p>
 
                 {detail.tagline && (
@@ -648,32 +682,32 @@ export default function Admins() {
                   </span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-2 w-full text-left">
-                  <div className="rounded-xl bg-neutral-50 p-2.5 min-w-0">
+                <div className="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 w-full text-left">
+                  <div className="rounded-2xl bg-neutral-50 p-3 min-w-0">
                     <p className="text-[10px] uppercase tracking-wide text-neutral-500">Joined</p>
                     <p className="mt-1 font-medium text-[13px]">{format(new Date(detail.created_at), "d MMM yyyy")}</p>
                   </div>
-                  <div className="rounded-xl bg-neutral-50 p-2.5 min-w-0">
+                  <div className="rounded-2xl bg-neutral-50 p-3 min-w-0">
                     <p className="text-[10px] uppercase tracking-wide text-neutral-500">User ID</p>
                     <p className="mt-1 font-mono text-[11px] truncate">{detail.user_id.slice(0, 8)}…</p>
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2 w-full">
+                <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 w-full">
                   {detail.role === "admin" && (
-                    <Button variant="outline" size="sm" className="rounded-full h-9 flex-1 min-w-[7rem] text-xs" onClick={() => { changeRole(detail, "super_admin"); setDetail(null); }}>
+                    <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "super_admin"); setDetail(null); }}>
                       <ArrowUp className="h-4 w-4 mr-1.5" /> Promote
                     </Button>
                   )}
                   {detail.role === "super_admin" && detail.user_id !== user?.id && (
-                    <Button variant="outline" size="sm" className="rounded-full h-9 flex-1 min-w-[7rem] text-xs" onClick={() => { changeRole(detail, "admin"); setDetail(null); }}>
+                    <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "admin"); setDetail(null); }}>
                       <ArrowDown className="h-4 w-4 mr-1.5" /> Demote
                     </Button>
                   )}
                   {detail.user_id !== user?.id && (
                     <Button
                       size="sm"
-                      className="rounded-full h-9 flex-1 min-w-[7rem] text-xs bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                      className="rounded-full h-10 text-xs bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                       onClick={() => { revoke(detail); setDetail(null); }}
                     >
                       <Trash2 className="h-4 w-4 mr-1.5" /> Remove
