@@ -347,7 +347,7 @@ export default function Profile() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6 max-w-5xl">
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Personal details */}
         <form id="personal-details" onSubmit={saveDetails} className="institutional-card p-6 sm:p-7 space-y-4 scroll-mt-24">
           <div>
