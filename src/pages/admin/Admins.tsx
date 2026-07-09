@@ -290,15 +290,6 @@ export default function Admins() {
             </div>
             <button
               type="button"
-              onClick={() => setAddOpen(true)}
-              className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full bg-neutral-900 text-white flex items-center justify-center hover:bg-neutral-800 transition shadow-sm"
-              aria-label="Add admin"
-              title="Add admin"
-            >
-              <UserPlus className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
               className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full bg-neutral-100/80 flex items-center justify-center text-neutral-700 hover:bg-neutral-200 transition"
               aria-label="Notifications"
             >
