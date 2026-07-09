@@ -178,7 +178,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   // Mobile: expanded version of the reference light sidebar
   // ============================================================
   const MobileSidebar = (
-    <aside className="ref-mobile-sidebar h-full flex w-[292px] max-w-[86vw] flex-col p-4">
+    <aside className="ref-mobile-sidebar h-full flex w-full flex-col p-4">
       <div className="ref-mobile-brand-card p-3.5">
         <div className="flex items-center gap-3">
           <div className="h-14 w-14 shrink-0 rounded-[18px] bg-card p-1.5 shadow-[inset_0_0_0_1px_hsl(var(--border))]">
@@ -285,7 +285,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" aria-label="Open menu"><Menu className="h-4 w-4" /></Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-auto border-0 bg-transparent p-0 shadow-none [&>button]:right-3 [&>button]:top-3 [&>button]:rounded-full [&>button]:bg-card/90 [&>button]:p-1.5 [&>button]:shadow-sm">
+              <SheetContent side="left" className="!left-0 !w-[292px] !max-w-[86vw] border-0 bg-transparent p-0 shadow-none data-[state=open]:duration-200 [&>button]:right-3 [&>button]:top-3 [&>button]:rounded-full [&>button]:bg-card/90 [&>button]:p-1.5 [&>button]:shadow-sm">
                 {MobileSidebar}
               </SheetContent>
             </Sheet>
