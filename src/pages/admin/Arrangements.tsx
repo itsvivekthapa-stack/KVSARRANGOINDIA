@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download, Trash2, CheckCircle2, Archive, FileText, ImageIcon, Search, CalendarDays, X, Inbox } from "lucide-react";
-import { format, isSameDay, isSameMonth } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
-import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -18,7 +17,6 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
 import { parseDateOnly } from "@/lib/utils";
-import heroIllustration from "@/assets/arrangements-hero.png";
 
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
@@ -93,7 +91,6 @@ export default function Arrangements() {
     });
   }, [items, query, selectedDate, statusFilter]);
 
-  // Group filtered items by month for a cleaner long list
   const groups = useMemo(() => {
     const map = new Map<string, Item[]>();
     for (const it of filtered) {
@@ -105,179 +102,144 @@ export default function Arrangements() {
     return Array.from(map.entries());
   }, [filtered]);
 
-  const stats = useMemo(() => ({
-    total: items.length,
-    active: items.filter((i) => i.status === "active").length,
-    scheduled: items.filter((i) => i.status === "scheduled").length,
-    thisMonth: items.filter((i) => isSameMonth(parseDateOnly(i.arrangement_date), new Date())).length,
-  }), [items]);
-
   const clearFilters = () => { setQuery(""); setSelectedDate(undefined); setStatusFilter("all"); };
   const hasFilters = query || selectedDate || statusFilter !== "all";
 
   return (
     <AdminLayout>
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-soft via-secondary to-background border border-border/60 p-6 sm:p-8 mb-6">
-        <div className="flex items-center gap-6 relative z-10">
-          <div className="flex-1 min-w-0">
-            <p className="text-xs uppercase tracking-[0.18em] text-primary/70 mb-2">Arrangement Archive</p>
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight mb-1">All arrangements</h1>
-            <p className="text-sm text-muted-foreground max-w-xl">
+      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-10 min-h-full bg-gradient-to-b from-[#efeaff] via-[#f4f0ff] to-[#f8f5ff]">
+        {/* Floating decorative dots — same DNA as Manage Admins */}
+        <div className="pointer-events-none absolute top-6 left-1/3 h-2 w-2 rounded-full bg-[#b8a4ff]" />
+        <div className="pointer-events-none absolute top-24 right-16 h-1.5 w-1.5 rounded-full bg-[#d9c9ff]" />
+        <div className="pointer-events-none absolute top-40 left-10 h-1 w-1 rounded-full bg-[#c9b8ff]" />
+        <div className="pointer-events-none absolute top-72 right-1/4 h-1.5 w-1.5 rounded-full bg-[#e8deff]" />
+
+        {/* Hero */}
+        <section className="relative rounded-[24px] sm:rounded-[32px] bg-[linear-gradient(135deg,#f4ecff_0%,#fce8ef_50%,#fff2e4_100%)] ring-1 ring-white/60 shadow-[0_20px_60px_-30px_rgba(80,60,180,0.35)] p-6 sm:p-9 mb-6 overflow-hidden">
+          <div className="pointer-events-none absolute -top-16 -right-14 h-48 w-48 rounded-full bg-white/40" />
+          <div className="pointer-events-none absolute -bottom-14 -left-10 h-40 w-40 rounded-full bg-[#c9b8ff]/40" />
+          <div className="pointer-events-none absolute top-8 right-24 h-16 w-16 rounded-full bg-[#ffd9b8]/60" />
+          <div className="pointer-events-none absolute bottom-8 right-1/3 h-10 w-10 rounded-full bg-[#ffc9de]/60" />
+          <div className="relative">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-[#7a5cc4] mb-2 font-semibold">Arrangement Archive</p>
+            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight text-neutral-900">All arrangements</h1>
+            <p className="mt-2 text-sm sm:text-[15px] text-neutral-600 max-w-xl">
               Search, filter by date, and manage every published arrangement in one place.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <StatChip label="Total" value={stats.total} />
-              <StatChip label="Active" value={stats.active} tone="success" />
-              <StatChip label="Scheduled" value={stats.scheduled} tone="primary" />
-              <StatChip label="This month" value={stats.thisMonth} />
-            </div>
           </div>
-          <img
-            src={heroIllustration}
-            alt=""
-            width={160}
-            height={160}
-            loading="lazy"
-            className="hidden sm:block h-32 w-32 lg:h-40 lg:w-40 object-contain shrink-0 drop-shadow-md"
-          />
-        </div>
-      </section>
+        </section>
 
-      <div className="grid lg:grid-cols-[1fr_320px] gap-6 items-start">
-        {/* Main list */}
-        <div className="min-w-0 order-2 lg:order-1">
-          {/* Toolbar */}
-          <div className="rounded-2xl bg-card border border-border/70 shadow-sm p-3 sm:p-4 mb-4 flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[220px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by title or uploader…"
-                className="pl-9 h-10 rounded-xl bg-background/60"
-              />
+        <div className="grid lg:grid-cols-[1fr_320px] gap-4 sm:gap-6 items-start">
+          {/* Main list */}
+          <div className="min-w-0 order-2 lg:order-1">
+            {/* Toolbar */}
+            <div className="rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-sm p-3 sm:p-4 mb-4 flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="relative flex-1 min-w-[180px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
+                <Input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search by title or uploader…"
+                  className="pl-9 h-10 rounded-full bg-neutral-100/80 border-0 focus-visible:ring-2 focus-visible:ring-[#c9b8ff]"
+                />
+              </div>
+              <div className="flex items-center gap-1 rounded-full bg-neutral-100/80 p-1 overflow-x-auto max-w-full">
+                {(["all", "active", "scheduled", "archived"] as const).map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => setStatusFilter(s)}
+                    className={`px-3 h-8 rounded-full text-xs font-medium capitalize transition-colors whitespace-nowrap ${
+                      statusFilter === s ? "bg-neutral-900 text-white shadow-sm" : "text-neutral-600 hover:text-neutral-900"
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+              {hasFilters && (
+                <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1.5 h-9 rounded-full">
+                  <X className="h-3.5 w-3.5" /> Clear
+                </Button>
+              )}
             </div>
-            <div className="flex items-center gap-1 rounded-xl bg-muted/60 p-1">
-              {(["all", "active", "scheduled", "archived"] as const).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setStatusFilter(s)}
-                  className={`px-3 h-8 rounded-lg text-xs font-medium capitalize transition-colors ${
-                    statusFilter === s ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-            {hasFilters && (
-              <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1.5 h-9">
-                <X className="h-3.5 w-3.5" /> Clear
-              </Button>
+
+            {loading ? (
+              <div className="rounded-2xl bg-white ring-1 ring-black/5 p-10 text-center text-sm text-neutral-500">
+                Loading…
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="rounded-2xl bg-white ring-1 ring-black/5 p-12 text-center">
+                <div className="h-14 w-14 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-4">
+                  <Inbox className="h-6 w-6 text-neutral-400" />
+                </div>
+                <p className="font-medium mb-1">No arrangements found</p>
+                <p className="text-sm text-neutral-500">
+                  {hasFilters ? "Try clearing filters or picking a different date." : "Upload one to get started."}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {groups.map(([month, list]) => (
+                  <div key={month}>
+                    <div className="flex items-center gap-3 mb-2 px-1">
+                      <h3 className="text-[11px] uppercase tracking-[0.2em] text-neutral-500 font-semibold">{month}</h3>
+                      <div className="flex-1 h-px bg-neutral-200/70" />
+                      <span className="text-[11px] text-neutral-400 tabular-nums">{list.length}</span>
+                    </div>
+                    <ul className="rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-[0_2px_10px_-4px_rgba(80,60,180,0.15)] overflow-hidden divide-y divide-neutral-100">
+                      {list.map((it) => (
+                        <Row
+                          key={it.id}
+                          it={it}
+                          onActive={() => setActive(it)}
+                          onArchive={() => archive(it)}
+                          onDelete={() => remove(it)}
+                        />
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 
-          {selectedDate && (
-            <div className="mb-3 flex items-center gap-2 text-sm">
-              <CalendarDays className="h-4 w-4 text-primary" />
-              <span className="text-muted-foreground">Showing</span>
-              <span className="font-medium">{format(selectedDate, "EEEE, d MMM yyyy")}</span>
-              <button onClick={() => setSelectedDate(undefined)} className="ml-1 text-primary hover:underline text-xs">
-                clear
-              </button>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="rounded-2xl bg-card border border-border/70 p-10 text-center text-sm text-muted-foreground">
-              Loading…
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="rounded-2xl bg-card border border-border/70 p-12 text-center">
-              <div className="h-14 w-14 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-                <Inbox className="h-6 w-6 text-muted-foreground" />
-              </div>
-              <p className="font-medium mb-1">No arrangements found</p>
-              <p className="text-sm text-muted-foreground">
-                {hasFilters ? "Try clearing filters or picking a different date." : "Upload one to get started."}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              {groups.map(([month, list]) => (
-                <div key={month}>
-                  <div className="flex items-center gap-3 mb-2 px-1">
-                    <h3 className="text-xs uppercase tracking-[0.16em] text-muted-foreground font-semibold">{month}</h3>
-                    <div className="flex-1 h-px bg-border/60" />
-                    <span className="text-xs text-muted-foreground">{list.length}</span>
-                  </div>
-                  <ul className="rounded-2xl bg-card border border-border/70 shadow-sm overflow-hidden divide-y divide-border/60">
-                    {list.map((it) => (
-                      <Row
-                        key={it.id}
-                        it={it}
-                        onActive={() => setActive(it)}
-                        onArchive={() => archive(it)}
-                        onDelete={() => remove(it)}
-                      />
-                    ))}
-                  </ul>
+          {/* Calendar sidebar — full width on mobile, sticky right rail on desktop */}
+          <aside className="order-1 lg:order-2 lg:sticky lg:top-4">
+            <div className="rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] p-3 sm:p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4 text-[#7a5cc4]" />
+                  <h3 className="font-serif text-lg font-semibold">Calendar</h3>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Calendar sidebar */}
-        <aside className="order-1 lg:order-2 lg:sticky lg:top-4">
-          <div className="rounded-2xl bg-card border border-border/70 shadow-sm p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 text-primary" />
-                <h3 className="font-serif text-lg font-semibold">Calendar</h3>
+                {selectedDate && (
+                  <button onClick={() => setSelectedDate(undefined)} className="text-xs text-[#7a5cc4] hover:underline">
+                    reset
+                  </button>
+                )}
               </div>
-              {selectedDate && (
-                <button onClick={() => setSelectedDate(undefined)} className="text-xs text-primary hover:underline">
-                  reset
-                </button>
-              )}
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+                month={calendarMonth}
+                onMonthChange={setCalendarMonth}
+                modifiers={{
+                  hasItem: (date) => daysWithItems.has(format(date, "yyyy-MM-dd")),
+                }}
+                modifiersClassNames={{
+                  hasItem: "font-semibold text-primary relative after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-primary",
+                }}
+                className="p-0 w-full [&_table]:w-full [&_.rdp-months]:w-full [&_.rdp-month]:w-full [&_.rdp-head_cell]:w-[14.28%] [&_.rdp-cell]:w-[14.28%]"
+              />
+              <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                day has an arrangement
+              </div>
             </div>
-            <Calendar
-              mode="single"
-              selected={selectedDate}
-              onSelect={setSelectedDate}
-              month={calendarMonth}
-              onMonthChange={setCalendarMonth}
-              modifiers={{
-                hasItem: (date) => daysWithItems.has(format(date, "yyyy-MM-dd")),
-              }}
-              modifiersClassNames={{
-                hasItem: "font-semibold text-primary relative after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-primary",
-              }}
-              className="p-0"
-            />
-            <div className="mt-3 pt-3 border-t border-border/60 flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              day has an arrangement
-            </div>
-          </div>
-        </aside>
+          </aside>
+        </div>
       </div>
     </AdminLayout>
-  );
-}
-
-function StatChip({ label, value, tone }: { label: string; value: number; tone?: "success" | "primary" }) {
-  const toneCls =
-    tone === "success" ? "bg-success/10 text-success border-success/20" :
-    tone === "primary" ? "bg-primary/10 text-primary border-primary/20" :
-    "bg-card/70 text-foreground border-border/60";
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${toneCls}`}>
-      <span className="tabular-nums font-semibold">{value}</span>
-      <span className="text-muted-foreground font-normal">{label}</span>
-    </span>
   );
 }
 
@@ -286,46 +248,46 @@ function Row({ it, onActive, onArchive, onDelete }: {
 }) {
   const isImg = it.file_type.startsWith("image/");
   return (
-    <li className="group px-3 sm:px-4 py-3 flex items-center gap-3 hover:bg-muted/40 transition-colors">
-      <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
+    <li className="group px-3 sm:px-4 py-3 flex items-center gap-3 hover:bg-neutral-50/70 transition-colors">
+      <div className="h-10 w-10 rounded-xl bg-neutral-100 flex items-center justify-center shrink-0">
         {isImg
-          ? <ImageIcon className="h-4 w-4 text-muted-foreground" />
-          : <FileText className="h-4 w-4 text-muted-foreground" />}
+          ? <ImageIcon className="h-4 w-4 text-neutral-500" />
+          : <FileText className="h-4 w-4 text-neutral-500" />}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <h4 className="font-medium text-sm truncate">{it.title}</h4>
           {it.status === "active" ? (
-            <Badge className="bg-success/15 text-success hover:bg-success/15 border-0 h-5 text-[10px] px-1.5">Active</Badge>
+            <Badge className="bg-[#dcfce7] text-[#166534] hover:bg-[#dcfce7] border-0 h-5 text-[10px] px-1.5">Active</Badge>
           ) : it.status === "scheduled" ? (
-            <Badge className="bg-primary/15 text-primary hover:bg-primary/15 border-0 h-5 text-[10px] px-1.5">Scheduled</Badge>
+            <Badge className="bg-[#ede9fe] text-[#5b21b6] hover:bg-[#ede9fe] border-0 h-5 text-[10px] px-1.5">Scheduled</Badge>
           ) : (
             <Badge variant="secondary" className="h-5 text-[10px] px-1.5">Archived</Badge>
           )}
         </div>
-        <p className="text-xs text-muted-foreground truncate mt-0.5">
+        <p className="text-xs text-neutral-500 truncate mt-0.5">
           {format(parseDateOnly(it.arrangement_date), "d MMM yyyy")}
           {it.uploaded_by_name && <> · {it.uploaded_by_name}</>}
         </p>
       </div>
       <div className="flex items-center gap-0.5 opacity-70 group-hover:opacity-100 transition-opacity">
-        <Button asChild variant="ghost" size="icon" className="h-8 w-8" title="Download">
+        <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-full" title="Download">
           <a href={it.file_url} target="_blank" rel="noopener noreferrer" download>
             <Download className="h-4 w-4" />
           </a>
         </Button>
         {it.status !== "active" ? (
-          <Button variant="ghost" size="icon" className="h-8 w-8" title="Set active" onClick={onActive}>
+          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" title="Set active" onClick={onActive}>
             <CheckCircle2 className="h-4 w-4" />
           </Button>
         ) : (
-          <Button variant="ghost" size="icon" className="h-8 w-8" title="Archive" onClick={onArchive}>
+          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" title="Archive" onClick={onArchive}>
             <Archive className="h-4 w-4" />
           </Button>
         )}
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10">
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10">
               <Trash2 className="h-4 w-4" />
             </Button>
           </AlertDialogTrigger>
