@@ -55,12 +55,12 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
           <TooltipTrigger asChild>
             <span
               className={`inline-flex items-center rounded-sm border px-2 py-[3px] text-[10px] font-medium uppercase tracking-wider tabular-nums ${badgeClass}`}
-              aria-label="KVS Arrango version 1.0.3"
+              aria-label="KVS Arrango version 1.0.7"
             >
-              KVS Arrango · v1.0.3
+              KVS Arrango · v1.0.7
             </span>
           </TooltipTrigger>
-          <TooltipContent side="top">Build 1.0.3 — Production Release</TooltipContent>
+          <TooltipContent side="top">Build 1.0.7 — Production Release</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>

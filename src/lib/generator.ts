@@ -441,7 +441,7 @@ export function generateArrangement(
         v.cell!.substituteName = match.cell!.substituteName;
         v.cell!.fallback = undefined;
         v.cell!.merged = [cKey, vk];
-        v.cell!.classLabel = `merged → ${mergedLabel}`;
+        v.cell!.classLabel = mergedLabel;
         conflicts--;
       }
     }
