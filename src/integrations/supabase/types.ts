@@ -124,25 +124,34 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
+          banner_url: string | null
           created_at: string
           email: string
           id: string
           last_login: string | null
           name: string
+          tagline: string | null
         }
         Insert: {
+          avatar_url?: string | null
+          banner_url?: string | null
           created_at?: string
           email: string
           id: string
           last_login?: string | null
           name?: string
+          tagline?: string | null
         }
         Update: {
+          avatar_url?: string | null
+          banner_url?: string | null
           created_at?: string
           email?: string
           id?: string
           last_login?: string | null
           name?: string
+          tagline?: string | null
         }
         Relationships: []
       }
