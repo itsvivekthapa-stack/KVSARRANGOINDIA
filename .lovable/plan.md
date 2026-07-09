@@ -1,104 +1,90 @@
-# Arrango Engine Godmode Upgrade — Plan
+# KVS Arrango v1.0.7 — Advanced Editing & UX Overhaul
 
-This is a large upgrade to the arrangement generator. Before I touch anything, I need you to confirm a few conflicts with what we already shipped, because some of these rules **contradict** decisions you made in earlier turns. If I just build it blindly you'll be angry again — so please read this carefully.
+Big-picture: move from a generic form-shaped Review & Edit into a real workspace, make Monthly Test opt-in and unlimited, hide auto-merge behind the engine, and make Save & Count impossible to forget. All data continues to be read/written live from the Lovable Cloud backend (Supabase) — no mocks.
 
----
+## 1. Monthly Test — opt-in + unlimited entries
 
-## ⚠️ Conflicts I need you to resolve first
+- Add a single header toggle "Monthly Test today" (default OFF, persisted in `arrangement_runs` metadata so it survives reload). When OFF: no MT column, no MT UI anywhere. When ON: MT column renders permanently after Period VIII.
+- Redesign MT data model in `generator.ts`: replace the per-row single `monthlyTest` with an array `monthlyTests: { id, className, invigilatorId, invigilatorName, note? }[]` at the result level (not per-row). Any number of entries. This matches the reality (MT is informational, not a substitution).
+- New "Monthly Test panel" in Review & Edit (dedicated card, not stuffed into rows):
+  - Add-row button, remove per row.
+  - Class/Section: searchable combobox (cmdk) over the full class list from `timetable.ts`, with grade grouping.
+  - Invigilator: searchable combobox over `TEACHERS` with formal name + category.
+  - Optional note field.
+  - Bulk actions: "Clear all", "Duplicate last".
+- `ArrangementSheet.tsx` render: when MT enabled, show the column and merge all entries into a compact multi-line cell (or show a badge count with the list below the sheet).
 
-### 1. The 36/week cap — you told me to REMOVE it (v1.0.8)
+## 2. Review & Edit — advanced workspace, kid-simple UI
 
-Two turns ago you said: *"if u think u cant then i want pls remove this completely this 36 system"* and I removed the whole `arrangement_runs`-based weekly counter, the panel, the over-cap logic — everything.
+Replace the wide dropdown-per-cell layout with a proper editing surface:
 
-Now this spec brings it back as a hard block using a new `weekly_sub_count` table. I can do this, but I need you to confirm: **yes, put the 36 cap back**, this time backed by a dedicated counter table that increments on Save & Publish (not on Generate). Correct?
+- Sticky left column (Teacher • Reason) and sticky header row.
+- Every substitute cell becomes a click-to-open Command menu (cmdk): searchable by name / subject / category with keyboard nav, showing category + today's load + weekly load inline. Same component reused for MT invigilator.
+- Row toolbar (hover-reveal on the teacher name):
+  - "Fill row" → auto-pick subs for every empty cell in that row using the current generator scoring.
+  - "Clear row" → set all cells to VACANT.
+- Cell actions (right-click / kebab): Mark VACANT, Rename displayed name (keeps existing `renameCellSubstitute`), Reset to auto pick.
+- Multi-select: shift-click across cells → bulk "assign same teacher" (great for PRAC blocks the engine didn't group).
+- Filter bar: "Show only rows with conflicts", quick search.
+- All actions still call the existing `applyEdit` / `renameCellSubstitute` helpers so the state model stays intact.
 
-### 2. Lunch protection on periods 4 & 5
+## 3. Auto section-merge — silent
 
-Right now Arrango happily assigns subs during periods 4 & 5. The spec wants these hard-blocked with an admin override toggle. **Confirm periods 4 and 5 are your school's actual lunch periods** (I want to be 100% sure before I block half the day).
+- Remove the "auto-merge" toggle from the UI entirely. Engine always runs merge (`autoMerge: true`) — same behavior we already ship.
 
-### 3. Manage Timetable / Manage Teachers is still disabled
+## 4. Attendance — advanced teacher search
 
-You disabled those tabs as "Beta" in v1.0.4. This spec talks about editing `teacher_timetable`, adding SHAHEEN / RADHA CHARAN / ARTI, aliases, `short_name`, `subject` columns. That work happens **inside those disabled pages** or via seed data. What do you want:
+- Replace the plain input with a cmdk-based multi-select: search by name, formal name, category, or subject. Shows a status pill next to each teacher; changing status is a single click. Keyboard-first.
 
-- (a) Leave Manage Timetable/Teachers disabled and I bake the new teachers + aliases + short names into the seed file (`src/lib/timetable-data.json`) as static data.
-- (b) Re-enable the pages so you can edit rosters live.
+## 5. Save & Count — impossible to forget
 
-### 4. Section merging (IX A + IX B)
+- Turn "Save & Count" into a prominent primary action; move Generate / Save&Count / Export cluster into a dedicated sticky action bar at the top-right of the sheet (currently they sit awkwardly in the middle).
+- Add a dirty-state watcher: if the arrangement changed since the last successful `apply_weekly_sub_counts`, show a persistent amber banner "Not saved to weekly ledger yet" and a pulsing dot on the Save & Count button.
+- Downloads (PDF/PNG/Print) stay unrestricted, but if unsaved: show a one-time non-blocking confirm-style toast: "Downloaded. Don't forget Save & Count to update the 36/week ledger." with a Save now action.
+- After a successful Save & Count: toast + green check on the button + banner clears.
 
-The current timetable data stores one class per cell. Automatic merging like "IX A+B" requires that Arrango knows which cells belong to the *same grade at the same period across teachers* — that logic doesn't exist today and will need a grade-parser + a merge pass. Confirm you want this fully automatic (with a manual merge button as fallback per the spec).
+## 6. Weekly workload panel
 
-### 5. PRAC / FULL consecutive-period same-substitute
+- Keep the bar-chart panel (it works). Additions:
+  - Per-teacher kebab → "Reset this teacher's week" (deletes their rows from `weekly_sub_ledger` for the current week and refreshes `weekly_sub_count`). Confirms with a small modal.
+  - Admin-only "Reset entire week" button under the panel with a stronger confirm.
+- Both reset actions go through a new SECURITY DEFINER RPC (`reset_weekly_sub_counts(_teacher_id text|null, _week_start date)`) so RLS stays intact.
 
-Today the generator scores each period independently. Adding "same sub across consecutive PRAC/FULL periods" is a real change to the scheduler (needs a grouping pass before scoring). Confirm you want it.
+## 7. Lunch Duty roster
 
----
+- Bump default `LUNCH_DUTY_COUNT` from 3 to 5.
+- Redesign card: 5 chips with formal name + category, sortable, and let admin swap any pick via the same cmdk combobox (writes into the run metadata so it persists).
 
-## What I plan to build (once above is confirmed)
+## 8. Admin Dashboard — Google/Apple-grade polish
 
-### DB migrations
+- Replace the three flat stat cards with a hero-style summary strip: large numeric with a trend sparkline (last 7 arrangements), soft gradient tokens (using semantic tokens only — no hardcoded colors).
+- Add a "Today at a glance" panel: active arrangement date, published-at, teacher count, VACANT count, unsaved-ledger warning.
+- Add a "Recent activity" list (reads from `activity_logs`, already exists) with icons + relative time.
+- Tighten spacing/typography per current design system; no new fonts.
 
-- `weekly_sub_count(teacher_name, week_start, sub_periods_count)` — unique per (teacher, week).
-- `teacher_aliases(alias UNIQUE, canonical_name)` — seeded with your list.
-- `auto_arrangements` doesn't exist in this project; the equivalent is `arrangement_runs` + published `arrangements`. I will add these columns to `arrangement_runs`: `is_merged`, `merged_sections text[]`, `monthly_test_class`, `monthly_test_invigilator`, `is_cla`, `is_lunch_period` — stored per-cell inside the existing JSON `assignments`/new `cells` JSONB, not as top-level columns (the table is one row per date, not per cell).
-- I will **not** add `short_name` / `subject` columns to a `teacher_timetable` DB table — the roster lives in `src/lib/timetable-data.json` in this project. I'll add `shortName` and `subject` fields there instead. If you want it in DB, that's option (b) above.
+## 9. Version bump
 
-### Generator rewrite (`src/lib/generator.ts`)
+- `public/app-version.json` → `1.0.7` with matching release notes. The version watcher auto-picks it up on deploy.
 
-- New `scoreCandidate` with hard blocks: already-teaching, TGT-on-XI/XII, lunch (P4/P5) unless override, weekly cap ≥36, already-assigned this period.
-- Soft scoring: subject match +50, same dept +20, today's load −10 each, high-availability teachers +15, P4/P5 soft penalty −30 even under override.
-- Pre-pass: group consecutive PRAC/FULL slots for same absent teacher → single sub for the group.
-- Post-pass: section-merge unassigned same-grade slots in the same period.
-- Saturday: label P7/P8 as `CLA - <class>` with grey styling in the sheet.
+## 10. Live-server discipline
 
-### Attendance form (`ArrangoGen.tsx`)
-
-- Add statuses: SHORT LEAVE (single period picker), keep existing PARTIAL custom-checkboxes.
-- "+ Add Temporary Teacher" modal (today-only, in-memory, not persisted).
-- "Include Monthly Test column" checkbox → adds a 9th column with per-row Class + Invigilator inputs, included in the exported PNG.
-- "🔒 Lunch Protection ON [Override]" toggle at top.
-
-### Review & Edit
-
-- Conflict panel above the table listing VACANT, lunch overrides, merges, and cap warnings.
-- Right-side collapsible **Load Tracker** with today's + week's counts (from `weekly_sub_count`), colored bars.
-- Per-cell **🔀 Merge with adjacent section** button on VACANT cells.
-- Substitute dropdown disables teachers ≥36/week (with override checkbox).
-
-### Sheet output (`ArrangementSheet.tsx`)
-
-- "LUNCH" text with grey bg on P4/P5 when protected.
-- `CLA - <class>` with grey bg on Sat P7/P8.
-- Merged cells show `IX A+B`.
-- VACANT in red italic.
-- Substitute names use `shortName` (10-char fallback).
-- Optional `MONTHLY TEST` column after P8.
-
-### Counter update
-
-- On **Save & Publish**, upsert `weekly_sub_count` for every assigned substitute (`+1` per period assigned that week). On unpublish/replace, decrement. This is the "real-time" weekly counter.
-
-### Version
-
-- Bump to `1.1.0` (this is a big feature release, not a patch).
+- No client-only mock state introduced in this pass. Every new persisted field (MT toggle state, lunch-duty swaps, MT entries) is written back to `arrangement_runs.payload` (JSONB we already store) so a reload rebuilds the exact same view.
 
 ---
 
-## What I will NOT touch (per your standing rules)
+## Technical notes (for the codebase)
 
-- Firebase config, Supabase auth, RLS/role model, routing outside `/admin/arrango`, student view rendering, upload PDF pipeline, home page, header/logo, SEO, PWA icons.
-- Manage Timetable / Manage Teachers pages stay disabled unless you pick option 3(b).
+- `src/lib/generator.ts`: swap per-row `monthlyTest` → `result.monthlyTests[]`; add `LUNCH_DUTY_COUNT = 5`. Keep back-compat `setMonthlyTest` as a thin shim that pushes into the array.
+- `src/pages/admin/ArrangoGen.tsx`: extract three subcomponents to keep the file sane — `ReviewEditGrid.tsx`, `MonthlyTestPanel.tsx`, `AttendanceEditor.tsx`. Sticky action bar lives in `ArrangoGen` itself.
+- `src/components/ui/*`: reuse existing `command`, `popover`, `dialog`, `toast` primitives (all already installed via shadcn — no new deps).
+- `src/components/ArrangementSheet.tsx`: MT column render swaps to array-driven; unchanged for CLA/merge.
+- `src/pages/admin/Dashboard.tsx`: restructure into hero-stat + today panel + recent activity. Uses existing `activity_logs` reads.
+- New RPC via migration: `reset_weekly_sub_counts` (SECURITY DEFINER, admin-gated).
+- Types will regen after the migration; UI wiring lands after.
 
----
+## Out of scope this turn
 
-Please reply with:
-
-1. Cap: **keep 36 cap? yes/no**
-2. Lunch: **P4 & P5 are lunch? yes/no**
-3. Roster edits: **(a) seed file** or **(b) re-enable Manage pages**
-4. Auto section-merge: **yes/no**
-5. PRAC/FULL same-sub grouping: **yes/no**
-
-Once you confirm, I'll ship it in one go.  
+- Rewriting the export/PDF renderer visuals (only repositioning the buttons).
+- New auth flows or role changes.
+- Any change to student-facing view.  
   
-  
-I NEED REAL SERVER FOR ALL THE FIXES NTO THE FAKE OR DEMO CAUSE TOMRROW THIS IS GOING TO WORK FROM TOMOROW BY STAFF SO MAKE SURE YOU USING THE REAL SERVER WITH HEAVY THINGS
