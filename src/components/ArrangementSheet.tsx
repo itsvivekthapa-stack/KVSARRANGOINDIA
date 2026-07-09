@@ -23,7 +23,8 @@ interface Props { result: ArrangementResult; }
 export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, ref) => {
   const { d, day } = fmtDate(result.date);
   const periods = Array.from({ length: result.periodCount }, (_, i) => i + 1);
-  const showMT = !!result.monthlyTest;
+  const showMT = !!(result.monthlyTestEnabled ?? result.monthlyTest);
+  const mtEntries = result.monthlyTests ?? [];
 
   const n = result.rows.length;
   const tier = n > 18 ? 3 : n > 12 ? 2 : n > 8 ? 1 : 0;
@@ -117,14 +118,29 @@ export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, r
                       <td key={p} style={{ ...cellTd, backgroundColor: bg, fontWeight: 600 }}>{label}</td>
                     );
                   })}
-                  {showMT && (
-                    <td rowSpan={2} style={{ ...cellTd, fontWeight: 600 }}>
-                      {row.monthlyTest ? (
-                        <>
-                          <div style={{ fontWeight: 700 }}>{row.monthlyTest.className}</div>
-                          <div style={{ fontSize: `${baseFs - 1}px`, fontStyle: "italic" }}>{row.monthlyTest.invigilator}</div>
-                        </>
-                      ) : ""}
+                  {showMT && idx === 0 && (
+                    <td
+                      rowSpan={result.rows.length * 2}
+                      style={{
+                        ...cellTd,
+                        backgroundColor: MERGE_BG,
+                        verticalAlign: "top",
+                        textAlign: "left",
+                        padding: "6px 8px",
+                        fontSize: `${baseFs - 0.5}px`,
+                      }}
+                    >
+                      {mtEntries.length === 0 ? (
+                        <div style={{ color: "#666", fontStyle: "italic" }}>No entries</div>
+                      ) : (
+                        mtEntries.map((e) => (
+                          <div key={e.id} style={{ marginBottom: 4, lineHeight: 1.3 }}>
+                            <div style={{ fontWeight: 700 }}>{e.className || "—"}</div>
+                            <div style={{ fontStyle: "italic" }}>{e.invigilatorName || "—"}</div>
+                            {e.note && <div style={{ color: "#555", fontSize: `${baseFs - 1.5}px` }}>{e.note}</div>}
+                          </div>
+                        ))
+                      )}
                     </td>
                   )}
                 </tr>

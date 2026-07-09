@@ -19,7 +19,15 @@ export const WEEKLY_CAP = 36;
 
 // Lunch BREAK is between P4 and P5 — P4/P5 themselves are normal teaching periods.
 // We pick a small roster of free teachers as Lunch Duty during that break.
-export const LUNCH_DUTY_COUNT = 3;
+export const LUNCH_DUTY_COUNT = 5;
+
+export interface MonthlyTestEntry {
+  id: string;
+  className: string;
+  invigilatorId?: string;
+  invigilatorName: string;
+  note?: string;
+}
 
 export interface GeneratorOptions {
   suspendedClasses?: string[];
@@ -99,7 +107,9 @@ export interface ArrangementResult {
   conflicts: number;      // VACANT / self-study
   overCapCount: number;
   lunchProtection: boolean; // kept for back-compat; always false now
-  monthlyTest: boolean;     // always true — column is permanent
+  monthlyTest: boolean;     // legacy: back-compat alias for monthlyTestEnabled
+  monthlyTestEnabled: boolean;
+  monthlyTests: MonthlyTestEntry[];
   lunchDuty: LunchDutyPick[];
   attendance: AttendanceEntry[];
   weeklyCountsBefore: Record<string, number>;
@@ -484,13 +494,43 @@ export function generateArrangement(
   return {
     date, day, periodCount, rows, conflicts, overCapCount,
     lunchProtection: false,
-    monthlyTest: true,
+    monthlyTest: false,
+    monthlyTestEnabled: false,
+    monthlyTests: [],
     lunchDuty,
     attendance,
     weeklyCountsBefore: weeklyBeforeSnapshot,
     weeklyCountsAfter: weeklyAfter,
     todayAssignments,
   };
+}
+
+// -- Monthly Test helpers (opt-in, unlimited entries) --
+export function setMonthlyTestEnabled(result: ArrangementResult, on: boolean): ArrangementResult {
+  return { ...result, monthlyTestEnabled: on, monthlyTest: on };
+}
+function mkId() { return Math.random().toString(36).slice(2, 10); }
+export function addMonthlyTestEntry(result: ArrangementResult, entry?: Partial<MonthlyTestEntry>): ArrangementResult {
+  const item: MonthlyTestEntry = {
+    id: mkId(),
+    className: entry?.className ?? "",
+    invigilatorId: entry?.invigilatorId,
+    invigilatorName: entry?.invigilatorName ?? "",
+    note: entry?.note,
+  };
+  return { ...result, monthlyTests: [...(result.monthlyTests ?? []), item] };
+}
+export function updateMonthlyTestEntry(result: ArrangementResult, id: string, patch: Partial<MonthlyTestEntry>): ArrangementResult {
+  return {
+    ...result,
+    monthlyTests: (result.monthlyTests ?? []).map((e) => e.id === id ? { ...e, ...patch } : e),
+  };
+}
+export function removeMonthlyTestEntry(result: ArrangementResult, id: string): ArrangementResult {
+  return { ...result, monthlyTests: (result.monthlyTests ?? []).filter((e) => e.id !== id) };
+}
+export function clearMonthlyTests(result: ArrangementResult): ArrangementResult {
+  return { ...result, monthlyTests: [] };
 }
 
 function commitAssignment(ctx: Ctx, row: ArrangementRow, s: Slot, pick: Teacher) {

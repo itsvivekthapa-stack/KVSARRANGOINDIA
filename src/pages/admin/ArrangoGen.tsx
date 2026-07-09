@@ -3,7 +3,8 @@ import { format } from "date-fns";
 import { CreditLine } from "@/components/CreditLine";
 import {
   Calendar as CalendarIcon, Sparkles, Download, FileImage, Printer,
-  Search, Loader2, AlertTriangle, Pencil, Check, X, Brain, Save, UtensilsCrossed, ClipboardList,
+  Search, Loader2, AlertTriangle, Pencil, Check, X, Save, UtensilsCrossed,
+  ClipboardList, Plus, Trash2, RotateCcw, MoreVertical, Wand2, Eraser,
 } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { ArrangementSheet } from "@/components/ArrangementSheet";
@@ -19,24 +20,38 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
-import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, teacherCategory } from "@/lib/timetable";
+import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, teacherCategory, teacherSubject } from "@/lib/timetable";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit, renameCellSubstitute, WEEKLY_CAP,
+  setMonthlyTestEnabled, addMonthlyTestEntry, updateMonthlyTestEntry,
+  removeMonthlyTestEntry, clearMonthlyTests, MonthlyTestEntry,
 } from "@/lib/generator";
 import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { searchCandidates, rankCandidates } from "@/lib/fuzzy";
 import { cn } from "@/lib/utils";
+import { SearchableCombobox, ComboOption } from "@/components/ui/searchable-combobox";
 
 const STATUSES: AttendanceStatus[] = [
   "PRESENT", "ABSENT", "OD", "LEAVE",
   "1ST HALF OD", "2ND HALF OD", "LEAVE 1ST HALF", "LEAVE 2ND HALF",
   "SHORT LEAVE", "PARTIAL",
 ];
+
+const GRADES = ["VI", "VII", "VIII", "IX", "X", "XI", "XII"] as const;
+const SECTIONS = ["A", "B", "C", "D", "E", "F"] as const;
 
 function weekStartOf(d: Date): string {
   const x = new Date(d);
@@ -45,6 +60,32 @@ function weekStartOf(d: Date): string {
   const offset = dow === 0 ? -6 : 1 - dow;
   x.setDate(x.getDate() + offset);
   return format(x, "yyyy-MM-dd");
+}
+
+function classOptions(): ComboOption[] {
+  const opts: ComboOption[] = [];
+  GRADES.forEach((g) => {
+    SECTIONS.forEach((s) => opts.push({ value: `${g} ${s}`, label: `${g} ${s}`, group: `Class ${g}` }));
+    ["A+B", "C+D", "E+F"].forEach((m) =>
+      opts.push({ value: `${g} ${m}`, label: `${g} ${m}`, hint: "merged", group: `Class ${g}` }),
+    );
+  });
+  return opts;
+}
+
+function teacherOptions(weekly: Map<string, number>, todayLoad?: Map<string, number>): ComboOption[] {
+  return TEACHERS.map((t) => {
+    const w = weekly.get(t.id) ?? 0;
+    const today = todayLoad?.get(t.id) ?? 0;
+    const cat = teacherCategory(t);
+    const sub = teacherSubject(t);
+    return {
+      value: t.id,
+      label: t.displayName,
+      hint: `${cat}${sub ? " · " + sub : ""} · ${w}/${WEEKLY_CAP}${today ? " · +" + today : ""}`,
+      keywords: `${t.formalName} ${sub ?? ""} ${cat}`,
+    };
+  });
 }
 
 export default function ArrangoGen() {
@@ -63,13 +104,21 @@ export default function ArrangoGen() {
   const [editingValue, setEditingValue] = useState("");
   const sheetRef = useRef<HTMLDivElement>(null);
 
-  // Rule toggles kept minimal — only ones staff actually need.
-  const [autoMerge, setAutoMerge] = useState(true);
   const [overCapOverride, setOverCapOverride] = useState(false);
+  const [mtEnabledUI, setMtEnabledUI] = useState(false);
 
-  // Weekly counts from the DB (source of truth for the 36-cap)
+  // Dirty state: has arrangement changed since last successful Save & Count?
+  const [dirty, setDirty] = useState(false);
+  const [savedOnce, setSavedOnce] = useState(false);
+  const [downloadWarned, setDownloadWarned] = useState(false);
+
   const [weeklyCounts, setWeeklyCounts] = useState<Map<string, number>>(new Map());
   const [publishing, setPublishing] = useState(false);
+  const [resetTarget, setResetTarget] = useState<{ id: string | null; name: string } | null>(null);
+
+  // Review & Edit filter
+  const [conflictsOnly, setConflictsOnly] = useState(false);
+  const [rowFilter, setRowFilter] = useState("");
 
   useEffect(() => {
     setAtt((cur) => {
@@ -82,22 +131,20 @@ export default function ArrangoGen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [TEACHERS.length]);
 
-  // Load weekly counts for the selected week from weekly_sub_count.
+  const refreshWeekly = async (d: Date) => {
+    const wk = weekStartOf(d);
+    const { data, error } = await supabase
+      .from("weekly_sub_count" as any).select("teacher_id, sub_periods_count").eq("week_start", wk);
+    if (!error && data) {
+      const m = new Map<string, number>();
+      (data as any[]).forEach((r) => m.set(r.teacher_id, Number(r.sub_periods_count) || 0));
+      setWeeklyCounts(m);
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const wk = weekStartOf(date);
-      const { data, error } = await supabase
-        .from("weekly_sub_count" as any)
-        .select("teacher_id, sub_periods_count")
-        .eq("week_start", wk);
-      if (cancelled) return;
-      if (!error && data) {
-        const m = new Map<string, number>();
-        (data as any[]).forEach((r) => m.set(r.teacher_id, Number(r.sub_periods_count) || 0));
-        setWeeklyCounts(m);
-      }
-    })();
+    (async () => { if (!cancelled) await refreshWeekly(date); })();
     return () => { cancelled = true; };
   }, [date]);
 
@@ -107,46 +154,46 @@ export default function ArrangoGen() {
   const holidaySat = day === "SAT" && (nthSat === 2 || nthSat === 4);
 
   const filteredTeachers = useMemo(
-    () => searchCandidates(query, TEACHERS, (t) => `${t.formalName} ${t.displayName}`),
+    () => searchCandidates(query, TEACHERS, (t) => `${t.formalName} ${t.displayName} ${teacherSubject(t) ?? ""} ${teacherCategory(t)}`),
     [query],
   );
-
   const fuzzySuggestions = useMemo(() => {
     const q = query.trim();
     if (!q || q.length < 2 || filteredTeachers.length > 0) return [];
     return rankCandidates(q, TEACHERS, (t) => `${t.formalName} ${t.displayName}`, 4).map((x) => x.item);
   }, [query, filteredTeachers]);
 
+  const todayLoad = useMemo(() => {
+    const m = new Map<string, number>();
+    if (!result) return m;
+    result.rows.forEach((r) => Object.values(r.cells).forEach((c) => {
+      if (c?.substituteId) m.set(c.substituteId, (m.get(c.substituteId) ?? 0) + 1);
+    }));
+    return m;
+  }, [result]);
+
+  const teacherOpts = useMemo(() => teacherOptions(weeklyCounts, todayLoad), [weeklyCounts, todayLoad]);
+  const classOpts = useMemo(() => classOptions(), []);
+
   const toggleSuspended = (key: string) =>
-    setSuspended((p) => {
-      const n = new Set(p);
-      if (n.has(key)) n.delete(key); else n.add(key);
-      return n;
-    });
+    setSuspended((p) => { const n = new Set(p); n.has(key) ? n.delete(key) : n.add(key); return n; });
   const clearSuspended = () => setSuspended(new Set());
 
-  const absentCount = useMemo(
-    () => Object.values(att).filter((a) => a.status !== "PRESENT").length,
-    [att],
-  );
+  const absentCount = useMemo(() => Object.values(att).filter((a) => a.status !== "PRESENT").length, [att]);
 
   const setStatus = (id: string, status: AttendanceStatus) =>
     setAtt((p) => ({
       ...p,
       [id]: {
-        ...p[id],
-        status,
-        customPeriods:
-          status === "PARTIAL" || status === "SHORT LEAVE"
-            ? (p[id].customPeriods ?? [])
-            : undefined,
+        ...p[id], status,
+        customPeriods: status === "PARTIAL" || status === "SHORT LEAVE" ? (p[id].customPeriods ?? []) : undefined,
       },
     }));
 
   const togglePartial = (id: string, period: number) =>
     setAtt((p) => {
       const cur = new Set(p[id].customPeriods ?? []);
-      if (cur.has(period)) cur.delete(period); else cur.add(period);
+      cur.has(period) ? cur.delete(period) : cur.add(period);
       const status = p[id].status === "SHORT LEAVE" ? "SHORT LEAVE" : ("PARTIAL" as AttendanceStatus);
       return { ...p, [id]: { ...p[id], status, customPeriods: Array.from(cur).sort((a, b) => a - b) } };
     });
@@ -156,49 +203,54 @@ export default function ArrangoGen() {
     toast({ title: "Cleared", description: "All teachers marked present." });
   };
 
+  const markDirty = () => setDirty(true);
+
   const handleGenerate = async () => {
-    if (sunday) {
-      toast({ title: "School closed", description: "Sundays are non-working.", variant: "destructive" });
-      return;
-    }
+    if (sunday) { toast({ title: "School closed", description: "Sundays are non-working.", variant: "destructive" }); return; }
     setBusy(true);
     try {
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
-      const r = generateArrangement(iso, day as Day, periodCount, attendance, {
+      let r = generateArrangement(iso, day as Day, periodCount, attendance, {
         suspendedClasses: Array.from(suspended),
-        weeklyCounts,
-        overCapOverride,
-        autoMerge,
+        weeklyCounts, overCapOverride, autoMerge: true, // silent
       });
+      if (mtEnabledUI) r = setMonthlyTestEnabled(r, true);
       setResult(r);
+      setDirty(true);
+      setSavedOnce(false);
+      setDownloadWarned(false);
       toast({
         title: "Arrangement generated",
         description: r.conflicts > 0 ? `${r.conflicts} VACANT cell(s).` : `${r.rows.length} row(s).`,
       });
     } catch (e: any) {
       toast({ title: "Generation failed", description: e?.message ?? "Unknown error", variant: "destructive" });
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   };
 
   const handleExport = async (kind: "pdf" | "png" | "print") => {
-    if (!result || !sheetRef.current) {
-      toast({ title: "Generate first", variant: "destructive" });
-      return;
-    }
+    if (!result || !sheetRef.current) { toast({ title: "Generate first", variant: "destructive" }); return; }
     try {
       if (kind === "pdf") await exportAsPDF(sheetRef.current, result.date);
       else if (kind === "png") await exportAsPNG(sheetRef.current, result.date);
       else printNode(sheetRef.current);
-      toast({ title: kind === "print" ? "Print dialog opened" : "Downloaded" });
+      if (dirty && !downloadWarned && kind !== "print") {
+        setDownloadWarned(true);
+        toast({
+          title: "Downloaded — but not counted yet",
+          description: "Hit Save & Count to update the 36/week ledger before publishing.",
+          variant: "destructive",
+        });
+      } else {
+        toast({ title: kind === "print" ? "Print dialog opened" : "Downloaded" });
+      }
     } catch (e: any) {
       toast({ title: "Export failed", description: e?.message ?? "Unknown error", variant: "destructive" });
     }
   };
 
-  const handleCellEdit = async (rowTeacherId: string, period: number, subId: string | null) => {
+  const handleCellEdit = (rowTeacherId: string, period: number, subId: string | null) => {
     if (!result) return;
     if (subId) {
       const ok = availableSubstitutes(result, rowTeacherId, period, Array.from(suspended), weeklyCounts, overCapOverride)
@@ -208,84 +260,123 @@ export default function ArrangoGen() {
         return;
       }
     }
-    const next = applyEdit(result, rowTeacherId, period, subId);
-    setResult(next);
+    setResult(applyEdit(result, rowTeacherId, period, subId));
+    markDirty();
+  };
+
+  const fillRow = (rowTeacherId: string) => {
+    if (!result) return;
+    let r = result;
+    const row = r.rows.find((x) => x.teacherId === rowTeacherId);
+    if (!row) return;
+    for (const [p, c] of Object.entries(row.cells)) {
+      if (!c) continue;
+      if (c.substituteId) continue;
+      const period = Number(p);
+      const cands = availableSubstitutes(r, rowTeacherId, period, Array.from(suspended), weeklyCounts, overCapOverride);
+      if (cands.length) r = applyEdit(r, rowTeacherId, period, cands[0].id);
+    }
+    setResult(r); markDirty();
+  };
+  const clearRow = (rowTeacherId: string) => {
+    if (!result) return;
+    let r = result;
+    const row = r.rows.find((x) => x.teacherId === rowTeacherId);
+    if (!row) return;
+    for (const [p, c] of Object.entries(row.cells)) {
+      if (!c) continue;
+      r = applyEdit(r, rowTeacherId, Number(p), null);
+    }
+    setResult(r); markDirty();
   };
 
   const startRename = (rowTeacherId: string, period: number, currentName: string) => {
-    setEditingCell({ rowId: rowTeacherId, period });
-    setEditingValue(currentName);
+    setEditingCell({ rowId: rowTeacherId, period }); setEditingValue(currentName);
   };
   const cancelRename = () => { setEditingCell(null); setEditingValue(""); };
   const commitRename = () => {
     if (!result || !editingCell) return;
     const v = editingValue.trim();
-    if (v) setResult(renameCellSubstitute(result, editingCell.rowId, editingCell.period, v));
+    if (v) { setResult(renameCellSubstitute(result, editingCell.rowId, editingCell.period, v)); markDirty(); }
     cancelRename();
   };
-
-  const updateMonthlyTest = (rowTeacherId: string, patch: Partial<{ className: string; invigilator: string }>) => {
-    if (!result) return;
-    setResult({
-      ...result,
-      rows: result.rows.map((r) => {
-        if (r.teacherId !== rowTeacherId) return r;
-        const cur = r.monthlyTest ?? { className: "", invigilator: "" };
-        return { ...r, monthlyTest: { ...cur, ...patch } };
-      }),
-    });
-  };
-
-
 
   const handlePublishCounter = async () => {
     if (!result) return;
     setPublishing(true);
     try {
       const entries: Array<{ teacher_id: string; teacher_name: string; period: number }> = [];
-      result.rows.forEach((r) => {
-        Object.entries(r.cells).forEach(([p, c]) => {
-          if (c?.substituteId) {
-            const t = TEACHERS.find((x) => x.id === c.substituteId);
-            entries.push({
-              teacher_id: c.substituteId,
-              teacher_name: t?.displayName ?? c.substituteName ?? c.substituteId,
-              period: Number(p),
-            });
-          }
-        });
-      });
+      result.rows.forEach((r) => Object.entries(r.cells).forEach(([p, c]) => {
+        if (c?.substituteId) {
+          const t = TEACHERS.find((x) => x.id === c.substituteId);
+          entries.push({
+            teacher_id: c.substituteId,
+            teacher_name: t?.displayName ?? c.substituteName ?? c.substituteId,
+            period: Number(p),
+          });
+        }
+      }));
       const { error } = await supabase.rpc("apply_weekly_sub_counts" as any, {
         _date: result.date, _entries: entries as any,
       });
       if (error) throw error;
-      // Refresh local counts
-      const wk = weekStartOf(new Date(result.date + "T00:00:00"));
-      const { data } = await supabase
-        .from("weekly_sub_count" as any)
-        .select("teacher_id, sub_periods_count")
-        .eq("week_start", wk);
-      const m = new Map<string, number>();
-      (data as any[] || []).forEach((r) => m.set(r.teacher_id, Number(r.sub_periods_count) || 0));
-      setWeeklyCounts(m);
-      toast({ title: "Weekly counter updated", description: `${entries.length} assignments recorded.` });
+      await refreshWeekly(new Date(result.date + "T00:00:00"));
+      setDirty(false); setSavedOnce(true);
+      toast({ title: "Saved to weekly ledger", description: `${entries.length} assignments recorded.` });
     } catch (e: any) {
-      toast({ title: "Publish failed", description: e?.message ?? "Unknown error", variant: "destructive" });
-    } finally {
-      setPublishing(false);
-    }
+      toast({ title: "Save failed", description: e?.message ?? "Unknown error", variant: "destructive" });
+    } finally { setPublishing(false); }
   };
 
+  const handleResetWeek = async (teacherId: string | null) => {
+    try {
+      const wk = weekStartOf(date);
+      const { error } = await supabase.rpc("reset_weekly_sub_counts" as any, {
+        _teacher_id: teacherId ?? "", _week_start: wk,
+      });
+      if (error) throw error;
+      await refreshWeekly(date);
+      toast({ title: teacherId ? "Teacher week reset" : "Week reset", description: "Weekly ledger cleared." });
+    } catch (e: any) {
+      toast({ title: "Reset failed", description: e?.message ?? "Unknown error", variant: "destructive" });
+    } finally { setResetTarget(null); }
+  };
 
+  // MT panel handlers
+  const toggleMT = (on: boolean) => {
+    setMtEnabledUI(on);
+    if (result) { setResult(setMonthlyTestEnabled(result, on)); markDirty(); }
+  };
+  const addMT = () => { if (result) { setResult(addMonthlyTestEntry(result)); markDirty(); } };
+  const dupMT = () => {
+    if (!result) return;
+    const list = result.monthlyTests ?? [];
+    const last = list[list.length - 1];
+    setResult(addMonthlyTestEntry(result, last ?? {})); markDirty();
+  };
+  const clearMT = () => { if (result) { setResult(clearMonthlyTests(result)); markDirty(); } };
+  const patchMT = (id: string, patch: Partial<MonthlyTestEntry>) => {
+    if (!result) return;
+    setResult(updateMonthlyTestEntry(result, id, patch)); markDirty();
+  };
+  const removeMT = (id: string) => { if (result) { setResult(removeMonthlyTestEntry(result, id)); markDirty(); } };
 
+  const displayRows = useMemo(() => {
+    if (!result) return [];
+    let rows = result.rows;
+    if (conflictsOnly) rows = rows.filter((r) => Object.values(r.cells).some((c) => c?.fallback === "VACANT" || c?.fallback === "SELF STUDY"));
+    const q = rowFilter.trim().toLowerCase();
+    if (q) rows = rows.filter((r) => r.teacherName.toLowerCase().includes(q));
+    return rows;
+  }, [result, conflictsOnly, rowFilter]);
 
   return (
     <AdminLayout>
-      <div className="space-y-5 sm:space-y-6 animate-fade-in">
+      <div className="space-y-5 sm:space-y-6 animate-fade-in pb-24">
         <div className="flex items-end justify-between gap-3 flex-wrap">
           <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">Arrango Gen</h1>
+          <Badge variant="outline" className="text-[10px] tracking-wider">v1.1.1</Badge>
         </div>
-
 
         {/* Setup */}
         <Card className="p-5 sm:p-6 space-y-5">
@@ -324,24 +415,20 @@ export default function ArrangoGen() {
             </div>
           </div>
 
-          {/* Rule toggles */}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-1">
-            <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
-
-              <Sparkles className="h-4 w-4 mt-0.5 text-muted-foreground" />
-              <div className="flex-1">
-                <div className="text-sm font-medium">Auto section merge</div>
-                <div className="text-xs text-muted-foreground">Combine same-grade sections when short on subs</div>
+          <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
+            <ClipboardList className="h-4 w-4 mt-0.5 text-muted-foreground" />
+            <div className="flex-1">
+              <div className="text-sm font-medium">Monthly Test today</div>
+              <div className="text-xs text-muted-foreground">
+                Turn on only when tests are scheduled. Adds a Monthly Test column and lets you add any number of class + invigilator entries.
               </div>
-              <Switch checked={autoMerge} onCheckedChange={setAutoMerge} />
-            </label>
-          </div>
-
+            </div>
+            <Switch checked={mtEnabledUI} onCheckedChange={toggleMT} />
+          </label>
 
           {sunday && (
             <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-              <AlertTriangle className="h-4 w-4 mt-0.5" />
-              School is closed on Sunday.
+              <AlertTriangle className="h-4 w-4 mt-0.5" /> School is closed on Sunday.
             </div>
           )}
           {holidaySat && (
@@ -359,7 +446,7 @@ export default function ArrangoGen() {
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:flex-none">
                 <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input className="pl-8 w-full sm:w-56" placeholder="Search teacher…" value={query} onChange={(e) => setQuery(e.target.value)} />
+                <Input className="pl-8 w-full sm:w-64" placeholder="Search name, subject, or category…" value={query} onChange={(e) => setQuery(e.target.value)} />
               </div>
               <Button variant="outline" size="sm" className="w-full sm:w-auto shrink-0" onClick={markAllPresent}>Mark all present</Button>
             </div>
@@ -367,13 +454,9 @@ export default function ArrangoGen() {
           {fuzzySuggestions.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 rounded-md bg-primary-soft/60 border border-primary/15 px-3 py-2 text-xs">
               <span className="text-muted-foreground">No exact match. Did you mean</span>
-              {fuzzySuggestions.map((t, i) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setQuery(t.displayName)}
-                  className="px-2 py-0.5 rounded-full bg-card border border-border hover:border-primary/60 hover:text-primary transition-colors font-medium"
-                >
+              {fuzzySuggestions.map((t) => (
+                <button key={t.id} type="button" onClick={() => setQuery(t.displayName)}
+                  className="px-2 py-0.5 rounded-full bg-card border border-border hover:border-primary/60 hover:text-primary transition-colors font-medium">
                   {t.displayName}
                 </button>
               ))}
@@ -413,17 +496,12 @@ export default function ArrangoGen() {
                           <div className="flex flex-wrap gap-2">
                             {Array.from({ length: periodCount }, (_, k) => k + 1).map((p) => (
                               <label key={p} className="flex items-center gap-1 text-xs">
-                                <Checkbox
-                                  checked={(a.customPeriods ?? []).includes(p)}
-                                  onCheckedChange={() => togglePartial(t.id, p)}
-                                />
+                                <Checkbox checked={(a.customPeriods ?? []).includes(p)} onCheckedChange={() => togglePartial(t.id, p)} />
                                 {ROMAN[p - 1]}
                               </label>
                             ))}
                           </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">{a.status === "PRESENT" ? "—" : "auto"}</span>
-                        )}
+                        ) : (<span className="text-xs text-muted-foreground">{a.status === "PRESENT" ? "—" : "auto"}</span>)}
                       </td>
                     </tr>
                   );
@@ -433,64 +511,41 @@ export default function ArrangoGen() {
           </div>
         </Card>
 
-        {/* Class Off — suspended classes for the day, grouped by level */}
+        {/* Class Off */}
         <Card className="p-4 sm:p-6 space-y-4">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <h2 className="font-serif text-lg sm:text-xl font-semibold">Classes off today</h2>
             <div className="flex items-center gap-2 flex-wrap">
-              {suspended.size > 0 && (
-                <Badge variant="secondary" className="text-[11px]">{suspended.size} selected</Badge>
-              )}
-              {suspended.size > 0 && (
-                <Button variant="ghost" size="sm" onClick={clearSuspended}>Clear</Button>
-              )}
+              {suspended.size > 0 && <Badge variant="secondary" className="text-[11px]">{suspended.size} selected</Badge>}
+              {suspended.size > 0 && <Button variant="ghost" size="sm" onClick={clearSuspended}>Clear</Button>}
             </div>
           </div>
-
           <div className="space-y-2.5">
-            {["VI","VII","VIII","IX","X","XI","XII"].map((grade) => {
-              const sections = ["A","B","C","D","E","F"].map((s) => `${grade} ${s}`);
+            {GRADES.map((grade) => {
+              const sections = SECTIONS.map((s) => `${grade} ${s}`);
               const allOn = sections.every((k) => suspended.has(k));
               const anyOn = sections.some((k) => suspended.has(k));
-              const toggleAll = () =>
-                setSuspended((p) => {
-                  const n = new Set(p);
-                  if (allOn) sections.forEach((k) => n.delete(k));
-                  else sections.forEach((k) => n.add(k));
-                  return n;
-                });
+              const toggleAll = () => setSuspended((p) => {
+                const n = new Set(p);
+                if (allOn) sections.forEach((k) => n.delete(k)); else sections.forEach((k) => n.add(k));
+                return n;
+              });
               return (
                 <div key={grade} className="flex items-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={toggleAll}
-                    className={cn(
-                      "shrink-0 w-14 sm:w-16 text-left px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors",
-                      allOn
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : anyOn
-                          ? "bg-primary-soft text-primary border-primary/40"
-                          : "bg-card text-foreground/70 border-border hover:border-primary/50"
-                    )}
-                    aria-pressed={allOn}
-                  >
-                    Class {grade}
-                  </button>
+                  <button type="button" onClick={toggleAll}
+                    className={cn("shrink-0 w-14 sm:w-16 text-left px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors",
+                      allOn ? "bg-primary text-primary-foreground border-primary"
+                        : anyOn ? "bg-primary-soft text-primary border-primary/40"
+                        : "bg-card text-foreground/70 border-border hover:border-primary/50")}
+                    aria-pressed={allOn}>Class {grade}</button>
                   <div className="flex flex-wrap gap-1.5">
                     {sections.map((k) => {
                       const on = suspended.has(k);
                       return (
-                        <button
-                          key={k}
-                          type="button"
-                          onClick={() => toggleSuspended(k)}
-                          className={cn(
-                            "min-w-[42px] px-2 py-1 rounded-md text-xs font-medium border transition-colors",
-                            on
-                              ? "bg-primary text-primary-foreground border-primary"
-                              : "bg-card text-foreground/80 border-border hover:border-primary/60 hover:text-primary"
-                          )}
-                        >
+                        <button key={k} type="button" onClick={() => toggleSuspended(k)}
+                          className={cn("min-w-[42px] px-2 py-1 rounded-md text-xs font-medium border transition-colors",
+                            on ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-card text-foreground/80 border-border hover:border-primary/60 hover:text-primary")}>
                           {k.split(" ")[1]}
                         </button>
                       );
@@ -502,63 +557,72 @@ export default function ArrangoGen() {
           </div>
         </Card>
 
-        {/* Generate */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
-          <Button size="lg" onClick={handleGenerate} disabled={busy || sunday} className="gap-2 w-full sm:w-auto">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            Generate arrangement
-          </Button>
-          {result && (
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
-              <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("pdf")}>
-                <Download className="h-4 w-4" /> PDF
-              </Button>
-              <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("png")}>
-                <FileImage className="h-4 w-4" /> PNG
-              </Button>
-              <Button variant="outline" size="lg" className="gap-2" onClick={() => handleExport("print")}>
-                <Printer className="h-4 w-4" /> Print
-              </Button>
-              <Button size="lg" className="gap-2" onClick={handlePublishCounter} disabled={publishing}>
-                {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save &amp; count
-              </Button>
-            </div>
-          )}
-        </div>
+        {/* Big Generate button (initial) */}
+        {!result && (
+          <div>
+            <Button size="lg" onClick={handleGenerate} disabled={busy || sunday}
+              className="gap-2 w-full sm:w-auto h-12 text-base shadow-md hover:shadow-lg transition-shadow">
+              {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+              Generate arrangement
+            </Button>
+          </div>
+        )}
 
         {result && (
           <>
+            {/* Dirty banner */}
+            {dirty && (
+              <div className="rounded-md border border-accent/50 bg-accent-soft/60 p-3 sm:p-4 flex items-start gap-3">
+                <AlertTriangle className="h-4 w-4 mt-0.5 text-accent shrink-0" />
+                <div className="flex-1 text-sm">
+                  <div className="font-semibold">Not saved to weekly ledger yet</div>
+                  <div className="text-xs text-muted-foreground">Downloads won't update the 36/week counts. Hit <b>Save &amp; count</b> when this is final.</div>
+                </div>
+                <Button size="sm" onClick={handlePublishCounter} disabled={publishing} className="gap-2 shrink-0">
+                  {publishing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                  Save now
+                </Button>
+              </div>
+            )}
+
+            {/* Lunch duty */}
             {result.lunchDuty && result.lunchDuty.length > 0 && (
               <Card className="p-4 sm:p-5 space-y-2 border-accent/40 bg-accent-soft/40">
                 <div className="flex items-center gap-2">
                   <UtensilsCrossed className="h-4 w-4 text-accent" />
-                  <h3 className="font-serif text-base sm:text-lg font-semibold">Lunch duty (between P4 & P5)</h3>
+                  <h3 className="font-serif text-base sm:text-lg font-semibold">Lunch duty · between P4 &amp; P5</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {result.lunchDuty.map((d) => (
-                    <Badge key={d.teacherId} variant="secondary" className="text-xs">{d.teacherName}</Badge>
-                  ))}
+                  {result.lunchDuty.map((d) => {
+                    const t = TEACHERS.find((x) => x.id === d.teacherId);
+                    return (
+                      <Badge key={d.teacherId} variant="secondary" className="text-xs gap-1.5 py-1 px-2.5">
+                        <span className="font-semibold">{t?.formalName ?? d.teacherName}</span>
+                        {t && <span className="text-[10px] text-muted-foreground">{teacherCategory(t)}</span>}
+                      </Badge>
+                    );
+                  })}
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Auto-picked from teachers free during both P4 and P5, prioritising lowest weekly load.
-                </p>
+                <p className="text-xs text-muted-foreground">Auto-picked from teachers free during both P4 and P5, prioritising lowest weekly load.</p>
               </Card>
             )}
 
-
-            {/* Weekly load panel (real DB counts) */}
+            {/* Weekly load */}
             <Card className="p-4 sm:p-5 space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h3 className="font-serif text-base sm:text-lg font-semibold">This week's load</h3>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Badge variant="secondary" className="text-[11px]">Cap {WEEKLY_CAP}/week</Badge>
                   <label className="flex items-center gap-1 text-xs">
-                    <Checkbox checked={overCapOverride} onCheckedChange={(v) => setOverCapOverride(!!v)} />
-                    Allow over-cap
+                    <Checkbox checked={overCapOverride} onCheckedChange={(v) => setOverCapOverride(!!v)} /> Allow over-cap
                   </label>
+                  <Button size="sm" variant="outline" className="h-7 gap-1.5 text-xs"
+                    onClick={() => setResetTarget({ id: null, name: "the entire week" })}>
+                    <RotateCcw className="h-3 w-3" /> Reset week
+                  </Button>
                 </div>
               </div>
-              <div className="grid gap-1 max-h-56 overflow-y-auto pr-1">
+              <div className="grid gap-1 max-h-60 overflow-y-auto pr-1">
                 {(() => {
                   const entries = Array.from(weeklyCounts.entries())
                     .map(([id, n]) => ({ t: TEACHERS.find((x) => x.id === id), n }))
@@ -569,12 +633,24 @@ export default function ArrangoGen() {
                     const pct = Math.min(100, Math.round((n / WEEKLY_CAP) * 100));
                     const over = n >= WEEKLY_CAP;
                     return (
-                      <div key={t!.id} className="flex items-center gap-2 text-xs">
+                      <div key={t!.id} className="flex items-center gap-2 text-xs group">
                         <span className="w-40 truncate">{t!.displayName}</span>
                         <div className="flex-1 h-2 rounded bg-muted overflow-hidden">
-                          <div className={cn("h-full", over ? "bg-destructive" : n >= WEEKLY_CAP - 3 ? "bg-accent" : "bg-primary")} style={{ width: `${pct}%` }} />
+                          <div className={cn("h-full transition-all", over ? "bg-destructive" : n >= WEEKLY_CAP - 3 ? "bg-accent" : "bg-primary")} style={{ width: `${pct}%` }} />
                         </div>
                         <span className={cn("w-12 text-right tabular-nums", over && "text-destructive font-semibold")}>{n}/{WEEKLY_CAP}</span>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button size="icon" variant="ghost" className="h-6 w-6 opacity-40 group-hover:opacity-100">
+                              <MoreVertical className="h-3 w-3" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => setResetTarget({ id: t!.id, name: t!.displayName })} className="gap-2">
+                              <RotateCcw className="h-3.5 w-3.5" /> Reset this teacher's week
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     );
                   });
@@ -582,6 +658,61 @@ export default function ArrangoGen() {
               </div>
             </Card>
 
+            {/* Monthly Test panel */}
+            {mtEnabledUI && (
+              <Card className="p-4 sm:p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <ClipboardList className="h-4 w-4 text-primary" />
+                    <h3 className="font-serif text-base sm:text-lg font-semibold">Monthly Test entries</h3>
+                    <Badge variant="secondary" className="text-[11px]">{result.monthlyTests?.length ?? 0}</Badge>
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <Button size="sm" variant="outline" className="h-7 gap-1.5 text-xs" onClick={dupMT} disabled={!result.monthlyTests?.length}>
+                      Duplicate last
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-7 gap-1.5 text-xs" onClick={clearMT} disabled={!result.monthlyTests?.length}>
+                      Clear all
+                    </Button>
+                    <Button size="sm" className="h-7 gap-1.5 text-xs" onClick={addMT}>
+                      <Plus className="h-3 w-3" /> Add entry
+                    </Button>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Add any number of Monthly Test entries — class/section + invigilator. This is informational only (no substitution logic).
+                </p>
+                {(!result.monthlyTests || result.monthlyTests.length === 0) ? (
+                  <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+                    No entries yet. Click <b>Add entry</b> to start.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {result.monthlyTests.map((e, i) => (
+                      <div key={e.id} className="grid grid-cols-1 sm:grid-cols-[auto_1fr_1fr_1fr_auto] gap-2 items-center rounded-md border p-2.5 hover:border-primary/30 transition-colors">
+                        <div className="text-[10px] font-semibold text-muted-foreground w-6">#{i + 1}</div>
+                        <SearchableCombobox value={e.className} onChange={(v) => patchMT(e.id, { className: v })}
+                          options={classOpts} placeholder="Class / section" />
+                        <SearchableCombobox value={e.invigilatorId ?? ""}
+                          onChange={(v) => {
+                            const t = TEACHERS.find((x) => x.id === v);
+                            patchMT(e.id, { invigilatorId: v, invigilatorName: t?.displayName ?? "" });
+                          }}
+                          options={teacherOpts} placeholder="Invigilator" />
+                        <Input placeholder="Note (optional)" value={e.note ?? ""}
+                          onChange={(ev) => patchMT(e.id, { note: ev.target.value })} className="h-9 text-xs" />
+                        <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          onClick={() => removeMT(e.id)} title="Remove">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            )}
+
+            {/* Preview */}
             <Card className="p-3 sm:p-5">
               <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
               <div className="overflow-x-auto border rounded-md bg-white">
@@ -591,111 +722,98 @@ export default function ArrangoGen() {
               </div>
             </Card>
 
+            {/* Review & Edit */}
             {result.rows.length > 0 && (
               <Card className="p-4 sm:p-6 space-y-4">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
-                  <h2 className="font-serif text-lg sm:text-xl font-semibold">Review &amp; edit</h2>
+                  <div className="space-y-1">
+                    <h2 className="font-serif text-lg sm:text-xl font-semibold">Review &amp; edit</h2>
+                    <p className="text-xs text-muted-foreground">Click any substitute to swap. Row menu for Fill / Clear. Pencil renames just that one cell.</p>
+                  </div>
                   <div className="flex items-center gap-2 flex-wrap">
+                    <div className="relative">
+                      <Search className="h-3.5 w-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                      <Input value={rowFilter} onChange={(e) => setRowFilter(e.target.value)}
+                        placeholder="Filter rows…" className="pl-7 h-8 w-40 text-xs" />
+                    </div>
+                    <label className="flex items-center gap-1.5 text-xs px-2 py-1 rounded border cursor-pointer hover:border-primary/60">
+                      <Checkbox checked={conflictsOnly} onCheckedChange={(v) => setConflictsOnly(!!v)} />
+                      Conflicts only
+                    </label>
                     <Badge variant="secondary" className="text-[11px]">{result.rows.length} absent</Badge>
                     <Badge variant="secondary" className="text-[11px]">
                       {result.rows.reduce((n, r) => n + Object.values(r.cells).filter((c) => c?.substituteId).length, 0)} covered
                     </Badge>
                     {result.conflicts > 0 && (
-                      <Badge className="bg-destructive text-destructive-foreground text-[11px]">
-                        {result.conflicts} self-study
-                      </Badge>
+                      <Badge className="bg-destructive text-destructive-foreground text-[11px]">{result.conflicts} self-study</Badge>
                     )}
                   </div>
                 </div>
 
-                <p className="text-xs text-muted-foreground">
-                  TGT staff are restricted to classes VI–X; only PGT staff can cover XI/XII. The generator spreads the daily load fairly across eligible teachers. Click the pencil to tweak the displayed name for one cell only.
-                </p>
-
-
                 <div className="overflow-auto border rounded-md -mx-1 sm:mx-0">
                   <table className="w-full text-sm">
-                    <thead className="bg-muted/50">
+                    <thead className="bg-muted/50 sticky top-0">
                       <tr>
-                        <th className="px-3 py-2 text-left">Teacher</th>
+                        <th className="px-3 py-2 text-left sticky left-0 bg-muted/80 z-10">Teacher</th>
                         {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => (
                           <th key={p} className="px-2 py-2 text-center">{ROMAN[p - 1]}</th>
                         ))}
-                        <th className="px-2 py-2 text-center bg-accent-soft/60 min-w-[220px]">MONTHLY TEST</th>
+                        <th className="px-2 py-2 text-center w-12">•</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {result.rows.map((row) => (
-                        <tr key={row.teacherId} className="border-t align-top">
-                          <td className="px-3 py-2">
-                            <div className="font-medium">{row.teacherName}</div>
+                      {displayRows.map((row) => (
+                        <tr key={row.teacherId} className="border-t align-top hover:bg-muted/20 transition-colors">
+                          <td className="px-3 py-2 sticky left-0 bg-card z-10 min-w-[180px]">
+                            <div className="font-medium leading-tight">{row.teacherName}</div>
                             <div className="text-xs italic text-muted-foreground">{row.reason}</div>
                           </td>
                           {Array.from({ length: result.periodCount }, (_, i) => i + 1).map((p) => {
                             const c = row.cells[p];
                             if (!c) return <td key={p} className="px-2 py-2 text-center text-xs text-muted-foreground">—</td>;
-                            const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended));
+                            const subs = availableSubstitutes(result, row.teacherId, p, Array.from(suspended), weeklyCounts, overCapOverride);
                             const isEditing = editingCell?.rowId === row.teacherId && editingCell?.period === p;
+                            const isVacant = c.fallback === "VACANT" || c.fallback === "SELF STUDY";
+                            const currentT = c.substituteId ? TEACHERS.find((x) => x.id === c.substituteId) : null;
+                            const opts: ComboOption[] = subs.map((t) => ({
+                              value: t.id, label: t.displayName,
+                              hint: `${teacherCategory(t)} · ${weeklyCounts.get(t.id) ?? 0}/${WEEKLY_CAP}`,
+                              keywords: `${t.formalName} ${teacherSubject(t) ?? ""}`,
+                            }));
+                            if (c.substituteId && !subs.some((s) => s.id === c.substituteId) && currentT) {
+                              opts.unshift({ value: currentT.id, label: `${currentT.displayName} (current)`, hint: teacherCategory(currentT) });
+                            }
                             return (
                               <td key={p} className="px-2 py-2 min-w-[180px]">
-                                <div className="flex items-center justify-between gap-1 mb-1">
-                                  <span className="text-[10px] text-muted-foreground">{c.classLabel}</span>
-                                </div>
+                                <div className="text-[10px] text-muted-foreground mb-1 truncate">{c.classLabel}</div>
                                 {isEditing ? (
                                   <div className="flex items-center gap-1">
-                                    <Input
-                                      autoFocus
-                                      value={editingValue}
-                                      onChange={(e) => setEditingValue(e.target.value)}
-                                      onKeyDown={(e) => {
-                                        if (e.key === "Enter") commitRename();
-                                        else if (e.key === "Escape") cancelRename();
-                                      }}
-                                      className="h-8 text-xs"
-                                    />
-                                    <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={commitRename} title="Save">
-                                      <Check className="h-3.5 w-3.5 text-primary" />
-                                    </Button>
-                                    <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={cancelRename} title="Cancel">
-                                      <X className="h-3.5 w-3.5" />
-                                    </Button>
+                                    <Input autoFocus value={editingValue} onChange={(e) => setEditingValue(e.target.value)}
+                                      onKeyDown={(e) => { if (e.key === "Enter") commitRename(); else if (e.key === "Escape") cancelRename(); }}
+                                      className="h-8 text-xs" />
+                                    <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={commitRename}><Check className="h-3.5 w-3.5 text-primary" /></Button>
+                                    <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" onClick={cancelRename}><X className="h-3.5 w-3.5" /></Button>
                                   </div>
                                 ) : (
                                   <div className="flex items-center gap-1">
-                                    <Select
-                                      value={c.substituteId ?? "__self"}
-                                      onValueChange={(v) => handleCellEdit(row.teacherId, p, v === "__self" ? null : v)}
-                                    >
-                                      <SelectTrigger className={cn(
-                                        "h-8 text-xs flex-1",
-                                        c.fallback === "SELF STUDY" && "border-destructive text-destructive font-semibold",
-                                        c.manual && "font-semibold",
-                                      )}>
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="__self">SELF STUDY</SelectItem>
-                                        {c.substituteId && !subs.some((s) => s.id === c.substituteId) && (
-                                          <SelectItem value={c.substituteId}>{c.substituteName} (current)</SelectItem>
+                                    <div className="flex-1 min-w-0">
+                                      <SearchableCombobox
+                                        value={c.substituteId ?? ""}
+                                        onChange={(v) => handleCellEdit(row.teacherId, p, v || null)}
+                                        options={opts}
+                                        placeholder="SELF STUDY"
+                                        allowClear
+                                        clearLabel="SELF STUDY"
+                                        triggerClassName={cn(
+                                          "h-8",
+                                          isVacant && "border-destructive text-destructive font-semibold",
+                                          c.manual && !isVacant && "font-semibold border-primary/50",
                                         )}
-                                        {subs.map((t) => {
-                                          const cat = teacherCategory(t);
-                                          return (
-                                            <SelectItem key={t.id} value={t.id}>
-                                              {t.displayName} <span className="text-muted-foreground">· {cat}</span>
-                                            </SelectItem>
-                                          );
-                                        })}
-                                      </SelectContent>
-                                    </Select>
+                                      />
+                                    </div>
                                     {c.substituteId && (
-                                      <Button
-                                        size="icon"
-                                        variant="ghost"
-                                        className="h-7 w-7 shrink-0 text-muted-foreground hover:text-primary"
-                                        title="Edit displayed name (this cell only)"
-                                        onClick={() => startRename(row.teacherId, p, c.substituteName ?? "")}
-                                      >
+                                      <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0 text-muted-foreground hover:text-primary"
+                                        title="Rename for this cell only" onClick={() => startRename(row.teacherId, p, c.substituteName ?? "")}>
                                         <Pencil className="h-3 w-3" />
                                       </Button>
                                     )}
@@ -704,40 +822,21 @@ export default function ArrangoGen() {
                               </td>
                             );
                           })}
-                          <td className="px-2 py-2 min-w-[220px] bg-accent-soft/20">
-                            <div className="flex flex-col gap-1">
-                              <Select
-                                value={row.monthlyTest?.className ?? "__none"}
-                                onValueChange={(v) => updateMonthlyTest(row.teacherId, { className: v === "__none" ? "" : v })}
-                              >
-                                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Class" /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="__none">— none —</SelectItem>
-                                  {["VI","VII","VIII","IX","X","XI","XII"].flatMap((g) =>
-                                    ["A","B","C","D","E","F"].map((s) => `${g} ${s}`)
-                                  ).map((cls) => (
-                                    <SelectItem key={cls} value={cls}>{cls}</SelectItem>
-                                  ))}
-                                  {["VI","VII","VIII","IX","X","XI","XII"].flatMap((g) => [
-                                    `${g} A+B`, `${g} C+D`, `${g} E+F`,
-                                  ]).map((cls) => (
-                                    <SelectItem key={cls} value={cls}>{cls}</SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                              <Select
-                                value={row.monthlyTest?.invigilator ?? "__none"}
-                                onValueChange={(v) => updateMonthlyTest(row.teacherId, { invigilator: v === "__none" ? "" : v })}
-                              >
-                                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Invigilator" /></SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="__none">— none —</SelectItem>
-                                  {TEACHERS.map((t) => (
-                                    <SelectItem key={t.id} value={t.displayName}>{t.displayName}</SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
+                          <td className="px-1 py-2 text-center">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="icon" variant="ghost" className="h-7 w-7"><MoreVertical className="h-3.5 w-3.5" /></Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => fillRow(row.teacherId)} className="gap-2">
+                                  <Wand2 className="h-3.5 w-3.5" /> Auto-fill empty cells
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => clearRow(row.teacherId)} className="gap-2 text-destructive focus:text-destructive">
+                                  <Eraser className="h-3.5 w-3.5" /> Clear whole row
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </td>
                         </tr>
                       ))}
@@ -749,12 +848,62 @@ export default function ArrangoGen() {
           </>
         )}
 
-
         <div className="pt-4 border-t border-border/60">
           <CreditLine variant="backend" />
         </div>
       </div>
+
+      {/* Sticky action bar */}
+      {result && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/70 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 shadow-[0_-4px_16px_-8px_rgba(0,0,0,0.15)]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 flex-wrap justify-end">
+            {savedOnce && !dirty && (
+              <span className="text-xs text-primary font-medium flex items-center gap-1 mr-auto">
+                <Check className="h-3.5 w-3.5" /> Saved
+              </span>
+            )}
+            {dirty && (
+              <span className="text-xs text-accent font-medium flex items-center gap-1 mr-auto">
+                <span className="h-2 w-2 rounded-full bg-accent animate-pulse" /> Unsaved changes
+              </span>
+            )}
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleExport("pdf")}>
+              <Download className="h-3.5 w-3.5" /> PDF
+            </Button>
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleExport("png")}>
+              <FileImage className="h-3.5 w-3.5" /> PNG
+            </Button>
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleExport("print")}>
+              <Printer className="h-3.5 w-3.5" /> Print
+            </Button>
+            <Button variant="secondary" size="sm" className="gap-1.5" onClick={handleGenerate} disabled={busy || sunday}>
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+              Regenerate
+            </Button>
+            <Button size="sm" className={cn("gap-1.5 relative shadow-md", dirty && "ring-2 ring-accent/60 ring-offset-1 ring-offset-background animate-pulse")}
+              onClick={handlePublishCounter} disabled={publishing}>
+              {publishing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+              Save &amp; count
+              {dirty && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-accent border-2 border-background" />}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <AlertDialog open={!!resetTarget} onOpenChange={(o) => !o && setResetTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset weekly counter?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This clears the 36/week ledger for <b>{resetTarget?.name}</b> for the week of {format(new Date(weekStartOf(date) + "T00:00:00"), "d MMM yyyy")}. Existing published arrangements are unaffected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => handleResetWeek(resetTarget?.id ?? null)}>Reset</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }
-
