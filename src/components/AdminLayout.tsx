@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import { ReactNode, useState, useEffect } from "react";
 import { NavLink, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
-  Home, BriefcaseBusiness, MonitorUp, LayoutGrid, Users, Menu, Clock,
-  Settings, CalendarRange, GraduationCap, Bookmark, Bell, ChevronLeft,
+  Home, Sparkles, MonitorUp, LayoutGrid, Users, Menu, Clock,
+  CalendarRange, GraduationCap, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 const nav = [
   { to: "/admin", end: true, label: "Dashboard", icon: Home },
-  { to: "/admin/arrango-gen", label: "Arrango Gen", icon: BriefcaseBusiness, notify: true },
+  { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Sparkles },
   { to: "/admin/upload", label: "Upload Arrangement", icon: MonitorUp },
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: LayoutGrid },
   { to: "/admin/timetable", label: "Manage Timetable", icon: CalendarRange, disabled: true },
@@ -24,19 +24,29 @@ const nav = [
 ];
 
 const desktopNavOrder = [
-  "/admin/arrango-gen",
   "/admin",
-  "/admin/timetable",
-  "/admin/arrangements",
+  "/admin/arrango-gen",
   "/admin/upload",
+  "/admin/arrangements",
+  "/admin/timetable",
+  "/admin/teachers",
   "/admin/admins",
 ];
 
+const EXPAND_KEY = "kvs.sidebar.expanded";
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isAdmin, isSuperAdmin, loading, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [expanded, setExpanded] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem(EXPAND_KEY) === "1";
+  });
+
+  useEffect(() => {
+    window.localStorage.setItem(EXPAND_KEY, expanded ? "1" : "0");
+  }, [expanded]);
 
   if (loading) {
     return <div className="min-h-dvh flex items-center justify-center text-muted-foreground">Loading…</div>;
@@ -66,24 +76,50 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const isRouteActive = (item: typeof nav[number]) =>
     item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
 
-  // ============================================================
-  // Shared: Pinterest-style slim icon rail
-  // ============================================================
-  const RailIcon = ({ item, active = false }: { item: typeof nav[number]; active?: boolean }) => {
+  const initial = (profile?.name || user.email || "?").slice(0, 1).toUpperCase();
+
+  // Row: adapts to expanded/collapsed. In mobile drawer we always show labels.
+  const NavRow = ({ item, showLabel }: { item: typeof nav[number]; showLabel: boolean }) => {
     const Icon = item.icon;
+    const active = isRouteActive(item);
+
+    const inner = (
+      <>
+        <span className={cn(
+          "ref-sidebar-slot flex items-center justify-center shrink-0",
+          active && "ref-sidebar-slot-active"
+        )}>
+          <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} />
+        </span>
+        {showLabel && (
+          <span className={cn(
+            "text-[13px] font-medium truncate",
+            active ? "text-foreground" : "text-foreground/75",
+            item.disabled && "opacity-50"
+          )}>
+            {item.label}{item.disabled && " · soon"}
+          </span>
+        )}
+      </>
+    );
+
+    const rowCls = cn(
+      "flex items-center gap-3 rounded-full transition",
+      showLabel ? "w-full px-2 py-1 hover:bg-foreground/[0.04]" : "justify-center",
+      item.disabled && "opacity-60 cursor-not-allowed"
+    );
 
     if (item.disabled) {
       return (
         <Tooltip>
           <TooltipTrigger asChild>
-            <div
-              aria-disabled="true"
-              className="ref-sidebar-slot relative flex items-center justify-center opacity-45 cursor-not-allowed"
-            >
-              <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} />
-            </div>
+            <div aria-disabled="true" className={rowCls}>{inner}</div>
           </TooltipTrigger>
-          <TooltipContent side="right" className="font-medium">{item.label} · Coming soon</TooltipContent>
+          {!showLabel && (
+            <TooltipContent side="right" sideOffset={10} className="z-[100] font-medium">
+              {item.label} · Coming soon
+            </TooltipContent>
+          )}
         </Tooltip>
       );
     }
@@ -91,115 +127,125 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     return (
       <Tooltip>
         <TooltipTrigger asChild>
-          <NavLink
-            to={item.to}
-            end={item.end}
-            className={cn(
-              "ref-sidebar-slot relative flex items-center justify-center",
-              active && "ref-sidebar-slot-active"
-            )}
-          >
-            <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} />
-            {item.notify && <span className="ref-sidebar-badge-dot absolute -right-[1px] top-[6px]" />}
-          </NavLink>
+          <NavLink to={item.to} end={item.end} className={rowCls}>{inner}</NavLink>
         </TooltipTrigger>
-        <TooltipContent side="right" className="font-medium">{item.label}</TooltipContent>
+        {!showLabel && (
+          <TooltipContent side="right" sideOffset={10} className="z-[100] font-medium">
+            {item.label}
+          </TooltipContent>
+        )}
       </Tooltip>
     );
   };
 
-  const RailContent = ({ mobile = false }: { mobile?: boolean }) => (
-    <TooltipProvider delayDuration={120}>
-      <aside
-        className={cn(
-          "ref-sidebar-shell flex flex-col items-center",
-          mobile && "ref-sidebar-shell-mobile"
-        )}
-        aria-label="Primary"
-      >
-        <div className="flex h-[92px] w-full items-start justify-center pt-[28px]">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="relative flex h-[36px] w-[48px] items-center justify-start pl-[6px]">
-                <div className="ref-sidebar-logo flex items-center justify-center">
-                  <Bookmark className="h-[20px] w-[20px] fill-current" strokeWidth={1.55} />
-                </div>
-                {mobile ? (
-                  <SheetClose className="absolute -right-[3px] top-[2px] flex h-7 w-7 items-center justify-center rounded-full text-foreground/80 transition hover:bg-muted" aria-label="Close menu">
-                    <ChevronLeft className="h-[15px] w-[15px]" strokeWidth={1.85} />
-                  </SheetClose>
-                ) : (
-                  <span className="absolute -right-[1px] top-[5px] flex h-5 w-5 items-center justify-center rounded-full text-foreground/80">
-                    <ChevronLeft className="h-[13px] w-[13px]" strokeWidth={1.85} />
+  const RailContent = ({ mobile = false }: { mobile?: boolean }) => {
+    const showLabel = mobile || expanded;
+    return (
+      <TooltipProvider delayDuration={120}>
+        <aside
+          className={cn(
+            "ref-sidebar-shell flex flex-col",
+            showLabel ? "ref-sidebar-shell-wide items-stretch px-4" : "items-center",
+            mobile && "ref-sidebar-shell-mobile"
+          )}
+          aria-label="Primary"
+        >
+          {/* Brand + collapse toggle */}
+          <div className={cn(
+            "flex items-center pt-6 pb-5",
+            showLabel ? "justify-between gap-2" : "flex-col gap-3"
+          )}>
+            <button
+              type="button"
+              onClick={() => navigate("/admin")}
+              className="flex items-center gap-2.5 min-w-0"
+              aria-label="PM SHRI KVS No. 2"
+            >
+              <span className="kvs-logo-tile shrink-0">
+                <img src={kvsLogo} alt="KVS emblem" className="h-8 w-8 object-contain block" />
+              </span>
+              {showLabel && (
+                <span className="min-w-0 text-left leading-tight">
+                  <span className="block font-serif text-[13px] font-semibold text-foreground truncate">PM SHRI KVS No. 2</span>
+                  <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground truncate">Delhi Cantt · Shift II</span>
+                </span>
+              )}
+            </button>
+
+            {mobile ? (
+              <SheetClose className="flex h-8 w-8 items-center justify-center rounded-full text-foreground/70 hover:bg-foreground/5" aria-label="Close menu">
+                <ChevronLeft className="h-4 w-4" />
+              </SheetClose>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-foreground/70 hover:bg-foreground/5"
+                    aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
+                  >
+                    {expanded ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={10} className="z-[100] font-medium">
+                  {expanded ? "Collapse" : "Expand"}
+                </TooltipContent>
+              </Tooltip>
+            )}
+          </div>
+
+          {/* Nav */}
+          <nav className={cn("flex flex-col", showLabel ? "gap-1" : "items-center gap-4")}>
+            {desktopNav.map((item) => (
+              <NavRow key={item.to} item={item} showLabel={showLabel} />
+            ))}
+          </nav>
+
+          {/* Profile pinned bottom */}
+          <div className={cn("mt-auto pb-6", showLabel ? "pt-6" : "pt-6 flex flex-col items-center")}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => navigate("/admin/profile")}
+                  className={cn(
+                    "flex items-center transition",
+                    showLabel
+                      ? "w-full gap-3 rounded-full p-2 hover:bg-foreground/[0.04]"
+                      : "justify-center"
+                  )}
+                  aria-label="Profile"
+                >
+                  <span className="ref-sidebar-avatar overflow-hidden flex items-center justify-center text-[12px] font-semibold shrink-0">
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <span>{initial}</span>
+                    )}
                   </span>
-                )}
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="right" className="font-medium">
-              <p className="font-serif text-[13px] font-semibold">PM SHRI KVS No. 2</p>
-              <p className="text-[10px] opacity-70">Delhi Cantt · Shift II</p>
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        <nav className="flex flex-col items-center gap-[23px]">
-          {desktopNav.map((item) => (
-            <RailIcon key={item.to} item={item} active={isRouteActive(item)} />
-          ))}
-        </nav>
-
-        <div className="mt-auto flex flex-col items-center gap-[18px] pb-[28px]">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                className="ref-sidebar-slot flex items-center justify-center"
-                aria-label="Notifications"
-              >
-                <Bell className="h-[17px] w-[17px]" strokeWidth={1.8} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" className="font-medium">Notifications</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={() => navigate("/admin/profile")}
-                className="ref-sidebar-slot flex items-center justify-center"
-                aria-label="Settings"
-              >
-                <Settings className="h-[17px] w-[17px]" strokeWidth={1.8} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" className="font-medium">Settings</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={() => navigate("/admin/profile")}
-                className="ref-sidebar-avatar overflow-hidden flex items-center justify-center text-[12px] font-semibold transition hover:scale-[1.02]"
-                aria-label="Profile"
-              >
-                {profile?.avatar_url ? (
-                  <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <span>{(profile?.name || user.email || "?").slice(0, 1).toUpperCase()}</span>
-                )}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" className="font-medium">
-              <p className="text-[12px] font-semibold">{profile?.name || user.email}</p>
-              <p className="text-[10px] opacity-70">{isSuperAdmin ? "Super Admin" : "Admin"}</p>
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      </aside>
-    </TooltipProvider>
-  );
+                  {showLabel && (
+                    <span className="min-w-0 text-left leading-tight">
+                      <span className="block text-[13px] font-semibold text-foreground truncate">{profile?.name || user.email}</span>
+                      <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground truncate">
+                        {isSuperAdmin ? "Super Admin" : "Admin"}
+                      </span>
+                    </span>
+                  )}
+                </button>
+              </TooltipTrigger>
+              {!showLabel && (
+                <TooltipContent side="right" sideOffset={10} className="z-[100] font-medium">
+                  <p className="text-[12px] font-semibold">{profile?.name || user.email}</p>
+                  <p className="text-[10px] opacity-70">{isSuperAdmin ? "Super Admin" : "Admin"}</p>
+                </TooltipContent>
+              )}
+            </Tooltip>
+          </div>
+        </aside>
+      </TooltipProvider>
+    );
+  };
 
   return (
     <div className="min-h-dvh flex bg-background">
@@ -220,7 +266,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" aria-label="Open menu"><Menu className="h-4 w-4" /></Button>
               </SheetTrigger>
-              <SheetContent side="left" className="!left-0 !w-[88px] !max-w-[88px] border-0 bg-transparent p-0 shadow-none data-[state=open]:duration-200 [&>button]:hidden">
+              <SheetContent side="left" className="!left-0 !w-[268px] !max-w-[85vw] border-0 bg-transparent p-0 shadow-none data-[state=open]:duration-200 [&>button]:hidden">
                 {RailContent({ mobile: true })}
               </SheetContent>
             </Sheet>
