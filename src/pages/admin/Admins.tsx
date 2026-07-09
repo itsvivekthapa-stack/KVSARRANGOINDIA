@@ -269,80 +269,89 @@ export default function Admins() {
   return (
     <AdminLayout>
       {/* Soft purple ambient background */}
-      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 min-h-full bg-gradient-to-b from-[#efeaff] via-[#f4f0ff] to-[#f8f5ff]">
+      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-10 min-h-full bg-gradient-to-b from-[#efeaff] via-[#f4f0ff] to-[#f8f5ff]">
         {/* Decorative dots */}
         <div className="pointer-events-none absolute top-6 left-1/3 h-2 w-2 rounded-full bg-[#b8a4ff]" />
         <div className="pointer-events-none absolute top-24 right-16 h-1.5 w-1.5 rounded-full bg-[#d9c9ff]" />
 
         {/* Big white container card */}
-        <div className="relative rounded-[28px] bg-white/95 shadow-[0_20px_60px_-30px_rgba(80,60,180,0.35)] ring-1 ring-black/5 overflow-hidden">
+        <div className="relative rounded-[20px] sm:rounded-[28px] bg-white/95 shadow-[0_20px_60px_-30px_rgba(80,60,180,0.35)] ring-1 ring-black/5 overflow-hidden">
           {/* Top bar */}
-          <div className="px-5 sm:px-8 pt-6 pb-5 flex items-center gap-3 sm:gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+          <div className="px-3 sm:px-8 pt-4 sm:pt-6 pb-4 sm:pb-5 flex items-center gap-2 sm:gap-4">
+            <div className="flex-1 min-w-0 relative">
+              <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search administrators…"
-                className="w-full h-11 rounded-full bg-neutral-100/80 border-0 pl-11 pr-4 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#c9b8ff] transition"
+                className="w-full h-10 sm:h-11 rounded-full bg-neutral-100/80 border-0 pl-10 sm:pl-11 pr-3 sm:pr-4 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#c9b8ff] transition"
               />
             </div>
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-full bg-neutral-900 text-white text-sm font-medium hover:bg-neutral-800 transition shadow-sm"
+              className="hidden md:inline-flex items-center gap-2 h-11 px-5 rounded-full bg-neutral-900 text-white text-sm font-medium hover:bg-neutral-800 transition shadow-sm shrink-0"
             >
               <UserPlus className="h-4 w-4" /> Add admin
             </button>
             <button
               type="button"
-              className="h-11 w-11 rounded-full bg-neutral-100/80 flex items-center justify-center text-neutral-700 hover:bg-neutral-200 transition"
+              onClick={() => setAddOpen(true)}
+              className="md:hidden h-10 w-10 shrink-0 rounded-full bg-neutral-900 text-white flex items-center justify-center hover:bg-neutral-800 transition"
+              aria-label="Add admin"
+            >
+              <UserPlus className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full bg-neutral-100/80 flex items-center justify-center text-neutral-700 hover:bg-neutral-200 transition"
               aria-label="Notifications"
             >
               <Bell className="h-4 w-4" />
               {pending.length > 0 && (
-                <span className="absolute -mt-4 ml-4 h-2 w-2 rounded-full bg-[#ff4d6d]" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#ff4d6d] ring-2 ring-white" />
               )}
             </button>
-            <Avatar url={avatarMap[user?.id ?? ""] ?? null} size={44} ring="ring-2 ring-white shadow" />
+            <div className="hidden sm:block">
+              <Avatar url={avatarMap[user?.id ?? ""] ?? null} size={44} ring="ring-2 ring-white shadow" />
+            </div>
           </div>
 
           {/* Hero row: heading + pending strip */}
-          <div className="px-5 sm:px-8 grid lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="px-3 sm:px-8 grid lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Hero title card */}
-            <div className="lg:col-span-2 relative rounded-3xl bg-[#e8deff] p-6 sm:p-8 overflow-hidden">
-              <div className="relative z-10 max-w-md">
-                <p className="text-xs font-medium text-[#6b5cb2] tracking-wide uppercase mb-2">Access control</p>
-                <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-neutral-900">
+            <div className="lg:col-span-2 relative rounded-2xl sm:rounded-3xl bg-[#e8deff] p-5 sm:p-8 overflow-hidden">
+              <div className="relative z-10 max-w-md pr-16 sm:pr-0">
+                <p className="text-[10px] sm:text-xs font-medium text-[#6b5cb2] tracking-wide uppercase mb-1.5 sm:mb-2">Access control</p>
+                <h1 className="font-serif text-[26px] leading-[1.15] sm:text-4xl sm:leading-tight text-neutral-900">
                   Manage your team of administrators
                 </h1>
-                <p className="mt-3 text-sm text-neutral-700/80">
+                <p className="mt-2.5 sm:mt-3 text-[13px] sm:text-sm text-neutral-700/80">
                   Approve requests, promote leaders, and keep the arrangement system in trusted hands.
                 </p>
                 <button
                   type="button"
                   onClick={() => setAddOpen(true)}
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-neutral-900 text-white px-5 py-2.5 text-sm font-medium hover:bg-neutral-800 transition"
+                  className="mt-4 sm:mt-5 inline-flex items-center gap-2 rounded-full bg-neutral-900 text-white px-4 sm:px-5 py-2 sm:py-2.5 text-[13px] sm:text-sm font-medium hover:bg-neutral-800 transition"
                 >
                   <UserPlus className="h-4 w-4" /> Add administrator
                 </button>
               </div>
-              {/* decorative circles */}
-              <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/40" />
-              <div className="absolute right-10 top-16 h-20 w-20 rounded-full bg-[#c9b8ff]/70" />
-              <div className="absolute -right-6 bottom-6 h-16 w-16 rounded-full bg-[#ffd9b8]/70" />
-              <Sparkles className="absolute right-16 bottom-10 h-5 w-5 text-white/80" />
+              <div className="absolute -right-10 -top-10 h-32 w-32 sm:h-48 sm:w-48 rounded-full bg-white/40" />
+              <div className="absolute right-6 top-10 h-14 w-14 sm:right-10 sm:top-16 sm:h-20 sm:w-20 rounded-full bg-[#c9b8ff]/70" />
+              <div className="absolute -right-4 bottom-4 h-12 w-12 sm:-right-6 sm:bottom-6 sm:h-16 sm:w-16 rounded-full bg-[#ffd9b8]/70" />
+              <Sparkles className="absolute right-10 bottom-8 sm:right-16 sm:bottom-10 h-4 w-4 sm:h-5 sm:w-5 text-white/80" />
             </div>
 
             {/* Right small calendar-like snapshot */}
-            <div className="rounded-3xl bg-white ring-1 ring-black/5 p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-3">
-                <p className="font-serif text-lg font-semibold">
+            <div className="rounded-2xl sm:rounded-3xl bg-white ring-1 ring-black/5 p-4 sm:p-5 shadow-sm">
+              <div className="flex items-center justify-between mb-2.5 sm:mb-3">
+                <p className="font-serif text-base sm:text-lg font-semibold">
                   {format(new Date(), "MMMM yyyy")}
                 </p>
-                <span className="text-xs text-neutral-500">{format(new Date(), "EEEE")}</span>
+                <span className="text-[11px] sm:text-xs text-neutral-500">{format(new Date(), "EEEE")}</span>
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                 <MiniStat label="Total" value={rows.length} pastel={0} />
                 <MiniStat label="Super" value={superCount} pastel={1} />
                 <MiniStat label="Admins" value={adminCount} pastel={2} />
