@@ -79,12 +79,12 @@ export default function AdminDashboard() {
               </div>
             </div>
             {/* Right — character */}
-            <div className="relative flex items-center justify-center md:justify-end order-1 md:order-2">
+            <div className="relative flex items-center justify-center md:justify-end order-1 md:order-2 -mx-2 md:mx-0">
               <img
                 src={characterAsset.url}
                 alt=""
                 loading="eager"
-                className="h-40 sm:h-52 md:h-60 lg:h-72 w-auto object-contain select-none pointer-events-none"
+                className="h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[24rem] w-auto object-contain select-none pointer-events-none"
                 draggable={false}
               />
             </div>
@@ -137,10 +137,10 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          <div className="mt-5 flex items-center justify-end">
+          <div className="mt-5 flex sm:justify-end">
             <Button
               asChild
-              className="gap-2 rounded-full h-11 sm:h-12 px-5 sm:px-6 bg-[#b56576] hover:bg-[#9d5266] text-white shadow-[0_10px_24px_-12px_rgba(181,101,118,0.55)] border-0 font-medium"
+              className="gap-2 rounded-full h-12 sm:h-12 px-6 sm:px-7 bg-[#b56576] hover:bg-[#9d5266] text-white shadow-[0_12px_28px_-12px_rgba(181,101,118,0.6)] border-0 font-medium text-[15px] w-full sm:w-auto"
             >
               <Link to="/admin/upload"><Upload className="h-4 w-4" strokeWidth={2} />Upload now</Link>
             </Button>
