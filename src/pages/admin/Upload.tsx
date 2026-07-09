@@ -180,43 +180,41 @@ export default function Upload() {
 
             {/* Right: publishing */}
             <div className="space-y-4 sm:space-y-5">
-              <div className="rounded-2xl sm:rounded-3xl bg-[#E8DEFF] p-5 sm:p-6 space-y-5">
+              <div className="rounded-2xl sm:rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-5 sm:p-6 space-y-5">
                 <div>
-                  <p className="text-[11px] uppercase tracking-widest font-semibold text-[#4b3ea8]/80">Publishing</p>
-                  <h3 className="mt-1 font-sans text-xl font-extrabold tracking-tight text-[#2c1f6b]">
-                    Go live instantly
+                  <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-neutral-500">Publishing</p>
+                  <h3 className="mt-1.5 font-sans text-xl sm:text-[22px] font-extrabold tracking-[-0.01em] text-neutral-900 leading-tight">
+                    Go live <span className="text-[#8a5a6e]">instantly.</span>
                   </h3>
                 </div>
 
-                <div className="rounded-2xl bg-white/70 ring-1 ring-white/60 p-3.5 flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-medium text-neutral-900">Set as active</p>
-                    <p className="text-[11px] text-neutral-600 mt-0.5">Students will see this right away.</p>
+                <div className="rounded-2xl bg-[#faf6f1] ring-1 ring-black/[0.04] p-4 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-neutral-900">Set as active</p>
+                    <p className="text-[11.5px] text-neutral-500 mt-0.5 leading-snug">Students see this right away.</p>
                   </div>
                   <Switch checked={setActive} onCheckedChange={setSetActive} />
                 </div>
 
-                <div className="relative rounded-2xl bg-white/50 ring-1 ring-white/60 p-3.5 select-none" aria-disabled="true">
-                  <span className="absolute top-2 right-2 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#FFD9B8] text-[#8a4a1c] font-semibold">Beta</span>
-                  <div className="opacity-60 pointer-events-none">
-                    <div className="flex items-start justify-between gap-4">
-                      <p className="text-sm font-medium text-neutral-900">Schedule for later</p>
+                <div className="relative rounded-2xl bg-[#faf6f1] ring-1 ring-black/[0.04] p-4 select-none" aria-disabled="true">
+                  <span className="absolute top-2.5 right-2.5 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white ring-1 ring-black/5 text-neutral-500 font-semibold">Soon</span>
+                  <div className="opacity-70 pointer-events-none">
+                    <div className="flex items-start justify-between gap-4 pr-14">
+                      <p className="text-sm font-semibold text-neutral-900">Schedule for later</p>
                       <Switch checked={false} disabled />
                     </div>
-                    <div className="grid grid-cols-2 gap-3 mt-3">
-                      <div className="space-y-1.5">
-                        <Label className="text-[11px] text-neutral-600">Publish date</Label>
-                        <Input type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} disabled className="rounded-lg bg-white/70" />
+                    <div className="grid grid-cols-2 gap-2.5 mt-3">
+                      <div className="space-y-1">
+                        <Label className="text-[10.5px] text-neutral-500 font-medium">Publish date</Label>
+                        <Input type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} disabled className="rounded-lg bg-white border-neutral-200 h-9 text-xs" />
                       </div>
-                      <div className="space-y-1.5">
-                        <Label className="text-[11px] text-neutral-600">Time (24h)</Label>
-                        <Input type="time" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} disabled className="rounded-lg bg-white/70" />
+                      <div className="space-y-1">
+                        <Label className="text-[10.5px] text-neutral-500 font-medium">Time (24h)</Label>
+                        <Input type="time" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} disabled className="rounded-lg bg-white border-neutral-200 h-9 text-xs" />
                       </div>
                     </div>
                   </div>
-                  <p className="text-[11px] text-neutral-600 mt-2">
-                    Scheduling is coming soon.
-                  </p>
+                  <p className="text-[11px] text-neutral-500 mt-2.5">Scheduling arrives in a future update.</p>
                 </div>
               </div>
 
