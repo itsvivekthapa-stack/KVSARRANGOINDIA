@@ -1,11 +1,15 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock, Sparkles, CalendarRange, GraduationCap } from "lucide-react";
+import {
+  LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock,
+  Sparkles, CalendarRange, GraduationCap,
+} from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { CreditLine } from "@/components/CreditLine";
 import { cn } from "@/lib/utils";
 
@@ -45,73 +49,182 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  const NavItems = ({ onClick }: { onClick?: () => void }) => (
-    <nav className="flex-1 px-3 py-4 space-y-0.5">
-      {nav.filter((n) => !n.superOnly || isSuperAdmin).map((n) => {
-        const Icon = n.icon;
-        if (n.disabled) {
-          return (
-            <div
-              key={n.to}
-              aria-disabled="true"
-              title="Coming soon"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-sidebar-foreground/40 cursor-not-allowed select-none"
-            >
-              <Icon className="h-4 w-4" />
-              <span className="flex-1">{n.label}</span>
-              <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-sidebar-foreground/10 text-sidebar-foreground/70">
-                Beta
-              </span>
-            </div>
-          );
-        }
-        return (
+  const visibleNav = nav.filter((n) => !n.superOnly || isSuperAdmin);
+
+  // ============================================================
+  // Desktop: slim floating icon rail
+  // ============================================================
+  const RailIcon = ({ item }: { item: typeof nav[number] }) => {
+    const Icon = item.icon;
+    const content = (
+      <div
+        className={cn(
+          "group relative h-12 w-12 rounded-2xl flex items-center justify-center transition-all",
+          item.disabled && "opacity-35 cursor-not-allowed"
+        )}
+      >
+        <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
+      </div>
+    );
+
+    if (item.disabled) {
+      return (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div aria-disabled="true">{content}</div>
+          </TooltipTrigger>
+          <TooltipContent side="right" className="font-medium">
+            {item.label} · Coming soon
+          </TooltipContent>
+        </Tooltip>
+      );
+    }
+
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
           <NavLink
-            key={n.to}
-            to={n.to}
-            end={n.end}
-            onClick={onClick}
-            className={({ isActive }) => cn(
-              "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-ring",
-              isActive
-                ? "bg-sidebar-accent text-sidebar-primary"
-                : "text-sidebar-foreground/85 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
-            )}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) =>
+              cn(
+                "relative h-12 w-12 rounded-2xl flex items-center justify-center transition-all",
+                "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/70",
+                isActive &&
+                  "bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_6px_16px_-6px_rgba(0,0,0,0.55)] hover:bg-sidebar-primary hover:text-sidebar-primary-foreground"
+              )
+            }
           >
-            <Icon className="h-4 w-4" />
-            {n.label}
+            <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
           </NavLink>
-        );
-      })}
-    </nav>
+        </TooltipTrigger>
+        <TooltipContent side="right" className="font-medium">
+          {item.label}
+        </TooltipContent>
+      </Tooltip>
+    );
+  };
+
+  const DesktopRail = (
+    <TooltipProvider delayDuration={120}>
+      <aside
+        className="h-[calc(100dvh-24px)] my-3 ml-3 w-[76px] rounded-3xl bg-sidebar text-sidebar-foreground flex flex-col items-center py-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45)] border border-sidebar-border/60"
+        aria-label="Primary"
+      >
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="kvs-logo-tile h-11 w-11 flex items-center justify-center rounded-2xl bg-white/95 shrink-0">
+              <img src={kvsLogo} alt="KVS Arrango" className="h-9 w-9 object-contain" />
+            </div>
+          </TooltipTrigger>
+          <TooltipContent side="right" className="font-medium">
+            <div className="leading-tight">
+              <p className="text-[10px] uppercase tracking-[0.18em] opacity-70">KVS Arrango</p>
+              <p className="font-serif text-[13px] font-semibold mt-0.5">PM SHRI KVS No. 2</p>
+              <p className="text-[10px] opacity-70">Delhi Cantt · Shift II</p>
+            </div>
+          </TooltipContent>
+        </Tooltip>
+
+        <div className="mt-5 h-px w-8 bg-sidebar-border/70" />
+
+        <nav className="flex-1 mt-4 flex flex-col items-center gap-1.5">
+          {visibleNav.map((item) => (
+            <RailIcon key={item.to} item={item} />
+          ))}
+        </nav>
+
+        <div className="mt-4 flex flex-col items-center gap-2">
+          <div className="h-px w-8 bg-sidebar-border/70" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => navigate("/admin/profile")}
+                className="h-10 w-10 rounded-full overflow-hidden ring-1 ring-sidebar-border/70 bg-sidebar-accent/60 text-sidebar-foreground flex items-center justify-center text-[13px] font-semibold hover:ring-sidebar-primary/60 transition"
+                aria-label="Profile"
+              >
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span>{(profile?.name || user.email || "?").slice(0, 1).toUpperCase()}</span>
+                )}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right" className="font-medium">
+              <p className="text-[12px] font-semibold">{profile?.name || user.email}</p>
+              <p className="text-[10px] opacity-70">{isSuperAdmin ? "Super Admin" : "Admin"}</p>
+            </TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={async () => { await signOut(); navigate("/"); }}
+                className="h-10 w-10 rounded-2xl flex items-center justify-center text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/70 transition"
+                aria-label="Sign out"
+              >
+                <LogOut className="h-[18px] w-[18px]" strokeWidth={1.9} />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right" className="font-medium">Sign out</TooltipContent>
+          </Tooltip>
+        </div>
+      </aside>
+    </TooltipProvider>
   );
 
-  const SidebarHeader = (
-    <div className="px-4 py-5 border-b border-sidebar-border">
-      <div className="flex items-start gap-3">
-        <div className="kvs-logo-tile shrink-0">
-          <img
-            src={kvsLogo}
-            alt="Kendriya Vidyalaya Sangathan"
-            className="h-12 w-12 object-contain block"
-          />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-[9px] uppercase tracking-[0.22em] text-sidebar-foreground/70 font-semibold leading-tight">KVS Arrango</p>
-          <p className="font-serif text-[14px] font-semibold text-sidebar-foreground leading-snug mt-1 break-words">
-            PM SHRI KVS No. 2
-          </p>
-          <p className="text-[11px] text-sidebar-foreground/80 leading-snug mt-0.5">Delhi Cantt</p>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/60 mt-0.5">Shift II</p>
+  // ============================================================
+  // Mobile: full sidebar in a sheet (unchanged full layout)
+  // ============================================================
+  const MobileSidebar = (
+    <aside className="h-full flex flex-col bg-sidebar text-sidebar-foreground w-64">
+      <div className="px-4 py-5 border-b border-sidebar-border">
+        <div className="flex items-start gap-3">
+          <div className="kvs-logo-tile shrink-0">
+            <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-12 w-12 object-contain block" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[9px] uppercase tracking-[0.22em] text-sidebar-foreground/70 font-semibold leading-tight">KVS Arrango</p>
+            <p className="font-serif text-[14px] font-semibold text-sidebar-foreground leading-snug mt-1 break-words">PM SHRI KVS No. 2</p>
+            <p className="text-[11px] text-sidebar-foreground/80 leading-snug mt-0.5">Delhi Cantt</p>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/60 mt-0.5">Shift II</p>
+          </div>
         </div>
       </div>
-    </div>
-  );
-
-  const Sidebar = (
-    <aside className="h-full flex flex-col bg-sidebar text-sidebar-foreground w-64">
-      {SidebarHeader}
-      <NavItems />
+      <nav className="flex-1 px-3 py-4 space-y-0.5">
+        {visibleNav.map((n) => {
+          const Icon = n.icon;
+          if (n.disabled) {
+            return (
+              <div
+                key={n.to}
+                aria-disabled="true"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-sidebar-foreground/40 cursor-not-allowed select-none"
+              >
+                <Icon className="h-4 w-4" />
+                <span className="flex-1">{n.label}</span>
+                <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-sidebar-foreground/10 text-sidebar-foreground/70">Beta</span>
+              </div>
+            );
+          }
+          return (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              end={n.end}
+              className={({ isActive }) => cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-ring",
+                isActive
+                  ? "bg-sidebar-accent text-sidebar-primary"
+                  : "text-sidebar-foreground/85 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {n.label}
+            </NavLink>
+          );
+        })}
+      </nav>
       <div className="p-3 border-t border-sidebar-border">
         <div className="px-3 py-2 mb-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -136,7 +249,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh flex bg-background">
-      <div className="hidden lg:block sticky top-0 h-dvh">{Sidebar}</div>
+      <div className="hidden lg:block sticky top-0 h-dvh">{DesktopRail}</div>
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile header */}
@@ -154,7 +267,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" aria-label="Open menu"><Menu className="h-4 w-4" /></Button>
               </SheetTrigger>
               <SheetContent side="left" className="p-0 w-64 bg-sidebar border-sidebar-border">
-                {Sidebar}
+                {MobileSidebar}
               </SheetContent>
             </Sheet>
           </div>
