@@ -169,12 +169,7 @@ function StatCard({ label, value, tone, icon }: {
 
   return (
     <div className={`relative overflow-hidden rounded-[20px] ${styles.bg} ring-1 ring-white/60 shadow-[0_6px_20px_-16px_rgba(80,60,60,0.18)] px-5 py-4 sm:py-5`}>
-      <div className="flex items-center justify-between gap-3">
-        <p className={`text-[10.5px] uppercase tracking-[0.16em] font-semibold ${styles.label}`}>{label}</p>
-        <div className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${styles.iconBg}`}>
-          {icon}
-        </div>
-      </div>
+      <p className={`text-[10.5px] uppercase tracking-[0.16em] font-semibold ${styles.label}`}>{label}</p>
       <p className="mt-2.5 text-[30px] sm:text-[34px] font-sans font-extrabold leading-none tabular-nums text-neutral-900 tracking-[-0.02em]">
         {value}
       </p>
