@@ -373,7 +373,7 @@ export default function Admins() {
                 <h2 className="font-serif text-lg sm:text-xl font-semibold text-neutral-900">
                   Pending requests
                 </h2>
-                <span className="text-[11px] sm:text-xs text-neutral-500">{pending.length} waiting</span>
+                <p className="text-[11px] sm:text-xs text-neutral-500">{pending.length} waiting</p>
               </div>
               <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 {pending.map((p, i) => {
