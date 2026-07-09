@@ -175,24 +175,25 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
 
   // ============================================================
-  // Mobile: full sidebar in a sheet (unchanged full layout)
+  // Mobile: expanded version of the reference light sidebar
   // ============================================================
   const MobileSidebar = (
-    <aside className="h-full flex flex-col bg-sidebar text-sidebar-foreground w-64">
-      <div className="px-4 py-5 border-b border-sidebar-border">
-        <div className="flex items-start gap-3">
-          <div className="kvs-logo-tile shrink-0">
-            <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-12 w-12 object-contain block" />
+    <aside className="ref-mobile-sidebar h-full flex w-full flex-col p-4">
+      <div className="ref-mobile-brand-card p-3.5">
+        <div className="flex items-center gap-3">
+          <div className="h-14 w-14 shrink-0 rounded-[18px] bg-card p-1.5 shadow-[inset_0_0_0_1px_hsl(var(--border))]">
+            <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-full w-full object-contain block" />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[9px] uppercase tracking-[0.22em] text-sidebar-foreground/70 font-semibold leading-tight">KVS Arrango</p>
-            <p className="font-serif text-[14px] font-semibold text-sidebar-foreground leading-snug mt-1 break-words">PM SHRI KVS No. 2</p>
-            <p className="text-[11px] text-sidebar-foreground/80 leading-snug mt-0.5">Delhi Cantt</p>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/60 mt-0.5">Shift II</p>
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground font-semibold">KVS Arrango</p>
+            <p className="font-serif text-[15px] font-semibold text-foreground mt-1 truncate">PM SHRI KVS No. 2</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Delhi Cantt</p>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground/80 mt-0.5">Shift II</p>
           </div>
         </div>
       </div>
-      <nav className="flex-1 px-3 py-4 space-y-0.5">
+
+      <nav className="flex-1 py-5 space-y-1.5">
         {visibleNav.map((n) => {
           const Icon = n.icon;
           if (n.disabled) {
@@ -200,11 +201,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               <div
                 key={n.to}
                 aria-disabled="true"
-                className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-sidebar-foreground/40 cursor-not-allowed select-none"
+                className="ref-mobile-nav-item flex items-center gap-3 px-2.5 py-2.5 text-[14px] font-semibold text-muted-foreground/55 cursor-not-allowed select-none"
               >
-                <Icon className="h-4 w-4" />
+                <span className="ref-mobile-icon-bubble flex shrink-0 items-center justify-center opacity-55">
+                  <Icon className="h-[16px] w-[16px]" strokeWidth={1.75} />
+                </span>
                 <span className="flex-1">{n.label}</span>
-                <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-sidebar-foreground/10 text-sidebar-foreground/70">Beta</span>
+                <span className="rounded-full bg-muted px-2 py-1 text-[9px] uppercase tracking-wider text-muted-foreground">Beta</span>
               </div>
             );
           }
@@ -214,35 +217,50 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               to={n.to}
               end={n.end}
               className={({ isActive }) => cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors focus-ring",
-                isActive
-                  ? "bg-sidebar-accent text-sidebar-primary"
-                  : "text-sidebar-foreground/85 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+                "ref-mobile-nav-item flex items-center gap-3 px-2.5 py-2.5 text-[14px] font-semibold focus-ring",
+                isActive && "ref-mobile-nav-item-active"
               )}
             >
-              <Icon className="h-4 w-4" />
-              {n.label}
+              <span className="ref-mobile-icon-bubble flex shrink-0 items-center justify-center">
+                <Icon className="h-[16px] w-[16px]" strokeWidth={1.75} />
+              </span>
+              <span className="min-w-0 flex-1 truncate">{n.label}</span>
             </NavLink>
           );
         })}
       </nav>
-      <div className="p-3 border-t border-sidebar-border">
-        <div className="px-3 py-2 mb-2 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-sm font-medium truncate">{profile?.name || user.email}</p>
-            <p className="text-[11px] text-sidebar-foreground/60 truncate">{user.email}</p>
-          </div>
-          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-sidebar-foreground/10 text-sidebar-foreground/80 shrink-0">
+
+      <div className="space-y-2">
+        <button
+          onClick={() => navigate("/admin/profile")}
+          className="ref-mobile-profile flex w-full items-center gap-3 p-2.5 text-left transition hover:-translate-y-0.5"
+        >
+          <span className="ref-sidebar-avatar flex shrink-0 items-center justify-center overflow-hidden text-[12px] font-semibold">
+            {profile?.avatar_url ? (
+              <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <span>{(profile?.name || user.email || "?").slice(0, 1).toUpperCase()}</span>
+            )}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-semibold text-foreground">{profile?.name || user.email}</span>
+            <span className="block truncate text-[11px] text-muted-foreground">{user.email}</span>
+          </span>
+          <span className="rounded-full bg-card px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]">
             {isSuperAdmin ? "Super" : "Admin"}
           </span>
-        </div>
+        </button>
+
         <Button
           variant="ghost"
           size="sm"
-          className="w-full justify-start text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground gap-2"
+          className="h-11 w-full justify-start gap-3 rounded-[18px] px-3 text-foreground hover:bg-muted"
           onClick={async () => { await signOut(); navigate("/"); }}
         >
-          <LogOut className="h-4 w-4" /> Sign out
+          <span className="ref-mobile-icon-bubble flex h-8 w-8 shrink-0 items-center justify-center">
+            <LogOut className="h-[15px] w-[15px]" strokeWidth={1.75} />
+          </span>
+          Sign out
         </Button>
       </div>
     </aside>
@@ -267,7 +285,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" aria-label="Open menu"><Menu className="h-4 w-4" /></Button>
               </SheetTrigger>
-              <SheetContent side="left" className="p-0 w-64 bg-sidebar border-sidebar-border">
+              <SheetContent side="left" className="!left-0 !w-[292px] !max-w-[86vw] border-0 bg-transparent p-0 shadow-none data-[state=open]:duration-200 [&>button]:right-3 [&>button]:top-3 [&>button]:rounded-full [&>button]:bg-card/90 [&>button]:p-1.5 [&>button]:shadow-sm">
                 {MobileSidebar}
               </SheetContent>
             </Sheet>
