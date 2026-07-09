@@ -115,17 +115,12 @@ export default function Arrangements() {
         <div className="pointer-events-none absolute top-72 right-1/4 h-1.5 w-1.5 rounded-full bg-[#e8deff]" />
 
         {/* Hero */}
-        <section className="relative rounded-[24px] sm:rounded-[32px] bg-[linear-gradient(135deg,#f4ecff_0%,#fce8ef_50%,#fff2e4_100%)] ring-1 ring-white/60 shadow-[0_20px_60px_-30px_rgba(80,60,180,0.35)] p-6 sm:p-9 mb-6 overflow-hidden">
-          <div className="pointer-events-none absolute -top-16 -right-14 h-48 w-48 rounded-full bg-white/40" />
-          <div className="pointer-events-none absolute -bottom-14 -left-10 h-40 w-40 rounded-full bg-[#c9b8ff]/40" />
-          <div className="pointer-events-none absolute top-8 right-24 h-16 w-16 rounded-full bg-[#ffd9b8]/60" />
-          <div className="pointer-events-none absolute bottom-8 right-1/3 h-10 w-10 rounded-full bg-[#ffc9de]/60" />
+        <section className="relative rounded-[22px] sm:rounded-[28px] bg-[linear-gradient(135deg,#f4ecff_0%,#fce8ef_50%,#fff2e4_100%)] ring-1 ring-white/60 shadow-[0_16px_44px_-28px_rgba(80,60,180,0.32)] px-5 sm:px-8 py-6 sm:py-8 mb-5 sm:mb-6 overflow-hidden">
+          <div className="pointer-events-none absolute -top-12 -right-10 h-36 w-36 sm:h-44 sm:w-44 rounded-full bg-white/40" />
+          <div className="pointer-events-none absolute -bottom-10 -left-8 h-28 w-28 sm:h-36 sm:w-36 rounded-full bg-[#c9b8ff]/40" />
+          <div className="pointer-events-none absolute top-6 right-20 h-10 w-10 sm:h-14 sm:w-14 rounded-full bg-[#ffd9b8]/60" />
           <div className="relative">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-[#7a5cc4] mb-2 font-semibold">Arrangement Archive</p>
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight text-neutral-900">All arrangements</h1>
-            <p className="mt-2 text-sm sm:text-[15px] text-neutral-600 max-w-xl">
-              Search, filter by date, and manage every published arrangement in one place.
-            </p>
+            <h1 className="font-serif text-[26px] sm:text-4xl lg:text-5xl font-semibold leading-[1.05] text-neutral-900">All arrangements</h1>
           </div>
         </section>
 
