@@ -315,10 +315,10 @@ export default function Admins() {
             >
               <Bell className="h-4 w-4" />
               {pending.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff4d6d] opacity-60" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ff4d6d] ring-2 ring-white" />
-                </span>
+                <div className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
+                  <div className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff4d6d] opacity-60" />
+                  <div className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ff4d6d] ring-2 ring-white" />
+                </div>
               )}
             </button>
             <div className="hidden sm:block">
