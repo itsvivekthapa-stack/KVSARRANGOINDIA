@@ -75,15 +75,22 @@ function DefaultAvatar({ className = "" }: { className?: string }) {
 }
 
 function Avatar({
-  url, size = 44, ring = "ring-2 ring-white", imageClassName = "object-contain p-[7%]",
+  url, size = 44, ring = "ring-2 ring-white", imageClassName = "object-cover",
 }: { url: string | null; size?: number; ring?: string; imageClassName?: string }) {
   return (
     <div
       className={`shrink-0 rounded-full overflow-hidden bg-white shadow-sm ${ring}`}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, aspectRatio: "1 / 1" }}
     >
       {url ? (
-        <img src={url} alt="" loading="lazy" className={`h-full w-full ${imageClassName}`} />
+        <img
+          src={url}
+          alt=""
+          loading="eager"
+          decoding="async"
+          className={`h-full w-full block ${imageClassName}`}
+          style={{ objectPosition: "center" }}
+        />
       ) : (
         <DefaultAvatar className="h-full w-full" />
       )}
