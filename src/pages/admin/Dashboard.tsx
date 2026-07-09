@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
 import { parseDateOnly } from "@/lib/utils";
-import characterAsset from "@/assets/dashboard-character.png.asset.json";
+import characterImg from "@/assets/dashboard-character.png";
 
 interface Stats { total: number; active: number; admins: number; }
 
