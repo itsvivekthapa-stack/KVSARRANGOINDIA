@@ -113,6 +113,8 @@ export default function Admins() {
   const [addOpen, setAddOpen] = useState(false);
   const [detail, setDetail] = useState<AdminRow | null>(null);
   const [detailBanner, setDetailBanner] = useState<string | null>(null);
+  const [showUserId, setShowUserId] = useState(false);
+  const [copiedUserId, setCopiedUserId] = useState(false);
   const pendingRef = useRef<HTMLElement | null>(null);
 
   const [approving, setApproving] = useState<PendingRow | null>(null);
