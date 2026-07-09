@@ -137,12 +137,12 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          <div className="mt-5 flex sm:justify-end">
+          <div className="mt-5 w-full">
             <Button
               asChild
-              className="gap-2 rounded-full h-12 sm:h-12 px-6 sm:px-7 bg-[#b56576] hover:bg-[#9d5266] text-white shadow-[0_12px_28px_-12px_rgba(181,101,118,0.6)] border-0 font-medium text-[15px] w-full sm:w-auto"
+              className="w-full gap-2 rounded-full h-12 sm:h-14 px-6 sm:px-8 bg-[#b56576] hover:bg-[#9d5266] text-white shadow-[0_12px_28px_-12px_rgba(181,101,118,0.6)] border-0 font-medium text-[15px] sm:text-base"
             >
-              <Link to="/admin/upload"><Upload className="h-4 w-4" strokeWidth={2} />Upload now</Link>
+              <Link to="/admin/upload" className="flex items-center justify-center gap-2 w-full"><Upload className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2} />Upload now</Link>
             </Button>
           </div>
         </section>
