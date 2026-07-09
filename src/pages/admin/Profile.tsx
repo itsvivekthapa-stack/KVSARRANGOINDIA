@@ -351,7 +351,7 @@ export default function Profile() {
         <form id="personal-details" onSubmit={saveDetails} className="institutional-card p-6 sm:p-7 space-y-4 scroll-mt-24">
           <div>
             <h3 className="font-serif text-lg font-semibold flex items-center gap-2">
-              <UserIcon className="h-4 w-4 text-primary" /> Personal details
+              <UserIcon className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Personal details
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
               Your name and tagline appear on your profile card and activity logs.
