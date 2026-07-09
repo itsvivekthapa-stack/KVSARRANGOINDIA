@@ -17,7 +17,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
 import { parseDateOnly } from "@/lib/utils";
-import arrangementsIllustration from "@/assets/arrangements-illustration.png";
+import arrangementsBanner from "@/assets/arrangements-banner.png.asset.json";
 
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
@@ -111,28 +111,15 @@ export default function Arrangements() {
       <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-10 min-h-full bg-white">
         {/* Hero banner */}
         <section className="mb-5 sm:mb-6">
-          <div className="relative isolate overflow-hidden rounded-[22px] sm:rounded-[30px] bg-[#fdf6f2] ring-1 ring-[#eadfd9] shadow-[0_14px_36px_-22px_rgba(126,67,88,0.32)] min-h-[340px] sm:min-h-[420px] md:min-h-[460px] lg:min-h-[360px] xl:min-h-[390px]">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_16%_18%,rgba(184,52,96,0.13),transparent_34%),linear-gradient(90deg,#fffaf6_0%,#fff4ee_48%,#f5deda_100%)]" />
-            <div className="relative z-10 grid min-h-[340px] sm:min-h-[420px] md:min-h-[460px] lg:min-h-[360px] xl:min-h-[390px] grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,0.78fr)_minmax(390px,1.22fr)] lg:grid-rows-1 items-center gap-4 px-5 py-6 sm:px-8 sm:py-8 lg:px-10 xl:px-12">
-              <div className="max-w-[560px] text-center lg:text-left">
-                <h1 className="text-[2.55rem] leading-[0.94] sm:text-[4rem] md:text-[4.85rem] lg:text-[3.8rem] xl:text-[4.35rem] font-black tracking-normal text-[#ac2d59]">
-                  All arrangements
-                </h1>
-                <p className="mt-3 max-w-[430px] mx-auto lg:mx-0 text-sm sm:text-lg md:text-xl leading-snug font-medium text-[#5f5551]">
-                  Browse, filter and manage every uploaded arrangement.
-                </p>
-              </div>
-              <div className="relative min-h-[154px] sm:min-h-[210px] md:min-h-[250px] lg:min-h-[330px] xl:min-h-[360px] w-full self-end lg:self-center">
-                <img
-                  src={arrangementsIllustration}
-                  alt="Teacher managing uploaded arrangement files"
-                  className="absolute bottom-[-6px] left-1/2 lg:left-auto lg:right-[-8px] h-[154px] w-auto max-w-none -translate-x-1/2 object-contain sm:h-[220px] md:h-[260px] lg:h-[356px] lg:translate-x-0 xl:h-[386px]"
-                  draggable={false}
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
-            </div>
+          <div className="rounded-[22px] sm:rounded-[30px] overflow-hidden ring-1 ring-[#eadfd9] shadow-[0_14px_36px_-22px_rgba(126,67,88,0.32)] bg-white">
+            <img
+              src={arrangementsBanner.url}
+              alt="All arrangements — browse, filter and manage every uploaded arrangement"
+              className="block w-full h-auto select-none"
+              draggable={false}
+              loading="eager"
+              decoding="async"
+            />
           </div>
         </section>
 
