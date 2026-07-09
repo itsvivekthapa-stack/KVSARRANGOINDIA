@@ -79,12 +79,12 @@ export default function AdminDashboard() {
               </div>
             </div>
             {/* Right — character */}
-            <div className="relative flex items-center justify-center md:justify-end order-1 md:order-2 -mx-2 md:mx-0">
+            <div className="relative flex items-center justify-center md:justify-end order-1 md:order-2 -mx-4 md:mx-0 md:-mr-4 lg:-mr-6">
               <img
                 src={characterAsset.url}
                 alt=""
                 loading="eager"
-                className="h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[24rem] w-auto object-contain select-none pointer-events-none"
+                className="h-64 sm:h-80 md:h-[22rem] lg:h-[26rem] xl:h-[28rem] w-auto object-contain select-none pointer-events-none"
                 draggable={false}
               />
             </div>
