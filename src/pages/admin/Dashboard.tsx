@@ -101,11 +101,16 @@ export default function AdminDashboard() {
         {/* ACTIVE ARRANGEMENT — clean full-width card */}
         <section className="rounded-[24px] sm:rounded-[26px] bg-white ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,60,0.18)] p-5 sm:p-7">
           <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-            <div className="min-w-0">
-              <h2 className="font-sans text-[16px] sm:text-[18px] font-bold text-neutral-900 leading-tight tracking-tight">
-                Active arrangement
-              </h2>
-              <p className="text-[11.5px] sm:text-xs text-neutral-500 mt-0.5">Currently visible to students</p>
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="h-10 w-10 rounded-xl bg-[#f6eef1] flex items-center justify-center shrink-0 ring-1 ring-[#ecdfe4]">
+                <CalendarDays className="h-4.5 w-4.5 text-[#a97286]" strokeWidth={1.75} />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-sans text-[16px] sm:text-[18px] font-bold text-neutral-900 leading-tight tracking-tight">
+                  Active arrangement
+                </h2>
+                <p className="text-[11.5px] sm:text-xs text-neutral-500 mt-0.5">Currently visible to students</p>
+              </div>
             </div>
             <Link
               to="/admin/arrangements"
@@ -169,7 +174,12 @@ function StatCard({ label, value, tone, icon }: {
 
   return (
     <div className={`relative overflow-hidden rounded-[20px] ${styles.bg} ring-1 ring-white/60 shadow-[0_6px_20px_-16px_rgba(80,60,60,0.18)] px-5 py-4 sm:py-5`}>
-      <p className={`text-[10.5px] uppercase tracking-[0.16em] font-semibold ${styles.label}`}>{label}</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className={`text-[10.5px] uppercase tracking-[0.16em] font-semibold ${styles.label}`}>{label}</p>
+        <div className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 ${styles.iconBg}`}>
+          {icon}
+        </div>
+      </div>
       <p className="mt-2.5 text-[30px] sm:text-[34px] font-sans font-extrabold leading-none tabular-nums text-neutral-900 tracking-[-0.02em]">
         {value}
       </p>
