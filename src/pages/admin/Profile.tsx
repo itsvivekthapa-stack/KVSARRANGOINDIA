@@ -321,20 +321,19 @@ export default function Profile() {
               </button>
             </div>
 
-            {/* Role pill — big and prominent (only stat) */}
+            {/* Role pill — stable, minimal */}
             <div className="mt-5 sm:mt-6">
-              <div className="inline-flex items-center gap-3 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/60 px-4 sm:px-5 py-3 sm:py-3.5 ring-1 ring-amber-200/70">
-                <span className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center">
-                  <Crown className="h-5 w-5 sm:h-6 sm:w-6" />
-                </span>
+              <div className="inline-flex items-center gap-3 rounded-xl bg-neutral-50 px-4 sm:px-5 py-3 ring-1 ring-neutral-200">
+                <Shield className="h-5 w-5 text-neutral-700 shrink-0" strokeWidth={1.75} />
                 <div className="leading-tight">
-                  <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-700/80 font-medium">Role</p>
+                  <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-neutral-500 font-medium">Role</p>
                   <p className="text-lg sm:text-xl font-semibold text-neutral-900">
                     {isSuperAdmin ? "Super Administrator" : "Administrator"}
                   </p>
                 </div>
               </div>
             </div>
+
 
             <button
               type="button"
@@ -352,7 +351,7 @@ export default function Profile() {
         <form id="personal-details" onSubmit={saveDetails} className="institutional-card p-6 sm:p-7 space-y-4 scroll-mt-24">
           <div>
             <h3 className="font-serif text-lg font-semibold flex items-center gap-2">
-              <UserIcon className="h-4 w-4 text-primary" /> Personal details
+              <UserIcon className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Personal details
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
               Your name and tagline appear on your profile card and activity logs.
@@ -385,10 +384,11 @@ export default function Profile() {
             <Label>Role</Label>
             <div className="rounded-md border border-border bg-muted/30 px-3 py-2 flex items-center gap-2 text-sm">
               {isSuperAdmin ? (
-                <><Crown className="h-4 w-4 text-accent" /> Super Administrator</>
+                <><Shield className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Super Administrator</>
               ) : (
-                <><Shield className="h-4 w-4 text-primary" /> Administrator</>
+                <><Shield className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Administrator</>
               )}
+
             </div>
           </div>
           <div className="flex items-center gap-2 pt-1">
@@ -406,7 +406,7 @@ export default function Profile() {
         <form onSubmit={changePassword} className="institutional-card p-6 sm:p-7 space-y-4">
           <div>
             <h3 className="font-serif text-lg font-semibold flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-primary" /> Change password
+              <KeyRound className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Change password
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
               At least 8 characters with mixed case and a number is recommended.
