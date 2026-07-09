@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import uploadHero from "@/assets/upload-hero.png.asset.json";
 
 const schema = z.object({
   title: z.string().trim().min(2, "Title is required").max(200),
