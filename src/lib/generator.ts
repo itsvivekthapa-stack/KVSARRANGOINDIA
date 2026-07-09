@@ -494,13 +494,43 @@ export function generateArrangement(
   return {
     date, day, periodCount, rows, conflicts, overCapCount,
     lunchProtection: false,
-    monthlyTest: true,
+    monthlyTest: false,
+    monthlyTestEnabled: false,
+    monthlyTests: [],
     lunchDuty,
     attendance,
     weeklyCountsBefore: weeklyBeforeSnapshot,
     weeklyCountsAfter: weeklyAfter,
     todayAssignments,
   };
+}
+
+// -- Monthly Test helpers (opt-in, unlimited entries) --
+export function setMonthlyTestEnabled(result: ArrangementResult, on: boolean): ArrangementResult {
+  return { ...result, monthlyTestEnabled: on, monthlyTest: on };
+}
+function mkId() { return Math.random().toString(36).slice(2, 10); }
+export function addMonthlyTestEntry(result: ArrangementResult, entry?: Partial<MonthlyTestEntry>): ArrangementResult {
+  const item: MonthlyTestEntry = {
+    id: mkId(),
+    className: entry?.className ?? "",
+    invigilatorId: entry?.invigilatorId,
+    invigilatorName: entry?.invigilatorName ?? "",
+    note: entry?.note,
+  };
+  return { ...result, monthlyTests: [...(result.monthlyTests ?? []), item] };
+}
+export function updateMonthlyTestEntry(result: ArrangementResult, id: string, patch: Partial<MonthlyTestEntry>): ArrangementResult {
+  return {
+    ...result,
+    monthlyTests: (result.monthlyTests ?? []).map((e) => e.id === id ? { ...e, ...patch } : e),
+  };
+}
+export function removeMonthlyTestEntry(result: ArrangementResult, id: string): ArrangementResult {
+  return { ...result, monthlyTests: (result.monthlyTests ?? []).filter((e) => e.id !== id) };
+}
+export function clearMonthlyTests(result: ArrangementResult): ArrangementResult {
+  return { ...result, monthlyTests: [] };
 }
 
 function commitAssignment(ctx: Ctx, row: ArrangementRow, s: Slot, pick: Teacher) {
