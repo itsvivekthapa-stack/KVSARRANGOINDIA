@@ -320,3 +320,88 @@ function Row({ it, onActive, onArchive, onDelete }: {
     </li>
   );
 }
+
+function WeekStrip({
+  selectedDate,
+  onSelect,
+  daysWithItems,
+}: {
+  selectedDate: Date | undefined;
+  onSelect: (d: Date | undefined) => void;
+  daysWithItems: Set<string>;
+}) {
+  const today = new Date();
+  const anchor = selectedDate ?? today;
+  const [weekStart, setWeekStart] = useState<Date>(startOfWeek(anchor, { weekStartsOn: 0 }));
+
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const monthLabel = format(weekStart, "MMMM yyyy");
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-3">
+        <button
+          onClick={() => setWeekStart((w) => subWeeks(w, 1))}
+          className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-neutral-100 text-neutral-600"
+          aria-label="Previous week"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <div className="flex items-center gap-2">
+          <h3 className="font-serif text-base sm:text-lg font-semibold text-neutral-900">{monthLabel}</h3>
+          {selectedDate && (
+            <button
+              onClick={() => onSelect(undefined)}
+              className="text-[11px] text-[#7a5cc4] hover:underline"
+            >
+              reset
+            </button>
+          )}
+        </div>
+        <button
+          onClick={() => setWeekStart((w) => addWeeks(w, 1))}
+          className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-neutral-100 text-neutral-600"
+          aria-label="Next week"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
+        {days.map((d) => {
+          const isSelected = selectedDate ? isSameDay(d, selectedDate) : false;
+          const isToday = isSameDay(d, today);
+          const hasItem = daysWithItems.has(format(d, "yyyy-MM-dd"));
+          return (
+            <button
+              key={d.toISOString()}
+              onClick={() => onSelect(isSelected ? undefined : d)}
+              className={`flex flex-col items-center justify-center gap-1 py-2 sm:py-3 rounded-2xl transition-all ${
+                isSelected
+                  ? "bg-[#7a5cc4] text-white shadow-[0_6px_16px_-6px_rgba(122,92,196,0.6)]"
+                  : "bg-neutral-50 hover:bg-neutral-100 text-neutral-700"
+              }`}
+            >
+              <span className={`text-[10px] sm:text-[11px] uppercase tracking-wide font-medium ${isSelected ? "text-white/80" : "text-neutral-500"}`}>
+                {format(d, "EEE")}
+              </span>
+              <span className={`text-sm sm:text-base font-semibold tabular-nums ${isToday && !isSelected ? "text-[#7a5cc4]" : ""}`}>
+                {format(d, "d")}
+              </span>
+              <span
+                className={`h-1 w-1 rounded-full ${
+                  hasItem ? (isSelected ? "bg-white" : "bg-[#7a5cc4]") : "bg-transparent"
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#7a5cc4]" />
+        day has an arrangement
+      </div>
+    </div>
+  );
+}
