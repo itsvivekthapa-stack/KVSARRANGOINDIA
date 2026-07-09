@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Trash2, ShieldCheck, UserPlus, Mail, MoreVertical,
-  ArrowUp, ArrowDown, Search, Crown, Clock, CheckCircle2, XCircle, Bell, Sparkles,
+  ArrowUp, ArrowDown, Search, Crown, Clock, CheckCircle2, XCircle, Bell, GraduationCap,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { motion } from "framer-motion";
@@ -315,10 +315,10 @@ export default function Admins() {
             >
               <Bell className="h-4 w-4" />
               {pending.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff4d6d] opacity-60" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ff4d6d] ring-2 ring-white" />
-                </span>
+                <div className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
+                  <div className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff4d6d] opacity-60" />
+                  <div className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ff4d6d] ring-2 ring-white" />
+                </div>
               )}
             </button>
             <div className="hidden sm:block">
@@ -355,7 +355,7 @@ export default function Admins() {
                 <p className="font-serif text-base sm:text-lg font-semibold">
                   {format(new Date(), "MMMM yyyy")}
                 </p>
-                <span className="text-[11px] sm:text-xs text-neutral-500">{format(new Date(), "EEEE")}</span>
+                <p className="text-[11px] sm:text-xs text-neutral-500">{format(new Date(), "EEEE")}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                 <MiniStat label="Total" value={rows.length} pastel={0} />
@@ -373,7 +373,7 @@ export default function Admins() {
                 <h2 className="font-serif text-lg sm:text-xl font-semibold text-neutral-900">
                   Pending requests
                 </h2>
-                <span className="text-[11px] sm:text-xs text-neutral-500">{pending.length} waiting</span>
+                <p className="text-[11px] sm:text-xs text-neutral-500">{pending.length} waiting</p>
               </div>
               <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 {pending.map((p, i) => {
@@ -386,9 +386,9 @@ export default function Admins() {
                           <p className={`font-serif text-base sm:text-lg font-semibold leading-tight break-words line-clamp-2 ${pal.ink}`}>
                             {p.name || "—"}
                           </p>
-                          <p className="text-[11px] sm:text-xs text-neutral-700/80 truncate mt-0.5 flex items-center gap-1">
-                            <Mail className="h-3 w-3 shrink-0" /> <span className="truncate">{p.email}</span>
-                          </p>
+                          <div className="text-[11px] sm:text-xs text-neutral-700/80 truncate mt-0.5 flex items-center gap-1">
+                            <Mail className="h-3 w-3 shrink-0" /> <div className="truncate">{p.email}</div>
+                          </div>
                           <p className="text-[10px] sm:text-[11px] text-neutral-700/70 mt-1">
                             Requested {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}
                           </p>
@@ -465,7 +465,7 @@ export default function Admins() {
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.995 }}
                       >
-                        <span className={`absolute inset-y-0 left-0 w-1.5 ${r.role === "super_admin" ? "bg-[#c9b8ff]" : "bg-[#a0e0b8]"}`} />
+                        <div className={`absolute inset-y-0 left-0 w-1.5 ${r.role === "super_admin" ? "bg-[#c9b8ff]" : "bg-[#a0e0b8]"}`} />
                         <Avatar url={avatarMap[r.user_id] ?? null} size={48} ring="ring-2 ring-white shadow-sm" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
@@ -473,26 +473,26 @@ export default function Admins() {
                               {r.name || "—"}
                             </p>
                             {isSelf && (
-                              <span className="text-[10px] uppercase tracking-wide rounded-full bg-neutral-100 text-neutral-600 px-1.5 py-0.5 shrink-0">You</span>
+                              <div className="text-[10px] uppercase tracking-wide rounded-full bg-neutral-100 text-neutral-600 px-1.5 py-0.5 shrink-0">You</div>
                             )}
                           </div>
                           <p className="text-[11px] sm:text-xs text-neutral-500 truncate mt-1">{r.email}</p>
                           <div className="mt-2 flex items-center gap-2 flex-wrap">
                             {r.role === "super_admin" ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
+                              <div className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
                                 <Crown className="h-3 w-3" /> Super Admin
-                              </span>
+                              </div>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#cff0dc] text-[#1f6a3a] text-[11px] font-medium px-2.5 py-1">
+                              <div className="inline-flex items-center gap-1 rounded-full bg-[#cff0dc] text-[#1f6a3a] text-[11px] font-medium px-2.5 py-1">
                                 <ShieldCheck className="h-3 w-3" /> Admin
-                              </span>
+                              </div>
                             )}
-                            <span className="inline-flex items-center gap-1 text-[11px] text-neutral-500">
+                            <div className="inline-flex items-center gap-1 text-[11px] text-neutral-500">
                               <Clock className="h-3 w-3" />
                               {r.last_login
                                 ? formatDistanceToNow(new Date(r.last_login), { addSuffix: true })
                                 : "Never"}
-                            </span>
+                            </div>
                           </div>
                         </div>
                         <div onClick={(e) => e.stopPropagation()} className="shrink-0">
@@ -648,96 +648,97 @@ export default function Admins() {
 
       {/* Profile detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-[480px] rounded-[28px] sm:rounded-[34px] p-0 overflow-visible max-h-[calc(100vh-1rem)] gap-0 border-0 bg-white shadow-[0_24px_80px_-36px_rgba(20,18,35,0.78)]">
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-[460px] rounded-[20px] sm:rounded-[24px] p-0 overflow-visible max-h-[calc(100vh-1rem)] gap-0 border border-neutral-200 bg-white shadow-[0_20px_60px_-30px_rgba(0,0,0,0.25)]">
           <DialogTitle className="sr-only">Administrator profile details</DialogTitle>
           {detail && (
             <motion.div
-              initial={{ opacity: 0, y: 12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
             >
-              <div className="max-h-[calc(100vh-1rem)] overflow-y-auto rounded-[28px] sm:rounded-[34px] bg-white">
-              {/* Banner */}
-              <div className="relative h-28 sm:h-36 overflow-visible bg-[linear-gradient(135deg,#efe7ff_0%,#ffd9bd_52%,#ffc7da_100%)]">
-                <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.85)_1px,transparent_1px)] [background-size:18px_18px]" />
-                {detailBanner && (
-                  <div
-                    className="absolute inset-0"
-                    style={{ backgroundImage: `url(${detailBanner})`, backgroundSize: "cover", backgroundPosition: "center" }}
-                  />
-                )}
-              </div>
-              <div className="px-5 sm:px-8 pb-5 sm:pb-7 flex flex-col items-center text-center">
-                <motion.div
-                  initial={{ scale: 0.6, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.05, type: "spring", stiffness: 300, damping: 20 }}
-                  className="relative z-10 -mt-12 sm:-mt-14 rounded-full bg-white p-1.5 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.55)] ring-1 ring-black/5"
-                >
-                  <Avatar url={avatarMap[detail.user_id] ?? null} size={88} ring="" />
-                </motion.div>
-
-                <p className="mt-3 font-serif text-[22px] sm:text-[26px] font-semibold leading-[1.08] break-words max-w-full text-neutral-950">
-                  {detail.name || "—"}
-                </p>
-                <p className="mt-1 text-[12px] sm:text-xs text-neutral-500 break-all flex items-start gap-1 justify-center max-w-full leading-relaxed">
-                  <Mail className="h-3 w-3 shrink-0" />
-                  <span className="break-all max-w-[290px] sm:max-w-[340px]">{detail.email}</span>
-                </p>
-
-                {detail.tagline && (
-                  <p className="mt-2 text-[13px] text-neutral-600 italic break-words max-w-sm">"{detail.tagline}"</p>
-                )}
-
-                <div className="mt-3 flex flex-wrap gap-1.5 justify-center">
-                  {detail.role === "super_admin" ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
-                      <Crown className="h-3 w-3" /> Super Admin
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#cff0dc] text-[#1f6a3a] text-[11px] font-medium px-2.5 py-1">
-                      <ShieldCheck className="h-3 w-3" /> Admin
-                    </span>
+              <div className="max-h-[calc(100vh-1rem)] overflow-y-auto rounded-[20px] sm:rounded-[24px] bg-white">
+                {/* Header */}
+                <div className="relative h-24 sm:h-28 bg-[#f4f6fb] overflow-hidden">
+                  <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(223,228,239,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(223,228,239,0.6)_1px,transparent_1px)] [background-size:20px_20px]" />
+                  <GraduationCap className="absolute right-4 top-4 h-16 w-16 sm:h-20 sm:w-20 text-[#dfe4ef]" strokeWidth={1} />
+                  {detailBanner && (
+                    <div
+                      className="absolute inset-0"
+                      style={{ backgroundImage: `url(${detailBanner})`, backgroundSize: "cover", backgroundPosition: "center" }}
+                    />
                   )}
-                  <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 text-neutral-600 text-[11px] px-2.5 py-1">
-                    <Clock className="h-3 w-3" />
-                    {detail.last_login ? formatDistanceToNow(new Date(detail.last_login), { addSuffix: true }) : "Never signed in"}
-                  </span>
                 </div>
+                <div className="px-5 sm:px-8 pb-6 sm:pb-8 flex flex-col items-center text-center">
+                  <motion.div
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.05, type: "spring", stiffness: 300, damping: 20 }}
+                    className="relative z-10 -mt-11 sm:-mt-12 rounded-full bg-white p-1.5 shadow-[0_10px_24px_-16px_rgba(0,0,0,0.45)] ring-1 ring-neutral-200"
+                  >
+                    <Avatar url={avatarMap[detail.user_id] ?? null} size={84} ring="" />
+                  </motion.div>
 
-                <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5 w-full text-left">
-                  <div className="rounded-2xl bg-neutral-50 p-3.5 min-w-0">
-                    <p className="text-[10px] uppercase tracking-wide text-neutral-500">Joined</p>
-                    <p className="mt-1 font-medium text-[13px]">{format(new Date(detail.created_at), "d MMM yyyy")}</p>
+                  <p className="mt-3 font-serif text-[20px] sm:text-[24px] font-semibold leading-[1.1] break-words max-w-full text-neutral-950">
+                    {detail.name || "—"}
+                  </p>
+                  <div className="mt-1 text-[12px] sm:text-xs text-neutral-500 break-all flex items-start gap-1 justify-center max-w-full leading-relaxed">
+                    <Mail className="h-3 w-3 shrink-0 mt-0.5" />
+                    <div className="break-all max-w-[290px] sm:max-w-[340px]">{detail.email}</div>
                   </div>
-                  <div className="rounded-2xl bg-neutral-50 p-3.5 min-w-0">
-                    <p className="text-[10px] uppercase tracking-wide text-neutral-500">User ID</p>
-                    <p className="mt-1 font-mono text-[11px] truncate">{detail.user_id.slice(0, 8)}…</p>
+
+                  {detail.tagline && (
+                    <p className="mt-2 text-[13px] text-neutral-600 italic break-words max-w-sm">"{detail.tagline}"</p>
+                  )}
+
+                  <div className="mt-3 flex flex-wrap gap-1.5 justify-center">
+                    {detail.role === "super_admin" ? (
+                      <div className="inline-flex items-center gap-1 rounded-full bg-[#f4f0ff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
+                        <Crown className="h-3 w-3" /> Super Admin
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-1 rounded-full bg-[#effaf4] text-[#1f6a3a] text-[11px] font-medium px-2.5 py-1">
+                        <ShieldCheck className="h-3 w-3" /> Admin
+                      </div>
+                    )}
+                    <div className="inline-flex items-center gap-1 rounded-full bg-neutral-100 text-neutral-600 text-[11px] px-2.5 py-1">
+                      <Clock className="h-3 w-3" />
+                      {detail.last_login ? formatDistanceToNow(new Date(detail.last_login), { addSuffix: true }) : "Never signed in"}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5 w-full text-left">
+                    <div className="rounded-xl bg-neutral-50 p-3.5 min-w-0 border border-neutral-100">
+                      <p className="text-[10px] uppercase tracking-wide text-neutral-500">Joined</p>
+                      <p className="mt-1 font-medium text-[13px]">{format(new Date(detail.created_at), "d MMM yyyy")}</p>
+                    </div>
+                    <div className="rounded-xl bg-neutral-50 p-3.5 min-w-0 border border-neutral-100">
+                      <p className="text-[10px] uppercase tracking-wide text-neutral-500">User ID</p>
+                      <p className="mt-1 font-mono text-[11px] truncate">{detail.user_id.slice(0, 8)}…</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 w-full">
+                    {detail.role === "admin" && (
+                      <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "super_admin"); setDetail(null); }}>
+                        <ArrowUp className="h-4 w-4 mr-1.5" /> Promote
+                      </Button>
+                    )}
+                    {detail.role === "super_admin" && detail.user_id !== user?.id && (
+                      <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "admin"); setDetail(null); }}>
+                        <ArrowDown className="h-4 w-4 mr-1.5" /> Demote
+                      </Button>
+                    )}
+                    {detail.user_id !== user?.id && (
+                      <Button
+                        size="sm"
+                        className="rounded-full h-10 text-xs bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                        onClick={() => { revoke(detail); setDetail(null); }}
+                      >
+                        <Trash2 className="h-4 w-4 mr-1.5" /> Remove
+                      </Button>
+                    )}
                   </div>
                 </div>
-
-                <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 w-full">
-                  {detail.role === "admin" && (
-                    <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "super_admin"); setDetail(null); }}>
-                      <ArrowUp className="h-4 w-4 mr-1.5" /> Promote
-                    </Button>
-                  )}
-                  {detail.role === "super_admin" && detail.user_id !== user?.id && (
-                    <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "admin"); setDetail(null); }}>
-                      <ArrowDown className="h-4 w-4 mr-1.5" /> Demote
-                    </Button>
-                  )}
-                  {detail.user_id !== user?.id && (
-                    <Button
-                      size="sm"
-                      className="rounded-full h-10 text-xs bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-                      onClick={() => { revoke(detail); setDetail(null); }}
-                    >
-                      <Trash2 className="h-4 w-4 mr-1.5" /> Remove
-                    </Button>
-                  )}
-                </div>
-              </div>
               </div>
             </motion.div>
           )}
