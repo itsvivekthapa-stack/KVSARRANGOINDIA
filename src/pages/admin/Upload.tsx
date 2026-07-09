@@ -98,12 +98,12 @@ export default function Upload() {
   return (
     <AdminLayout fullWidth>
       <div className="min-h-full bg-background">
-        <div className="mx-auto w-full max-w-[1180px] px-3 pb-10 pt-3 sm:px-6 sm:pt-5 lg:px-8">
-          <section className="overflow-hidden rounded-[26px] sm:rounded-[34px] shadow-[var(--shadow-lg)]">
+        <div className="mx-auto w-full max-w-[1280px] px-3 pb-10 pt-3 sm:px-6 sm:pt-5 lg:px-8">
+          <section className="overflow-hidden rounded-[26px] sm:rounded-[34px] shadow-[var(--shadow-lg)] bg-[#fdf3ec]">
             <img
               src={uploadHero}
               alt="Upload an arrangement — share today's plan with teachers and students in seconds"
-              className="block h-auto w-full select-none"
+              className="mx-auto block w-full select-none object-contain object-center h-[200px] sm:h-[280px] md:h-[360px] lg:h-[440px] xl:h-[500px]"
               draggable={false}
               loading="eager"
               decoding="async"
