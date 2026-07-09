@@ -217,7 +217,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                   )}
                   aria-label="Profile"
                 >
-                  <span className="ref-sidebar-avatar overflow-hidden flex items-center justify-center text-[12px] font-semibold shrink-0">
+                  <span className={cn(
+                    "ref-sidebar-avatar overflow-hidden flex items-center justify-center text-[12px] font-semibold shrink-0",
+                    !profile?.avatar_url && "ref-sidebar-avatar-fallback"
+                  )}>
                     {profile?.avatar_url ? (
                       <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
                     ) : (
