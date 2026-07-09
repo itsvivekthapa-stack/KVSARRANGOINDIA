@@ -51,15 +51,15 @@
     --shadow-md: 0 4px 14px -4px hsl(0 0% 8% / 0.08);
     --shadow-lg: 0 18px 40px -18px hsl(0 60% 32% / 0.22);
 
-    /* Sidebar — deep maroon */
-    --sidebar-background: 0 55% 22%;
-    --sidebar-foreground: 42 45% 96%;
-    --sidebar-primary: 36 80% 60%;
-    --sidebar-primary-foreground: 0 0% 8%;
-    --sidebar-accent: 0 55% 28%;
-    --sidebar-accent-foreground: 42 45% 96%;
-    --sidebar-border: 0 55% 28%;
-    --sidebar-ring: 36 80% 60%;
+    /* Sidebar — near-black maroon (image 2 vibe) */
+    --sidebar-background: 0 40% 8%;
+    --sidebar-foreground: 42 40% 94%;
+    --sidebar-primary: 36 78% 58%;
+    --sidebar-primary-foreground: 0 0% 6%;
+    --sidebar-accent: 0 35% 14%;
+    --sidebar-accent-foreground: 42 40% 94%;
+    --sidebar-border: 0 30% 16%;
+    --sidebar-ring: 36 78% 58%;
   }
 }
 
