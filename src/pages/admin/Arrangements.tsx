@@ -17,7 +17,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
 import { parseDateOnly } from "@/lib/utils";
-import arrangementsBanner from "@/assets/arrangements-banner.png.asset.json";
+import arrangementsBanner from "@/assets/arrangements-banner.png";
 
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
@@ -113,7 +113,7 @@ export default function Arrangements() {
         <section className="mb-5 sm:mb-6">
           <div className="rounded-[22px] sm:rounded-[30px] overflow-hidden ring-1 ring-[#eadfd9] shadow-[0_14px_36px_-22px_rgba(126,67,88,0.32)] bg-white">
             <img
-              src={arrangementsBanner.url}
+              src={arrangementsBanner}
               alt="All arrangements — browse, filter and manage every uploaded arrangement"
               className="block w-full h-auto select-none"
               draggable={false}
