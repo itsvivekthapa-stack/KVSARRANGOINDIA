@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download, Trash2, CheckCircle2, Archive, FileText, ImageIcon, Search, CalendarDays, X, Inbox } from "lucide-react";
-import { format, isSameDay } from "date-fns";
+import { Download, Trash2, CheckCircle2, Archive, FileText, ImageIcon, Search, CalendarDays, X, Inbox, ChevronLeft, ChevronRight } from "lucide-react";
+import { format, isSameDay, addDays, startOfWeek, addWeeks, subWeeks } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
@@ -188,9 +188,19 @@ export default function Arrangements() {
             )}
           </div>
 
-          {/* Calendar sidebar — full width on mobile, sticky right rail on desktop */}
+          {/* Calendar sidebar — horizontal week strip on mobile/tablet, full month on desktop */}
           <aside className="order-1 lg:order-2 lg:sticky lg:top-4">
-            <div className="rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] p-3 sm:p-4">
+            {/* Mobile & tablet: week strip */}
+            <div className="lg:hidden rounded-2xl bg-white ring-1 ring-black/5 shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] p-4">
+              <WeekStrip
+                selectedDate={selectedDate}
+                onSelect={setSelectedDate}
+                daysWithItems={daysWithItems}
+              />
+            </div>
+
+            {/* Desktop: full month calendar */}
+            <div className="hidden lg:block rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] p-4">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <CalendarDays className="h-4 w-4 text-[#7a5cc4]" />
@@ -220,10 +230,10 @@ export default function Arrangements() {
                   month: "space-y-3 w-full",
                   table: "w-full border-collapse",
                   head_row: "grid grid-cols-7 w-full",
-                  head_cell: "text-muted-foreground font-normal text-[0.72rem] sm:text-[0.78rem] text-center py-1",
+                  head_cell: "text-muted-foreground font-normal text-[0.78rem] text-center py-1",
                   row: "grid grid-cols-7 w-full mt-1",
                   cell: "relative p-0 text-center focus-within:relative focus-within:z-20 aspect-square",
-                  day: "mx-auto h-8 w-8 sm:h-9 sm:w-9 rounded-full p-0 font-normal text-xs sm:text-sm inline-flex items-center justify-center hover:bg-accent hover:text-accent-foreground aria-selected:opacity-100",
+                  day: "mx-auto h-9 w-9 rounded-full p-0 font-normal text-sm inline-flex items-center justify-center hover:bg-accent hover:text-accent-foreground aria-selected:opacity-100",
                   day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
                   day_today: "bg-accent text-accent-foreground",
                   day_outside: "text-muted-foreground/50",
@@ -308,5 +318,90 @@ function Row({ it, onActive, onArchive, onDelete }: {
         </AlertDialog>
       </div>
     </li>
+  );
+}
+
+function WeekStrip({
+  selectedDate,
+  onSelect,
+  daysWithItems,
+}: {
+  selectedDate: Date | undefined;
+  onSelect: (d: Date | undefined) => void;
+  daysWithItems: Set<string>;
+}) {
+  const today = new Date();
+  const anchor = selectedDate ?? today;
+  const [weekStart, setWeekStart] = useState<Date>(startOfWeek(anchor, { weekStartsOn: 0 }));
+
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const monthLabel = format(weekStart, "MMMM yyyy");
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-3">
+        <button
+          onClick={() => setWeekStart((w) => subWeeks(w, 1))}
+          className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-neutral-100 text-neutral-600"
+          aria-label="Previous week"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <div className="flex items-center gap-2">
+          <h3 className="font-serif text-base sm:text-lg font-semibold text-neutral-900">{monthLabel}</h3>
+          {selectedDate && (
+            <button
+              onClick={() => onSelect(undefined)}
+              className="text-[11px] text-[#7a5cc4] hover:underline"
+            >
+              reset
+            </button>
+          )}
+        </div>
+        <button
+          onClick={() => setWeekStart((w) => addWeeks(w, 1))}
+          className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-neutral-100 text-neutral-600"
+          aria-label="Next week"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
+        {days.map((d) => {
+          const isSelected = selectedDate ? isSameDay(d, selectedDate) : false;
+          const isToday = isSameDay(d, today);
+          const hasItem = daysWithItems.has(format(d, "yyyy-MM-dd"));
+          return (
+            <button
+              key={d.toISOString()}
+              onClick={() => onSelect(isSelected ? undefined : d)}
+              className={`flex flex-col items-center justify-center gap-1 py-2 sm:py-3 rounded-2xl transition-all ${
+                isSelected
+                  ? "bg-[#7a5cc4] text-white shadow-[0_6px_16px_-6px_rgba(122,92,196,0.6)]"
+                  : "bg-neutral-50 hover:bg-neutral-100 text-neutral-700"
+              }`}
+            >
+              <span className={`text-[10px] sm:text-[11px] uppercase tracking-wide font-medium ${isSelected ? "text-white/80" : "text-neutral-500"}`}>
+                {format(d, "EEE")}
+              </span>
+              <span className={`text-sm sm:text-base font-semibold tabular-nums ${isToday && !isSelected ? "text-[#7a5cc4]" : ""}`}>
+                {format(d, "d")}
+              </span>
+              <span
+                className={`h-1 w-1 rounded-full ${
+                  hasItem ? (isSelected ? "bg-white" : "bg-[#7a5cc4]") : "bg-transparent"
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#7a5cc4]" />
+        day has an arrangement
+      </div>
+    </div>
   );
 }
