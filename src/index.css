@@ -169,7 +169,10 @@
       inset 1px 0 0 hsl(0 0% 100% / 0.86);
   }
   .ref-sidebar-shell-wide {
-    width: 244px;
+    width: 272px;
+  }
+  @media (min-width: 1536px) {
+    .ref-sidebar-shell-wide { width: 296px; }
   }
   .ref-sidebar-shell-mobile {
     width: 268px;
