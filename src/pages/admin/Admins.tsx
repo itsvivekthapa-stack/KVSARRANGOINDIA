@@ -465,7 +465,7 @@ export default function Admins() {
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.995 }}
                       >
-                        <span className={`absolute inset-y-0 left-0 w-1.5 ${r.role === "super_admin" ? "bg-[#c9b8ff]" : "bg-[#a0e0b8]"}`} />
+                        <div className={`absolute inset-y-0 left-0 w-1.5 ${r.role === "super_admin" ? "bg-[#c9b8ff]" : "bg-[#a0e0b8]"}`} />
                         <Avatar url={avatarMap[r.user_id] ?? null} size={48} ring="ring-2 ring-white shadow-sm" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
@@ -473,26 +473,26 @@ export default function Admins() {
                               {r.name || "—"}
                             </p>
                             {isSelf && (
-                              <span className="text-[10px] uppercase tracking-wide rounded-full bg-neutral-100 text-neutral-600 px-1.5 py-0.5 shrink-0">You</span>
+                              <div className="text-[10px] uppercase tracking-wide rounded-full bg-neutral-100 text-neutral-600 px-1.5 py-0.5 shrink-0">You</div>
                             )}
                           </div>
                           <p className="text-[11px] sm:text-xs text-neutral-500 truncate mt-1">{r.email}</p>
                           <div className="mt-2 flex items-center gap-2 flex-wrap">
                             {r.role === "super_admin" ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
+                              <div className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
                                 <Crown className="h-3 w-3" /> Super Admin
-                              </span>
+                              </div>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#cff0dc] text-[#1f6a3a] text-[11px] font-medium px-2.5 py-1">
+                              <div className="inline-flex items-center gap-1 rounded-full bg-[#cff0dc] text-[#1f6a3a] text-[11px] font-medium px-2.5 py-1">
                                 <ShieldCheck className="h-3 w-3" /> Admin
-                              </span>
+                              </div>
                             )}
-                            <span className="inline-flex items-center gap-1 text-[11px] text-neutral-500">
+                            <div className="inline-flex items-center gap-1 text-[11px] text-neutral-500">
                               <Clock className="h-3 w-3" />
                               {r.last_login
                                 ? formatDistanceToNow(new Date(r.last_login), { addSuffix: true })
                                 : "Never"}
-                            </span>
+                            </div>
                           </div>
                         </div>
                         <div onClick={(e) => e.stopPropagation()} className="shrink-0">
