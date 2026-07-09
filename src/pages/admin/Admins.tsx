@@ -660,8 +660,8 @@ export default function Admins() {
             >
               <div className="max-h-[calc(100vh-1rem)] overflow-y-auto rounded-[28px] sm:rounded-[34px] bg-white">
               {/* Banner */}
-              <div className="relative h-28 sm:h-36 overflow-visible bg-[linear-gradient(135deg,#efe7ff_0%,#ffd9bd_52%,#ffc7da_100%)]">
-                <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.85)_1px,transparent_1px)] [background-size:18px_18px]" />
+              <div className="relative h-24 sm:h-32 overflow-visible bg-[linear-gradient(180deg,#f7f2ea_0%,#efe8dc_100%)] border-b border-[#e8e0d1]">
+                <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#c9a84c]/40 to-transparent" />
                 {detailBanner && (
                   <div
                     className="absolute inset-0"
