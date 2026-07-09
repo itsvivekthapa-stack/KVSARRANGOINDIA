@@ -54,19 +54,19 @@ async function signedUrlFor(path: string | null | undefined): Promise<string | n
   return data?.signedUrl ?? null;
 }
 
-/** Stable WhatsApp-style default silhouette. Kept fully inside the circle to avoid clipping. */
+/** Stable WhatsApp-style default silhouette. All artwork stays away from the edge so it never clips. */
 function DefaultAvatar({ className = "" }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 72 72"
       preserveAspectRatio="xMidYMid meet"
       className={className}
       aria-hidden
     >
-      <circle cx="32" cy="32" r="32" fill="#e4e8ed" />
-      <circle cx="32" cy="24" r="11" fill="#ffffff" />
+      <circle cx="36" cy="36" r="36" fill="#e4e8ed" />
+      <circle cx="36" cy="28" r="11" fill="#ffffff" />
       <path
-        d="M13 56c2.7-12.3 10.1-18.8 19-18.8S48.3 43.7 51 56H13Z"
+        d="M17 62c2.7-12.8 10.4-19.7 19-19.7S52.3 49.2 55 62H17Z"
         fill="#ffffff"
       />
     </svg>
@@ -74,15 +74,15 @@ function DefaultAvatar({ className = "" }: { className?: string }) {
 }
 
 function Avatar({
-  url, size = 44, ring = "ring-2 ring-white",
-}: { url: string | null; size?: number; ring?: string }) {
+  url, size = 44, ring = "ring-2 ring-white", imageClassName = "object-contain p-[7%]",
+}: { url: string | null; size?: number; ring?: string; imageClassName?: string }) {
   return (
     <div
-      className={`shrink-0 rounded-full overflow-hidden bg-neutral-100 shadow-sm ${ring}`}
+      className={`shrink-0 rounded-full overflow-hidden bg-white shadow-sm ${ring}`}
       style={{ width: size, height: size }}
     >
       {url ? (
-        <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
+        <img src={url} alt="" loading="lazy" className={`h-full w-full ${imageClassName}`} />
       ) : (
         <DefaultAvatar className="h-full w-full" />
       )}
@@ -544,11 +544,11 @@ export default function Admins() {
       {/* Add administrator dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="w-[calc(100vw-1rem)] sm:max-w-lg rounded-[24px] sm:rounded-[30px] p-0 overflow-hidden border-0 bg-white shadow-[0_24px_70px_-34px_rgba(25,20,60,0.65)]">
-          <div className="relative bg-[#e8deff] px-5 sm:px-7 pt-7 pb-6 overflow-hidden">
+          <div className="relative bg-[linear-gradient(135deg,#efe7ff_0%,#ffd9bd_52%,#ffc7da_100%)] px-5 sm:px-7 pt-7 pb-6 overflow-hidden">
             <div className="absolute -right-12 -top-14 h-36 w-36 rounded-full bg-white/45" />
             <div className="absolute right-12 bottom-4 h-12 w-12 rounded-full bg-[#ffd9b8]/70" />
             <div className="relative flex items-start gap-3 pr-7">
-              <div className="h-11 w-11 rounded-2xl bg-white/80 shadow-sm flex items-center justify-center shrink-0">
+              <div className="h-11 w-11 rounded-2xl bg-white/90 shadow-sm flex items-center justify-center shrink-0">
                 <UserPlus className="h-5 w-5 text-neutral-900" />
               </div>
               <DialogHeader className="text-left space-y-1">
@@ -596,7 +596,7 @@ export default function Admins() {
               </RadioGroup>
             </div>
             <DialogFooter className="gap-2 sm:gap-2 sm:space-x-0">
-              <Button type="button" variant="outline" className="rounded-full h-11" onClick={() => setAddOpen(false)}>Cancel</Button>
+              <Button type="button" variant="outline" className="rounded-full h-11 bg-[#fbfaf6]" onClick={() => setAddOpen(false)}>Cancel</Button>
               <Button type="submit" className="rounded-full h-11 gap-2 bg-neutral-900 hover:bg-neutral-800" disabled={busy}>
                 <UserPlus className="h-4 w-4" /> Grant access
               </Button>
@@ -607,41 +607,51 @@ export default function Admins() {
 
       {/* Approve dialog */}
       <Dialog open={!!approving} onOpenChange={(o) => !o && setApproving(null)}>
-        <DialogContent className="sm:max-w-md rounded-3xl">
-          <DialogHeader>
-            <DialogTitle>Assign role</DialogTitle>
-            <DialogDescription>
-              {approving ? `Choose the role for ${approving.name || approving.email}.` : ""}
-            </DialogDescription>
-          </DialogHeader>
-          <RadioGroup value={approveRole} onValueChange={(v) => setApproveRole(v as any)} className="space-y-2 py-2">
-            <label className={`flex items-start gap-3 rounded-2xl border p-3 cursor-pointer transition-colors ${approveRole === "admin" ? "border-[#c9b8ff] bg-[#f4f0ff]" : "border-neutral-200 hover:bg-neutral-50"}`}>
-              <RadioGroupItem value="admin" className="mt-0.5" />
-              <div>
-                <p className="font-medium text-sm flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Admin</p>
-                <p className="text-xs text-neutral-500">Can manage and publish arrangements.</p>
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-[490px] rounded-[28px] sm:rounded-[32px] p-0 overflow-hidden border-0 bg-[#fffdf8] shadow-[0_24px_80px_-36px_rgba(20,18,35,0.75)] gap-0">
+          <div className="relative bg-[linear-gradient(135deg,#efe7ff_0%,#ffd9bd_52%,#ffc7da_100%)] px-5 sm:px-8 pt-8 pb-16 overflow-visible">
+            <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.85)_1px,transparent_1px)] [background-size:18px_18px]" />
+            <DialogHeader className="relative text-center space-y-1 pr-6">
+              <DialogTitle className="font-serif text-[24px] sm:text-[28px] leading-tight text-neutral-950">Assign role</DialogTitle>
+              <DialogDescription className="text-[13px] text-neutral-700">
+                {approving ? `Choose access for ${approving.name || approving.email}.` : ""}
+              </DialogDescription>
+            </DialogHeader>
+            {approving && (
+              <div className="absolute left-1/2 bottom-0 translate-y-1/2 -translate-x-1/2 rounded-full bg-[#fffdf8] p-1.5 shadow-md ring-1 ring-black/5">
+                <Avatar url={avatarMap[approving.user_id] ?? null} size={66} ring="" />
               </div>
-            </label>
-            <label className={`flex items-start gap-3 rounded-2xl border p-3 cursor-pointer transition-colors ${approveRole === "super_admin" ? "border-[#c9b8ff] bg-[#f4f0ff]" : "border-neutral-200 hover:bg-neutral-50"}`}>
-              <RadioGroupItem value="super_admin" className="mt-0.5" />
-              <div>
-                <p className="font-medium text-sm flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Super Admin</p>
-                <p className="text-xs text-neutral-500">Full access.</p>
-              </div>
-            </label>
-          </RadioGroup>
-          <DialogFooter>
-            <Button variant="outline" className="rounded-full" onClick={() => setApproving(null)}>Cancel</Button>
-            <Button className="rounded-full bg-neutral-900 hover:bg-neutral-800" onClick={confirmApprove}>
-              Approve as {approveRole === "super_admin" ? "Super Admin" : "Admin"}
-            </Button>
-          </DialogFooter>
+            )}
+          </div>
+          <div className="px-5 sm:px-7 pt-12 pb-5 sm:pb-6">
+            <RadioGroup value={approveRole} onValueChange={(v) => setApproveRole(v as any)} className="space-y-3">
+              <label className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-all ${approveRole === "admin" ? "border-[#d2c1ff] bg-[#f4f0ff] shadow-sm" : "border-neutral-200 bg-white hover:bg-neutral-50"}`}>
+                <RadioGroupItem value="admin" className="mt-0.5" />
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Admin</p>
+                  <p className="text-xs text-neutral-500 leading-relaxed">Can manage and publish arrangements.</p>
+                </div>
+              </label>
+              <label className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-all ${approveRole === "super_admin" ? "border-[#d2c1ff] bg-[#f4f0ff] shadow-sm" : "border-neutral-200 bg-white hover:bg-neutral-50"}`}>
+                <RadioGroupItem value="super_admin" className="mt-0.5" />
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Super Admin</p>
+                  <p className="text-xs text-neutral-500 leading-relaxed">Full access including admin management.</p>
+                </div>
+              </label>
+            </RadioGroup>
+            <div className="mt-5 space-y-2">
+              <Button className="w-full rounded-full h-11 bg-neutral-900 hover:bg-neutral-800" onClick={confirmApprove}>
+                Approve as {approveRole === "super_admin" ? "Super Admin" : "Admin"}
+              </Button>
+              <Button variant="outline" className="w-full rounded-full h-11 bg-[#fffdf8]" onClick={() => setApproving(null)}>Cancel</Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Profile detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-[460px] rounded-[24px] sm:rounded-[30px] p-0 overflow-hidden max-h-[92vh] overflow-y-auto gap-0 border-0 bg-white shadow-[0_24px_70px_-34px_rgba(25,20,60,0.7)]">
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-[480px] rounded-[28px] sm:rounded-[34px] p-0 overflow-visible max-h-[calc(100vh-1rem)] gap-0 border-0 bg-white shadow-[0_24px_80px_-36px_rgba(20,18,35,0.78)]">
           <DialogTitle className="sr-only">Administrator profile details</DialogTitle>
           {detail && (
             <motion.div
@@ -649,22 +659,28 @@ export default function Admins() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
             >
+              <div className="max-h-[calc(100vh-1rem)] overflow-y-auto rounded-[28px] sm:rounded-[34px] bg-white">
               {/* Banner */}
-              <div
-                className="relative h-24 sm:h-32 bg-gradient-to-br from-[#e8deff] via-[#ffd9b8] to-[#ffc9de]"
-                style={detailBanner ? { backgroundImage: `url(${detailBanner})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
-              />
-              <div className="px-5 sm:px-7 pb-5 sm:pb-6 flex flex-col items-center text-center">
+              <div className="relative h-28 sm:h-36 overflow-visible bg-[linear-gradient(135deg,#efe7ff_0%,#ffd9bd_52%,#ffc7da_100%)]">
+                <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.85)_1px,transparent_1px)] [background-size:18px_18px]" />
+                {detailBanner && (
+                  <div
+                    className="absolute inset-0"
+                    style={{ backgroundImage: `url(${detailBanner})`, backgroundSize: "cover", backgroundPosition: "center" }}
+                  />
+                )}
+              </div>
+              <div className="px-5 sm:px-8 pb-5 sm:pb-7 flex flex-col items-center text-center">
                 <motion.div
                   initial={{ scale: 0.6, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ delay: 0.05, type: "spring", stiffness: 300, damping: 20 }}
-                  className="-mt-10 sm:-mt-12 rounded-full bg-white p-1 shadow-md ring-1 ring-black/5"
+                  className="relative z-10 -mt-12 sm:-mt-14 rounded-full bg-white p-1.5 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.55)] ring-1 ring-black/5"
                 >
-                  <Avatar url={avatarMap[detail.user_id] ?? null} size={82} ring="" />
+                  <Avatar url={avatarMap[detail.user_id] ?? null} size={88} ring="" />
                 </motion.div>
 
-                <p className="mt-3 font-serif text-xl sm:text-[22px] font-semibold leading-tight break-words max-w-full">
+                <p className="mt-3 font-serif text-[22px] sm:text-[26px] font-semibold leading-[1.08] break-words max-w-full text-neutral-950">
                   {detail.name || "—"}
                 </p>
                 <p className="mt-1 text-[12px] sm:text-xs text-neutral-500 break-all flex items-start gap-1 justify-center max-w-full leading-relaxed">
@@ -692,12 +708,12 @@ export default function Admins() {
                   </span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 w-full text-left">
-                  <div className="rounded-2xl bg-neutral-50 p-3 min-w-0">
+                <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5 w-full text-left">
+                  <div className="rounded-2xl bg-neutral-50 p-3.5 min-w-0">
                     <p className="text-[10px] uppercase tracking-wide text-neutral-500">Joined</p>
                     <p className="mt-1 font-medium text-[13px]">{format(new Date(detail.created_at), "d MMM yyyy")}</p>
                   </div>
-                  <div className="rounded-2xl bg-neutral-50 p-3 min-w-0">
+                  <div className="rounded-2xl bg-neutral-50 p-3.5 min-w-0">
                     <p className="text-[10px] uppercase tracking-wide text-neutral-500">User ID</p>
                     <p className="mt-1 font-mono text-[11px] truncate">{detail.user_id.slice(0, 8)}…</p>
                   </div>
@@ -724,6 +740,7 @@ export default function Admins() {
                     </Button>
                   )}
                 </div>
+              </div>
               </div>
             </motion.div>
           )}
