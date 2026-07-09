@@ -1,12 +1,11 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Upload as UploadIcon, FileText, X, Loader2 } from "lucide-react";
+import { Upload as UploadIcon, FileText, X, Loader2, CalendarDays, StickyNote, FileSignature } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
-import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,7 +30,6 @@ export default function Upload() {
   const [notes, setNotes] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [setActive, setSetActive] = useState(true);
-  const [scheduleLater, setScheduleLater] = useState(false);
   const [scheduleDate, setScheduleDate] = useState(new Date().toISOString().slice(0, 10));
   const [scheduleTime, setScheduleTime] = useState("07:30");
   const [busy, setBusy] = useState(false);
@@ -97,105 +95,143 @@ export default function Upload() {
   };
 
   return (
-    <AdminLayout>
-      <PageHeader title="Upload arrangement" />
-
-
-      <form onSubmit={onSubmit} className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 institutional-card p-6 sm:p-7 space-y-5">
-          <div>
-            <Label className="mb-2 block">Document</Label>
-            <div
-              onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={(e) => { e.preventDefault(); setDrag(false); onPick(e.dataTransfer.files?.[0] ?? null); }}
-              className={`border-2 border-dashed rounded-md p-8 text-center transition-colors cursor-pointer ${
-                drag ? "border-primary bg-primary-soft" : "border-border hover:border-primary/50 hover:bg-muted/40"
-              }`}
-              onClick={() => fileInput.current?.click()}
-            >
-              <input ref={fileInput} type="file" className="hidden" accept="application/pdf,image/*"
-                onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
-              {file ? (
-                <div className="flex items-center justify-center gap-3">
-                  <FileText className="h-8 w-8 text-primary" />
-                  <div className="text-left">
-                    <p className="font-medium text-sm">{file.name}</p>
-                    <p className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(0)} KB</p>
-                  </div>
-                  <Button type="button" variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setFile(null); }}>
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <UploadIcon className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
-                  <p className="text-sm font-medium">Click to choose, or drag a file here</p>
-                  <p className="text-xs text-muted-foreground mt-1">PDF or image · up to 20MB</p>
-                </>
-              )}
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="title">Title</Label>
-              <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Arrangement for 28 April 2026" required />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="date">Date</Label>
-              <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="notes">Notes (optional)</Label>
-            <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={1000} placeholder="Any additional remarks visible to students…" />
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <div className="institutional-card p-6 space-y-5">
-            <h3 className="font-serif text-lg font-semibold">Publishing</h3>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-sm font-medium">Set as active</p>
-              </div>
-              <Switch checked={setActive} onCheckedChange={setSetActive} />
-            </div>
-
-            <div className="h-px bg-border" />
-
-            <div className="relative rounded-md border border-dashed border-border bg-muted/30 p-3 select-none" aria-disabled="true">
-              <span className="absolute top-2 right-2 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-accent-soft text-accent border border-accent/30 font-semibold">Beta</span>
-              <div className="opacity-60 pointer-events-none">
-                <div className="flex items-start justify-between gap-4">
-                  <p className="text-sm font-medium">Schedule for later</p>
-                  <Switch checked={false} disabled />
-                </div>
-                <div className="grid grid-cols-2 gap-3 mt-3">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Publish date</Label>
-                    <Input type="date" value={scheduleDate} disabled />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Time (24h)</Label>
-                    <Input type="time" value={scheduleTime} disabled />
-                  </div>
-                </div>
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-2">
-                Scheduling is an upcoming feature and currently unavailable.
+    <AdminLayout fullWidth>
+      <div className="min-h-full bg-white">
+        <div className="px-3 sm:px-8 pt-4 sm:pt-6 pb-10 space-y-5 sm:space-y-6">
+          {/* Cream hero */}
+          <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[linear-gradient(135deg,#faf3ea_0%,#f6ebe0_60%,#f3e2d1_100%)] ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,30,0.22)] p-5 sm:p-8">
+            <div aria-hidden className="pointer-events-none absolute -top-16 -left-10 h-56 w-56 rounded-full bg-[#f2d4c0]/40 blur-2xl" />
+            <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-[#efc9d3]/35 blur-2xl" />
+            <div className="relative z-10 max-w-2xl">
+              <h1 className="font-sans text-[26px] leading-[1.1] sm:text-[40px] sm:leading-[1.05] font-extrabold tracking-[-0.02em] text-neutral-900">
+                Upload an <span className="text-[#8a5a6e]">arrangement.</span>
+              </h1>
+              <p className="mt-3 text-[13px] sm:text-[15px] leading-relaxed text-neutral-600 max-w-md">
+                Share today's substitution plan with teachers and students in seconds.
               </p>
             </div>
-          </div>
+          </section>
 
-          <Button type="submit" size="lg" className="w-full gap-2" disabled={busy}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadIcon className="h-4 w-4" />}
-            {busy ? "Uploading…" : "Publish arrangement"}
-          </Button>
+          <form onSubmit={onSubmit} className="grid lg:grid-cols-3 gap-4 sm:gap-6">
+            {/* Left: document + fields */}
+            <div className="lg:col-span-2 rounded-2xl sm:rounded-3xl bg-white ring-1 ring-black/5 shadow-sm p-5 sm:p-7 space-y-6">
+              <div>
+                <Label className="mb-2 block text-sm font-medium text-neutral-800">Document</Label>
+                <div
+                  onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+                  onDragLeave={() => setDrag(false)}
+                  onDrop={(e) => { e.preventDefault(); setDrag(false); onPick(e.dataTransfer.files?.[0] ?? null); }}
+                  className={`rounded-2xl p-8 text-center transition-all cursor-pointer ${
+                    drag
+                      ? "bg-[#f6ebe0] ring-2 ring-[#8a5a6e]/40"
+                      : "bg-[#faf6f1] ring-1 ring-dashed ring-neutral-300 hover:ring-[#8a5a6e]/50 hover:bg-[#f6ebe0]/70"
+                  }`}
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <input ref={fileInput} type="file" className="hidden" accept="application/pdf,image/*"
+                    onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
+                  {file ? (
+                    <div className="flex items-center justify-center gap-3">
+                      <div className="h-11 w-11 rounded-full bg-[#E8DEFF] flex items-center justify-center">
+                        <FileText className="h-5 w-5 text-[#4b3ea8]" />
+                      </div>
+                      <div className="text-left">
+                        <p className="font-medium text-sm text-neutral-900 truncate max-w-[220px] sm:max-w-none">{file.name}</p>
+                        <p className="text-xs text-neutral-500">{(file.size / 1024).toFixed(0)} KB</p>
+                      </div>
+                      <Button type="button" variant="ghost" size="icon" className="rounded-full" onClick={(e) => { e.stopPropagation(); setFile(null); }}>
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="mx-auto mb-3 h-12 w-12 rounded-full bg-white ring-1 ring-black/5 shadow-sm flex items-center justify-center">
+                        <UploadIcon className="h-5 w-5 text-[#8a5a6e]" />
+                      </div>
+                      <p className="text-sm font-medium text-neutral-900">Click to choose, or drag a file here</p>
+                      <p className="text-xs text-neutral-500 mt-1">PDF or image · up to 20MB</p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="title" className="text-sm font-medium text-neutral-800 flex items-center gap-1.5">
+                    <FileSignature className="h-3.5 w-3.5 text-neutral-500" /> Title
+                  </Label>
+                  <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Arrangement for 28 April 2026" required className="rounded-xl bg-[#faf6f1] border-neutral-200 focus-visible:ring-[#8a5a6e]/30" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="date" className="text-sm font-medium text-neutral-800 flex items-center gap-1.5">
+                    <CalendarDays className="h-3.5 w-3.5 text-neutral-500" /> Date
+                  </Label>
+                  <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required className="rounded-xl bg-[#faf6f1] border-neutral-200 focus-visible:ring-[#8a5a6e]/30" />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="notes" className="text-sm font-medium text-neutral-800 flex items-center gap-1.5">
+                  <StickyNote className="h-3.5 w-3.5 text-neutral-500" /> Notes <span className="text-neutral-400 font-normal">(optional)</span>
+                </Label>
+                <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={1000} placeholder="Any additional remarks visible to students…" className="rounded-xl bg-[#faf6f1] border-neutral-200 focus-visible:ring-[#8a5a6e]/30" />
+              </div>
+            </div>
+
+            {/* Right: publishing */}
+            <div className="space-y-4 sm:space-y-5">
+              <div className="rounded-2xl sm:rounded-3xl bg-[#E8DEFF] p-5 sm:p-6 space-y-5">
+                <div>
+                  <p className="text-[11px] uppercase tracking-widest font-semibold text-[#4b3ea8]/80">Publishing</p>
+                  <h3 className="mt-1 font-sans text-xl font-extrabold tracking-tight text-[#2c1f6b]">
+                    Go live instantly
+                  </h3>
+                </div>
+
+                <div className="rounded-2xl bg-white/70 ring-1 ring-white/60 p-3.5 flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-medium text-neutral-900">Set as active</p>
+                    <p className="text-[11px] text-neutral-600 mt-0.5">Students will see this right away.</p>
+                  </div>
+                  <Switch checked={setActive} onCheckedChange={setSetActive} />
+                </div>
+
+                <div className="relative rounded-2xl bg-white/50 ring-1 ring-white/60 p-3.5 select-none" aria-disabled="true">
+                  <span className="absolute top-2 right-2 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#FFD9B8] text-[#8a4a1c] font-semibold">Beta</span>
+                  <div className="opacity-60 pointer-events-none">
+                    <div className="flex items-start justify-between gap-4">
+                      <p className="text-sm font-medium text-neutral-900">Schedule for later</p>
+                      <Switch checked={false} disabled />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 mt-3">
+                      <div className="space-y-1.5">
+                        <Label className="text-[11px] text-neutral-600">Publish date</Label>
+                        <Input type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} disabled className="rounded-lg bg-white/70" />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[11px] text-neutral-600">Time (24h)</Label>
+                        <Input type="time" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} disabled className="rounded-lg bg-white/70" />
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-neutral-600 mt-2">
+                    Scheduling is coming soon.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 text-white h-12 px-5 text-sm font-medium shadow-[0_10px_24px_-14px_rgba(0,0,0,0.55)] hover:bg-neutral-800 transition-colors disabled:opacity-60"
+              >
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadIcon className="h-4 w-4" />}
+                {busy ? "Uploading…" : "Publish arrangement"}
+              </button>
+            </div>
+          </form>
         </div>
-      </form>
+      </div>
     </AdminLayout>
   );
 }
