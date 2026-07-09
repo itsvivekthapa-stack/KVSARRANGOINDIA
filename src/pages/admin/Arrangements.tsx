@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download, Trash2, CheckCircle2, Archive, FileText, ImageIcon, Search, CalendarDays, X, Inbox } from "lucide-react";
-import { format, isSameDay } from "date-fns";
+import { Download, Trash2, CheckCircle2, Archive, FileText, ImageIcon, Search, CalendarDays, X, Inbox, ChevronLeft, ChevronRight } from "lucide-react";
+import { format, isSameDay, addDays, startOfWeek, addWeeks, subWeeks } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
