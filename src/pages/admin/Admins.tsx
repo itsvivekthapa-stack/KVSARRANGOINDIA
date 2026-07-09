@@ -331,9 +331,9 @@ export default function Admins() {
             {/* Hero title card */}
             <div className="lg:col-span-2 relative rounded-2xl sm:rounded-3xl bg-[#e8deff] p-5 sm:p-8 overflow-hidden">
               <div className="relative z-10 max-w-md pr-16 sm:pr-0">
-                <p className="text-[10px] sm:text-xs font-medium text-[#6b5cb2] tracking-wide uppercase mb-1.5 sm:mb-2">Access control</p>
+                <p className="text-[10px] sm:text-xs font-medium text-[#6b5cb2] tracking-wide uppercase mb-1.5 sm:mb-2">{"\n"}</p>
                 <h1 className="font-serif text-[26px] leading-[1.15] sm:text-4xl sm:leading-tight text-neutral-900">
-                  Manage your team of administrators
+                  Manage your&nbsp;administrators
                 </h1>
                 <p className="mt-2.5 sm:mt-3 text-[13px] sm:text-sm text-neutral-700/80">
                   Approve requests, promote leaders, and keep the arrangement system in trusted hands.
