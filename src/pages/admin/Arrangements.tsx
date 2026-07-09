@@ -188,9 +188,19 @@ export default function Arrangements() {
             )}
           </div>
 
-          {/* Calendar sidebar — full width on mobile, sticky right rail on desktop */}
+          {/* Calendar sidebar — horizontal week strip on mobile/tablet, full month on desktop */}
           <aside className="order-1 lg:order-2 lg:sticky lg:top-4">
-            <div className="rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] p-3 sm:p-4">
+            {/* Mobile & tablet: week strip */}
+            <div className="lg:hidden rounded-2xl bg-white ring-1 ring-black/5 shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] p-4">
+              <WeekStrip
+                selectedDate={selectedDate}
+                onSelect={setSelectedDate}
+                daysWithItems={daysWithItems}
+              />
+            </div>
+
+            {/* Desktop: full month calendar */}
+            <div className="hidden lg:block rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] p-4">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <CalendarDays className="h-4 w-4 text-[#7a5cc4]" />
@@ -220,10 +230,10 @@ export default function Arrangements() {
                   month: "space-y-3 w-full",
                   table: "w-full border-collapse",
                   head_row: "grid grid-cols-7 w-full",
-                  head_cell: "text-muted-foreground font-normal text-[0.72rem] sm:text-[0.78rem] text-center py-1",
+                  head_cell: "text-muted-foreground font-normal text-[0.78rem] text-center py-1",
                   row: "grid grid-cols-7 w-full mt-1",
                   cell: "relative p-0 text-center focus-within:relative focus-within:z-20 aspect-square",
-                  day: "mx-auto h-8 w-8 sm:h-9 sm:w-9 rounded-full p-0 font-normal text-xs sm:text-sm inline-flex items-center justify-center hover:bg-accent hover:text-accent-foreground aria-selected:opacity-100",
+                  day: "mx-auto h-9 w-9 rounded-full p-0 font-normal text-sm inline-flex items-center justify-center hover:bg-accent hover:text-accent-foreground aria-selected:opacity-100",
                   day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
                   day_today: "bg-accent text-accent-foreground",
                   day_outside: "text-muted-foreground/50",
