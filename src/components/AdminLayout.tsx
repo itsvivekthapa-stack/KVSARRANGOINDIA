@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
-  Home, BriefcaseBusiness, MonitorUp, LayoutGrid, Users, LogOut, Menu, Clock,
+  Home, BriefcaseBusiness, MonitorUp, LayoutGrid, Users, Menu, Clock,
   Settings, CalendarRange, GraduationCap, Bookmark, Bell, ChevronLeft,
 } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
