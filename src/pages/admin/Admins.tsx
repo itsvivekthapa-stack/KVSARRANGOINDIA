@@ -543,9 +543,8 @@ export default function Admins() {
       {/* Add administrator dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="w-[calc(100vw-1rem)] sm:max-w-lg rounded-[24px] sm:rounded-[30px] p-0 overflow-hidden border-0 bg-white shadow-[0_24px_70px_-34px_rgba(25,20,60,0.65)]">
-          <div className="relative bg-[linear-gradient(135deg,#efe7ff_0%,#ffd9bd_52%,#ffc7da_100%)] px-5 sm:px-7 pt-7 pb-6 overflow-hidden">
-            <div className="absolute -right-12 -top-14 h-36 w-36 rounded-full bg-white/45" />
-            <div className="absolute right-12 bottom-4 h-12 w-12 rounded-full bg-[#ffd9b8]/70" />
+          <div className="relative bg-[linear-gradient(180deg,#f7f2ea_0%,#efe8dc_100%)] px-5 sm:px-7 pt-7 pb-6 overflow-hidden border-b border-[#e8e0d1]">
+            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#c9a84c]/40 to-transparent" />
             <div className="relative flex items-start gap-3 pr-7">
               <div className="h-11 w-11 rounded-2xl bg-white/90 shadow-sm flex items-center justify-center shrink-0">
                 <UserPlus className="h-5 w-5 text-neutral-900" />
