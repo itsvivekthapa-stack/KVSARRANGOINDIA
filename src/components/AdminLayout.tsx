@@ -108,14 +108,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const DesktopRail = (
     <TooltipProvider delayDuration={120}>
       <aside
-        className="ref-sidebar-shell flex flex-col items-center py-[18px]"
+        className="ref-sidebar-shell flex flex-col items-center py-[20px]"
         aria-label="Primary"
       >
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="relative flex h-[34px] w-[34px] items-center justify-center">
+            <div className="relative flex h-[38px] w-[38px] items-center justify-center">
               <div className="ref-sidebar-logo flex items-center justify-center">
-                <Bookmark className="h-[17px] w-[17px] fill-current" strokeWidth={1.5} />
+                <Bookmark className="h-[18px] w-[18px] fill-current" strokeWidth={1.45} />
               </div>
               <span className="ref-sidebar-dot absolute -right-0.5 top-1" />
             </div>
@@ -126,13 +126,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </TooltipContent>
         </Tooltip>
 
-        <nav className="mt-[29px] flex flex-col items-center gap-[16px]">
+        <nav className="mt-[30px] flex flex-col items-center gap-[14px]">
           {desktopNav.map((item) => (
             <RailIcon key={item.to} item={item} />
           ))}
         </nav>
 
-        <div className="mt-auto flex flex-col items-center gap-[16px] pb-0.5">
+        <div className="mt-auto flex flex-col items-center gap-[14px] pb-0.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
