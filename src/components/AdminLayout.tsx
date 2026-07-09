@@ -35,7 +35,7 @@ const desktopNavOrder = [
 
 const EXPAND_KEY = "kvs.sidebar.expanded";
 
-export function AdminLayout({ children }: { children: ReactNode }) {
+export function AdminLayout({ children, fullWidth = false }: { children: ReactNode; fullWidth?: boolean }) {
   const { user, isAdmin, isSuperAdmin, loading, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -277,7 +277,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 animate-fade-in">
-          <div className="max-w-6xl mx-auto">{children}</div>
+          <div className={cn("w-full mx-auto", fullWidth ? "max-w-none" : "max-w-6xl")}>{children}</div>
         </main>
         <footer className="px-4 sm:px-6 lg:px-8 pb-4 sm:pb-6">
           <div className="max-w-6xl mx-auto rounded-2xl bg-[linear-gradient(180deg,#f5eef1_0%,#efe6ea_100%)] ring-1 ring-[#e8dde2] py-3 px-4 sm:px-6">
