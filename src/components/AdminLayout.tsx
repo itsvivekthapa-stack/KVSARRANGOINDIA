@@ -116,7 +116,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <div aria-disabled="true" className={rowCls}>{inner}</div>
           </TooltipTrigger>
           {!showLabel && (
-            <TooltipContent side="right" sideOffset={10} className="z-[100] font-medium">
+            <TooltipContent side="right" sideOffset={10} className="z-[200] font-medium">
               {item.label} · Coming soon
             </TooltipContent>
           )}
@@ -130,7 +130,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <NavLink to={item.to} end={item.end} className={rowCls}>{inner}</NavLink>
         </TooltipTrigger>
         {!showLabel && (
-          <TooltipContent side="right" sideOffset={10} className="z-[100] font-medium">
+          <TooltipContent side="right" sideOffset={10} className="z-[200] font-medium">
             {item.label}
           </TooltipContent>
         )}
@@ -188,7 +188,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                     {expanded ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                   </button>
                 </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={10} className="z-[100] font-medium">
+                <TooltipContent side="right" sideOffset={10} className="z-[200] font-medium">
                   {expanded ? "Collapse" : "Expand"}
                 </TooltipContent>
               </Tooltip>
@@ -217,7 +217,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                   )}
                   aria-label="Profile"
                 >
-                  <span className="ref-sidebar-avatar overflow-hidden flex items-center justify-center text-[12px] font-semibold shrink-0">
+                  <span className={cn(
+                    "ref-sidebar-avatar overflow-hidden flex items-center justify-center text-[12px] font-semibold shrink-0",
+                    !profile?.avatar_url && "ref-sidebar-avatar-fallback"
+                  )}>
                     {profile?.avatar_url ? (
                       <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
                     ) : (
@@ -235,7 +238,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 </button>
               </TooltipTrigger>
               {!showLabel && (
-                <TooltipContent side="right" sideOffset={10} className="z-[100] font-medium">
+                <TooltipContent side="right" sideOffset={10} className="z-[200] font-medium">
                   <p className="text-[12px] font-semibold">{profile?.name || user.email}</p>
                   <p className="text-[10px] opacity-70">{isSuperAdmin ? "Super Admin" : "Admin"}</p>
                 </TooltipContent>
@@ -266,7 +269,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" aria-label="Open menu"><Menu className="h-4 w-4" /></Button>
               </SheetTrigger>
-              <SheetContent side="left" className="!left-0 !w-[268px] !max-w-[85vw] border-0 bg-transparent p-0 shadow-none data-[state=open]:duration-200 [&>button]:hidden">
+              <SheetContent side="left" className="!left-0 !w-[288px] !max-w-[85vw] border-0 bg-transparent p-0 shadow-none data-[state=open]:duration-200 [&>button]:hidden">
                 {RailContent({ mobile: true })}
               </SheetContent>
             </Sheet>
