@@ -384,10 +384,11 @@ export default function Profile() {
             <Label>Role</Label>
             <div className="rounded-md border border-border bg-muted/30 px-3 py-2 flex items-center gap-2 text-sm">
               {isSuperAdmin ? (
-                <><Crown className="h-4 w-4 text-accent" /> Super Administrator</>
+                <><Shield className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Super Administrator</>
               ) : (
-                <><Shield className="h-4 w-4 text-primary" /> Administrator</>
+                <><Shield className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Administrator</>
               )}
+
             </div>
           </div>
           <div className="flex items-center gap-2 pt-1">
