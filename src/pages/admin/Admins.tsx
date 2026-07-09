@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Trash2, ShieldCheck, UserPlus, Mail, MoreVertical,
   ArrowUp, ArrowDown, Search, Crown, Clock, CheckCircle2, XCircle, Bell, Sparkles,
+  Eye, EyeOff, Copy, Check,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { motion } from "framer-motion";
