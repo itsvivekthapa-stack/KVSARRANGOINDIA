@@ -341,24 +341,18 @@ export default function Admins() {
             {/* Hero title card */}
             <div className="lg:col-span-2 relative rounded-2xl sm:rounded-3xl bg-[#e8deff] p-5 sm:p-8 overflow-hidden">
               <div className="relative z-10 max-w-lg pr-16 sm:pr-0">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 backdrop-blur px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase text-[#5b47a8] ring-1 ring-white/60 mb-3 sm:mb-4">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#7a5cc4]" />
-                  Team access
-                </span>
                 <h1 className="font-sans text-[28px] leading-[1.1] sm:text-[44px] sm:leading-[1.05] font-semibold tracking-[-0.02em] text-neutral-900">
                   Manage your administrators
                 </h1>
-                <p className="mt-3 sm:mt-4 text-[13px] sm:text-[15px] leading-relaxed text-neutral-700/85 max-w-md">
+                <p className="mt-3 text-[13px] sm:text-[15px] leading-relaxed text-neutral-700/85 max-w-md">
                   Approve requests, promote leaders, and keep the arrangement system in trusted hands.
                 </p>
                 <button
                   type="button"
                   onClick={() => setAddOpen(true)}
-                  className="mt-5 sm:mt-7 inline-flex items-center gap-2 rounded-full bg-neutral-900 text-white pl-4 pr-5 sm:pl-5 sm:pr-6 py-2.5 sm:py-3 text-[13px] sm:text-sm font-medium shadow-[0_10px_24px_-10px_rgba(20,20,30,0.55)] hover:bg-neutral-800 hover:-translate-y-0.5 transition-all"
+                  className="mt-5 sm:mt-7 w-full inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 text-white px-5 py-3 text-sm font-medium shadow-[0_10px_24px_-10px_rgba(20,20,30,0.55)] hover:bg-neutral-800 transition-colors"
                 >
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
-                    <UserPlus className="h-3.5 w-3.5" />
-                  </span>
+                  <UserPlus className="h-4 w-4" />
                   Add administrator
                 </button>
               </div>
