@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
-import { NavLink, Navigate, useNavigate } from "react-router-dom";
+import { NavLink, Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
-  Home, Briefcase, BookOpen, LayoutGrid, Users, UserCircle, LogOut, Menu, Clock,
+  Home, Briefcase, BookOpen, LayoutGrid, Users, LogOut, Menu, Clock,
   Settings, CalendarRange, GraduationCap, Bookmark,
 } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
@@ -23,10 +23,19 @@ const nav = [
   { to: "/admin/admins", label: "Manage Admins", icon: Users, superOnly: true },
 ];
 
+const desktopNavOrder = [
+  "/admin/arrango-gen",
+  "/admin",
+  "/admin/arrangements",
+  "/admin/upload",
+  "/admin/admins",
+];
+
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isAdmin, isSuperAdmin, loading, profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   if (loading) {
     return <div className="min-h-dvh flex items-center justify-center text-muted-foreground">Loading…</div>;
@@ -50,11 +59,16 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   const visibleNav = nav.filter((n) => !n.superOnly || isSuperAdmin);
+  const desktopNav = desktopNavOrder
+    .map((path) => visibleNav.find((item) => item.to === path && !item.disabled))
+    .filter(Boolean) as typeof nav;
+  const isRouteActive = (item: typeof nav[number]) =>
+    item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
 
   // ============================================================
   // Desktop: slim floating icon rail
   // ============================================================
-  const RailIcon = ({ item }: { item: typeof nav[number] }) => {
+  const RailIcon = ({ item, active = false }: { item: typeof nav[number]; active?: boolean }) => {
     const Icon = item.icon;
 
     if (item.disabled) {
@@ -63,9 +77,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <TooltipTrigger asChild>
             <div
               aria-disabled="true"
-              className="relative h-11 w-11 rounded-full flex items-center justify-center bg-[#f6f1ea] opacity-40 cursor-not-allowed"
+              className="ref-sidebar-slot relative flex items-center justify-center opacity-35 cursor-not-allowed"
             >
-              <Icon className="h-[17px] w-[17px] text-[#1a1a1a]" strokeWidth={1.6} />
+              <Icon className="h-[16px] w-[16px]" strokeWidth={1.75} />
             </div>
           </TooltipTrigger>
           <TooltipContent side="right" className="font-medium">{item.label} · Coming soon</TooltipContent>
@@ -79,16 +93,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <NavLink
             to={item.to}
             end={item.end}
-            className={({ isActive }) =>
-              cn(
-                "relative h-11 w-11 rounded-full flex items-center justify-center transition-all duration-200",
-                isActive
-                  ? "bg-[#111111] text-white shadow-[0_8px_18px_-8px_rgba(0,0,0,0.45)] scale-[1.06]"
-                  : "bg-[#f6f1ea] text-[#1a1a1a]/75 hover:text-[#1a1a1a] hover:bg-[#efe8dd]"
-              )
-            }
+            className={cn(
+              "ref-sidebar-slot relative flex items-center justify-center",
+              active && "ref-sidebar-slot-active"
+            )}
           >
-            <Icon className="h-[17px] w-[17px]" strokeWidth={1.7} />
+            <Icon className="h-[16px] w-[16px]" strokeWidth={1.75} />
           </NavLink>
         </TooltipTrigger>
         <TooltipContent side="right" className="font-medium">{item.label}</TooltipContent>
@@ -99,15 +109,16 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const DesktopRail = (
     <TooltipProvider delayDuration={120}>
       <aside
-        className="h-[calc(100dvh-24px)] my-3 ml-3 w-[72px] rounded-[32px] flex flex-col items-center py-6 bg-white shadow-[0_24px_60px_-28px_rgba(20,20,40,0.22),0_2px_6px_-2px_rgba(20,20,40,0.06)] ring-1 ring-black/[0.04]"
+        className="ref-sidebar-shell flex flex-col items-center py-[20px]"
         aria-label="Primary"
       >
-        {/* Logo mark — filled bookmark with small pink notification dot */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="relative h-9 w-9 flex items-center justify-center">
-              <Bookmark className="h-[24px] w-[24px] text-[#111111] fill-[#111111]" strokeWidth={1.4} />
-              <span className="absolute top-0 right-0 h-[7px] w-[7px] rounded-full bg-[#f5b8d0] ring-2 ring-white" />
+            <div className="relative flex h-[38px] w-[38px] items-center justify-center">
+              <div className="ref-sidebar-logo flex items-center justify-center">
+                <Bookmark className="h-[18px] w-[18px] fill-current" strokeWidth={1.45} />
+              </div>
+              <span className="ref-sidebar-dot absolute -right-0.5 top-1" />
             </div>
           </TooltipTrigger>
           <TooltipContent side="right" className="font-medium">
@@ -116,21 +127,21 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </TooltipContent>
         </Tooltip>
 
-        <nav className="flex-1 mt-9 flex flex-col items-center gap-3.5">
-          {visibleNav.map((item) => (
-            <RailIcon key={item.to} item={item} />
+        <nav className="mt-[30px] flex flex-col items-center gap-[14px]">
+          {desktopNav.map((item) => (
+            <RailIcon key={item.to} item={item} active={isRouteActive(item)} />
           ))}
         </nav>
 
-        <div className="mt-3 flex flex-col items-center gap-3.5">
+        <div className="mt-auto flex flex-col items-center gap-[14px] pb-0.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 onClick={() => navigate("/admin/profile")}
-                className="h-11 w-11 rounded-full flex items-center justify-center bg-[#f6f1ea] text-[#1a1a1a]/75 hover:text-[#1a1a1a] hover:bg-[#efe8dd] transition"
+                className="ref-sidebar-slot flex items-center justify-center"
                 aria-label="Settings"
               >
-                <Settings className="h-[17px] w-[17px]" strokeWidth={1.7} />
+                <Settings className="h-[16px] w-[16px]" strokeWidth={1.75} />
               </button>
             </TooltipTrigger>
             <TooltipContent side="right" className="font-medium">Settings</TooltipContent>
@@ -140,7 +151,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <TooltipTrigger asChild>
               <button
                 onClick={() => navigate("/admin/profile")}
-                className="h-11 w-11 rounded-full overflow-hidden ring-1 ring-black/5 bg-[#c9a6d4] text-[#1a1a1a] flex items-center justify-center text-[13px] font-semibold hover:ring-black/20 transition"
+                className="ref-sidebar-avatar overflow-hidden flex items-center justify-center text-[12px] font-semibold transition hover:scale-[1.02]"
                 aria-label="Profile"
               >
                 {profile?.avatar_url ? (
