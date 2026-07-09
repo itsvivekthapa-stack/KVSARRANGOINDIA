@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, Upload, Files, Users, UserCircle, LogOut, Menu, Clock,
-  Sparkles, CalendarRange, GraduationCap,
+  Home, Briefcase, BookOpen, LayoutGrid, Users, UserCircle, LogOut, Menu, Clock,
+  Settings, CalendarRange, GraduationCap, Bookmark,
 } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
@@ -14,15 +14,15 @@ import { CreditLine } from "@/components/CreditLine";
 import { cn } from "@/lib/utils";
 
 const nav = [
-  { to: "/admin", end: true, label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Sparkles },
-  { to: "/admin/upload", label: "Upload Arrangement", icon: Upload },
-  { to: "/admin/arrangements", label: "Manage Arrangements", icon: Files },
+  { to: "/admin", end: true, label: "Dashboard", icon: Home },
+  { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Briefcase },
+  { to: "/admin/upload", label: "Upload Arrangement", icon: BookOpen },
+  { to: "/admin/arrangements", label: "Manage Arrangements", icon: LayoutGrid },
   { to: "/admin/timetable", label: "Manage Timetable", icon: CalendarRange, disabled: true },
   { to: "/admin/teachers", label: "Manage Teachers", icon: GraduationCap, disabled: true },
   { to: "/admin/admins", label: "Manage Admins", icon: Users, superOnly: true },
-  { to: "/admin/profile", label: "Profile", icon: UserCircle },
 ];
+
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isAdmin, isSuperAdmin, loading, profile, signOut } = useAuth();
@@ -113,12 +113,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         aria-label="Primary"
         style={{ background: "linear-gradient(180deg, #f6efe4 0%, #f1e8db 100%)" }}
       >
-        {/* Logo tile — small dark filled circle */}
+        {/* Logo mark — filled black bookmark with red notification */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="relative h-10 w-10 rounded-full bg-[#111111] flex items-center justify-center shadow-[0_4px_10px_-3px_rgba(0,0,0,0.35)]">
-              <img src={kvsLogo} alt="KVS" className="h-6 w-6 object-contain [filter:brightness(0)_invert(1)]" />
-              <span className="absolute -top-0.5 -right-0.5 h-[8px] w-[8px] rounded-full bg-[#ff5a4e] ring-2 ring-[#f4ede4]" />
+            <div className="relative h-9 w-9 flex items-center justify-center">
+              <Bookmark className="h-[26px] w-[26px] text-[#111111] fill-[#111111]" strokeWidth={1.4} />
+              <span className="absolute -top-0.5 -right-1 h-[8px] w-[8px] rounded-full bg-[#ff5a4e] ring-2 ring-[#f4ede4]" />
             </div>
           </TooltipTrigger>
           <TooltipContent side="right" className="font-medium">
@@ -133,19 +133,20 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           ))}
         </nav>
 
-        <div className="mt-4 flex flex-col items-center gap-3">
+        <div className="mt-4 flex flex-col items-center gap-4">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
-                onClick={async () => { await signOut(); navigate("/"); }}
-                className="h-10 w-10 rounded-full flex items-center justify-center text-[#1a1a1a]/60 hover:text-[#1a1a1a] hover:bg-black/[0.04] transition"
-                aria-label="Sign out"
+                onClick={() => navigate("/admin/profile")}
+                className="h-10 w-10 rounded-full flex items-center justify-center text-[#1a1a1a]/70 hover:text-[#1a1a1a] hover:bg-black/[0.04] transition"
+                aria-label="Settings"
               >
-                <LogOut className="h-[18px] w-[18px]" strokeWidth={1.6} />
+                <Settings className="h-[19px] w-[19px]" strokeWidth={1.6} />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right" className="font-medium">Sign out</TooltipContent>
+            <TooltipContent side="right" className="font-medium">Settings</TooltipContent>
           </Tooltip>
+
 
           <Tooltip>
             <TooltipTrigger asChild>
