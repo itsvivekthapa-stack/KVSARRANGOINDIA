@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Trash2, ShieldCheck, UserPlus, Mail, ShieldQuestion, MoreVertical,
-  ArrowUp, ArrowDown, Search, Users, Crown, Clock, CheckCircle2, XCircle,
+  Trash2, ShieldCheck, UserPlus, Mail, MoreVertical,
+  ArrowUp, ArrowDown, Search, Users, Crown, Clock, CheckCircle2, XCircle, Bell, Sparkles,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { z } from "zod";
@@ -9,7 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
-import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,45 +31,78 @@ interface AdminRow {
   email: string;
   created_at: string;
   last_login: string | null;
+  avatar_path: string | null;
+  banner_path: string | null;
+  tagline: string | null;
 }
-
 interface PendingRow {
   user_id: string;
   name: string;
   email: string;
   created_at: string;
+  avatar_path: string | null;
 }
 
-const schema = z.object({
-  email: z.string().trim().email("Enter a valid email").max(255),
-});
+const schema = z.object({ email: z.string().trim().email("Enter a valid email").max(255) });
+const BUCKET = "profile-media";
+const SIGNED_TTL = 60 * 60;
 
-// Deterministic gradient from a string (email/name) for avatars
-function avatarGradient(seed: string) {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  const a = h % 360;
-  const b = (a + 40) % 360;
-  return `linear-gradient(135deg, hsl(${a} 70% 55%), hsl(${b} 70% 42%))`;
+async function signedUrlFor(path: string | null | undefined): Promise<string | null> {
+  if (!path) return null;
+  const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, SIGNED_TTL);
+  return data?.signedUrl ?? null;
 }
 
-function initials(name: string, email: string) {
-  const src = (name || email || "?").trim();
-  const parts = src.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-  return src.slice(0, 2).toUpperCase();
+/** WhatsApp / Instagram style default user glyph. */
+function DefaultAvatar({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <rect width="64" height="64" fill="#e5e7eb" />
+      <circle cx="32" cy="25" r="11" fill="#9ca3af" />
+      <path d="M12 58c2-11 11-17 20-17s18 6 20 17v2H12v-2z" fill="#9ca3af" />
+    </svg>
+  );
 }
+
+function Avatar({
+  url, size = 44, ring = "ring-2 ring-white",
+}: { url: string | null; size?: number; ring?: string }) {
+  return (
+    <div
+      className={`shrink-0 rounded-full overflow-hidden bg-neutral-100 shadow-sm ${ring}`}
+      style={{ width: size, height: size }}
+    >
+      {url ? (
+        <img src={url} alt="" className="h-full w-full object-cover" />
+      ) : (
+        <DefaultAvatar className="h-full w-full" />
+      )}
+    </div>
+  );
+}
+
+/* ─────────── Pastel palette for stat pills, cycled deterministically ─────────── */
+const PASTELS = [
+  { bg: "bg-[#E8DEFF]", ink: "text-[#4b3ea8]", chip: "bg-[#c9b8ff]/60" },
+  { bg: "bg-[#FFD9B8]", ink: "text-[#8a4a1c]", chip: "bg-[#ffb782]/60" },
+  { bg: "bg-[#FFC9DE]", ink: "text-[#8a2a55]", chip: "bg-[#ff9dbf]/60" },
+  { bg: "bg-[#CFF0DC]", ink: "text-[#1f6a3a]", chip: "bg-[#a0e0b8]/60" },
+];
 
 export default function Admins() {
   useDocumentTitle("Manage Admins");
   const { isSuperAdmin, user } = useAuth();
   const [rows, setRows] = useState<AdminRow[]>([]);
   const [pending, setPending] = useState<PendingRow[]>([]);
+  const [avatarMap, setAvatarMap] = useState<Record<string, string | null>>({});
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"admin" | "super_admin">("admin");
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | "admin" | "super_admin">("all");
+  const [addOpen, setAddOpen] = useState(false);
+  const [detail, setDetail] = useState<AdminRow | null>(null);
+  const [detailBanner, setDetailBanner] = useState<string | null>(null);
 
   const [approving, setApproving] = useState<PendingRow | null>(null);
   const [approveRole, setApproveRole] = useState<"admin" | "super_admin">("admin");
@@ -80,13 +112,16 @@ export default function Admins() {
     if (!roles) { setRows([]); setPending([]); return; }
     const ids = [...new Set(roles.map((r) => r.user_id))];
     if (ids.length === 0) { setRows([]); setPending([]); return; }
-    const { data: profs } = await supabase.from("profiles").select("id, name, email, last_login").in("id", ids);
-    const profById = new Map((profs ?? []).map((p) => [p.id, p]));
+    const { data: profs } = await supabase
+      .from("profiles")
+      .select("id, name, email, last_login, avatar_url, banner_url, tagline")
+      .in("id", ids);
+    const profById = new Map((profs ?? []).map((p: any) => [p.id, p]));
 
     const dedup = new Map<string, AdminRow>();
     const pendingMap = new Map<string, PendingRow>();
     for (const r of roles as Array<{ user_id: string; role: string; created_at: string }>) {
-      const p = profById.get(r.user_id);
+      const p: any = profById.get(r.user_id);
       if (!p) continue;
       if (r.role === "pending_admin") {
         if (!dedup.has(r.user_id) && !pendingMap.has(r.user_id)) {
@@ -95,6 +130,7 @@ export default function Admins() {
             name: p?.name ?? "—",
             email: p?.email ?? "—",
             created_at: r.created_at,
+            avatar_path: p?.avatar_url ?? null,
           });
         }
         continue;
@@ -109,17 +145,40 @@ export default function Admins() {
         email: p?.email ?? "—",
         created_at: r.created_at,
         last_login: p?.last_login ?? null,
+        avatar_path: p?.avatar_url ?? null,
+        banner_path: p?.banner_url ?? null,
+        tagline: p?.tagline ?? null,
       });
     }
-    setRows([...dedup.values()].sort((a, b) => a.name.localeCompare(b.name)));
-    setPending([...pendingMap.values()].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)));
+    const admins = [...dedup.values()].sort((a, b) => a.name.localeCompare(b.name));
+    const pends = [...pendingMap.values()].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+    setRows(admins);
+    setPending(pends);
+
+    // Resolve signed URLs for avatars in parallel.
+    const all = [...admins, ...pends];
+    const entries = await Promise.all(
+      all.map(async (r) => [r.user_id, await signedUrlFor(r.avatar_path)] as const)
+    );
+    setAvatarMap(Object.fromEntries(entries));
   };
   useEffect(() => { load(); }, []);
 
+  // Load banner when opening detail
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      setDetailBanner(null);
+      if (detail?.banner_path) {
+        const u = await signedUrlFor(detail.banner_path);
+        if (!cancel) setDetailBanner(u);
+      }
+    })();
+    return () => { cancel = true; };
+  }, [detail]);
+
   const setRoleAtomic = async (userId: string, newRole: "admin" | "super_admin") => {
-    const { error } = await (supabase as any).rpc("set_user_role", {
-      _target: userId, _new_role: newRole,
-    });
+    const { error } = await (supabase as any).rpc("set_user_role", { _target: userId, _new_role: newRole });
     if (error) throw error;
   };
 
@@ -131,23 +190,16 @@ export default function Admins() {
     try {
       const { data: prof } = await supabase.from("profiles").select("id, name").eq("email", email.trim().toLowerCase()).maybeSingle();
       if (!prof) {
-        toast({
-          title: "User not found",
-          description: "This email has not registered yet. Ask them to request access first.",
-          variant: "destructive",
-        });
+        toast({ title: "User not found", description: "This email has not registered yet.", variant: "destructive" });
         return;
       }
       await setRoleAtomic(prof.id, role);
       await logActivity("Admin role granted", `${role} → ${email}`);
       toast({ title: "Admin added", description: `${prof.name || email} is now ${role === "super_admin" ? "Super Admin" : "Admin"}.` });
-      setEmail("");
-      load();
+      setEmail(""); setAddOpen(false); load();
     } catch (err: any) {
       toast({ title: "Failed", description: err.message, variant: "destructive" });
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   };
 
   const confirmApprove = async () => {
@@ -155,16 +207,9 @@ export default function Admins() {
     try {
       await setRoleAtomic(approving.user_id, approveRole);
       await logActivity("Admin approved", `${approveRole} → ${approving.email}`);
-      toast({
-        title: "Approved",
-        description: `${approving.name || approving.email} is now ${approveRole === "super_admin" ? "Super Admin" : "Admin"}.`,
-      });
-      setApproving(null);
-      setApproveRole("admin");
-      load();
-    } catch (err: any) {
-      toast({ title: "Failed", description: err.message, variant: "destructive" });
-    }
+      toast({ title: "Approved", description: `${approving.name || approving.email} is now ${approveRole === "super_admin" ? "Super Admin" : "Admin"}.` });
+      setApproving(null); setApproveRole("admin"); load();
+    } catch (err: any) { toast({ title: "Failed", description: err.message, variant: "destructive" }); }
   };
 
   const reject = async (row: PendingRow) => {
@@ -185,9 +230,7 @@ export default function Admins() {
       await logActivity("Role changed", `${row.email} → ${newRole}`);
       toast({ title: "Role updated", description: `${row.name || row.email} is now ${newRole === "super_admin" ? "Super Admin" : "Admin"}.` });
       load();
-    } catch (err: any) {
-      toast({ title: "Failed", description: err.message, variant: "destructive" });
-    }
+    } catch (err: any) { toast({ title: "Failed", description: err.message, variant: "destructive" }); }
   };
 
   const revoke = async (row: AdminRow) => {
@@ -216,8 +259,7 @@ export default function Admins() {
   if (!isSuperAdmin) {
     return (
       <AdminLayout>
-        <PageHeader title="Administrators" />
-        <div className="institutional-card p-10 text-center text-muted-foreground">
+        <div className="rounded-3xl bg-white p-10 text-center text-muted-foreground shadow-sm">
           Only super administrators can manage admin accounts.
         </div>
       </AdminLayout>
@@ -226,143 +268,150 @@ export default function Admins() {
 
   return (
     <AdminLayout>
-      <PageHeader
-        title="Administrators"
-        subtitle="Manage who can access and control the arrangement system."
-      />
+      {/* Soft purple ambient background */}
+      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 min-h-full bg-gradient-to-b from-[#efeaff] via-[#f4f0ff] to-[#f8f5ff]">
+        {/* Decorative dots */}
+        <div className="pointer-events-none absolute top-6 left-1/3 h-2 w-2 rounded-full bg-[#b8a4ff]" />
+        <div className="pointer-events-none absolute top-24 right-16 h-1.5 w-1.5 rounded-full bg-[#d9c9ff]" />
 
-      {/* Stat strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
-        <StatCard icon={<Users className="h-4 w-4" />} label="Total" value={rows.length} tone="neutral" />
-        <StatCard icon={<Crown className="h-4 w-4" />} label="Super Admins" value={superCount} tone="accent" />
-        <StatCard icon={<ShieldCheck className="h-4 w-4" />} label="Admins" value={adminCount} tone="primary" />
-        <StatCard icon={<Clock className="h-4 w-4" />} label="Pending" value={pending.length} tone={pending.length ? "warn" : "neutral"} />
-      </div>
-
-      {/* Pending requests */}
-      {pending.length > 0 && (
-        <section className="mb-8">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-serif text-xl font-semibold flex items-center gap-2">
-              <ShieldQuestion className="h-5 w-5 text-accent" />
-              Pending requests
-              <Badge className="ml-1 bg-destructive text-destructive-foreground hover:bg-destructive">
-                {pending.length}
-              </Badge>
-            </h2>
-          </div>
-
-          <ul className="grid sm:grid-cols-2 gap-3">
-            {pending.map((p) => (
-              <li
-                key={p.user_id}
-                className="institutional-card aura-hover p-4 sm:p-5 flex items-center gap-4 transition-all"
-              >
-                <div
-                  className="h-11 w-11 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0 shadow-sm"
-                  style={{ background: avatarGradient(p.email || p.user_id) }}
-                  aria-hidden
-                >
-                  {initials(p.name, p.email)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-serif text-base font-semibold truncate">{p.name || "—"}</p>
-                  <p className="text-xs text-muted-foreground truncate flex items-center gap-1">
-                    <Mail className="h-3 w-3" /> {p.email}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Requested {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <Button
-                    size="sm"
-                    onClick={() => { setApproveRole("admin"); setApproving(p); }}
-                    className="gap-1.5 bg-foreground text-background hover:bg-foreground/90"
-                  >
-                    <CheckCircle2 className="h-4 w-4" /> Approve
-                  </Button>
-                  <Button size="sm" onClick={() => reject(p)} variant="outline" className="gap-1.5">
-                    <XCircle className="h-4 w-4" />
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div className="grid lg:grid-cols-5 gap-6">
-        {/* Add administrator */}
-        <form onSubmit={grant} className="lg:col-span-2 institutional-card p-6 space-y-4 h-fit">
-          <div>
-            <h3 className="font-serif text-lg font-semibold flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-primary" /> Add administrator
-            </h3>
-            <p className="text-xs text-muted-foreground mt-1">
-              The person must have signed in at least once before you can grant access.
-            </p>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="add-email">Email address</Label>
-            <Input
-              id="add-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@kvs.gov.in"
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label>Role</Label>
-            <RadioGroup value={role} onValueChange={(v) => setRole(v as any)} className="grid grid-cols-1 gap-2">
-              <label className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${role === "admin" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/40"}`}>
-                <RadioGroupItem value="admin" id="grant-admin" className="mt-0.5" />
-                <div>
-                  <p className="font-medium text-sm flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5" /> Admin
-                  </p>
-                  <p className="text-xs text-muted-foreground">Manage and publish arrangements.</p>
-                </div>
-              </label>
-              <label className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${role === "super_admin" ? "border-accent bg-accent/5" : "border-border hover:bg-muted/40"}`}>
-                <RadioGroupItem value="super_admin" id="grant-super" className="mt-0.5" />
-                <div>
-                  <p className="font-medium text-sm flex items-center gap-1.5">
-                    <Crown className="h-3.5 w-3.5" /> Super Admin
-                  </p>
-                  <p className="text-xs text-muted-foreground">Full access including admin management.</p>
-                </div>
-              </label>
-            </RadioGroup>
-          </div>
-          <Button type="submit" className="w-full gap-2" disabled={busy}>
-            <UserPlus className="h-4 w-4" /> Grant access
-          </Button>
-        </form>
-
-        {/* Current administrators */}
-        <div className="lg:col-span-3 institutional-card overflow-hidden">
-          <div className="px-5 sm:px-6 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
-            <div>
-              <h3 className="font-serif text-lg font-semibold">Current administrators</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {rows.length} {rows.length === 1 ? "person" : "people"} with access
-              </p>
+        {/* Big white container card */}
+        <div className="relative rounded-[28px] bg-white/95 shadow-[0_20px_60px_-30px_rgba(80,60,180,0.35)] ring-1 ring-black/5 overflow-hidden">
+          {/* Top bar */}
+          <div className="px-5 sm:px-8 pt-6 pb-5 flex items-center gap-3 sm:gap-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search administrators…"
+                className="w-full h-11 rounded-full bg-neutral-100/80 border-0 pl-11 pr-4 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#c9b8ff] transition"
+              />
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search"
-                  className="pl-8 h-9 w-full sm:w-40"
-                />
+            <button
+              type="button"
+              onClick={() => setAddOpen(true)}
+              className="hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-full bg-neutral-900 text-white text-sm font-medium hover:bg-neutral-800 transition shadow-sm"
+            >
+              <UserPlus className="h-4 w-4" /> Add admin
+            </button>
+            <button
+              type="button"
+              className="h-11 w-11 rounded-full bg-neutral-100/80 flex items-center justify-center text-neutral-700 hover:bg-neutral-200 transition"
+              aria-label="Notifications"
+            >
+              <Bell className="h-4 w-4" />
+              {pending.length > 0 && (
+                <span className="absolute -mt-4 ml-4 h-2 w-2 rounded-full bg-[#ff4d6d]" />
+              )}
+            </button>
+            <Avatar url={avatarMap[user?.id ?? ""] ?? null} size={44} ring="ring-2 ring-white shadow" />
+          </div>
+
+          {/* Hero row: heading + pending strip */}
+          <div className="px-5 sm:px-8 grid lg:grid-cols-3 gap-5 sm:gap-6">
+            {/* Hero title card */}
+            <div className="lg:col-span-2 relative rounded-3xl bg-[#e8deff] p-6 sm:p-8 overflow-hidden">
+              <div className="relative z-10 max-w-md">
+                <p className="text-xs font-medium text-[#6b5cb2] tracking-wide uppercase mb-2">Access control</p>
+                <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-neutral-900">
+                  Manage your team of administrators
+                </h1>
+                <p className="mt-3 text-sm text-neutral-700/80">
+                  Approve requests, promote leaders, and keep the arrangement system in trusted hands.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setAddOpen(true)}
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-neutral-900 text-white px-5 py-2.5 text-sm font-medium hover:bg-neutral-800 transition"
+                >
+                  <UserPlus className="h-4 w-4" /> Add administrator
+                </button>
               </div>
+              {/* decorative circles */}
+              <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/40" />
+              <div className="absolute right-10 top-16 h-20 w-20 rounded-full bg-[#c9b8ff]/70" />
+              <div className="absolute -right-6 bottom-6 h-16 w-16 rounded-full bg-[#ffd9b8]/70" />
+              <Sparkles className="absolute right-16 bottom-10 h-5 w-5 text-white/80" />
+            </div>
+
+            {/* Right small calendar-like snapshot */}
+            <div className="rounded-3xl bg-white ring-1 ring-black/5 p-5 shadow-sm">
+              <div className="flex items-center justify-between mb-3">
+                <p className="font-serif text-lg font-semibold">
+                  {format(new Date(), "MMMM yyyy")}
+                </p>
+                <span className="text-xs text-neutral-500">{format(new Date(), "EEEE")}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <MiniStat label="Total" value={rows.length} pastel={0} />
+                <MiniStat label="Super" value={superCount} pastel={1} />
+                <MiniStat label="Admins" value={adminCount} pastel={2} />
+                <MiniStat label="Pending" value={pending.length} pastel={3} />
+              </div>
+            </div>
+          </div>
+
+          {/* Pending requests */}
+          {pending.length > 0 && (
+            <section className="px-5 sm:px-8 mt-6">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-serif text-xl font-semibold text-neutral-900">
+                  Pending requests
+                </h2>
+                <span className="text-xs text-neutral-500">{pending.length} waiting</span>
+              </div>
+              <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                {pending.map((p, i) => {
+                  const pal = PASTELS[i % PASTELS.length];
+                  return (
+                    <div key={p.user_id} className={`relative rounded-3xl ${pal.bg} p-4 sm:p-5 overflow-hidden`}>
+                      <div className="flex items-start gap-3">
+                        <Avatar url={avatarMap[p.user_id] ?? null} size={48} ring="ring-2 ring-white" />
+                        <div className="min-w-0 flex-1">
+                          <p className={`font-serif text-lg font-semibold truncate ${pal.ink}`}>
+                            {p.name || "—"}
+                          </p>
+                          <p className="text-xs text-neutral-700/80 truncate flex items-center gap-1">
+                            <Mail className="h-3 w-3" /> {p.email}
+                          </p>
+                          <p className="text-[11px] text-neutral-700/70 mt-1">
+                            Requested {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-3 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => { setApproveRole("admin"); setApproving(p); }}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-neutral-900 text-white text-xs font-medium px-3.5 py-1.5 hover:bg-neutral-800 transition"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => reject(p)}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white/70 text-neutral-800 text-xs font-medium px-3 py-1.5 hover:bg-white transition"
+                        >
+                          <XCircle className="h-3.5 w-3.5" /> Reject
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Administrators list */}
+          <section className="px-5 sm:px-8 mt-6 pb-8">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-serif text-xl font-semibold text-neutral-900">
+                Administrators
+              </h2>
               <Select value={roleFilter} onValueChange={(v) => setRoleFilter(v as any)}>
-                <SelectTrigger className="h-9 w-32"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 w-36 rounded-full bg-neutral-100/80 border-0 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All roles</SelectItem>
                   <SelectItem value="super_admin">Super Admin</SelectItem>
@@ -370,93 +419,152 @@ export default function Admins() {
                 </SelectContent>
               </Select>
             </div>
-          </div>
 
-          {filtered.length === 0 ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">
-              {rows.length === 0 ? "No administrators yet." : "No one matches your filters."}
-            </div>
-          ) : (
-            <ul className="divide-y divide-border">
-              {filtered.map((r) => {
-                const isSelf = r.user_id === user?.id;
-                return (
-                  <li key={r.user_id} className="px-5 sm:px-6 py-4 flex items-center gap-4 transition-colors hover:bg-muted/30">
-                    <div
-                      className="h-11 w-11 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0 shadow-sm"
-                      style={{ background: avatarGradient(r.email || r.user_id) }}
-                      aria-hidden
-                    >
-                      {initials(r.name, r.email)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-medium truncate">{r.name || "—"}</p>
-                        {r.role === "super_admin" ? (
-                          <Badge className="bg-accent text-accent-foreground hover:bg-accent gap-1">
-                            <Crown className="h-3 w-3" /> Super Admin
-                          </Badge>
-                        ) : (
-                          <Badge variant="secondary" className="gap-1">
-                            <ShieldCheck className="h-3 w-3" /> Admin
-                          </Badge>
-                        )}
-                        {isSelf && (
-                          <Badge variant="outline" className="text-[10px] uppercase tracking-wide">You</Badge>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5 truncate">
-                        <Mail className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{r.email}</span>
-                      </p>
-                      <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        {r.last_login
-                          ? `Active ${formatDistanceToNow(new Date(r.last_login), { addSuffix: true })}`
-                          : "Never signed in"}
-                      </p>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" aria-label="Actions">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-52">
-                        {r.role === "admin" && (
-                          <DropdownMenuItem onClick={() => changeRole(r, "super_admin")}>
-                            <ArrowUp className="h-4 w-4 mr-2" /> Promote to Super Admin
-                          </DropdownMenuItem>
-                        )}
-                        {r.role === "super_admin" && (
-                          <DropdownMenuItem
-                            onClick={() => changeRole(r, "admin")}
-                            disabled={isSelf}
-                          >
-                            <ArrowDown className="h-4 w-4 mr-2" /> Demote to Admin
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          onClick={() => revoke(r)}
-                          disabled={isSelf}
-                          className="text-destructive focus:text-destructive"
-                        >
-                          <Trash2 className="h-4 w-4 mr-2" /> Remove access
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+            {filtered.length === 0 ? (
+              <div className="rounded-3xl bg-neutral-50 p-10 text-center text-sm text-neutral-500">
+                {rows.length === 0 ? "No administrators yet." : "No one matches your filters."}
+              </div>
+            ) : (
+              <ul className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                {filtered.map((r) => {
+                  const isSelf = r.user_id === user?.id;
+                  return (
+                    <li key={r.user_id}>
+                      <button
+                        type="button"
+                        onClick={() => setDetail(r)}
+                        className="group w-full text-left rounded-3xl bg-white ring-1 ring-black/5 hover:ring-[#c9b8ff] hover:shadow-lg transition p-4 sm:p-5 flex items-start gap-4"
+                      >
+                        <Avatar url={avatarMap[r.user_id] ?? null} size={52} ring="ring-2 ring-white" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="font-serif text-base font-semibold text-neutral-900 truncate">
+                              {r.name || "—"}
+                            </p>
+                            {isSelf && (
+                              <span className="text-[10px] uppercase tracking-wide rounded-full bg-neutral-100 text-neutral-600 px-1.5 py-0.5">You</span>
+                            )}
+                          </div>
+                          <p className="text-xs text-neutral-500 truncate mt-0.5">{r.email}</p>
+                          <div className="mt-2 flex items-center gap-2">
+                            {r.role === "super_admin" ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
+                                <Crown className="h-3 w-3" /> Super Admin
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#cff0dc] text-[#1f6a3a] text-[11px] font-medium px-2.5 py-1">
+                                <ShieldCheck className="h-3 w-3" /> Admin
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 text-[11px] text-neutral-500">
+                              <Clock className="h-3 w-3" />
+                              {r.last_login
+                                ? formatDistanceToNow(new Date(r.last_login), { addSuffix: true })
+                                : "Never"}
+                            </span>
+                          </div>
+                        </div>
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                className="h-8 w-8 rounded-full flex items-center justify-center text-neutral-500 hover:bg-neutral-100 transition"
+                                aria-label="Actions"
+                              >
+                                <MoreVertical className="h-4 w-4" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-52">
+                              {r.role === "admin" && (
+                                <DropdownMenuItem onClick={() => changeRole(r, "super_admin")}>
+                                  <ArrowUp className="h-4 w-4 mr-2" /> Promote to Super Admin
+                                </DropdownMenuItem>
+                              )}
+                              {r.role === "super_admin" && (
+                                <DropdownMenuItem onClick={() => changeRole(r, "admin")} disabled={isSelf}>
+                                  <ArrowDown className="h-4 w-4 mr-2" /> Demote to Admin
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() => revoke(r)}
+                                disabled={isSelf}
+                                className="text-destructive focus:text-destructive"
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" /> Remove access
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
         </div>
       </div>
 
-      {/* Approve role dialog */}
+      {/* Add administrator dialog */}
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="sm:max-w-md rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-2xl">Add administrator</DialogTitle>
+            <DialogDescription>
+              The person must have signed in at least once before you can grant access.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={grant} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="add-email">Email address</Label>
+              <Input
+                id="add-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@kvs.gov.in"
+                required
+                className="h-11 rounded-full"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Role</Label>
+              <RadioGroup value={role} onValueChange={(v) => setRole(v as any)} className="grid grid-cols-1 gap-2">
+                <label className={`flex items-start gap-3 rounded-2xl border p-3 cursor-pointer transition-colors ${role === "admin" ? "border-[#c9b8ff] bg-[#f4f0ff]" : "border-neutral-200 hover:bg-neutral-50"}`}>
+                  <RadioGroupItem value="admin" className="mt-0.5" />
+                  <div>
+                    <p className="font-medium text-sm flex items-center gap-1.5">
+                      <ShieldCheck className="h-3.5 w-3.5" /> Admin
+                    </p>
+                    <p className="text-xs text-neutral-500">Manage and publish arrangements.</p>
+                  </div>
+                </label>
+                <label className={`flex items-start gap-3 rounded-2xl border p-3 cursor-pointer transition-colors ${role === "super_admin" ? "border-[#c9b8ff] bg-[#f4f0ff]" : "border-neutral-200 hover:bg-neutral-50"}`}>
+                  <RadioGroupItem value="super_admin" className="mt-0.5" />
+                  <div>
+                    <p className="font-medium text-sm flex items-center gap-1.5">
+                      <Crown className="h-3.5 w-3.5" /> Super Admin
+                    </p>
+                    <p className="text-xs text-neutral-500">Full access including admin management.</p>
+                  </div>
+                </label>
+              </RadioGroup>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" className="rounded-full" onClick={() => setAddOpen(false)}>Cancel</Button>
+              <Button type="submit" className="rounded-full gap-2 bg-neutral-900 hover:bg-neutral-800" disabled={busy}>
+                <UserPlus className="h-4 w-4" /> Grant access
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Approve dialog */}
       <Dialog open={!!approving} onOpenChange={(o) => !o && setApproving(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md rounded-3xl">
           <DialogHeader>
             <DialogTitle>Assign role</DialogTitle>
             <DialogDescription>
@@ -464,59 +572,117 @@ export default function Admins() {
             </DialogDescription>
           </DialogHeader>
           <RadioGroup value={approveRole} onValueChange={(v) => setApproveRole(v as any)} className="space-y-2 py-2">
-            <label className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${approveRole === "admin" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/40"}`}>
-              <RadioGroupItem value="admin" id="r-admin" className="mt-0.5" />
+            <label className={`flex items-start gap-3 rounded-2xl border p-3 cursor-pointer transition-colors ${approveRole === "admin" ? "border-[#c9b8ff] bg-[#f4f0ff]" : "border-neutral-200 hover:bg-neutral-50"}`}>
+              <RadioGroupItem value="admin" className="mt-0.5" />
               <div>
-                <p className="font-medium text-sm flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5" /> Admin
-                </p>
-                <p className="text-xs text-muted-foreground">Can manage and publish arrangements.</p>
+                <p className="font-medium text-sm flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Admin</p>
+                <p className="text-xs text-neutral-500">Can manage and publish arrangements.</p>
               </div>
             </label>
-            <label className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${approveRole === "super_admin" ? "border-accent bg-accent/5" : "border-border hover:bg-muted/40"}`}>
-              <RadioGroupItem value="super_admin" id="r-super" className="mt-0.5" />
+            <label className={`flex items-start gap-3 rounded-2xl border p-3 cursor-pointer transition-colors ${approveRole === "super_admin" ? "border-[#c9b8ff] bg-[#f4f0ff]" : "border-neutral-200 hover:bg-neutral-50"}`}>
+              <RadioGroupItem value="super_admin" className="mt-0.5" />
               <div>
-                <p className="font-medium text-sm flex items-center gap-1.5">
-                  <Crown className="h-3.5 w-3.5" /> Super Admin
-                </p>
-                <p className="text-xs text-muted-foreground">Full access: arrangements plus admin management.</p>
+                <p className="font-medium text-sm flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Super Admin</p>
+                <p className="text-xs text-neutral-500">Full access.</p>
               </div>
             </label>
           </RadioGroup>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setApproving(null)}>Cancel</Button>
-            <Button onClick={confirmApprove}>
+            <Button variant="outline" className="rounded-full" onClick={() => setApproving(null)}>Cancel</Button>
+            <Button className="rounded-full bg-neutral-900 hover:bg-neutral-800" onClick={confirmApprove}>
               Approve as {approveRole === "super_admin" ? "Super Admin" : "Admin"}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Profile detail dialog */}
+      <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
+        <DialogContent className="sm:max-w-lg rounded-3xl p-0 overflow-hidden">
+          {detail && (
+            <>
+              {/* Banner */}
+              <div
+                className="relative h-32 bg-gradient-to-br from-[#e8deff] via-[#ffd9b8] to-[#ffc9de]"
+                style={detailBanner ? { backgroundImage: `url(${detailBanner})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+              />
+              <div className="px-6 pt-3 pb-6">
+                <div className="-mt-12 flex items-end gap-3">
+                  <div className="rounded-full bg-white p-1 shadow">
+                    <Avatar url={avatarMap[detail.user_id] ?? null} size={80} ring="" />
+                  </div>
+                  <div className="pb-1 min-w-0 flex-1">
+                    <p className="font-serif text-xl font-semibold truncate">{detail.name || "—"}</p>
+                    <p className="text-xs text-neutral-500 truncate flex items-center gap-1"><Mail className="h-3 w-3" /> {detail.email}</p>
+                  </div>
+                </div>
+
+                {detail.tagline && (
+                  <p className="mt-4 text-sm text-neutral-700 italic">"{detail.tagline}"</p>
+                )}
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {detail.role === "super_admin" ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-xs font-medium px-3 py-1.5">
+                      <Crown className="h-3.5 w-3.5" /> Super Admin
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#cff0dc] text-[#1f6a3a] text-xs font-medium px-3 py-1.5">
+                      <ShieldCheck className="h-3.5 w-3.5" /> Admin
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 text-neutral-600 text-xs px-3 py-1.5">
+                    <Clock className="h-3.5 w-3.5" />
+                    {detail.last_login ? `Active ${formatDistanceToNow(new Date(detail.last_login), { addSuffix: true })}` : "Never signed in"}
+                  </span>
+                </div>
+
+                <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+                  <div className="rounded-2xl bg-neutral-50 p-3">
+                    <p className="text-[11px] uppercase tracking-wide text-neutral-500">Joined</p>
+                    <p className="mt-1 font-medium">{format(new Date(detail.created_at), "d MMM yyyy")}</p>
+                  </div>
+                  <div className="rounded-2xl bg-neutral-50 p-3">
+                    <p className="text-[11px] uppercase tracking-wide text-neutral-500">User ID</p>
+                    <p className="mt-1 font-mono text-xs truncate">{detail.user_id.slice(0, 8)}…</p>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+                  {detail.role === "admin" && (
+                    <Button variant="outline" className="rounded-full" onClick={() => { changeRole(detail, "super_admin"); setDetail(null); }}>
+                      <ArrowUp className="h-4 w-4 mr-2" /> Promote
+                    </Button>
+                  )}
+                  {detail.role === "super_admin" && detail.user_id !== user?.id && (
+                    <Button variant="outline" className="rounded-full" onClick={() => { changeRole(detail, "admin"); setDetail(null); }}>
+                      <ArrowDown className="h-4 w-4 mr-2" /> Demote
+                    </Button>
+                  )}
+                  {detail.user_id !== user?.id && (
+                    <Button
+                      className="rounded-full bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                      onClick={() => { revoke(detail); setDetail(null); }}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" /> Remove
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </AdminLayout>
   );
 }
 
-function StatCard({
-  icon, label, value, tone,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  tone: "neutral" | "primary" | "accent" | "warn";
-}) {
-  const toneClass =
-    tone === "accent" ? "bg-accent/10 text-accent" :
-    tone === "primary" ? "bg-primary/10 text-primary" :
-    tone === "warn" ? "bg-destructive/10 text-destructive" :
-    "bg-muted text-muted-foreground";
+function MiniStat({ label, value, pastel }: { label: string; value: number; pastel: number }) {
+  const pal = PASTELS[pastel % PASTELS.length];
   return (
-    <div className="institutional-card p-4 flex items-center gap-3">
-      <div className={`h-9 w-9 rounded-lg flex items-center justify-center ${toneClass}`}>
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className="font-serif text-2xl font-semibold leading-none mt-1">{value}</p>
-      </div>
+    <div className={`rounded-2xl ${pal.bg} px-3 py-3`}>
+      <p className={`text-[10px] uppercase tracking-wide ${pal.ink} opacity-80`}>{label}</p>
+      <p className={`font-serif text-2xl font-semibold leading-none mt-1 ${pal.ink}`}>{value}</p>
     </div>
   );
 }
