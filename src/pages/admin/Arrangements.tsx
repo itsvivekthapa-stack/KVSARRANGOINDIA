@@ -222,9 +222,24 @@ export default function Arrangements() {
                   hasItem: (date) => daysWithItems.has(format(date, "yyyy-MM-dd")),
                 }}
                 modifiersClassNames={{
-                  hasItem: "font-semibold text-primary relative after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-primary",
+                  hasItem: "font-semibold text-primary relative after:content-[''] after:absolute after:bottom-0.5 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-primary",
                 }}
-                className="p-0 w-full [&_table]:w-full [&_.rdp-months]:w-full [&_.rdp-month]:w-full [&_.rdp-head_cell]:w-[14.28%] [&_.rdp-cell]:w-[14.28%]"
+                className="p-0 w-full"
+                classNames={{
+                  months: "flex flex-col w-full",
+                  month: "space-y-3 w-full",
+                  table: "w-full border-collapse",
+                  head_row: "grid grid-cols-7 w-full",
+                  head_cell: "text-muted-foreground font-normal text-[0.72rem] sm:text-[0.78rem] text-center py-1",
+                  row: "grid grid-cols-7 w-full mt-1",
+                  cell: "relative p-0 text-center focus-within:relative focus-within:z-20 aspect-square",
+                  day: "mx-auto h-8 w-8 sm:h-9 sm:w-9 rounded-full p-0 font-normal text-xs sm:text-sm inline-flex items-center justify-center hover:bg-accent hover:text-accent-foreground aria-selected:opacity-100",
+                  day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
+                  day_today: "bg-accent text-accent-foreground",
+                  day_outside: "text-muted-foreground/50",
+                  day_disabled: "text-muted-foreground/40",
+                  day_hidden: "invisible",
+                }}
               />
               <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
