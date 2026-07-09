@@ -290,15 +290,6 @@ export default function Admins() {
             </div>
             <button
               type="button"
-              onClick={() => setAddOpen(true)}
-              className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full bg-neutral-900 text-white flex items-center justify-center hover:bg-neutral-800 transition shadow-sm"
-              aria-label="Add admin"
-              title="Add admin"
-            >
-              <UserPlus className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
               className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full bg-neutral-100/80 flex items-center justify-center text-neutral-700 hover:bg-neutral-200 transition"
               aria-label="Notifications"
             >
@@ -602,7 +593,7 @@ export default function Admins() {
 
       {/* Profile detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-lg rounded-[22px] sm:rounded-3xl p-0 overflow-hidden max-h-[90vh] overflow-y-auto gap-0">
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-md rounded-[22px] sm:rounded-3xl p-0 overflow-hidden max-h-[92vh] overflow-y-auto gap-0">
           {detail && (
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -611,36 +602,32 @@ export default function Admins() {
             >
               {/* Banner */}
               <div
-                className="relative h-20 sm:h-28 bg-gradient-to-br from-[#e8deff] via-[#ffd9b8] to-[#ffc9de]"
+                className="relative h-24 sm:h-32 bg-gradient-to-br from-[#e8deff] via-[#ffd9b8] to-[#ffc9de]"
                 style={detailBanner ? { backgroundImage: `url(${detailBanner})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
               />
-              <div className="px-4 sm:px-6 pt-3 pb-5">
-                <div className="-mt-10 flex items-end gap-3">
-                  <motion.div
-                    initial={{ scale: 0.6, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: 0.05, type: "spring", stiffness: 300, damping: 20 }}
-                    className="rounded-full bg-white p-1 shadow shrink-0"
-                  >
-                    <Avatar url={avatarMap[detail.user_id] ?? null} size={64} ring="" />
-                  </motion.div>
-                  <div className="pb-1 min-w-0 flex-1">
-                    <p className="font-serif text-base sm:text-lg font-semibold leading-tight break-words line-clamp-2">
-                      {detail.name || "—"}
-                    </p>
-                  </div>
-                </div>
+              <div className="px-5 sm:px-6 pb-5 flex flex-col items-center text-center">
+                <motion.div
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.05, type: "spring", stiffness: 300, damping: 20 }}
+                  className="-mt-10 sm:-mt-12 rounded-full bg-white p-1 shadow-md"
+                >
+                  <Avatar url={avatarMap[detail.user_id] ?? null} size={80} ring="" />
+                </motion.div>
 
-                <p className="text-[11px] sm:text-xs text-neutral-500 mt-2 break-all flex items-start gap-1">
-                  <Mail className="h-3 w-3 mt-0.5 shrink-0" />
-                  <span className="min-w-0">{detail.email}</span>
+                <p className="mt-3 font-serif text-lg sm:text-xl font-semibold leading-tight break-words">
+                  {detail.name || "—"}
+                </p>
+                <p className="mt-1 text-[12px] sm:text-xs text-neutral-500 break-all flex items-center gap-1 justify-center max-w-full">
+                  <Mail className="h-3 w-3 shrink-0" />
+                  <span className="truncate max-w-[240px] sm:max-w-[280px]">{detail.email}</span>
                 </p>
 
                 {detail.tagline && (
-                  <p className="mt-3 text-[13px] sm:text-sm text-neutral-700 italic break-words">"{detail.tagline}"</p>
+                  <p className="mt-2 text-[13px] text-neutral-600 italic break-words max-w-sm">"{detail.tagline}"</p>
                 )}
 
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-1.5 justify-center">
                   {detail.role === "super_admin" ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
                       <Crown className="h-3 w-3" /> Super Admin
@@ -656,7 +643,7 @@ export default function Admins() {
                   </span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+                <div className="mt-4 grid grid-cols-2 gap-2 w-full text-left">
                   <div className="rounded-xl bg-neutral-50 p-2.5 min-w-0">
                     <p className="text-[10px] uppercase tracking-wide text-neutral-500">Joined</p>
                     <p className="mt-1 font-medium text-[13px]">{format(new Date(detail.created_at), "d MMM yyyy")}</p>
@@ -667,7 +654,7 @@ export default function Admins() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-5 flex flex-wrap gap-2 w-full">
                   {detail.role === "admin" && (
                     <Button variant="outline" size="sm" className="rounded-full h-9 flex-1 min-w-[7rem] text-xs" onClick={() => { changeRole(detail, "super_admin"); setDetail(null); }}>
                       <ArrowUp className="h-4 w-4 mr-1.5" /> Promote
