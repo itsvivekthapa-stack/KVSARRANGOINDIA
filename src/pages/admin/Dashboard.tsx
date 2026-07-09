@@ -51,38 +51,43 @@ export default function AdminDashboard() {
           <div aria-hidden className="pointer-events-none absolute -top-16 -left-10 h-56 w-56 rounded-full bg-[#f2d4c0]/40 blur-2xl" />
           <div aria-hidden className="pointer-events-none absolute -bottom-20 right-1/3 h-64 w-64 rounded-full bg-[#efc9d3]/35 blur-2xl" />
 
-          <div className="relative flex flex-col items-center text-center px-5 sm:px-8 lg:px-10 pt-7 sm:pt-9 pb-2">
-            <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-[#a97286] mb-2 sm:mb-3">Dashboard</p>
-            <h1 className="font-sans text-[28px] sm:text-[38px] lg:text-[48px] font-extrabold leading-[1.05] tracking-[-0.02em] text-neutral-900">
-              Good to see you, <span className="text-[#8a5a6e]">{firstName}.</span>
-            </h1>
-            <p className="mt-3 text-[13px] sm:text-[15px] text-neutral-600 max-w-xl leading-relaxed">
-              Manage today's arrangements, review activity and keep the school schedule running smoothly.
-            </p>
-            <div className="mt-5 flex items-center gap-3 flex-wrap justify-center">
-              <Button
-                asChild
-                className="gap-2 rounded-full h-11 sm:h-12 px-5 sm:px-6 bg-neutral-900 hover:bg-neutral-800 text-white shadow-[0_10px_24px_-14px_rgba(0,0,0,0.55)] border-0 font-medium"
-              >
-                <Link to="/admin/arrango-gen"><Sparkles className="h-4 w-4" strokeWidth={2} />Generate arrangement</Link>
-              </Button>
-              <Link
-                to="/admin/arrangements"
-                className="text-[13px] sm:text-sm font-medium text-neutral-700 hover:text-neutral-900 flex items-center gap-1.5 transition-colors"
-              >
-                View all <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+          <div className="relative grid md:grid-cols-[1.15fr_1fr] gap-4 md:gap-6 items-center px-5 sm:px-8 lg:px-10 pt-6 pb-4 sm:py-8 lg:py-10">
+            {/* Left */}
+            <div className="min-w-0 order-2 md:order-1">
+              <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-[#a97286] mb-2 sm:mb-3">Dashboard</p>
+              <h1 className="font-sans text-[26px] sm:text-[34px] lg:text-[42px] font-extrabold leading-[1.05] tracking-[-0.02em] text-neutral-900">
+                Good to see you,
+                <br />
+                <span className="text-[#8a5a6e]">{firstName}.</span>
+              </h1>
+              <p className="mt-3 text-[13px] sm:text-[15px] text-neutral-600 max-w-md leading-relaxed">
+                Manage today's arrangements, review activity and keep the school schedule running smoothly.
+              </p>
+              <div className="mt-5 sm:mt-6 flex items-center gap-3 flex-wrap">
+                <Button
+                  asChild
+                  className="gap-2 rounded-full h-11 sm:h-12 px-5 sm:px-6 bg-neutral-900 hover:bg-neutral-800 text-white shadow-[0_10px_24px_-14px_rgba(0,0,0,0.55)] border-0 font-medium"
+                >
+                  <Link to="/admin/arrango-gen"><Sparkles className="h-4 w-4" strokeWidth={2} />Generate arrangement</Link>
+                </Button>
+                <Link
+                  to="/admin/arrangements"
+                  className="text-[13px] sm:text-sm font-medium text-neutral-700 hover:text-neutral-900 flex items-center gap-1.5 transition-colors"
+                >
+                  View all <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
-          </div>
-          {/* Big horizontal character banner — centered, spans full width */}
-          <div className="relative w-full flex items-end justify-center px-4 sm:px-6 pb-2 sm:pb-3">
-            <img
-              src={characterImg}
-              alt=""
-              loading="eager"
-              className="w-full max-w-[880px] h-auto object-contain select-none pointer-events-none"
-              draggable={false}
-            />
+            {/* Right — character */}
+            <div className="relative flex items-center justify-center md:justify-end order-1 md:order-2 -mx-4 md:mx-0 md:-mr-4 lg:-mr-6">
+              <img
+                src={characterImg}
+                alt=""
+                loading="eager"
+                className="h-64 sm:h-80 md:h-[22rem] lg:h-[26rem] xl:h-[28rem] w-auto object-contain select-none pointer-events-none"
+                draggable={false}
+              />
+            </div>
           </div>
         </section>
 
