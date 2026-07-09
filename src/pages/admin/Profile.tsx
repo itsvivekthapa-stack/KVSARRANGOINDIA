@@ -406,7 +406,7 @@ export default function Profile() {
         <form onSubmit={changePassword} className="institutional-card p-6 sm:p-7 space-y-4">
           <div>
             <h3 className="font-serif text-lg font-semibold flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-primary" /> Change password
+              <KeyRound className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Change password
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
               At least 8 characters with mixed case and a number is recommended.
