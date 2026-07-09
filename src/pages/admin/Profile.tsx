@@ -211,7 +211,7 @@ export default function Profile() {
 
       <div className="grid lg:grid-cols-2 gap-6 max-w-5xl">
         {/* Personal details */}
-        <form onSubmit={saveName} className="institutional-card p-6 sm:p-7 space-y-4">
+        <form id="personal-details" onSubmit={saveName} className="institutional-card p-6 sm:p-7 space-y-4 scroll-mt-24">
           <div>
             <h3 className="font-serif text-lg font-semibold">Personal details</h3>
             <p className="text-xs text-muted-foreground mt-1">
