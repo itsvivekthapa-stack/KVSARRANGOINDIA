@@ -99,51 +99,112 @@ export default function Profile() {
   const createdAt = (user as any)?.created_at ? new Date((user as any).created_at) : null;
   const lastSignIn = (user as any)?.last_sign_in_at ? new Date((user as any).last_sign_in_at) : null;
 
+  const daysJoined = createdAt ? Math.max(1, Math.floor((Date.now() - createdAt.getTime()) / 86400000)) : null;
+  const lastSignInShort = lastSignIn ? formatDistanceToNow(lastSignIn, { addSuffix: false }).replace("about ", "") : "—";
+  const scrollToEdit = () => {
+    document.getElementById("personal-details")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => document.getElementById("name")?.focus(), 400);
+  };
+
   return (
     <AdminLayout>
       <PageHeader title="Your profile" subtitle="Your account details, role, and security settings." />
 
-      {/* Identity card */}
-      <div className="institutional-card overflow-hidden mb-6">
-        <div
-          className="h-24 sm:h-28 w-full"
-          style={{ background: avatarGradient(emailStr || "profile") }}
-          aria-hidden
-        />
-        <div className="px-5 sm:px-7 pb-6 -mt-10 sm:-mt-12 flex flex-col sm:flex-row sm:items-end gap-4">
-          <div
-            className="h-20 w-20 sm:h-24 sm:w-24 rounded-full flex items-center justify-center text-white font-semibold text-2xl shrink-0 ring-4 ring-background shadow-md"
-            style={{ background: avatarGradient(emailStr || "profile") }}
-            aria-hidden
-          >
-            {initials(profile?.name ?? "", emailStr)}
-          </div>
-          <div className="min-w-0 flex-1 pt-2 sm:pt-0 sm:pb-2">
-            <h2 className="font-serif text-2xl font-semibold truncate">{displayName}</h2>
-            <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5">
-              <Mail className="h-3.5 w-3.5" /> {emailStr}
-            </p>
-            <div className="flex items-center gap-2 mt-2 flex-wrap">
-              {isSuperAdmin ? (
-                <Badge className="bg-accent text-accent-foreground hover:bg-accent gap-1">
-                  <Crown className="h-3 w-3" /> Super Administrator
-                </Badge>
-              ) : (
-                <Badge variant="secondary" className="gap-1">
-                  <Shield className="h-3 w-3" /> Administrator
-                </Badge>
-              )}
-              {createdAt && (
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                  <Calendar className="h-3 w-3" /> Joined {format(createdAt, "d MMM yyyy")}
-                </span>
-              )}
-              {lastSignIn && (
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                  <Clock className="h-3 w-3" /> Last sign-in {formatDistanceToNow(lastSignIn, { addSuffix: true })}
-                </span>
-              )}
+      {/* Hero identity card — reference-styled */}
+      <div className="mb-8 flex justify-center">
+        <div className="relative w-full max-w-md rounded-[28px] bg-neutral-900 text-neutral-50 p-3 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.5)] ring-1 ring-white/5">
+          {/* Aurora banner */}
+          <div className="relative h-32 rounded-[20px] overflow-hidden">
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(120% 90% at 10% 20%, #f97316 0%, transparent 55%), radial-gradient(100% 80% at 80% 10%, #ec4899 0%, transparent 60%), radial-gradient(120% 100% at 60% 90%, #6366f1 0%, transparent 60%), linear-gradient(135deg, #1e1b4b, #0f172a)",
+              }}
+              aria-hidden
+            />
+            <div className="absolute inset-0 mix-blend-overlay opacity-40" style={{ background: "radial-gradient(60% 40% at 30% 30%, #fff 0%, transparent 60%)" }} aria-hidden />
+
+            {/* Role pill (top-right) */}
+            <div className="absolute top-3 right-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-900/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium ring-1 ring-white/10">
+                {isSuperAdmin ? <Crown className="h-3 w-3 text-amber-300" /> : <Shield className="h-3 w-3 text-sky-300" />}
+                {isSuperAdmin ? "Super" : "Admin"}
+              </span>
             </div>
+
+            {/* Avatar (bottom-left, overlapping) */}
+            <div className="absolute -bottom-8 left-4">
+              <div
+                className="h-16 w-16 rounded-full flex items-center justify-center text-white font-semibold text-lg ring-4 ring-neutral-900 shadow-lg"
+                style={{ background: avatarGradient(emailStr || "profile") }}
+                aria-hidden
+              >
+                {initials(profile?.name ?? "", emailStr)}
+              </div>
+            </div>
+          </div>
+
+          {/* Body */}
+          <div className="pt-11 px-3 pb-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="font-serif text-xl font-semibold truncate">{displayName}</h2>
+                <p className="text-[13px] text-neutral-400 truncate">{isSuperAdmin ? "Super Administrator" : "Administrator"}</p>
+              </div>
+              <button
+                type="button"
+                onClick={scrollToEdit}
+                aria-label="Edit profile"
+                className="h-9 w-9 rounded-full bg-neutral-800 hover:bg-neutral-700 transition-colors flex items-center justify-center ring-1 ring-white/10 shrink-0"
+              >
+                <KeyRound className="h-4 w-4 text-neutral-200" />
+              </button>
+            </div>
+
+            {/* Stat pills */}
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <div className="flex items-center gap-2 rounded-2xl bg-neutral-800/60 px-3 py-2.5 ring-1 ring-white/5">
+                <span className="h-7 w-7 rounded-full bg-amber-400/15 text-amber-300 flex items-center justify-center">
+                  <Crown className="h-3.5 w-3.5" />
+                </span>
+                <div className="min-w-0 leading-tight">
+                  <p className="text-[13px] font-semibold truncate">{isSuperAdmin ? "Super" : "Admin"}</p>
+                  <p className="text-[10px] text-neutral-400">Role</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 rounded-2xl bg-neutral-800/60 px-3 py-2.5 ring-1 ring-white/5">
+                <span className="h-7 w-7 rounded-full bg-sky-400/15 text-sky-300 flex items-center justify-center">
+                  <Calendar className="h-3.5 w-3.5" />
+                </span>
+                <div className="min-w-0 leading-tight">
+                  <p className="text-[13px] font-semibold truncate">{daysJoined ?? "—"}</p>
+                  <p className="text-[10px] text-neutral-400">Days in</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 rounded-2xl bg-neutral-800/60 px-3 py-2.5 ring-1 ring-white/5">
+                <span className="h-7 w-7 rounded-full bg-fuchsia-400/15 text-fuchsia-300 flex items-center justify-center">
+                  <Clock className="h-3.5 w-3.5" />
+                </span>
+                <div className="min-w-0 leading-tight">
+                  <p className="text-[13px] font-semibold truncate">{lastSignInShort}</p>
+                  <p className="text-[10px] text-neutral-400">Last seen</p>
+                </div>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <button
+              type="button"
+              onClick={scrollToEdit}
+              className="mt-3 w-full rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 transition-colors py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-10px_rgba(59,130,246,0.6)]"
+            >
+              Edit profile
+            </button>
+
+            <p className="mt-3 text-[11px] text-neutral-500 text-center flex items-center justify-center gap-1.5">
+              <Mail className="h-3 w-3" /> {emailStr}
+            </p>
           </div>
         </div>
       </div>
