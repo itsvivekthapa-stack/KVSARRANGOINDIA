@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { NavLink, Navigate, useNavigate } from "react-router-dom";
 import {
   Home, Briefcase, BookOpen, LayoutGrid, Users, UserCircle, LogOut, Menu, Clock,
-  Settings, CalendarRange, GraduationCap, Bookmark,
+  CalendarRange, GraduationCap,
 } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
@@ -52,124 +52,88 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const visibleNav = nav.filter((n) => !n.superOnly || isSuperAdmin);
 
   // ============================================================
-  // Desktop: slim floating icon rail
+  // Desktop: full dark maroon sidebar
   // ============================================================
-  const RailIcon = ({ item, hasDot }: { item: typeof nav[number]; hasDot?: boolean }) => {
-    const Icon = item.icon;
-
-    if (item.disabled) {
-      return (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div
-              aria-disabled="true"
-              className="relative h-11 w-11 rounded-full flex items-center justify-center opacity-30 cursor-not-allowed"
-            >
-              <Icon className="h-[19px] w-[19px] text-[#1a1a1a]" strokeWidth={1.6} />
+  const DesktopSidebar = (
+    <aside className="h-dvh w-[292px] flex flex-col bg-sidebar text-sidebar-foreground shadow-[18px_0_42px_-34px_hsl(var(--sidebar-background))] border-r border-sidebar-border">
+      <div className="px-5 py-6 border-b border-sidebar-border/70">
+        <div className="flex items-start gap-4">
+          <div className="kvs-logo-tile shrink-0">
+            <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-[62px] w-[62px] object-contain block" />
+          </div>
+          <div className="min-w-0 flex-1 pt-0.5">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-[10px] uppercase tracking-[0.3em] text-sidebar-foreground/62 font-semibold leading-tight">KVS Arrango</p>
+              <span className="text-sidebar-foreground/12 text-xs leading-none select-none">×</span>
             </div>
-          </TooltipTrigger>
-          <TooltipContent side="right" className="font-medium">{item.label} · Coming soon</TooltipContent>
-        </Tooltip>
-      );
-    }
-
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <NavLink
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) =>
-              cn(
-                "relative h-11 w-11 rounded-full flex items-center justify-center transition-all",
-                isActive
-                  ? "bg-[#111111] text-white shadow-[0_6px_14px_-6px_rgba(0,0,0,0.45)]"
-                  : "text-[#1a1a1a]/70 hover:text-[#1a1a1a] hover:bg-black/[0.04]"
-              )
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <Icon
-                  className="h-[19px] w-[19px]"
-                  strokeWidth={isActive ? 1.8 : 1.6}
-                />
-                {hasDot && (
-                  <span className="absolute top-1 right-1 h-[7px] w-[7px] rounded-full bg-[#ff5a4e] ring-2 ring-[#f4ede4]" />
-                )}
-              </>
-            )}
-          </NavLink>
-        </TooltipTrigger>
-        <TooltipContent side="right" className="font-medium">{item.label}</TooltipContent>
-      </Tooltip>
-    );
-  };
-
-  const DesktopRail = (
-    <TooltipProvider delayDuration={120}>
-      <aside
-        className="h-[calc(100dvh-24px)] my-3 ml-3 w-[76px] rounded-[32px] flex flex-col items-center py-6 shadow-[0_24px_60px_-28px_rgba(60,40,20,0.28),0_2px_6px_-2px_rgba(60,40,20,0.08)] ring-1 ring-black/[0.04]"
-        aria-label="Primary"
-        style={{ background: "linear-gradient(180deg, #f6efe4 0%, #f1e8db 100%)" }}
-      >
-        {/* Logo mark — filled black bookmark with red notification */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="relative h-9 w-9 flex items-center justify-center">
-              <Bookmark className="h-[26px] w-[26px] text-[#111111] fill-[#111111]" strokeWidth={1.4} />
-              <span className="absolute -top-0.5 -right-1 h-[8px] w-[8px] rounded-full bg-[#ff5a4e] ring-2 ring-[#f4ede4]" />
-            </div>
-          </TooltipTrigger>
-          <TooltipContent side="right" className="font-medium">
-            <p className="font-serif text-[13px] font-semibold">PM SHRI KVS No. 2</p>
-            <p className="text-[10px] opacity-70">Delhi Cantt · Shift II</p>
-          </TooltipContent>
-        </Tooltip>
-
-        <nav className="flex-1 mt-10 flex flex-col items-center gap-4">
-          {visibleNav.map((item, i) => (
-            <RailIcon key={item.to} item={item} hasDot={i === 0} />
-          ))}
-        </nav>
-
-        <div className="mt-4 flex flex-col items-center gap-4">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={() => navigate("/admin/profile")}
-                className="h-10 w-10 rounded-full flex items-center justify-center text-[#1a1a1a]/70 hover:text-[#1a1a1a] hover:bg-black/[0.04] transition"
-                aria-label="Settings"
-              >
-                <Settings className="h-[19px] w-[19px]" strokeWidth={1.6} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" className="font-medium">Settings</TooltipContent>
-          </Tooltip>
-
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={() => navigate("/admin/profile")}
-                className="h-10 w-10 rounded-full overflow-hidden ring-1 ring-black/10 bg-[#c9a6d4] text-[#1a1a1a] flex items-center justify-center text-[13px] font-semibold hover:ring-black/25 transition"
-                aria-label="Profile"
-              >
-                {profile?.avatar_url ? (
-                  <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <span>{(profile?.name || user.email || "?").slice(0, 1).toUpperCase()}</span>
-                )}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" className="font-medium">
-              <p className="text-[12px] font-semibold">{profile?.name || user.email}</p>
-              <p className="text-[10px] opacity-70">{isSuperAdmin ? "Super Admin" : "Admin"}</p>
-            </TooltipContent>
-          </Tooltip>
+            <p className="font-serif text-[20px] font-semibold text-sidebar-foreground leading-[1.05] mt-2 break-words">PM SHRI KVS No. 2</p>
+            <p className="text-[13px] text-sidebar-foreground/78 leading-snug mt-1">Delhi Cantt</p>
+            <p className="text-[11px] uppercase tracking-[0.24em] text-sidebar-foreground/58 mt-1">Shift II</p>
+          </div>
         </div>
+      </div>
+
+      <nav className="flex-1 px-4 py-7 space-y-2">
+        {visibleNav.map((n) => {
+          const Icon = n.icon;
+          if (n.disabled) {
+            return (
+              <div
+                key={n.to}
+                aria-disabled="true"
+                className="flex items-center gap-4 px-4 py-3 rounded-xl text-[15px] font-semibold text-sidebar-foreground/34 cursor-not-allowed select-none"
+              >
+                <Icon className="h-[21px] w-[21px] shrink-0" strokeWidth={1.8} />
+                <span className="flex-1 truncate">{n.label}</span>
+                <span className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-sidebar-foreground/10 text-sidebar-foreground/62">Beta</span>
+              </div>
+            );
+          }
+          return (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              end={n.end}
+              className={({ isActive }) => cn(
+                "flex items-center gap-4 px-4 py-3 rounded-xl text-[15px] font-semibold transition-colors focus-ring",
+                isActive
+                  ? "bg-sidebar-accent text-sidebar-primary shadow-[inset_0_0_0_1px_hsl(var(--sidebar-primary)/0.06)]"
+                  : "text-sidebar-foreground/82 hover:bg-sidebar-accent/55 hover:text-sidebar-foreground"
+              )}
+            >
+              <Icon className="h-[21px] w-[21px] shrink-0" strokeWidth={1.85} />
+              <span className="truncate">{n.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-sidebar-border/70">
+        <button
+          onClick={() => navigate("/admin/profile")}
+          className="w-full px-3 py-2.5 mb-2 flex items-center gap-3 rounded-xl text-left hover:bg-sidebar-accent/60 transition-colors focus-ring"
+        >
+          <span className="h-10 w-10 rounded-full overflow-hidden bg-sidebar-foreground/12 text-sidebar-foreground flex items-center justify-center text-sm font-semibold ring-1 ring-sidebar-foreground/10 shrink-0">
+            {profile?.avatar_url ? (
+              <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <UserCircle className="h-6 w-6 text-sidebar-foreground/70" strokeWidth={1.75} />
+            )}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold truncate">{profile?.name || user.email}</span>
+            <span className="block text-[11px] text-sidebar-foreground/52 truncate">{isSuperAdmin ? "Super Admin" : "Admin"}</span>
+          </span>
+        </button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start text-sidebar-foreground/78 hover:bg-sidebar-accent hover:text-sidebar-foreground gap-3 rounded-xl"
+          onClick={async () => { await signOut(); navigate("/"); }}
+        >
+          <LogOut className="h-4 w-4" /> Sign out
+        </Button>
       </aside>
-    </TooltipProvider>
   );
 
 
@@ -249,7 +213,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh flex bg-background">
-      <div className="hidden md:block sticky top-0 h-dvh">{DesktopRail}</div>
+      <div className="hidden md:block sticky top-0 h-dvh shrink-0">{DesktopSidebar}</div>
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile header */}
