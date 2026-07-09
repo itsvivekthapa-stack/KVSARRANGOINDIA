@@ -412,13 +412,13 @@ export default function Admins() {
           )}
 
           {/* Administrators list */}
-          <section className="px-5 sm:px-8 mt-6 pb-8">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-serif text-xl font-semibold text-neutral-900">
+          <section className="px-3 sm:px-8 mt-5 sm:mt-6 pb-6 sm:pb-8">
+            <div className="flex items-center justify-between mb-3 gap-2">
+              <h2 className="font-serif text-lg sm:text-xl font-semibold text-neutral-900">
                 Administrators
               </h2>
               <Select value={roleFilter} onValueChange={(v) => setRoleFilter(v as any)}>
-                <SelectTrigger className="h-9 w-36 rounded-full bg-neutral-100/80 border-0 text-sm">
+                <SelectTrigger className="h-9 w-32 sm:w-36 rounded-full bg-neutral-100/80 border-0 text-xs sm:text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -442,20 +442,20 @@ export default function Admins() {
                       <button
                         type="button"
                         onClick={() => setDetail(r)}
-                        className="group w-full text-left rounded-3xl bg-white ring-1 ring-black/5 hover:ring-[#c9b8ff] hover:shadow-lg transition p-4 sm:p-5 flex items-start gap-4"
+                        className="group w-full text-left rounded-2xl sm:rounded-3xl bg-white ring-1 ring-black/5 hover:ring-[#c9b8ff] hover:shadow-lg transition p-3.5 sm:p-5 flex items-start gap-3 sm:gap-4"
                       >
-                        <Avatar url={avatarMap[r.user_id] ?? null} size={52} ring="ring-2 ring-white" />
+                        <Avatar url={avatarMap[r.user_id] ?? null} size={48} ring="ring-2 ring-white" />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="font-serif text-base font-semibold text-neutral-900 truncate">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <p className="font-serif text-[15px] sm:text-base font-semibold text-neutral-900 leading-tight break-words line-clamp-2">
                               {r.name || "—"}
                             </p>
                             {isSelf && (
-                              <span className="text-[10px] uppercase tracking-wide rounded-full bg-neutral-100 text-neutral-600 px-1.5 py-0.5">You</span>
+                              <span className="text-[10px] uppercase tracking-wide rounded-full bg-neutral-100 text-neutral-600 px-1.5 py-0.5 shrink-0">You</span>
                             )}
                           </div>
-                          <p className="text-xs text-neutral-500 truncate mt-0.5">{r.email}</p>
-                          <div className="mt-2 flex items-center gap-2">
+                          <p className="text-[11px] sm:text-xs text-neutral-500 truncate mt-1">{r.email}</p>
+                          <div className="mt-2 flex items-center gap-2 flex-wrap">
                             {r.role === "super_admin" ? (
                               <span className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
                                 <Crown className="h-3 w-3" /> Super Admin
@@ -473,7 +473,7 @@ export default function Admins() {
                             </span>
                           </div>
                         </div>
-                        <div onClick={(e) => e.stopPropagation()}>
+                        <div onClick={(e) => e.stopPropagation()} className="shrink-0">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <button
