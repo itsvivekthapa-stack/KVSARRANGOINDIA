@@ -63,9 +63,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <TooltipTrigger asChild>
             <div
               aria-disabled="true"
-              className="relative h-10 w-10 rounded-full flex items-center justify-center opacity-25 cursor-not-allowed"
+              className="relative h-11 w-11 rounded-full flex items-center justify-center bg-[#f6f1ea] opacity-40 cursor-not-allowed"
             >
-              <Icon className="h-[18px] w-[18px] text-[#1a1a1a]" strokeWidth={1.6} />
+              <Icon className="h-[17px] w-[17px] text-[#1a1a1a]" strokeWidth={1.6} />
             </div>
           </TooltipTrigger>
           <TooltipContent side="right" className="font-medium">{item.label} · Coming soon</TooltipContent>
@@ -81,14 +81,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             end={item.end}
             className={({ isActive }) =>
               cn(
-                "relative h-10 w-10 rounded-full flex items-center justify-center transition-all",
+                "relative h-11 w-11 rounded-full flex items-center justify-center transition-all duration-200",
                 isActive
-                  ? "bg-[#111111] text-white shadow-[0_6px_14px_-6px_rgba(0,0,0,0.35)]"
-                  : "text-[#1a1a1a]/60 hover:text-[#1a1a1a] hover:bg-black/[0.04]"
+                  ? "bg-[#111111] text-white shadow-[0_8px_18px_-8px_rgba(0,0,0,0.45)] scale-[1.06]"
+                  : "bg-[#f6f1ea] text-[#1a1a1a]/75 hover:text-[#1a1a1a] hover:bg-[#efe8dd]"
               )
             }
           >
-            <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+            <Icon className="h-[17px] w-[17px]" strokeWidth={1.7} />
           </NavLink>
         </TooltipTrigger>
         <TooltipContent side="right" className="font-medium">{item.label}</TooltipContent>
@@ -99,19 +99,15 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const DesktopRail = (
     <TooltipProvider delayDuration={120}>
       <aside
-        className="h-[calc(100dvh-24px)] my-3 ml-3 w-[72px] rounded-[28px] flex flex-col items-center py-5 bg-white shadow-[0_20px_50px_-24px_rgba(20,20,40,0.18),0_2px_6px_-2px_rgba(20,20,40,0.06)] ring-1 ring-black/[0.05]"
+        className="h-[calc(100dvh-24px)] my-3 ml-3 w-[72px] rounded-[32px] flex flex-col items-center py-6 bg-white shadow-[0_24px_60px_-28px_rgba(20,20,40,0.22),0_2px_6px_-2px_rgba(20,20,40,0.06)] ring-1 ring-black/[0.04]"
         aria-label="Primary"
       >
-        {/* Logo mark — small pink/black square tile like reference */}
+        {/* Logo mark — filled bookmark with small pink notification dot */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="relative h-8 w-8 rounded-[8px] overflow-hidden flex items-center justify-center bg-[#111111]">
-              <div className="absolute inset-0 grid grid-cols-2 grid-rows-2">
-                <div className="bg-[#f5b8d0]" />
-                <div className="bg-[#111111]" />
-                <div className="bg-[#111111]" />
-                <div className="bg-[#f5b8d0]" />
-              </div>
+            <div className="relative h-9 w-9 flex items-center justify-center">
+              <Bookmark className="h-[24px] w-[24px] text-[#111111] fill-[#111111]" strokeWidth={1.4} />
+              <span className="absolute top-0 right-0 h-[7px] w-[7px] rounded-full bg-[#f5b8d0] ring-2 ring-white" />
             </div>
           </TooltipTrigger>
           <TooltipContent side="right" className="font-medium">
@@ -120,42 +116,50 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </TooltipContent>
         </Tooltip>
 
-        <nav className="flex-1 mt-8 flex flex-col items-center gap-3">
+        <nav className="flex-1 mt-9 flex flex-col items-center gap-3.5">
           {visibleNav.map((item) => (
             <RailIcon key={item.to} item={item} />
           ))}
         </nav>
 
-        <div className="mt-3 flex flex-col items-center gap-3">
+        <div className="mt-3 flex flex-col items-center gap-3.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 onClick={() => navigate("/admin/profile")}
-                className="h-10 w-10 rounded-full flex items-center justify-center text-[#1a1a1a]/60 hover:text-[#1a1a1a] hover:bg-black/[0.04] transition"
-                aria-label="Profile"
+                className="h-11 w-11 rounded-full flex items-center justify-center bg-[#f6f1ea] text-[#1a1a1a]/75 hover:text-[#1a1a1a] hover:bg-[#efe8dd] transition"
+                aria-label="Settings"
               >
-                <UserCircle className="h-[18px] w-[18px]" strokeWidth={1.7} />
+                <Settings className="h-[17px] w-[17px]" strokeWidth={1.7} />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right" className="font-medium">Profile</TooltipContent>
+            <TooltipContent side="right" className="font-medium">Settings</TooltipContent>
           </Tooltip>
 
           <Tooltip>
             <TooltipTrigger asChild>
               <button
-                onClick={async () => { await signOut(); navigate("/"); }}
-                className="h-10 w-10 rounded-full flex items-center justify-center text-[#1a1a1a]/60 hover:text-[#1a1a1a] hover:bg-black/[0.04] transition"
-                aria-label="Sign out"
+                onClick={() => navigate("/admin/profile")}
+                className="h-11 w-11 rounded-full overflow-hidden ring-1 ring-black/5 bg-[#c9a6d4] text-[#1a1a1a] flex items-center justify-center text-[13px] font-semibold hover:ring-black/20 transition"
+                aria-label="Profile"
               >
-                <LogOut className="h-[18px] w-[18px]" strokeWidth={1.7} />
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span>{(profile?.name || user.email || "?").slice(0, 1).toUpperCase()}</span>
+                )}
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right" className="font-medium">Sign out</TooltipContent>
+            <TooltipContent side="right" className="font-medium">
+              <p className="text-[12px] font-semibold">{profile?.name || user.email}</p>
+              <p className="text-[10px] opacity-70">{isSuperAdmin ? "Super Admin" : "Admin"}</p>
+            </TooltipContent>
           </Tooltip>
         </div>
       </aside>
     </TooltipProvider>
   );
+
 
 
 
