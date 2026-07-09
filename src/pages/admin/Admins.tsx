@@ -339,27 +339,25 @@ export default function Admins() {
           {/* Hero row: heading + pending strip */}
           <div className="px-3 sm:px-8 grid lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Hero title card */}
-            <div className="lg:col-span-2 relative rounded-2xl sm:rounded-3xl bg-[#e8deff] p-5 sm:p-8 overflow-hidden">
+            <div className="lg:col-span-2 relative rounded-2xl sm:rounded-3xl bg-[linear-gradient(135deg,#faf3ea_0%,#f6ebe0_60%,#f3e2d1_100%)] ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,30,0.22)] p-5 sm:p-8 overflow-hidden">
+              <div aria-hidden className="pointer-events-none absolute -top-16 -left-10 h-56 w-56 rounded-full bg-[#f2d4c0]/40 blur-2xl" />
+              <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-[#efc9d3]/35 blur-2xl" />
               <div className="relative z-10 max-w-lg pr-16 sm:pr-0">
-                <h1 className="font-sans text-[28px] leading-[1.1] sm:text-[44px] sm:leading-[1.05] font-semibold tracking-[-0.02em] text-neutral-900">
-                  Manage your administrators
+                <h1 className="font-sans text-[28px] leading-[1.1] sm:text-[44px] sm:leading-[1.05] font-extrabold tracking-[-0.02em] text-neutral-900">
+                  Manage your <span className="text-[#8a5a6e]">administrators.</span>
                 </h1>
-                <p className="mt-3 text-[13px] sm:text-[15px] leading-relaxed text-neutral-700/85 max-w-md">
+                <p className="mt-3 text-[13px] sm:text-[15px] leading-relaxed text-neutral-600 max-w-md">
                   Approve requests, promote leaders, and keep the arrangement system in trusted hands.
                 </p>
                 <button
                   type="button"
                   onClick={() => setAddOpen(true)}
-                  className="mt-5 sm:mt-7 w-full inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 text-white px-5 py-3 text-sm font-medium shadow-[0_10px_24px_-10px_rgba(20,20,30,0.55)] hover:bg-neutral-800 transition-colors"
+                  className="mt-5 sm:mt-7 w-full inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 text-white h-11 sm:h-12 px-5 text-sm font-medium shadow-[0_10px_24px_-14px_rgba(0,0,0,0.55)] hover:bg-neutral-800 transition-colors"
                 >
                   <UserPlus className="h-4 w-4" />
                   Add administrator
                 </button>
               </div>
-              <div className="absolute -right-10 -top-10 h-32 w-32 sm:h-48 sm:w-48 rounded-full bg-white/40" />
-              <div className="absolute right-6 top-10 h-14 w-14 sm:right-10 sm:top-16 sm:h-20 sm:w-20 rounded-full bg-[#c9b8ff]/70" />
-              <div className="absolute -right-4 bottom-4 h-12 w-12 sm:-right-6 sm:bottom-6 sm:h-16 sm:w-16 rounded-full bg-[#ffd9b8]/70" />
-              <Sparkles className="absolute right-10 bottom-8 sm:right-16 sm:bottom-10 h-4 w-4 sm:h-5 sm:w-5 text-white/80" />
             </div>
 
             {/* Right small calendar-like snapshot */}
