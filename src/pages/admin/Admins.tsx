@@ -57,10 +57,15 @@ async function signedUrlFor(path: string | null | undefined): Promise<string | n
 /** WhatsApp / Instagram style default user glyph. */
 function DefaultAvatar({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <rect width="64" height="64" fill="#e5e7eb" />
-      <circle cx="32" cy="25" r="11" fill="#9ca3af" />
-      <path d="M12 58c2-11 11-17 20-17s18 6 20 17v2H12v-2z" fill="#9ca3af" />
+    <svg
+      viewBox="0 0 64 64"
+      preserveAspectRatio="xMidYMid slice"
+      className={className}
+      aria-hidden
+    >
+      <rect width="64" height="64" fill="#dfe3e8" />
+      <circle cx="32" cy="26" r="12" fill="#ffffff" />
+      <ellipse cx="32" cy="60" rx="22" ry="16" fill="#ffffff" />
     </svg>
   );
 }
