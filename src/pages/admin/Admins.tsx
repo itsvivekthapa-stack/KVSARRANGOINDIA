@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Trash2, ShieldCheck, UserPlus, Mail, MoreVertical,
   ArrowUp, ArrowDown, Search, Crown, Clock, CheckCircle2, XCircle, Bell, Sparkles,
+  Eye, EyeOff, Copy, Check,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { motion } from "framer-motion";
@@ -112,6 +113,8 @@ export default function Admins() {
   const [addOpen, setAddOpen] = useState(false);
   const [detail, setDetail] = useState<AdminRow | null>(null);
   const [detailBanner, setDetailBanner] = useState<string | null>(null);
+  const [showUserId, setShowUserId] = useState(false);
+  const [copiedUserId, setCopiedUserId] = useState(false);
   const pendingRef = useRef<HTMLElement | null>(null);
 
   const [approving, setApproving] = useState<PendingRow | null>(null);
@@ -712,8 +715,36 @@ export default function Admins() {
                     <p className="mt-1 font-medium text-[13px]">{format(new Date(detail.created_at), "d MMM yyyy")}</p>
                   </div>
                   <div className="rounded-2xl bg-neutral-50 p-3.5 min-w-0">
-                    <p className="text-[10px] uppercase tracking-wide text-neutral-500">User ID</p>
-                    <p className="mt-1 font-mono text-[11px] truncate">{detail.user_id.slice(0, 8)}…</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] uppercase tracking-wide text-neutral-500">User ID</p>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          aria-label={showUserId ? "Hide user ID" : "Show user ID"}
+                          onClick={() => setShowUserId((v) => !v)}
+                          className="p-1 rounded-md text-neutral-500 hover:text-neutral-800 hover:bg-neutral-200/70 transition"
+                        >
+                          {showUserId ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Copy user ID"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(detail.user_id);
+                              setCopiedUserId(true);
+                              setTimeout(() => setCopiedUserId(false), 1500);
+                            } catch {}
+                          }}
+                          className="p-1 rounded-md text-neutral-500 hover:text-neutral-800 hover:bg-neutral-200/70 transition"
+                        >
+                          {copiedUserId ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+                    <p className="mt-1 font-mono text-[11px] break-all leading-snug">
+                      {showUserId ? detail.user_id : `${detail.user_id.slice(0, 8)}••••••••`}
+                    </p>
                   </div>
                 </div>
 
