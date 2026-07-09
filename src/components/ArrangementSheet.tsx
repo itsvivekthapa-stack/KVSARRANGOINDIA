@@ -23,7 +23,8 @@ interface Props { result: ArrangementResult; }
 export const ArrangementSheet = forwardRef<HTMLDivElement, Props>(({ result }, ref) => {
   const { d, day } = fmtDate(result.date);
   const periods = Array.from({ length: result.periodCount }, (_, i) => i + 1);
-  const showMT = !!result.monthlyTest;
+  const showMT = !!(result.monthlyTestEnabled ?? result.monthlyTest);
+  const mtEntries = result.monthlyTests ?? [];
 
   const n = result.rows.length;
   const tier = n > 18 ? 3 : n > 12 ? 2 : n > 8 ? 1 : 0;
