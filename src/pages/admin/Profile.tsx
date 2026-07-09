@@ -483,7 +483,7 @@ export default function Profile() {
         </form>
       </div>
 
-      <div className="mt-6 max-w-5xl">
+      <div className="mt-6">
         <div className="institutional-card p-6 sm:p-7">
           <h3 className="font-serif text-lg font-semibold">Account details</h3>
           <div className="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
