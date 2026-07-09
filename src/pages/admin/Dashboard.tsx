@@ -101,16 +101,11 @@ export default function AdminDashboard() {
         {/* ACTIVE ARRANGEMENT — clean full-width card */}
         <section className="rounded-[24px] sm:rounded-[26px] bg-white ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,60,0.18)] p-5 sm:p-7">
           <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="h-10 w-10 rounded-xl bg-[#f6eef1] flex items-center justify-center shrink-0 ring-1 ring-[#ecdfe4]">
-                <CalendarDays className="h-4.5 w-4.5 text-[#a97286]" strokeWidth={1.75} />
-              </div>
-              <div className="min-w-0">
-                <h2 className="font-sans text-[16px] sm:text-[18px] font-bold text-neutral-900 leading-tight tracking-tight">
-                  Active arrangement
-                </h2>
-                <p className="text-[11.5px] sm:text-xs text-neutral-500 mt-0.5">Currently visible to students</p>
-              </div>
+            <div className="min-w-0">
+              <h2 className="font-sans text-[16px] sm:text-[18px] font-bold text-neutral-900 leading-tight tracking-tight">
+                Active arrangement
+              </h2>
+              <p className="text-[11.5px] sm:text-xs text-neutral-500 mt-0.5">Currently visible to students</p>
             </div>
             <Link
               to="/admin/arrangements"
