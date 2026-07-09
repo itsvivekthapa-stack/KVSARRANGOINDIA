@@ -17,6 +17,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
 import { parseDateOnly } from "@/lib/utils";
+import arrangementsHero from "@/assets/arrangements-hero.png";
 
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
@@ -108,10 +109,18 @@ export default function Arrangements() {
   return (
     <AdminLayout>
       <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-10 min-h-full bg-white">
-        {/* Hero */}
+        {/* Hero banner */}
         <section className="mb-5 sm:mb-6">
-          <h1 className="font-serif text-[26px] sm:text-4xl lg:text-5xl font-semibold leading-[1.05] text-neutral-900">All arrangements</h1>
-          <p className="mt-1 text-sm text-neutral-500">Browse, filter and manage every uploaded arrangement.</p>
+          <div className="overflow-hidden rounded-[22px] sm:rounded-[30px] shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] bg-white ring-1 ring-black/5">
+            <img
+              src={arrangementsHero}
+              alt="All arrangements — browse, filter and manage every uploaded arrangement"
+              className="mx-auto block w-full select-none object-contain object-center h-[150px] sm:h-[210px] md:h-[280px] lg:h-[340px] xl:h-[380px]"
+              draggable={false}
+              loading="eager"
+              decoding="async"
+            />
+          </div>
         </section>
 
         <div className="grid lg:grid-cols-[1fr_320px] gap-4 sm:gap-6 items-start">
