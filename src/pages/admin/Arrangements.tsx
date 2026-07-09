@@ -107,21 +107,11 @@ export default function Arrangements() {
 
   return (
     <AdminLayout>
-      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-10 min-h-full bg-gradient-to-b from-[#efeaff] via-[#f4f0ff] to-[#f8f5ff]">
-        {/* Floating decorative dots — same DNA as Manage Admins */}
-        <div className="pointer-events-none absolute top-6 left-1/3 h-2 w-2 rounded-full bg-[#b8a4ff]" />
-        <div className="pointer-events-none absolute top-24 right-16 h-1.5 w-1.5 rounded-full bg-[#d9c9ff]" />
-        <div className="pointer-events-none absolute top-40 left-10 h-1 w-1 rounded-full bg-[#c9b8ff]" />
-        <div className="pointer-events-none absolute top-72 right-1/4 h-1.5 w-1.5 rounded-full bg-[#e8deff]" />
-
+      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-10 min-h-full bg-white">
         {/* Hero */}
-        <section className="relative rounded-[22px] sm:rounded-[28px] bg-[linear-gradient(135deg,#f4ecff_0%,#fce8ef_50%,#fff2e4_100%)] ring-1 ring-white/60 shadow-[0_16px_44px_-28px_rgba(80,60,180,0.32)] px-5 sm:px-8 py-6 sm:py-8 mb-5 sm:mb-6 overflow-hidden">
-          <div className="pointer-events-none absolute -top-12 -right-10 h-36 w-36 sm:h-44 sm:w-44 rounded-full bg-white/40" />
-          <div className="pointer-events-none absolute -bottom-10 -left-8 h-28 w-28 sm:h-36 sm:w-36 rounded-full bg-[#c9b8ff]/40" />
-          <div className="pointer-events-none absolute top-6 right-20 h-10 w-10 sm:h-14 sm:w-14 rounded-full bg-[#ffd9b8]/60" />
-          <div className="relative">
-            <h1 className="font-serif text-[26px] sm:text-4xl lg:text-5xl font-semibold leading-[1.05] text-neutral-900">All arrangements</h1>
-          </div>
+        <section className="mb-5 sm:mb-6">
+          <h1 className="font-serif text-[26px] sm:text-4xl lg:text-5xl font-semibold leading-[1.05] text-neutral-900">All arrangements</h1>
+          <p className="mt-1 text-sm text-neutral-500">Browse, filter and manage every uploaded arrangement.</p>
         </section>
 
         <div className="grid lg:grid-cols-[1fr_320px] gap-4 sm:gap-6 items-start">
