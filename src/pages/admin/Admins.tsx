@@ -4,6 +4,7 @@ import {
   ArrowUp, ArrowDown, Search, Users, Crown, Clock, CheckCircle2, XCircle, Bell, Sparkles,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
+import { motion } from "framer-motion";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
