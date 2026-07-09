@@ -168,10 +168,13 @@
       inset -1px 0 0 hsl(34 26% 87% / 0.78),
       inset 1px 0 0 hsl(0 0% 100% / 0.86);
   }
+  .ref-sidebar-shell-wide {
+    width: 244px;
+  }
   .ref-sidebar-shell-mobile {
-    width: 88px;
+    width: 268px;
     min-height: 100dvh;
-    border-radius: 0 34px 34px 0;
+    border-radius: 0 28px 28px 0;
     box-shadow:
       24px 0 68px -38px hsl(0 0% 0% / 0.48),
       inset -1px 0 0 hsl(34 26% 86% / 0.78);
