@@ -107,7 +107,9 @@ export interface ArrangementResult {
   conflicts: number;      // VACANT / self-study
   overCapCount: number;
   lunchProtection: boolean; // kept for back-compat; always false now
-  monthlyTest: boolean;     // always true — column is permanent
+  monthlyTest: boolean;     // legacy: back-compat alias for monthlyTestEnabled
+  monthlyTestEnabled: boolean;
+  monthlyTests: MonthlyTestEntry[];
   lunchDuty: LunchDutyPick[];
   attendance: AttendanceEntry[];
   weeklyCountsBefore: Record<string, number>;
