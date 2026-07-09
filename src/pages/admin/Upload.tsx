@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import uploadHero from "@/assets/upload-hero.png.asset.json";
 
 const schema = z.object({
   title: z.string().trim().min(2, "Title is required").max(200),
@@ -98,18 +99,16 @@ export default function Upload() {
     <AdminLayout fullWidth>
       <div className="min-h-full bg-white">
         <div className="px-3 sm:px-8 pt-4 sm:pt-6 pb-10 space-y-5 sm:space-y-6">
-          {/* Cream hero */}
-          <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[linear-gradient(135deg,#faf3ea_0%,#f6ebe0_60%,#f3e2d1_100%)] ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,30,0.22)] p-5 sm:p-8">
-            <div aria-hidden className="pointer-events-none absolute -top-16 -left-10 h-56 w-56 rounded-full bg-[#f2d4c0]/40 blur-2xl" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-[#efc9d3]/35 blur-2xl" />
-            <div className="relative z-10 max-w-2xl">
-              <h1 className="font-sans text-[26px] leading-[1.1] sm:text-[40px] sm:leading-[1.05] font-extrabold tracking-[-0.02em] text-neutral-900">
-                Upload an <span className="text-[#8a5a6e]">arrangement.</span>
-              </h1>
-              <p className="mt-3 text-[13px] sm:text-[15px] leading-relaxed text-neutral-600 max-w-md">
-                Share today's substitution plan with teachers and students in seconds.
-              </p>
-            </div>
+          {/* Uploaded hero banner */}
+          <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,30,0.22)] bg-[#fdf1ee]">
+            <img
+              src={uploadHero.url}
+              alt="Upload an arrangement — share today's plan with teachers and students in seconds"
+              className="block w-full h-auto select-none"
+              draggable={false}
+              loading="eager"
+              decoding="async"
+            />
           </section>
 
           <form onSubmit={onSubmit} className="grid lg:grid-cols-3 gap-4 sm:gap-6">
