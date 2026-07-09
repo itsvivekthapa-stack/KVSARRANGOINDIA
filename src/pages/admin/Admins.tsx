@@ -386,9 +386,9 @@ export default function Admins() {
                           <p className={`font-serif text-base sm:text-lg font-semibold leading-tight break-words line-clamp-2 ${pal.ink}`}>
                             {p.name || "—"}
                           </p>
-                          <p className="text-[11px] sm:text-xs text-neutral-700/80 truncate mt-0.5 flex items-center gap-1">
-                            <Mail className="h-3 w-3 shrink-0" /> <span className="truncate">{p.email}</span>
-                          </p>
+                          <div className="text-[11px] sm:text-xs text-neutral-700/80 truncate mt-0.5 flex items-center gap-1">
+                            <Mail className="h-3 w-3 shrink-0" /> <div className="truncate">{p.email}</div>
+                          </div>
                           <p className="text-[10px] sm:text-[11px] text-neutral-700/70 mt-1">
                             Requested {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}
                           </p>
