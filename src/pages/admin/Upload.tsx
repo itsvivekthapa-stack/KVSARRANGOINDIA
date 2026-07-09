@@ -99,24 +99,16 @@ export default function Upload() {
       <div className="min-h-full bg-white">
         <div className="px-3 sm:px-8 pt-4 sm:pt-6 pb-10 space-y-5 sm:space-y-6">
           {/* Cream hero */}
-          <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[linear-gradient(135deg,#faf3ea_0%,#f6ebe0_55%,#f3e2d1_100%)] ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,30,0.18)] px-5 sm:px-10 py-6 sm:py-9">
-            <div aria-hidden className="pointer-events-none absolute -top-20 -left-16 h-64 w-64 rounded-full bg-[#f2d4c0]/45 blur-3xl" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#efc9d3]/35 blur-3xl" />
-            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-              <div className="max-w-xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 ring-1 ring-black/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8a5a6e]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#8a5a6e]" /> New upload
-                </span>
-                <h1 className="mt-3 font-sans text-[24px] leading-[1.12] sm:text-[36px] sm:leading-[1.05] font-extrabold tracking-[-0.02em] text-neutral-900">
-                  Upload an <span className="text-[#8a5a6e]">arrangement.</span>
-                </h1>
-                <p className="mt-2.5 text-[12.5px] sm:text-[14px] leading-relaxed text-neutral-600 max-w-md">
-                  Share today's substitution plan with teachers and students in seconds.
-                </p>
-              </div>
-              <div aria-hidden className="hidden sm:flex shrink-0 h-16 w-16 items-center justify-center rounded-2xl bg-white/80 ring-1 ring-black/[0.06] shadow-[0_10px_24px_-16px_rgba(80,50,30,0.35)]">
-                <UploadIcon className="h-6 w-6 text-[#8a5a6e]" strokeWidth={2.2} />
-              </div>
+          <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[linear-gradient(135deg,#faf3ea_0%,#f6ebe0_60%,#f3e2d1_100%)] ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,30,0.22)] p-5 sm:p-8">
+            <div aria-hidden className="pointer-events-none absolute -top-16 -left-10 h-56 w-56 rounded-full bg-[#f2d4c0]/40 blur-2xl" />
+            <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-[#efc9d3]/35 blur-2xl" />
+            <div className="relative z-10 max-w-2xl">
+              <h1 className="font-sans text-[26px] leading-[1.1] sm:text-[40px] sm:leading-[1.05] font-extrabold tracking-[-0.02em] text-neutral-900">
+                Upload an <span className="text-[#8a5a6e]">arrangement.</span>
+              </h1>
+              <p className="mt-3 text-[13px] sm:text-[15px] leading-relaxed text-neutral-600 max-w-md">
+                Share today's substitution plan with teachers and students in seconds.
+              </p>
             </div>
           </section>
 
