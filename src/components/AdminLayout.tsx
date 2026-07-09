@@ -250,11 +250,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh flex bg-background">
-      <div className="hidden lg:block sticky top-0 h-dvh">{DesktopRail}</div>
+      <div className="hidden md:block sticky top-0 h-dvh">{DesktopRail}</div>
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile header */}
-        <header className="lg:hidden sticky top-0 z-30 glass-header">
+        <header className="md:hidden sticky top-0 z-30 glass-header">
           <div className="flex h-16 items-center justify-between px-3 sm:px-4 gap-2">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <div className="kvs-logo-tile shrink-0"><img src={kvsLogo} alt="KVS" className="h-9 w-9 object-contain block" /></div>
