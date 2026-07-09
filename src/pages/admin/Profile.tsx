@@ -304,9 +304,6 @@ export default function Profile() {
                     <h2 className="font-serif text-lg sm:text-xl font-semibold leading-tight break-words">
                       {displayName}
                     </h2>
-                    <span className="inline-flex items-center rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 ring-1 ring-neutral-200 uppercase tracking-wide">
-                      {isSuperAdmin ? "Super Admin" : "Admin"}
-                    </span>
                   </div>
                   <p className="text-xs sm:text-sm text-neutral-500 mt-1 break-words">{displayTagline}</p>
                   <p className="mt-1 text-[11px] sm:text-xs text-neutral-400 truncate">{emailStr}</p>
