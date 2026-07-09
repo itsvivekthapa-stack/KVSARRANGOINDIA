@@ -46,6 +46,7 @@ function scorePassword(pw: string) {
 
 async function signedUrlFor(path: string | null | undefined): Promise<string | null> {
   if (!path) return null;
+  if (/^https?:\/\//i.test(path) || path.startsWith("data:") || path.startsWith("blob:")) return path;
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, SIGNED_TTL);
   if (error) return null;
   return data.signedUrl;

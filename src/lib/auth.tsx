@@ -37,13 +37,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       setRole(null);
     }
-    if (prof) setProfile({
-      name: prof.name,
-      email: prof.email,
-      avatar_url: (prof as any).avatar_url ?? null,
-      banner_url: (prof as any).banner_url ?? null,
-      tagline: (prof as any).tagline ?? null,
-    });
+    if (prof) {
+      const signPath = async (path: string | null | undefined) => {
+        if (!path) return null;
+        // Already a URL? Use as-is.
+        if (/^https?:\/\//i.test(path) || path.startsWith("data:") || path.startsWith("blob:")) return path;
+        const { data } = await supabase.storage.from("profile-media").createSignedUrl(path, 60 * 60);
+        return data?.signedUrl ?? null;
+      };
+      const [avatarSigned, bannerSigned] = await Promise.all([
+        signPath((prof as any).avatar_url),
+        signPath((prof as any).banner_url),
+      ]);
+      setProfile({
+        name: prof.name,
+        email: prof.email,
+        avatar_url: avatarSigned,
+        banner_url: bannerSigned,
+        tagline: (prof as any).tagline ?? null,
+      });
+    }
   };
 
   useEffect(() => {
