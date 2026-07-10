@@ -360,7 +360,7 @@ export default function Admins() {
                     Add administrator
                   </button>
                 </div>
-                <div className="relative flex items-center justify-center md:justify-end">
+                <div className="relative flex items-center justify-center lg:justify-end">
                   <img
                     src={adminsHero}
                     alt=""
