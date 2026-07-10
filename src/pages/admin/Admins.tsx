@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import adminsHero from "@/assets/admins-hero.png";
 
 interface AdminRow {
   user_id: string;
@@ -98,12 +99,12 @@ function Avatar({
   );
 }
 
-/* ─────────── Pastel palette for stat pills, cycled deterministically ─────────── */
+/* ─────────── Unified pastel palette — matches SaaS illustration (blue/green/amber/pink) ─────────── */
 const PASTELS = [
-  { bg: "bg-[#E8DEFF]", ink: "text-[#4b3ea8]", chip: "bg-[#c9b8ff]/60" },
-  { bg: "bg-[#FFD9B8]", ink: "text-[#8a4a1c]", chip: "bg-[#ffb782]/60" },
-  { bg: "bg-[#FFC9DE]", ink: "text-[#8a2a55]", chip: "bg-[#ff9dbf]/60" },
-  { bg: "bg-[#CFF0DC]", ink: "text-[#1f6a3a]", chip: "bg-[#a0e0b8]/60" },
+  { bg: "bg-[#EAF1FF]", ink: "text-[#2b4a8a]", chip: "bg-[#c7d8ff]/70", dot: "bg-[#4c7cf0]" },
+  { bg: "bg-[#E6F5EC]", ink: "text-[#1f6a3a]", chip: "bg-[#b7e3c7]/70", dot: "bg-[#2fa668]" },
+  { bg: "bg-[#FFF3D6]", ink: "text-[#8a5a1c]", chip: "bg-[#ffe19a]/70", dot: "bg-[#e5a638]" },
+  { bg: "bg-[#FFE1EC]", ink: "text-[#8a2a55]", chip: "bg-[#ffb8d0]/70", dot: "bg-[#e5588a]" },
 ];
 
 export default function Admins() {
@@ -298,14 +299,14 @@ export default function Admins() {
 
   return (
     <AdminLayout>
-      {/* Soft purple ambient background */}
-      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-10 min-h-full bg-gradient-to-b from-[#efeaff] via-[#f4f0ff] to-[#f8f5ff]">
+      {/* Soft blue ambient background — matches SaaS illustration */}
+      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-10 min-h-full bg-gradient-to-b from-[#eaf0fb] via-[#f2f5fc] to-[#f7f9fd]">
         {/* Decorative dots */}
-        <div className="pointer-events-none absolute top-6 left-1/3 h-2 w-2 rounded-full bg-[#b8a4ff]" />
-        <div className="pointer-events-none absolute top-24 right-16 h-1.5 w-1.5 rounded-full bg-[#d9c9ff]" />
+        <div className="pointer-events-none absolute top-6 left-1/3 h-2 w-2 rounded-full bg-[#a8c0ef]" />
+        <div className="pointer-events-none absolute top-24 right-16 h-1.5 w-1.5 rounded-full bg-[#c9dcfb]" />
 
         {/* Big white container card */}
-        <div className="relative rounded-[20px] sm:rounded-[28px] bg-white/95 shadow-[0_20px_60px_-30px_rgba(80,60,180,0.35)] ring-1 ring-black/5 overflow-hidden">
+        <div className="relative rounded-[20px] sm:rounded-[28px] bg-white/95 shadow-[0_20px_60px_-30px_rgba(60,90,170,0.28)] ring-1 ring-black/5 overflow-hidden">
           {/* Top bar */}
           <div className="px-3 sm:px-8 pt-4 sm:pt-6 pb-4 sm:pb-5 flex items-center gap-2 sm:gap-4">
             <div className="flex-1 min-w-0 relative">
@@ -314,7 +315,7 @@ export default function Admins() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search administrators…"
-                className="w-full h-10 sm:h-11 rounded-full bg-neutral-100/80 border-0 pl-10 sm:pl-11 pr-3 sm:pr-4 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#c9b8ff] transition"
+                className="w-full h-10 sm:h-11 rounded-full bg-neutral-100/80 border-0 pl-10 sm:pl-11 pr-3 sm:pr-4 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#b8ccf5] transition"
               />
             </div>
             <button
@@ -336,39 +337,53 @@ export default function Admins() {
             </div>
           </div>
 
-          {/* Hero row: heading + pending strip */}
-          <div className="px-3 sm:px-8 grid lg:grid-cols-3 gap-4 sm:gap-6">
-            {/* Hero title card */}
-            <div className="lg:col-span-2 relative rounded-2xl sm:rounded-3xl bg-[linear-gradient(135deg,#faf3ea_0%,#f6ebe0_60%,#f3e2d1_100%)] ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,30,0.22)] p-5 sm:p-8 overflow-hidden">
-              <div aria-hidden className="pointer-events-none absolute -top-16 -left-10 h-56 w-56 rounded-full bg-[#f2d4c0]/40 blur-2xl" />
-              <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-[#efc9d3]/35 blur-2xl" />
-              <div className="relative z-10 max-w-lg pr-16 sm:pr-0">
-                <h1 className="font-sans text-[28px] leading-[1.1] sm:text-[44px] sm:leading-[1.05] font-extrabold tracking-[-0.02em] text-neutral-900">
-                  Manage your <span className="text-[#8a5a6e]">administrators.</span>
-                </h1>
-                <p className="mt-3 text-[13px] sm:text-[15px] leading-relaxed text-neutral-600 max-w-md">
-                  Approve requests, promote leaders, and keep the arrangement system in trusted hands.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setAddOpen(true)}
-                  className="mt-5 sm:mt-7 w-full inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 text-white h-11 sm:h-12 px-5 text-sm font-medium shadow-[0_10px_24px_-14px_rgba(0,0,0,0.55)] hover:bg-neutral-800 transition-colors"
-                >
-                  <UserPlus className="h-4 w-4" />
-                  Add administrator
-                </button>
+          {/* Hero banner — SaaS illustration + minimal heading */}
+          <div className="px-3 sm:px-8">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[linear-gradient(120deg,#eef3ff_0%,#f4f7fd_55%,#eaf6ef_100%)] ring-1 ring-black/[0.04] shadow-[0_12px_36px_-24px_rgba(60,90,170,0.25)]">
+              <div aria-hidden className="pointer-events-none absolute -top-20 -left-10 h-64 w-64 rounded-full bg-[#cfdcfa]/50 blur-3xl" />
+              <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#cdeadd]/50 blur-3xl" />
+
+              <div className="relative grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] items-center gap-4 sm:gap-6 p-5 sm:p-8">
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 ring-1 ring-black/5 px-3 py-1 text-[11px] font-medium text-neutral-600 backdrop-blur">
+                    <Sparkles className="h-3 w-3 text-[#4c7cf0]" /> Admin console
+                  </span>
+                  <h1 className="mt-3 font-sans text-[28px] leading-[1.05] sm:text-[46px] sm:leading-[1.02] font-extrabold tracking-[-0.02em] text-neutral-900">
+                    Administrators.
+                  </h1>
+                  <button
+                    type="button"
+                    onClick={() => setAddOpen(true)}
+                    className="mt-5 sm:mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 text-white h-11 sm:h-12 px-5 sm:px-6 text-sm font-medium shadow-[0_10px_24px_-14px_rgba(0,0,0,0.55)] hover:bg-neutral-800 transition-colors"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    Add administrator
+                  </button>
+                </div>
+                <div className="relative flex items-center justify-center lg:justify-end">
+                  <img
+                    src={adminsHero}
+                    alt=""
+                    className="block w-full max-w-[280px] sm:max-w-[360px] md:max-w-[420px] h-auto select-none drop-shadow-[0_20px_28px_rgba(60,90,170,0.18)]"
+                    draggable={false}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
               </div>
             </div>
+          </div>
 
-            {/* Right small calendar-like snapshot */}
+          {/* Snapshot stats — unified soft-neutral cards, colored accent dots */}
+          <div className="px-3 sm:px-8 mt-4 sm:mt-6">
             <div className="rounded-2xl sm:rounded-3xl bg-white ring-1 ring-black/5 p-4 sm:p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-2.5 sm:mb-3">
+              <div className="flex items-center justify-between mb-3">
                 <p className="font-serif text-base sm:text-lg font-semibold">
                   {format(new Date(), "MMMM yyyy")}
                 </p>
                 <span className="text-[11px] sm:text-xs text-neutral-500">{format(new Date(), "EEEE")}</span>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
                 <MiniStat label="Total" value={rows.length} pastel={0} />
                 <MiniStat label="Super" value={superCount} pastel={1} />
                 <MiniStat label="Admins" value={adminCount} pastel={2} />
@@ -376,6 +391,8 @@ export default function Admins() {
               </div>
             </div>
           </div>
+
+
 
           {/* Pending requests */}
           {pending.length > 0 && (
