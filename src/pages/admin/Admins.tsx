@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import adminsHero from "@/assets/admins-hero.png.asset.json";
+import adminsHero from "@/assets/admins-hero.png";
 
 interface AdminRow {
   user_id: string;
