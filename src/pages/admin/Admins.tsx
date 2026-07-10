@@ -391,7 +391,8 @@ export default function Admins() {
               </div>
             </div>
           </div>
-          </div>
+
+
 
           {/* Pending requests */}
           {pending.length > 0 && (
