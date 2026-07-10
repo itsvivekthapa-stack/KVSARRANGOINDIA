@@ -343,7 +343,7 @@ export default function Admins() {
               <div aria-hidden className="pointer-events-none absolute -top-20 -left-10 h-64 w-64 rounded-full bg-[#cfdcfa]/50 blur-3xl" />
               <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-[#cdeadd]/50 blur-3xl" />
 
-              <div className="relative grid grid-cols-1 md:grid-cols-[1.1fr_1fr] items-center gap-4 sm:gap-6 p-5 sm:p-8">
+              <div className="relative grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] items-center gap-4 sm:gap-6 p-5 sm:p-8">
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 ring-1 ring-black/5 px-3 py-1 text-[11px] font-medium text-neutral-600 backdrop-blur">
                     <Sparkles className="h-3 w-3 text-[#4c7cf0]" /> Admin console
