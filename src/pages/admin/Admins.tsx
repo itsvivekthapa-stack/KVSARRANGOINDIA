@@ -99,12 +99,12 @@ function Avatar({
   );
 }
 
-/* ─────────── Pastel palette for stat pills, cycled deterministically ─────────── */
+/* ─────────── Unified pastel palette — matches SaaS illustration (blue/green/amber/pink) ─────────── */
 const PASTELS = [
-  { bg: "bg-[#E8DEFF]", ink: "text-[#4b3ea8]", chip: "bg-[#c9b8ff]/60" },
-  { bg: "bg-[#FFD9B8]", ink: "text-[#8a4a1c]", chip: "bg-[#ffb782]/60" },
-  { bg: "bg-[#FFC9DE]", ink: "text-[#8a2a55]", chip: "bg-[#ff9dbf]/60" },
-  { bg: "bg-[#CFF0DC]", ink: "text-[#1f6a3a]", chip: "bg-[#a0e0b8]/60" },
+  { bg: "bg-[#EAF1FF]", ink: "text-[#2b4a8a]", chip: "bg-[#c7d8ff]/70", dot: "bg-[#4c7cf0]" },
+  { bg: "bg-[#E6F5EC]", ink: "text-[#1f6a3a]", chip: "bg-[#b7e3c7]/70", dot: "bg-[#2fa668]" },
+  { bg: "bg-[#FFF3D6]", ink: "text-[#8a5a1c]", chip: "bg-[#ffe19a]/70", dot: "bg-[#e5a638]" },
+  { bg: "bg-[#FFE1EC]", ink: "text-[#8a2a55]", chip: "bg-[#ffb8d0]/70", dot: "bg-[#e5588a]" },
 ];
 
 export default function Admins() {
