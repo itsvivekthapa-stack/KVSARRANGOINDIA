@@ -278,15 +278,21 @@
     border-bottom: 1px solid hsl(var(--upload-border));
   }
   .upload-submit {
-    background: hsl(var(--upload-ink));
-    color: hsl(var(--upload-on-dark));
+    background: hsl(var(--upload-ink)) !important;
+    color: hsl(var(--upload-on-dark)) !important;
     box-shadow: 0 14px 26px -18px hsl(222 42% 10% / 0.75);
   }
   .upload-submit:hover {
-    background: hsl(226 45% 28%);
+    background: hsl(226 45% 28%) !important;
   }
   .upload-submit:focus-visible {
     box-shadow: 0 0 0 3px hsl(var(--upload-accent) / 0.28);
+  }
+  .upload-page [role="switch"][data-state="checked"] {
+    background: hsl(var(--upload-accent)) !important;
+  }
+  .upload-page [role="switch"][data-state="unchecked"] {
+    background: hsl(var(--upload-border-strong)) !important;
   }
   @media (max-width: 639px) {
     .upload-hero-shade {
