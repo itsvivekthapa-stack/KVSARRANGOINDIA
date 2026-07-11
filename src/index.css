@@ -60,6 +60,19 @@
     --sidebar-accent-foreground: 42 40% 94%;
     --sidebar-border: 0 30% 16%;
     --sidebar-ring: 36 78% 58%;
+
+    /* Upload workspace — calm blue/lavender, intentionally isolated from maroon brand surfaces */
+    --upload-canvas: 220 54% 97%;
+    --upload-panel: 0 0% 100%;
+    --upload-field: 220 50% 98%;
+    --upload-soft: 226 65% 96%;
+    --upload-soft-strong: 225 62% 92%;
+    --upload-ink: 222 35% 17%;
+    --upload-muted: 220 12% 43%;
+    --upload-accent: 226 67% 58%;
+    --upload-border: 222 32% 89%;
+    --upload-border-strong: 224 34% 82%;
+    --upload-on-dark: 220 50% 98%;
   }
 }
 
@@ -238,6 +251,53 @@
   /* Subtle entrance for stacked content */
   .fade-in-up {
     animation: fadeInUp 0.4s ease-out both;
+  }
+  .upload-page {
+    color: hsl(var(--upload-ink));
+    background:
+      linear-gradient(180deg, hsl(224 56% 95%) 0%, hsl(var(--upload-canvas)) 38%, hsl(220 38% 98%) 100%);
+  }
+  .upload-hero {
+    background: hsl(222 42% 12%);
+    box-shadow: 0 24px 56px -34px hsl(224 55% 22% / 0.58);
+  }
+  .upload-hero-shade {
+    background: linear-gradient(90deg, hsl(222 42% 10% / 0.92) 0%, hsl(222 42% 10% / 0.64) 35%, hsl(222 42% 10% / 0.08) 72%);
+  }
+  .upload-panel {
+    background: hsl(var(--upload-panel) / 0.97);
+    border: 1px solid hsl(var(--upload-border));
+    box-shadow: 0 18px 42px -30px hsl(224 42% 24% / 0.4);
+  }
+  .upload-dropzone:focus-visible {
+    outline: 2px solid hsl(var(--upload-accent));
+    outline-offset: 3px;
+  }
+  .upload-checklist-visual {
+    background: hsl(222 38% 14%);
+    border-bottom: 1px solid hsl(var(--upload-border));
+  }
+  .upload-submit {
+    background: hsl(var(--upload-ink)) !important;
+    color: hsl(var(--upload-on-dark)) !important;
+    box-shadow: 0 14px 26px -18px hsl(222 42% 10% / 0.75);
+  }
+  .upload-submit:hover {
+    background: hsl(226 45% 28%) !important;
+  }
+  .upload-submit:focus-visible {
+    box-shadow: 0 0 0 3px hsl(var(--upload-accent) / 0.28);
+  }
+  .upload-page [role="switch"][data-state="checked"] {
+    background: hsl(var(--upload-accent)) !important;
+  }
+  .upload-page [role="switch"][data-state="unchecked"] {
+    background: hsl(var(--upload-border-strong)) !important;
+  }
+  @media (max-width: 639px) {
+    .upload-hero-shade {
+      background: linear-gradient(0deg, hsl(222 42% 10% / 0.9) 0%, hsl(222 42% 10% / 0.18) 76%);
+    }
   }
   @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(8px); }
