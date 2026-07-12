@@ -364,7 +364,7 @@ export default function Admins() {
                 </div>
                 <div className="relative flex items-center justify-center lg:justify-end">
                   <img
-                    src={adminsHero}
+                    src={adminsHero.url}
                     alt=""
                     className="block w-full max-w-[280px] sm:max-w-[360px] md:max-w-[420px] h-auto select-none drop-shadow-[0_20px_28px_rgba(60,90,170,0.18)]"
                     draggable={false}
