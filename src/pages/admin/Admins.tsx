@@ -690,7 +690,7 @@ export default function Admins() {
 
       {/* Profile detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-[480px] rounded-[28px] sm:rounded-[34px] p-0 overflow-visible max-h-[calc(100vh-1rem)] gap-0 border-0 bg-white shadow-[0_24px_80px_-36px_rgba(20,18,35,0.78)]">
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-[480px] gap-0 overflow-visible rounded-lg border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] p-0 shadow-[0_24px_80px_-36px_hsl(var(--upload-ink)/0.78)] max-h-[calc(100vh-1rem)]">
           <DialogTitle className="sr-only">Administrator profile details</DialogTitle>
           {detail && (
             <motion.div
@@ -698,10 +698,9 @@ export default function Admins() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
             >
-              <div className="max-h-[calc(100vh-1rem)] overflow-y-auto rounded-[28px] sm:rounded-[34px] bg-white">
+              <div className="max-h-[calc(100vh-1rem)] overflow-y-auto rounded-lg bg-[hsl(var(--upload-panel))]">
               {/* Banner */}
-              <div className="relative h-24 sm:h-32 overflow-visible bg-[linear-gradient(180deg,#f7f2ea_0%,#efe8dc_100%)] border-b border-[#e8e0d1]">
-                <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#c9a84c]/40 to-transparent" />
+              <div className="relative h-24 overflow-visible border-b border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-32">
                 {detailBanner && (
                   <div
                     className="absolute inset-0"
@@ -714,21 +713,21 @@ export default function Admins() {
                   initial={{ scale: 0.6, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ delay: 0.05, type: "spring", stiffness: 300, damping: 20 }}
-                  className="relative z-10 -mt-12 sm:-mt-14 rounded-full bg-white p-1.5 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.55)] ring-1 ring-black/5"
+                  className="relative z-10 -mt-12 rounded-full bg-[hsl(var(--upload-panel))] p-1.5 shadow-[0_12px_30px_-18px_hsl(var(--upload-ink)/0.55)] ring-1 ring-[hsl(var(--upload-border))] sm:-mt-14"
                 >
                   <Avatar url={avatarMap[detail.user_id] ?? null} size={88} ring="" />
                 </motion.div>
 
-                <p className="mt-3 font-serif text-[22px] sm:text-[26px] font-semibold leading-[1.08] break-words max-w-full text-neutral-950">
+                <p className="mt-3 max-w-full break-words font-serif text-[22px] font-semibold leading-[1.08] text-[hsl(var(--upload-ink))] sm:text-[26px]">
                   {detail.name || "—"}
                 </p>
-                <p className="mt-1 text-[12px] sm:text-xs text-neutral-500 break-all flex items-start gap-1 justify-center max-w-full leading-relaxed">
+                <p className="mt-1 flex max-w-full items-start justify-center gap-1 break-all text-[12px] leading-relaxed text-[hsl(var(--upload-muted))] sm:text-xs">
                   <Mail className="h-3 w-3 shrink-0" />
                   <span className="break-all max-w-[290px] sm:max-w-[340px]">{detail.email}</span>
                 </p>
 
                 {detail.tagline && (
-                  <p className="mt-2 text-[13px] text-neutral-600 italic break-words max-w-sm">"{detail.tagline}"</p>
+                  <p className="mt-2 max-w-sm break-words text-[13px] italic text-[hsl(var(--upload-muted))]">"{detail.tagline}"</p>
                 )}
 
                 <div className="mt-3 flex flex-wrap gap-1.5 justify-center">
@@ -741,26 +740,26 @@ export default function Admins() {
                       <ShieldCheck className="h-3 w-3" /> Admin
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 text-neutral-600 text-[11px] px-2.5 py-1">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--upload-field))] px-2.5 py-1 text-[11px] text-[hsl(var(--upload-muted))]">
                     <Clock className="h-3 w-3" />
                     {detail.last_login ? formatDistanceToNow(new Date(detail.last_login), { addSuffix: true }) : "Never signed in"}
                   </span>
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5 w-full text-left">
-                  <div className="rounded-2xl bg-neutral-50 p-3.5 min-w-0">
-                    <p className="text-[10px] uppercase tracking-wide text-neutral-500">Joined</p>
+                  <div className="min-w-0 rounded-lg bg-[hsl(var(--upload-field))] p-3.5">
+                    <p className="text-[10px] uppercase tracking-wide text-[hsl(var(--upload-muted))]">Joined</p>
                     <p className="mt-1 font-medium text-[13px]">{format(new Date(detail.created_at), "d MMM yyyy")}</p>
                   </div>
-                  <div className="rounded-2xl bg-neutral-50 p-3.5 min-w-0">
+                  <div className="min-w-0 rounded-lg bg-[hsl(var(--upload-field))] p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[10px] uppercase tracking-wide text-neutral-500">User ID</p>
+                      <p className="text-[10px] uppercase tracking-wide text-[hsl(var(--upload-muted))]">User ID</p>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           aria-label={showUserId ? "Hide user ID" : "Show user ID"}
                           onClick={() => setShowUserId((v) => !v)}
-                          className="p-1 rounded-md text-neutral-500 hover:text-neutral-800 hover:bg-neutral-200/70 transition"
+                          className="rounded-md p-1 text-[hsl(var(--upload-muted))] transition hover:bg-[hsl(var(--upload-soft))] hover:text-[hsl(var(--upload-ink))]"
                         >
                           {showUserId ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                         </button>
@@ -774,7 +773,7 @@ export default function Admins() {
                               setTimeout(() => setCopiedUserId(false), 1500);
                             } catch {}
                           }}
-                          className="p-1 rounded-md text-neutral-500 hover:text-neutral-800 hover:bg-neutral-200/70 transition"
+                          className="rounded-md p-1 text-[hsl(var(--upload-muted))] transition hover:bg-[hsl(var(--upload-soft))] hover:text-[hsl(var(--upload-ink))]"
                         >
                           {copiedUserId ? <Check className="h-3.5 w-3.5 text-[hsl(var(--upload-accent))]" /> : <Copy className="h-3.5 w-3.5" />}
                         </button>
