@@ -7,6 +7,7 @@ import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
+import { assetUrl } from "@/lib/assetUrl";
 import { parseDateOnly } from "@/lib/utils";
 import heroArt from "@/assets/dashboard-147.png.asset.json";
 import calendarArt from "@/assets/dashboard-145.png.asset.json";
