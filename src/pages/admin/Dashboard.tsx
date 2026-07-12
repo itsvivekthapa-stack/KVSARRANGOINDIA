@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { FileText, Users, CheckCircle2, ArrowRight, Sparkles, Upload as UploadIcon } from "lucide-react";
+import { ArrowRight, Sparkles, Upload as UploadIcon } from "lucide-react";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -71,10 +71,10 @@ export default function AdminDashboard() {
           </section>
 
           {/* STATS */}
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            <StatCard label="Total arrangements" hint="All time" value={stats.total} icon={<FileText className="h-[18px] w-[18px]" />} tone="accent" />
-            <StatCard label="Currently active" hint="Live now" value={stats.active} icon={<CheckCircle2 className="h-[18px] w-[18px]" />} tone="success" />
-            <StatCard label="Administrators" hint="Team members" value={stats.admins} icon={<Users className="h-[18px] w-[18px]" />} tone="muted" />
+          <section className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
+            <StatCard label="Total arrangements" value={stats.total} hint="Accumulated all time" />
+            <StatCard label="Currently active" value={stats.active} hint={stats.active > 0 ? "Live now" : "No sessions live"} active />
+            <StatCard label="Administrators" value={stats.admins} hint="Active team members" />
           </section>
 
           {/* MAIN GRID */}
@@ -156,36 +156,32 @@ export default function AdminDashboard() {
   );
 }
 
-function StatCard({ label, hint, value, icon, tone }: {
-  label: string; hint: string; value: number; icon: React.ReactNode;
-  tone: "accent" | "success" | "muted";
+function StatCard({ label, hint, value, active = false }: {
+  label: string; hint: string; value: number; active?: boolean;
 }) {
-  const dot =
-    tone === "success" ? "bg-emerald-500" :
-    tone === "muted" ? "bg-[hsl(var(--upload-muted))]" :
-    "bg-[hsl(var(--upload-accent))]";
   return (
-    <div className="upload-panel group relative overflow-hidden rounded-xl p-5 transition sm:p-6">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[hsl(var(--upload-soft))] opacity-70"
-      />
-      <div className="relative flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--upload-muted))]">
-              {label}
-            </p>
-          </div>
-          <p className="mt-4 font-serif text-[40px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:text-[48px]">
-            {value}
-          </p>
-          <p className="mt-2 text-[12px] text-[hsl(var(--upload-muted))]">{hint}</p>
-        </div>
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))] ring-1 ring-[hsl(var(--upload-border))]">
-          {icon}
-        </span>
+    <div
+      className={`flex flex-col px-1 pt-7 pb-8 sm:pt-8 sm:pb-10 ${
+        active
+          ? "border-t-2 border-[hsl(var(--upload-accent))]"
+          : "border-t border-[hsl(var(--upload-border))]"
+      }`}
+    >
+      <span
+        className={`mb-6 text-[10px] font-bold uppercase tracking-[0.25em] ${
+          active ? "text-[hsl(var(--upload-accent))]" : "text-[hsl(var(--upload-muted))]"
+        }`}
+      >
+        {label}
+      </span>
+      <span className="font-serif text-[64px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:text-[72px]">
+        {value}
+      </span>
+      <div className="mt-7 flex items-center gap-2">
+        {active && (
+          <span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--upload-muted))]/40" />
+        )}
+        <span className="text-[13px] text-[hsl(var(--upload-muted))]">{hint}</span>
       </div>
     </div>
   );
