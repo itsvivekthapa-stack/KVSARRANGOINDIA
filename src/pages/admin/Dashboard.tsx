@@ -64,6 +64,7 @@ export default function AdminDashboard() {
 
   return (
     <AdminLayout fullWidth>
+      <div className="upload-page relative -mx-4 -mt-4 min-h-full px-3 pb-10 pt-3 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8">
       <div className="w-full space-y-5 sm:space-y-6">
         {/* HERO — greeting + illustration */}
         <section className="upload-panel relative overflow-hidden rounded-lg">
