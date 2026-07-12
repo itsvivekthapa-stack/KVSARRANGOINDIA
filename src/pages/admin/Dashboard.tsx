@@ -188,7 +188,7 @@ export default function AdminDashboard() {
                 <img src={assistantArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-6" draggable={false} loading="lazy" decoding="async" />
               </div>
               <div className="flex items-center justify-between p-5 sm:p-6">
-                <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Assistant</h3>
+                <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">{"\n"}</h3>
                 <span className="text-sm font-semibold text-[hsl(var(--upload-accent))] group-hover:underline">Try it →</span>
               </div>
             </Link>
