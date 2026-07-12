@@ -55,7 +55,7 @@ export default function AdminDashboard() {
           {/* HERO */}
           <section className="upload-hero relative h-[220px] overflow-hidden rounded-lg sm:h-[290px] lg:h-[340px]">
             <img
-              src={heroArt.url}
+              src={assetUrl(heroArt)}
               alt=""
               className="absolute inset-0 h-full w-full object-cover object-[62%_50%] sm:object-center"
               draggable={false}
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
 
               <div className="relative h-[280px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-[360px] lg:h-auto lg:min-h-[380px] lg:border-l lg:border-t-0">
                 <img
-                  src={overviewArt.url}
+                  src={assetUrl(overviewArt)}
                   alt=""
                   className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4"
                   draggable={false}
@@ -110,7 +110,7 @@ export default function AdminDashboard() {
           {/* GENERATE */}
           <aside className="upload-panel overflow-hidden rounded-lg">
             <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px]">
-              <img src={arrangoArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
+              <img src={assetUrl(arrangoArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
             </div>
             <div className="p-5 sm:p-6">
               <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Generate</h2>
@@ -124,7 +124,7 @@ export default function AdminDashboard() {
           <section className="grid gap-4 sm:gap-6 lg:grid-cols-2">
             <Link to="/admin/upload" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
               <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
-                <img src={uploadArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
+                <img src={assetUrl(uploadArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
               <div className="flex items-center justify-between p-5 sm:p-6">
                 <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Upload</h3>
@@ -134,7 +134,7 @@ export default function AdminDashboard() {
 
             <Link to="/admin/admins" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
               <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
-                <img src={teamArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
+                <img src={assetUrl(teamArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
               <div className="flex items-center justify-between p-5 sm:p-6">
                 <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Administration</h3>
@@ -172,7 +172,7 @@ export default function AdminDashboard() {
               </div>
 
               <div className="relative h-[260px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px]">
-                <img src={calendarArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
+                <img src={assetUrl(calendarArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
             </div>
           </section>
