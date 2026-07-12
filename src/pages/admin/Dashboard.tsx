@@ -12,9 +12,6 @@ import { parseDateOnly } from "@/lib/utils";
 import heroArt from "@/assets/dashboard-125.png.asset.json";
 import activeArt from "@/assets/dashboard-129.png.asset.json";
 import emptyArt from "@/assets/dashboard-130.png.asset.json";
-import statTotalArt from "@/assets/stat-total.png.asset.json";
-import statActiveArt from "@/assets/stat-active.png.asset.json";
-import statAdminsArt from "@/assets/stat-admins.png.asset.json";
 
 interface Stats { total: number; active: number; admins: number; }
 
@@ -74,10 +71,10 @@ export default function AdminDashboard() {
           </section>
 
           {/* STATS */}
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            <StatCard label="Total arrangements" value={stats.total} art={statTotalArt.url} icon={<FileText className="h-4 w-4" />} />
-            <StatCard label="Currently active" value={stats.active} art={statActiveArt.url} icon={<CheckCircle2 className="h-4 w-4" />} />
-            <StatCard label="Administrators" value={stats.admins} art={statAdminsArt.url} icon={<Users className="h-4 w-4" />} />
+          <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <StatCard label="Total" fullLabel="Total arrangements" value={stats.total} icon={<FileText className="h-4 w-4" />} />
+            <StatCard label="Active" fullLabel="Currently active" value={stats.active} icon={<CheckCircle2 className="h-4 w-4" />} />
+            <StatCard label="Admins" fullLabel="Administrators" value={stats.admins} icon={<Users className="h-4 w-4" />} />
           </section>
 
           {/* MAIN GRID */}
@@ -159,36 +156,23 @@ export default function AdminDashboard() {
   );
 }
 
-function StatCard({ label, value, art, icon }: {
-  label: string; value: number; art: string; icon: React.ReactNode;
+function StatCard({ label, fullLabel, value, icon }: {
+  label: string; fullLabel: string; value: number; icon: React.ReactNode;
 }) {
   return (
-    <div className="upload-panel relative overflow-hidden rounded-lg">
-      <div className="grid grid-cols-[minmax(0,1fr)_96px] items-stretch sm:grid-cols-[minmax(0,1fr)_110px]">
-        <div className="p-4 sm:p-5">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))]">
-              {icon}
-            </span>
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-[11px]">
-              {label}
-            </p>
-          </div>
-          <p className="mt-3 font-serif text-[36px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:mt-4 sm:text-[44px]">
-            {value}
-          </p>
-        </div>
-        <div className="relative bg-[hsl(var(--upload-soft))]">
-          <img
-            src={art}
-            alt=""
-            className="absolute inset-0 h-full w-full object-contain p-2"
-            draggable={false}
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
+    <div className="upload-panel relative overflow-hidden rounded-lg p-3.5 sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-[11px]">
+          <span className="sm:hidden">{label}</span>
+          <span className="hidden sm:inline">{fullLabel}</span>
+        </p>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))]">
+          {icon}
+        </span>
       </div>
+      <p className="mt-3 font-serif text-[28px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:mt-4 sm:text-[40px]">
+        {value}
+      </p>
     </div>
   );
 }
