@@ -74,10 +74,10 @@ export default function AdminDashboard() {
           </section>
 
           {/* STATS */}
-          <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
-            <StatCard label="Total" fullLabel="Total arrangements" value={stats.total} icon={<FileText className="h-4 w-4" />} />
-            <StatCard label="Active" fullLabel="Currently active" value={stats.active} icon={<CheckCircle2 className="h-4 w-4" />} />
-            <StatCard label="Admins" fullLabel="Administrators" value={stats.admins} icon={<Users className="h-4 w-4" />} />
+          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+            <StatCard label="Total arrangements" value={stats.total} art={statTotalArt.url} icon={<FileText className="h-4 w-4" />} />
+            <StatCard label="Currently active" value={stats.active} art={statActiveArt.url} icon={<CheckCircle2 className="h-4 w-4" />} />
+            <StatCard label="Administrators" value={stats.admins} art={statAdminsArt.url} icon={<Users className="h-4 w-4" />} />
           </section>
 
           {/* MAIN GRID */}
