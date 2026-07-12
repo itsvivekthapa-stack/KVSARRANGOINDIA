@@ -399,7 +399,7 @@
     .dashboard-hero-copy { padding: 24px 22px 28px; }
     .dashboard-hero-art { height: 270px; justify-content: center; }
     .dashboard-hero-art img { width: 94%; }
-    .dashboard-hero h1 { margin-top: 16px; font-size: 38px; }
+    .dashboard-hero h1 { margin-top: 16px; font-size: clamp(33px, 9.5cqw, 38px); }
     .dashboard-hero-actions { margin-top: 22px; }
     .dashboard-action { flex: 1; padding: 0 14px; }
     .dashboard-metrics { min-height: 100px; }
