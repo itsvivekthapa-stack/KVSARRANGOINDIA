@@ -285,6 +285,7 @@ export default function AdminDashboard() {
           </Link>
         </section>
       </div>
+      </div>
     </AdminLayout>
   );
 }
