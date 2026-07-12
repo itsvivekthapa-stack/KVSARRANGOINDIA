@@ -156,23 +156,37 @@ export default function AdminDashboard() {
   );
 }
 
-function StatCard({ label, fullLabel, value, icon }: {
-  label: string; fullLabel: string; value: number; icon: React.ReactNode;
+function StatCard({ label, hint, value, icon, tone }: {
+  label: string; hint: string; value: number; icon: React.ReactNode;
+  tone: "accent" | "success" | "muted";
 }) {
+  const dot =
+    tone === "success" ? "bg-emerald-500" :
+    tone === "muted" ? "bg-[hsl(var(--upload-muted))]" :
+    "bg-[hsl(var(--upload-accent))]";
   return (
-    <div className="upload-panel relative overflow-hidden rounded-lg p-3.5 sm:p-5">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-[11px]">
-          <span className="sm:hidden">{label}</span>
-          <span className="hidden sm:inline">{fullLabel}</span>
-        </p>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))]">
+    <div className="upload-panel group relative overflow-hidden rounded-xl p-5 transition sm:p-6">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[hsl(var(--upload-soft))] opacity-70"
+      />
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--upload-muted))]">
+              {label}
+            </p>
+          </div>
+          <p className="mt-4 font-serif text-[40px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:text-[48px]">
+            {value}
+          </p>
+          <p className="mt-2 text-[12px] text-[hsl(var(--upload-muted))]">{hint}</p>
+        </div>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))] ring-1 ring-[hsl(var(--upload-border))]">
           {icon}
         </span>
       </div>
-      <p className="mt-3 font-serif text-[28px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:mt-4 sm:text-[40px]">
-        {value}
-      </p>
     </div>
   );
 }
