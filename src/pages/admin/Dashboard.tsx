@@ -159,23 +159,36 @@ export default function AdminDashboard() {
   );
 }
 
-function StatCard({ label, fullLabel, value, icon }: {
-  label: string; fullLabel: string; value: number; icon: React.ReactNode;
+function StatCard({ label, value, art, icon }: {
+  label: string; value: number; art: string; icon: React.ReactNode;
 }) {
   return (
-    <div className="upload-panel relative overflow-hidden rounded-lg p-3.5 sm:p-5">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-[11px]">
-          <span className="sm:hidden">{label}</span>
-          <span className="hidden sm:inline">{fullLabel}</span>
-        </p>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))]">
-          {icon}
-        </span>
+    <div className="upload-panel relative overflow-hidden rounded-lg">
+      <div className="grid grid-cols-[minmax(0,1fr)_96px] items-stretch sm:grid-cols-[minmax(0,1fr)_110px]">
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))]">
+              {icon}
+            </span>
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-[11px]">
+              {label}
+            </p>
+          </div>
+          <p className="mt-3 font-serif text-[36px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:mt-4 sm:text-[44px]">
+            {value}
+          </p>
+        </div>
+        <div className="relative bg-[hsl(var(--upload-soft))]">
+          <img
+            src={art}
+            alt=""
+            className="absolute inset-0 h-full w-full object-contain p-2"
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       </div>
-      <p className="mt-3 font-serif text-[28px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:mt-4 sm:text-[40px]">
-        {value}
-      </p>
     </div>
   );
 }
