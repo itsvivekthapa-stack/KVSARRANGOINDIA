@@ -819,12 +819,18 @@ export default function Admins() {
   );
 }
 
-function MiniStat({ label, value, pastel }: { label: string; value: number; pastel: number }) {
-  const pal = PASTELS[pastel % PASTELS.length];
+function MiniStat({ label, value, tone = "soft" }: { label: string; value: number; tone?: "soft" | "ink" | "accent" }) {
+  const styles =
+    tone === "ink"
+      ? "bg-[hsl(var(--upload-ink))] text-white"
+      : tone === "accent"
+        ? "bg-[hsl(var(--upload-accent))] text-white"
+        : "bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-ink))]";
   return (
-    <div className={`rounded-2xl ${pal.bg} px-3 py-3`}>
-      <p className={`text-[10px] uppercase tracking-wide ${pal.ink} opacity-80`}>{label}</p>
-      <p className={`font-serif text-2xl font-semibold leading-none mt-1 ${pal.ink}`}>{value}</p>
+    <div className={`rounded-lg px-3 py-2.5 ${styles}`}>
+      <p className="text-[9px] font-semibold uppercase tracking-[0.12em] opacity-80">{label}</p>
+      <p className="mt-1 font-serif text-xl font-semibold leading-none tabular-nums">{value}</p>
     </div>
   );
 }
+
