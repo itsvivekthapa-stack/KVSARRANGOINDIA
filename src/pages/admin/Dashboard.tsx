@@ -12,6 +12,9 @@ import { parseDateOnly } from "@/lib/utils";
 import heroArt from "@/assets/dashboard-125.png.asset.json";
 import activeArt from "@/assets/dashboard-129.png.asset.json";
 import emptyArt from "@/assets/dashboard-130.png.asset.json";
+import statTotalArt from "@/assets/stat-total.png.asset.json";
+import statActiveArt from "@/assets/stat-active.png.asset.json";
+import statAdminsArt from "@/assets/stat-admins.png.asset.json";
 
 interface Stats { total: number; active: number; admins: number; }
 
