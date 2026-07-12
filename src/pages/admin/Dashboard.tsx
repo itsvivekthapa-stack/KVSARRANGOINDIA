@@ -71,10 +71,10 @@ export default function AdminDashboard() {
           </section>
 
           {/* STATS */}
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            <StatCard label="Total arrangements" hint="All time" value={stats.total} icon={<FileText className="h-[18px] w-[18px]" />} tone="accent" />
-            <StatCard label="Currently active" hint="Live now" value={stats.active} icon={<CheckCircle2 className="h-[18px] w-[18px]" />} tone="success" />
-            <StatCard label="Administrators" hint="Team members" value={stats.admins} icon={<Users className="h-[18px] w-[18px]" />} tone="muted" />
+          <section className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
+            <StatCard label="Total arrangements" value={stats.total} hint="Accumulated all time" />
+            <StatCard label="Currently active" value={stats.active} hint={stats.active > 0 ? "Live now" : "No sessions live"} active />
+            <StatCard label="Administrators" value={stats.admins} hint="Active team members" />
           </section>
 
           {/* MAIN GRID */}
