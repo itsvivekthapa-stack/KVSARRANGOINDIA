@@ -15,6 +15,7 @@ import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import uploadHero from "@/assets/upload-hero-v2.png.asset.json";
 import uploadChecklist from "@/assets/upload-checklist.png.asset.json";
+import { assetUrl } from "@/lib/assetUrl";
 
 const schema = z.object({
   title: z.string().trim().min(2, "Title is required").max(200),
@@ -99,7 +100,7 @@ export default function Upload() {
         <div className="mx-auto w-full max-w-[1280px]">
           <section className="upload-hero relative h-[210px] overflow-hidden rounded-lg sm:h-[280px] lg:h-[330px]">
             <img
-              src={uploadHero.url}
+              src={assetUrl(uploadHero)}
               alt="A school team preparing an arrangement schedule"
               className="absolute inset-0 h-full w-full object-cover object-[56%_50%] sm:object-center"
               draggable={false}
@@ -227,7 +228,7 @@ export default function Upload() {
               <div className="upload-panel overflow-hidden rounded-lg">
                 <div className="upload-checklist-visual relative h-[190px] overflow-hidden sm:h-[220px] xl:h-[210px]">
                   <img
-                    src={uploadChecklist.url}
+                    src={assetUrl(uploadChecklist)}
                     alt="Checklist and calendar illustration"
                     className="h-full w-full object-cover object-center"
                     draggable={false}
