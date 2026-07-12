@@ -129,21 +129,18 @@ export default function AdminDashboard() {
                     )}
                   </div>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-4">
-                    <Button asChild className="upload-submit h-11 rounded-lg px-5 text-sm font-semibold">
-                      <Link to="/admin/upload">Upload</Link>
-                    </Button>
+                  <div className="mt-5">
                     <Link to="/admin/arrangements" className="text-sm font-semibold text-[hsl(var(--upload-accent))] hover:underline">
                       View all →
                     </Link>
                   </div>
                 </div>
 
-                <div className="relative h-[220px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[260px]">
+                <div className="relative h-[260px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px]">
                   <img
                     src={calendarArt.url}
                     alt=""
-                    className="absolute inset-0 h-full w-full object-contain p-5 sm:p-6"
+                    className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4"
                     draggable={false}
                     loading="lazy"
                     decoding="async"
