@@ -14,6 +14,7 @@ import teamArt from "@/assets/dashboard-146.png.asset.json";
 import overviewArt from "@/assets/dashboard-148.png.asset.json";
 import arrangoArt from "@/assets/dashboard-149.png.asset.json";
 import assistantArt from "@/assets/dashboard-150.png.asset.json";
+import uploadArt from "@/assets/dashboard-151.png.asset.json";
 
 interface Stats { total: number; active: number; admins: number; }
 
@@ -93,11 +94,11 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="relative h-[240px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-[300px] lg:h-auto lg:min-h-[300px] lg:border-l lg:border-t-0">
+              <div className="relative h-[280px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-[360px] lg:h-auto lg:min-h-[380px] lg:border-l lg:border-t-0">
                 <img
                   src={overviewArt.url}
                   alt=""
-                  className="absolute inset-0 h-full w-full object-contain p-6 sm:p-8"
+                  className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4"
                   draggable={false}
                   loading="lazy"
                   decoding="async"
@@ -128,21 +129,18 @@ export default function AdminDashboard() {
                     )}
                   </div>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-4">
-                    <Button asChild className="upload-submit h-11 rounded-lg px-5 text-sm font-semibold">
-                      <Link to="/admin/upload">Upload</Link>
-                    </Button>
+                  <div className="mt-5">
                     <Link to="/admin/arrangements" className="text-sm font-semibold text-[hsl(var(--upload-accent))] hover:underline">
                       View all →
                     </Link>
                   </div>
                 </div>
 
-                <div className="relative h-[220px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[260px]">
+                <div className="relative h-[260px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px]">
                   <img
                     src={calendarArt.url}
                     alt=""
-                    className="absolute inset-0 h-full w-full object-contain p-5 sm:p-6"
+                    className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4"
                     draggable={false}
                     loading="lazy"
                     decoding="async"
@@ -152,11 +150,11 @@ export default function AdminDashboard() {
             </div>
 
             <aside className="upload-panel overflow-hidden rounded-lg">
-              <div className="relative h-[240px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[280px]">
+              <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px]">
                 <img
                   src={arrangoArt.url}
                   alt=""
-                  className="absolute inset-0 h-full w-full object-contain p-6"
+                  className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4"
                   draggable={false}
                   loading="lazy"
                   decoding="async"
@@ -171,11 +169,11 @@ export default function AdminDashboard() {
             </aside>
           </section>
 
-          {/* TEAM + ASSISTANT */}
+          {/* TEAM + UPLOAD */}
           <section className="grid gap-4 sm:gap-6 lg:grid-cols-2">
             <Link to="/admin/admins" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
-              <div className="relative h-[220px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[260px]">
-                <img src={teamArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-6" draggable={false} loading="lazy" decoding="async" />
+              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
+                <img src={teamArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
               <div className="flex items-center justify-between p-5 sm:p-6">
                 <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Team</h3>
@@ -183,13 +181,13 @@ export default function AdminDashboard() {
               </div>
             </Link>
 
-            <Link to="/admin/arrango-gen" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
-              <div className="relative h-[220px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[260px]">
-                <img src={assistantArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-6" draggable={false} loading="lazy" decoding="async" />
+            <Link to="/admin/upload" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
+              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
+                <img src={uploadArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
               <div className="flex items-center justify-between p-5 sm:p-6">
-                <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">{"\n"}</h3>
-                <span className="text-sm font-semibold text-[hsl(var(--upload-accent))] group-hover:underline">Try it →</span>
+                <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Upload</h3>
+                <span className="text-sm font-semibold text-[hsl(var(--upload-accent))] group-hover:underline">Open →</span>
               </div>
             </Link>
           </section>
