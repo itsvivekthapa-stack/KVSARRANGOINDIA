@@ -101,14 +101,6 @@ function Avatar({
   );
 }
 
-/* ─────────── Unified pastel palette — matches SaaS illustration (blue/green/amber/pink) ─────────── */
-const PASTELS = [
-  { bg: "bg-[#EAF1FF]", ink: "text-[#2b4a8a]", chip: "bg-[#c7d8ff]/70", dot: "bg-[#4c7cf0]" },
-  { bg: "bg-[#E6F5EC]", ink: "text-[#1f6a3a]", chip: "bg-[#b7e3c7]/70", dot: "bg-[#2fa668]" },
-  { bg: "bg-[#FFF3D6]", ink: "text-[#8a5a1c]", chip: "bg-[#ffe19a]/70", dot: "bg-[#e5a638]" },
-  { bg: "bg-[#FFE1EC]", ink: "text-[#8a2a55]", chip: "bg-[#ffb8d0]/70", dot: "bg-[#e5588a]" },
-];
-
 export default function Admins() {
   useDocumentTitle("Manage Admins");
   const { isSuperAdmin, user } = useAuth();
@@ -341,6 +333,56 @@ export default function Admins() {
             </div>
           </section>
 
+          {/* Wide overview keeps the artwork useful and avoids dashboard-chip clutter. */}
+          <section className="upload-panel relative mt-4 overflow-hidden rounded-lg sm:mt-6">
+            <div className="grid min-h-[220px] lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)]">
+              <div className="relative z-10 flex flex-col justify-between p-5 sm:p-7 lg:p-8">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))]">
+                    <ShieldCheck className="h-[18px] w-[18px]" />
+                  </span>
+                  <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Overview</h2>
+                </div>
+
+                <div className="mt-7 grid grid-cols-3 divide-x divide-[hsl(var(--upload-border))] sm:mt-9">
+                  <div className="pr-3 sm:pr-5">
+                    <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[42px]">{rows.length}</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Total</p>
+                  </div>
+                  <div className="px-3 sm:px-5">
+                    <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-accent))] tabular-nums sm:text-[42px]">{superCount}</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Super</p>
+                  </div>
+                  <div className="pl-3 sm:pl-5">
+                    <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[42px]">{adminCount}</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Admins</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative min-h-[230px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-ink))] sm:min-h-[290px] lg:min-h-0 lg:border-l lg:border-t-0">
+                <img
+                  src={adminsStats.url}
+                  alt="Administrator workspace illustration"
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                  draggable={false}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,hsl(var(--upload-ink)/0.28)_0%,transparent_45%)]" aria-hidden />
+                {pending.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={openNotifications}
+                    className="absolute bottom-4 left-4 inline-flex h-10 items-center gap-2 rounded-lg border border-[hsl(var(--upload-on-dark)/0.22)] bg-[hsl(var(--upload-ink)/0.76)] px-3.5 text-xs font-semibold text-[hsl(var(--upload-on-dark))] shadow-lg backdrop-blur-md transition hover:bg-[hsl(var(--upload-ink)/0.9)] sm:bottom-5 sm:left-5"
+                  >
+                    <Bell className="h-3.5 w-3.5" /> {pending.length} pending
+                  </button>
+                )}
+              </div>
+            </div>
+          </section>
+
           <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_350px]">
             {/* Main: list */}
             <div className="upload-panel rounded-lg p-4 sm:p-6 lg:p-7">
@@ -469,79 +511,37 @@ export default function Admins() {
               )}
             </div>
 
-            {/* Aside */}
-            <aside className="space-y-4 sm:space-y-6 xl:sticky xl:top-6 xl:self-start">
-              {/* Overview — unified blue-lavender, illustration as floating accent */}
-              <div className="upload-panel relative overflow-hidden rounded-lg p-4 sm:p-5">
-                <div className="pointer-events-none absolute -right-6 -top-6 h-32 w-32 rounded-full bg-[hsl(var(--upload-soft))] opacity-70 blur-2xl" aria-hidden />
-                <div className="pointer-events-none absolute -bottom-10 -left-8 h-28 w-28 rounded-full bg-[hsl(var(--upload-soft-strong))] opacity-60 blur-2xl" aria-hidden />
-
-                <div className="relative flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))]">Overview</p>
-                    <h2 className="mt-1 font-serif text-2xl font-semibold leading-none text-[hsl(var(--upload-ink))]">Team</h2>
-                  </div>
-                  <img
-                    src={adminsStats.url}
-                    alt=""
-                    className="h-16 w-16 shrink-0 -rotate-[6deg] object-contain drop-shadow-[0_8px_14px_rgba(60,90,170,0.18)] sm:h-20 sm:w-20"
-                    draggable={false}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-
-                {/* Hero total */}
-                <div className="relative mt-4 rounded-lg bg-[linear-gradient(135deg,hsl(var(--upload-soft))_0%,hsl(var(--upload-soft-strong))_100%)] p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-accent))]/80">Total admins</p>
-                  <p className="mt-1 font-serif text-5xl font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums">
-                    {rows.length}
-                  </p>
-                </div>
-
-                <div className="relative mt-2.5 grid grid-cols-3 gap-2">
-                  <MiniStat label="Super" value={superCount} tone="ink" />
-                  <MiniStat label="Admin" value={adminCount} tone="soft" />
-                  <MiniStat label="Pending" value={pending.length} tone="accent" />
-                </div>
-              </div>
-
-              {/* Pending — empty state features illustration; list keeps it compact */}
+            {/* Requests use the second illustration as a real visual, not a tiny badge. */}
+            <aside className="xl:sticky xl:top-6 xl:self-start">
               <div ref={pendingRef} className="upload-panel scroll-mt-24 overflow-hidden rounded-lg">
                 {pending.length === 0 ? (
-                  <div className="relative flex flex-col items-center px-5 pb-6 pt-7 text-center">
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[linear-gradient(180deg,hsl(var(--upload-soft))_0%,transparent_100%)]" aria-hidden />
-                    <img
-                      src={adminsPending.url}
-                      alt=""
-                      className="relative h-40 w-auto object-contain sm:h-48"
-                      draggable={false}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <p className="relative mt-2 font-serif text-lg font-semibold text-[hsl(var(--upload-ink))]">All caught up</p>
-                    <p className="relative mt-1 text-xs text-[hsl(var(--upload-muted))]">New requests will appear here.</p>
-                  </div>
-                ) : (
-                  <div className="relative">
-                    <div className="flex items-center justify-between border-b border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))]/50 px-4 py-3 sm:px-5">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm">
-                          <Bell className="h-3.5 w-3.5 text-[hsl(var(--upload-accent))]" />
-                        </span>
-                        <div>
-                          <p className="font-serif text-base font-semibold leading-none text-[hsl(var(--upload-ink))]">Requests</p>
-                          <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))]">{pending.length} waiting</p>
-                        </div>
-                      </div>
+                  <div className="relative overflow-hidden">
+                    <div className="relative h-[240px] bg-[hsl(var(--upload-ink))] sm:h-[290px] xl:h-[255px]">
                       <img
                         src={adminsPending.url}
-                        alt=""
-                        className="h-12 w-12 -rotate-[4deg] object-contain sm:h-14 sm:w-14"
+                        alt="Administrator request illustration"
+                        className="absolute inset-0 h-full w-full object-cover object-center"
                         draggable={false}
                         loading="lazy"
                         decoding="async"
                       />
+                    </div>
+                    <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 xl:px-5">
+                      <div>
+                        <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))]">Requests</h2>
+                        <p className="mt-1 text-xs text-[hsl(var(--upload-muted))]">All caught up</p>
+                      </div>
+                      <span className="flex h-10 min-w-10 items-center justify-center rounded-lg bg-[hsl(var(--upload-soft))] px-3 font-serif text-xl font-semibold text-[hsl(var(--upload-accent))] tabular-nums">0</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <div className="relative h-[210px] overflow-hidden bg-[hsl(var(--upload-ink))] sm:h-[260px] xl:h-[220px]">
+                      <img src={adminsPending.url} alt="Administrator requests" className="absolute inset-0 h-full w-full object-cover object-center" draggable={false} loading="lazy" decoding="async" />
+                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-[linear-gradient(0deg,hsl(var(--upload-ink)/0.88)_0%,transparent_100%)] px-4 pb-4 pt-14 text-[hsl(var(--upload-on-dark))] sm:px-5">
+                        <h2 className="font-serif text-xl font-semibold">Requests</h2>
+                        <span className="flex h-8 min-w-8 items-center justify-center rounded-md bg-[hsl(var(--upload-on-dark)/0.16)] px-2 text-sm font-semibold backdrop-blur">{pending.length}</span>
+                      </div>
                     </div>
                     <ul className="divide-y divide-[hsl(var(--upload-border))]">
                       {pending.map((p) => (
@@ -816,21 +816,6 @@ export default function Admins() {
         </DialogContent>
       </Dialog>
     </AdminLayout>
-  );
-}
-
-function MiniStat({ label, value, tone = "soft" }: { label: string; value: number; tone?: "soft" | "ink" | "accent" }) {
-  const styles =
-    tone === "ink"
-      ? "bg-[hsl(var(--upload-ink))] text-white"
-      : tone === "accent"
-        ? "bg-[hsl(var(--upload-accent))] text-white"
-        : "bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-ink))]";
-  return (
-    <div className={`rounded-lg px-3 py-2.5 ${styles}`}>
-      <p className="text-[9px] font-semibold uppercase tracking-[0.12em] opacity-80">{label}</p>
-      <p className="mt-1 font-serif text-xl font-semibold leading-none tabular-nums">{value}</p>
-    </div>
   );
 }
 
