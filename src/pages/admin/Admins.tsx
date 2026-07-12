@@ -125,7 +125,7 @@ export default function Admins() {
   const [detailBanner, setDetailBanner] = useState<string | null>(null);
   const [showUserId, setShowUserId] = useState(false);
   const [copiedUserId, setCopiedUserId] = useState(false);
-  const pendingRef = useRef<HTMLElement | null>(null);
+  const pendingRef = useRef<HTMLDivElement | null>(null);
 
   const [approving, setApproving] = useState<PendingRow | null>(null);
   const [approveRole, setApproveRole] = useState<"admin" | "super_admin">("admin");
