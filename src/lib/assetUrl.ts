@@ -8,11 +8,8 @@ export function assetUrl(input: string | { url: string }): string {
   if (!raw) return raw;
   if (/^https?:\/\//i.test(raw)) return raw;
   if (raw.startsWith("/__l5e/")) {
-    if (typeof window !== "undefined") {
-      const host = window.location.hostname;
-      if (host.endsWith(".lovable.app") || host === "localhost" || host === "127.0.0.1") {
-        return raw;
-      }
+    if (typeof window !== "undefined" && window.location.hostname.endsWith(".lovable.app")) {
+      return raw;
     }
     return LOVABLE_CDN_BASE + raw;
   }
