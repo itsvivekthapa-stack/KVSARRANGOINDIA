@@ -28,6 +28,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import adminsHero from "@/assets/admins-hero-v2.png.asset.json";
 import adminsPending from "@/assets/admins-pending.png.asset.json";
 import adminsStats from "@/assets/admins-stats.png.asset.json";
+import { assetUrl } from "@/lib/assetUrl";
 
 interface AdminRow {
   user_id: string;
