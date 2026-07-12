@@ -94,11 +94,11 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="relative h-[240px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-[300px] lg:h-auto lg:min-h-[300px] lg:border-l lg:border-t-0">
+              <div className="relative h-[280px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-[360px] lg:h-auto lg:min-h-[380px] lg:border-l lg:border-t-0">
                 <img
                   src={overviewArt.url}
                   alt=""
-                  className="absolute inset-0 h-full w-full object-contain p-6 sm:p-8"
+                  className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4"
                   draggable={false}
                   loading="lazy"
                   decoding="async"
