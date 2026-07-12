@@ -15,6 +15,7 @@ import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import uploadHero from "@/assets/upload-hero-v2.png.asset.json";
 import uploadChecklist from "@/assets/upload-checklist.png.asset.json";
+import { assetUrl } from "@/lib/assetUrl";
 
 const schema = z.object({
   title: z.string().trim().min(2, "Title is required").max(200),
