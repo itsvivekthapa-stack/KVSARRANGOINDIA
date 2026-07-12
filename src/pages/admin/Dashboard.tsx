@@ -108,45 +108,40 @@ export default function AdminDashboard() {
           </section>
 
           {/* GENERATE */}
-          <section className="upload-panel overflow-hidden rounded-lg">
-            <div className="grid sm:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]">
-              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px]">
-                <img src={arrangoArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
-              </div>
-              <div className="flex flex-col justify-between p-5 sm:p-7 lg:p-8">
-                <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Generate</h2>
-                <Button asChild className="upload-submit mt-6 h-11 w-full rounded-lg text-sm font-semibold sm:w-auto sm:self-start sm:px-8">
-                  <Link to="/admin/arrango-gen">Open ArrangoGen</Link>
-                </Button>
-              </div>
+          <aside className="upload-panel overflow-hidden rounded-lg">
+            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px]">
+              <img src={arrangoArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
             </div>
-          </section>
+            <div className="p-5 sm:p-6">
+              <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Generate</h2>
+              <Button asChild className="upload-submit mt-4 h-11 w-full rounded-lg text-sm font-semibold">
+                <Link to="/admin/arrango-gen">Open ArrangoGen</Link>
+              </Button>
+            </div>
+          </aside>
 
-          {/* UPLOAD */}
-          <Link to="/admin/upload" className="upload-panel group block overflow-hidden rounded-lg transition hover:shadow-md">
-            <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
-              <div className="flex items-center justify-between p-5 sm:p-7 lg:p-8">
+          {/* UPLOAD + ADMINISTRATION */}
+          <section className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+            <Link to="/admin/upload" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
+              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
+                <img src={uploadArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
+              </div>
+              <div className="flex items-center justify-between p-5 sm:p-6">
                 <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Upload</h3>
                 <span className="text-sm font-semibold text-[hsl(var(--upload-accent))] group-hover:underline">Open →</span>
               </div>
-              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px]">
-                <img src={uploadArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
-              </div>
-            </div>
-          </Link>
+            </Link>
 
-          {/* ADMINISTRATION */}
-          <Link to="/admin/admins" className="upload-panel group block overflow-hidden rounded-lg transition hover:shadow-md">
-            <div className="grid sm:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]">
-              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px]">
+            <Link to="/admin/admins" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
+              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
                 <img src={teamArt.url} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
-              <div className="flex items-center justify-between p-5 sm:p-7 lg:p-8">
+              <div className="flex items-center justify-between p-5 sm:p-6">
                 <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Administration</h3>
                 <span className="text-sm font-semibold text-[hsl(var(--upload-accent))] group-hover:underline">Open →</span>
               </div>
-            </div>
-          </Link>
+            </Link>
+          </section>
 
           {/* ACTIVE */}
           <section className="upload-panel overflow-hidden rounded-lg">
