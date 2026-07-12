@@ -585,16 +585,15 @@ export default function Admins() {
 
       {/* Add administrator dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="w-[calc(100vw-1rem)] sm:max-w-lg rounded-[24px] sm:rounded-[30px] p-0 overflow-hidden border-0 bg-white shadow-[0_24px_70px_-34px_rgba(25,20,60,0.65)]">
-          <div className="relative bg-[linear-gradient(180deg,#f7f2ea_0%,#efe8dc_100%)] px-5 sm:px-7 pt-7 pb-6 overflow-hidden border-b border-[#e8e0d1]">
-            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#c9a84c]/40 to-transparent" />
+        <DialogContent className="w-[calc(100vw-1rem)] overflow-hidden rounded-lg border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] p-0 shadow-[0_24px_70px_-34px_hsl(var(--upload-ink)/0.65)] sm:max-w-lg">
+          <div className="relative overflow-hidden border-b border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] px-5 pb-6 pt-7 sm:px-7">
             <div className="relative flex items-start gap-3 pr-7">
-              <div className="h-11 w-11 rounded-2xl bg-white/90 shadow-sm flex items-center justify-center shrink-0">
-                <UserPlus className="h-5 w-5 text-neutral-900" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--upload-panel))] text-[hsl(var(--upload-accent))] shadow-sm">
+                <UserPlus className="h-5 w-5" />
               </div>
               <DialogHeader className="text-left space-y-1">
-                <DialogTitle className="font-serif text-[24px] sm:text-[28px] leading-tight text-neutral-950">Add administrator</DialogTitle>
-                <DialogDescription className="text-[13px] sm:text-sm text-neutral-700">
+                <DialogTitle className="font-serif text-[24px] leading-tight text-[hsl(var(--upload-ink))] sm:text-[28px]">Add administrator</DialogTitle>
+                <DialogDescription className="text-[13px] text-[hsl(var(--upload-muted))] sm:text-sm">
                   Grant access to a registered staff account.
                 </DialogDescription>
               </DialogHeader>
@@ -602,7 +601,7 @@ export default function Admins() {
           </div>
           <form onSubmit={grant} className="space-y-5 px-5 sm:px-7 py-5 sm:py-6">
             <div className="space-y-2">
-              <Label htmlFor="add-email" className="text-xs uppercase tracking-wide text-neutral-500">Email address</Label>
+              <Label htmlFor="add-email" className="text-xs font-semibold text-[hsl(var(--upload-ink))]">Email address</Label>
               <Input
                 id="add-email"
                 type="email"
@@ -610,35 +609,35 @@ export default function Admins() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@kvs.gov.in"
                 required
-                className="h-12 rounded-2xl border-neutral-200 bg-neutral-50 px-4 focus-visible:ring-[#c9b8ff]"
+                className="h-12 rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] px-4 text-[hsl(var(--upload-ink))] focus-visible:ring-[hsl(var(--upload-accent))]/30"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wide text-neutral-500">Access level</Label>
+              <Label className="text-xs font-semibold text-[hsl(var(--upload-ink))]">Access level</Label>
               <RadioGroup value={role} onValueChange={(v) => setRole(v as any)} className="grid grid-cols-1 gap-2.5">
-                <label className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-all ${role === "admin" ? "border-[#a0e0b8] bg-[#f1fbf5] shadow-sm" : "border-neutral-200 hover:bg-neutral-50"}`}>
+                <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-all ${role === "admin" ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))] shadow-sm" : "border-[hsl(var(--upload-border))] hover:bg-[hsl(var(--upload-field))]"}`}>
                   <RadioGroupItem value="admin" className="mt-0.5" />
                   <div>
                     <p className="font-medium text-sm flex items-center gap-1.5">
                       <ShieldCheck className="h-3.5 w-3.5" /> Admin
                     </p>
-                    <p className="text-xs text-neutral-500">Manage and publish arrangements.</p>
+                    <p className="text-xs text-[hsl(var(--upload-muted))]">Manage and publish arrangements.</p>
                   </div>
                 </label>
-                <label className={`flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-all ${role === "super_admin" ? "border-[#c9b8ff] bg-[#f4f0ff] shadow-sm" : "border-neutral-200 hover:bg-neutral-50"}`}>
+                <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-all ${role === "super_admin" ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))] shadow-sm" : "border-[hsl(var(--upload-border))] hover:bg-[hsl(var(--upload-field))]"}`}>
                   <RadioGroupItem value="super_admin" className="mt-0.5" />
                   <div>
                     <p className="font-medium text-sm flex items-center gap-1.5">
                       <Crown className="h-3.5 w-3.5" /> Super Admin
                     </p>
-                    <p className="text-xs text-neutral-500">Full access including admin management.</p>
+                    <p className="text-xs text-[hsl(var(--upload-muted))]">Full access including admin management.</p>
                   </div>
                 </label>
               </RadioGroup>
             </div>
             <DialogFooter className="gap-2 sm:gap-2 sm:space-x-0">
-              <Button type="button" variant="outline" className="rounded-full h-11 bg-[#fbfaf6]" onClick={() => setAddOpen(false)}>Cancel</Button>
-              <Button type="submit" className="rounded-full h-11 gap-2 bg-neutral-900 hover:bg-neutral-800" disabled={busy}>
+              <Button type="button" variant="outline" className="h-11 rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))]" onClick={() => setAddOpen(false)}>Cancel</Button>
+              <Button type="submit" className="upload-submit h-11 gap-2 rounded-lg" disabled={busy}>
                 <UserPlus className="h-4 w-4" /> Grant access
               </Button>
             </DialogFooter>
@@ -648,43 +647,42 @@ export default function Admins() {
 
       {/* Approve dialog */}
       <Dialog open={!!approving} onOpenChange={(o) => !o && setApproving(null)}>
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-[490px] rounded-[28px] sm:rounded-[32px] p-0 overflow-hidden border-0 bg-[#fffdf8] shadow-[0_24px_80px_-36px_rgba(20,18,35,0.75)] gap-0">
-          <div className="relative bg-[linear-gradient(180deg,#f7f2ea_0%,#efe8dc_100%)] px-5 sm:px-8 pt-8 pb-16 overflow-visible border-b border-[#e8e0d1]">
-            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#c9a84c]/40 to-transparent" />
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-[490px] gap-0 overflow-hidden rounded-lg border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] p-0 shadow-[0_24px_80px_-36px_hsl(var(--upload-ink)/0.75)]">
+          <div className="relative overflow-visible border-b border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] px-5 pb-16 pt-8 sm:px-8">
             <DialogHeader className="relative text-center space-y-1 pr-6">
-              <DialogTitle className="font-serif text-[24px] sm:text-[28px] leading-tight text-neutral-950">Assign role</DialogTitle>
-              <DialogDescription className="text-[13px] text-neutral-700">
+              <DialogTitle className="font-serif text-[24px] leading-tight text-[hsl(var(--upload-ink))] sm:text-[28px]">Assign role</DialogTitle>
+              <DialogDescription className="text-[13px] text-[hsl(var(--upload-muted))]">
                 {approving ? `Choose access for ${approving.name || approving.email}.` : ""}
               </DialogDescription>
             </DialogHeader>
             {approving && (
-              <div className="absolute left-1/2 bottom-0 translate-y-1/2 -translate-x-1/2 rounded-full bg-[#fffdf8] p-1.5 shadow-md ring-1 ring-black/5">
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 rounded-full bg-[hsl(var(--upload-panel))] p-1.5 shadow-md ring-1 ring-[hsl(var(--upload-border))]">
                 <Avatar url={avatarMap[approving.user_id] ?? null} size={66} ring="" />
               </div>
             )}
           </div>
           <div className="px-5 sm:px-7 pt-12 pb-5 sm:pb-6">
             <RadioGroup value={approveRole} onValueChange={(v) => setApproveRole(v as any)} className="space-y-3">
-              <label className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-all ${approveRole === "admin" ? "border-[#d2c1ff] bg-[#f4f0ff] shadow-sm" : "border-neutral-200 bg-white hover:bg-neutral-50"}`}>
+              <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${approveRole === "admin" ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))] shadow-sm" : "border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] hover:bg-[hsl(var(--upload-field))]"}`}>
                 <RadioGroupItem value="admin" className="mt-0.5" />
                 <div className="min-w-0">
                   <p className="font-semibold text-sm flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Admin</p>
-                  <p className="text-xs text-neutral-500 leading-relaxed">Can manage and publish arrangements.</p>
+                  <p className="text-xs leading-relaxed text-[hsl(var(--upload-muted))]">Can manage and publish arrangements.</p>
                 </div>
               </label>
-              <label className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-all ${approveRole === "super_admin" ? "border-[#d2c1ff] bg-[#f4f0ff] shadow-sm" : "border-neutral-200 bg-white hover:bg-neutral-50"}`}>
+              <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${approveRole === "super_admin" ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))] shadow-sm" : "border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] hover:bg-[hsl(var(--upload-field))]"}`}>
                 <RadioGroupItem value="super_admin" className="mt-0.5" />
                 <div className="min-w-0">
                   <p className="font-semibold text-sm flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Super Admin</p>
-                  <p className="text-xs text-neutral-500 leading-relaxed">Full access including admin management.</p>
+                  <p className="text-xs leading-relaxed text-[hsl(var(--upload-muted))]">Full access including admin management.</p>
                 </div>
               </label>
             </RadioGroup>
             <div className="mt-5 space-y-2">
-              <Button className="w-full rounded-full h-11 bg-neutral-900 hover:bg-neutral-800" onClick={confirmApprove}>
+              <Button className="upload-submit h-11 w-full rounded-lg" onClick={confirmApprove}>
                 Approve as {approveRole === "super_admin" ? "Super Admin" : "Admin"}
               </Button>
-              <Button variant="outline" className="w-full rounded-full h-11 bg-[#fffdf8]" onClick={() => setApproving(null)}>Cancel</Button>
+              <Button variant="outline" className="h-11 w-full rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))]" onClick={() => setApproving(null)}>Cancel</Button>
             </div>
           </div>
         </DialogContent>
@@ -735,11 +733,11 @@ export default function Admins() {
 
                 <div className="mt-3 flex flex-wrap gap-1.5 justify-center">
                   {detail.role === "super_admin" ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e8deff] text-[#4b3ea8] text-[11px] font-medium px-2.5 py-1">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--upload-soft-strong))] px-2.5 py-1 text-[11px] font-medium text-[hsl(var(--upload-accent))]">
                       <Crown className="h-3 w-3" /> Super Admin
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#cff0dc] text-[#1f6a3a] text-[11px] font-medium px-2.5 py-1">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--upload-soft))] px-2.5 py-1 text-[11px] font-medium text-[hsl(var(--upload-ink))]">
                       <ShieldCheck className="h-3 w-3" /> Admin
                     </span>
                   )}
@@ -778,7 +776,7 @@ export default function Admins() {
                           }}
                           className="p-1 rounded-md text-neutral-500 hover:text-neutral-800 hover:bg-neutral-200/70 transition"
                         >
-                          {copiedUserId ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedUserId ? <Check className="h-3.5 w-3.5 text-[hsl(var(--upload-accent))]" /> : <Copy className="h-3.5 w-3.5" />}
                         </button>
                       </div>
                     </div>
