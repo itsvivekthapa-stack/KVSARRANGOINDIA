@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { FileText, Users, CheckCircle2, ArrowRight, Sparkles, Upload as UploadIcon } from "lucide-react";
+import { ArrowRight, Sparkles, Upload as UploadIcon } from "lucide-react";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
