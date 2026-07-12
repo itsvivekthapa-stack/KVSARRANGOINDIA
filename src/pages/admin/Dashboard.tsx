@@ -1,23 +1,37 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { FileText, Users, LogIn, Upload, ArrowRight, Sparkles, CalendarDays } from "lucide-react";
+import { FileText, Users, Radio, Sparkles, ArrowRight, Upload as UploadIcon, CalendarDays, Lightbulb } from "lucide-react";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { AdminLayout } from "@/components/AdminLayout";
-import { Button } from "@/components/ui/button";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
 import { parseDateOnly } from "@/lib/utils";
-import characterImg from "@/assets/dashboard-character.png";
+
+import dashHero from "@/assets/dash-hero.png.asset.json";
+import dashArrango from "@/assets/dash-arrango.png.asset.json";
+import dashSearch from "@/assets/dash-search.png.asset.json";
+import dashTeam from "@/assets/dash-team.png.asset.json";
+import dashCollab from "@/assets/dash-collab.png.asset.json";
+import dashTime from "@/assets/dash-time.png.asset.json";
 
 interface Stats { total: number; active: number; admins: number; }
+
+const FUN_FACTS = [
+  "Arrango Gen balances teacher load automatically — no more repeat duty for the same soul on Monday.",
+  "TGTs are locked to Classes VI–X. The engine respects that without a single manual check.",
+  "P4 and P5 are teaching periods — Lunch Duty rides beside them, never on top.",
+  "Merged sections show up as “IX A+B”. One arrangement, two rooms, zero confusion.",
+  "Every published arrangement is live for students the instant you hit publish. Realtime, not refresh.",
+];
 
 export default function AdminDashboard() {
   useDocumentTitle("Dashboard");
   const { profile } = useAuth();
   const [stats, setStats] = useState<Stats>({ total: 0, active: 0, admins: 0 });
   const [latest, setLatest] = useState<{ title: string; arrangement_date: string } | null>(null);
+  const [factIndex, setFactIndex] = useState(0);
 
   const load = useCallback(async () => {
     const [{ count: total }, { count: active }, { data: roleRows }, { data: latestRow }] = await Promise.all([
@@ -40,145 +54,268 @@ export default function AdminDashboard() {
 
   useArrangementsRealtime(() => { load(); });
 
-  const firstName = (profile?.name || "Admin").split(" ")[0];
+  useEffect(() => {
+    const id = window.setInterval(() => setFactIndex((i) => (i + 1) % FUN_FACTS.length), 6500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const firstName = useMemo(() => (profile?.name || "Admin").split(" ")[0], [profile?.name]);
+  const fact = FUN_FACTS[factIndex];
 
   return (
     <AdminLayout fullWidth>
+      <div className="upload-page relative -mx-4 -mt-4 min-h-full px-3 pb-10 pt-3 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8">
       <div className="w-full space-y-5 sm:space-y-6">
-        {/* HERO CARD — greeting left, character right */}
-        <section className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-[linear-gradient(135deg,#faf3ea_0%,#f6ebe0_60%,#f3e2d1_100%)] ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,30,0.22)]">
-          {/* soft blobs */}
-          <div aria-hidden className="pointer-events-none absolute -top-16 -left-10 h-56 w-56 rounded-full bg-[#f2d4c0]/40 blur-2xl" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-20 right-1/3 h-64 w-64 rounded-full bg-[#efc9d3]/35 blur-2xl" />
+        {/* HERO — greeting + illustration */}
+        <section className="upload-panel relative overflow-hidden rounded-lg">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <div className="absolute -top-24 -left-16 h-72 w-72 rounded-full bg-[hsl(var(--upload-soft-strong))] blur-3xl opacity-70" />
+            <div className="absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-[hsl(var(--upload-accent)/0.14)] blur-3xl" />
+          </div>
 
-          <div className="relative grid md:grid-cols-[minmax(0,1fr)_minmax(280px,0.85fr)] xl:grid-cols-[minmax(0,0.95fr)_minmax(360px,0.8fr)] gap-4 md:gap-8 xl:gap-10 items-center px-5 sm:px-8 lg:px-10 xl:px-12 pt-6 pb-4 sm:py-8 lg:py-10 xl:py-12">
-            {/* Left */}
-            <div className="min-w-0 order-2 md:order-1">
-              <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-[#a97286] mb-2 sm:mb-3">Dashboard</p>
-              <h1 className="font-sans text-[26px] sm:text-[34px] lg:text-[42px] font-extrabold leading-[1.05] tracking-[-0.02em] text-neutral-900">
-                Good to see you,
-                <br />
-                <span className="text-[#8a5a6e]">{firstName}.</span>
+          <div className="relative grid items-center gap-4 md:grid-cols-[minmax(0,1.05fr)_minmax(300px,0.95fr)] md:gap-6 lg:gap-10">
+            <div className="order-2 min-w-0 p-5 sm:p-7 md:order-1 lg:p-10">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--upload-accent))]">
+                <Sparkles className="h-3 w-3" /> Dashboard
+              </span>
+              <h1 className="mt-4 font-serif text-[28px] font-semibold leading-[1.05] tracking-tight text-[hsl(var(--upload-ink))] sm:text-[38px] lg:text-[46px]">
+                Hey, <span className="text-[hsl(var(--upload-accent))]">{firstName}</span>.
               </h1>
-              <p className="mt-3 text-[13px] sm:text-[15px] text-neutral-600 max-w-xl leading-relaxed">
-                Manage today's arrangements, review activity and keep the school schedule running smoothly.
+              <p className="mt-3 max-w-md text-sm text-[hsl(var(--upload-muted))] sm:text-[15px]">
+                One calm place for every arrangement. Move fast, stay fair.
               </p>
-              <div className="mt-5 sm:mt-6 flex items-center gap-3 flex-wrap">
-                <Button
-                  asChild
-                  className="gap-2 rounded-full h-11 sm:h-12 px-5 sm:px-6 bg-neutral-900 hover:bg-neutral-800 text-white shadow-[0_10px_24px_-14px_rgba(0,0,0,0.55)] border-0 font-medium"
-                >
-                  <Link to="/admin/arrango-gen"><Sparkles className="h-4 w-4" strokeWidth={2} />Generate arrangement</Link>
-                </Button>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-6">
                 <Link
-                  to="/admin/arrangements"
-                  className="text-[13px] sm:text-sm font-medium text-neutral-700 hover:text-neutral-900 flex items-center gap-1.5 transition-colors"
+                  to="/admin/arrango-gen"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-[hsl(var(--upload-ink))] px-5 text-sm font-semibold text-[hsl(var(--upload-on-dark))] shadow-lg shadow-[hsl(var(--upload-ink)/0.15)] transition hover:opacity-95"
                 >
-                  View all <ArrowRight className="h-3.5 w-3.5" />
+                  <Sparkles className="h-4 w-4" /> Generate
+                </Link>
+                <Link
+                  to="/admin/upload"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg border border-[hsl(var(--upload-border-strong))] bg-white px-5 text-sm font-semibold text-[hsl(var(--upload-ink))] transition hover:bg-[hsl(var(--upload-soft))]"
+                >
+                  <UploadIcon className="h-4 w-4" /> Upload
                 </Link>
               </div>
             </div>
-            {/* Right — character */}
-            <div className="relative flex items-center justify-center md:justify-end order-1 md:order-2 -mx-4 md:mx-0 md:-mr-4 lg:-mr-6 xl:-mr-8">
+
+            <div className="relative order-1 flex items-center justify-center md:order-2 md:justify-end">
               <img
-                src={characterImg}
-                alt=""
-                loading="eager"
-                className="h-64 sm:h-80 md:h-[22rem] lg:h-[26rem] xl:h-[31rem] 2xl:h-[34rem] w-auto max-w-full object-contain select-none pointer-events-none"
+                src={dashHero.url}
+                alt="Admin at work"
+                className="h-52 w-auto max-w-full select-none object-contain sm:h-64 md:h-[300px] lg:h-[360px] xl:h-[400px]"
                 draggable={false}
               />
             </div>
           </div>
         </section>
 
-        {/* STATS ROW */}
-        <section className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5 xl:gap-6">
-          <StatCard label="Total arrangements" shortLabel="Total" value={stats.total} tone="mauve" icon={<FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />} />
-          <StatCard label="Currently active" shortLabel="Active" value={stats.active} tone="sage" icon={<LogIn className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />} />
-          <StatCard label="Administrators" shortLabel="Admins" value={stats.admins} tone="apricot" icon={<Users className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />} />
+        {/* STATS */}
+        <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <StatTile label="Total" value={stats.total} icon={<FileText className="h-4 w-4" />} tint="soft" />
+          <StatTile label="Active" value={stats.active} icon={<Radio className="h-4 w-4" />} tint="accent" />
+          <StatTile label="Admins" value={stats.admins} icon={<Users className="h-4 w-4" />} tint="ink" />
         </section>
 
-        {/* ACTIVE ARRANGEMENT — clean full-width card */}
-        <section className="rounded-[24px] sm:rounded-[26px] bg-white ring-1 ring-black/[0.04] shadow-[0_10px_32px_-22px_rgba(80,50,60,0.18)] p-5 sm:p-7">
-          <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-            <div className="min-w-0">
-              <h2 className="font-sans text-[16px] sm:text-[18px] font-bold text-neutral-900 leading-tight tracking-tight">
-                Active arrangement
-              </h2>
-              <p className="text-[11.5px] sm:text-xs text-neutral-500 mt-0.5">Currently visible to students</p>
-            </div>
-            <Link
-              to="/admin/arrangements"
-              className="text-[13px] font-medium text-[#a97286] hover:text-[#8a5a6e] flex items-center gap-1.5 transition-colors shrink-0"
-            >
-              <span className="hidden sm:inline">Manage</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </header>
-
-          {latest ? (
-            <div className="rounded-2xl border border-dashed border-[#e8d5dc] bg-[#fbf5f7] px-4 sm:px-5 py-4 sm:py-5">
-              <p className="font-sans text-lg sm:text-xl font-semibold text-neutral-900 mb-0.5 tracking-tight">{latest.title}</p>
-              <p className="text-xs sm:text-sm text-neutral-500">
-                {format(parseDateOnly(latest.arrangement_date), "EEEE, d MMMM yyyy")}
-              </p>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-[#e8d5dc] bg-[#fbf5f7] px-4 sm:px-5 py-4 sm:py-5 flex items-center gap-3">
-              <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center shrink-0 ring-1 ring-[#e8d5dc]">
-                <FileText className="h-4 w-4 text-[#a97286]" strokeWidth={1.75} />
+        {/* ACTIVE + QUICK GEN */}
+        <section className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          {/* Active arrangement */}
+          <div className="upload-panel relative overflow-hidden rounded-lg">
+            <div className="grid gap-0 sm:grid-cols-[minmax(0,1fr)_minmax(160px,180px)]">
+              <div className="p-5 sm:p-6">
+                <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--upload-muted))]">
+                  <span className="relative flex h-2 w-2">
+                    {latest && (
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[hsl(var(--upload-accent))] opacity-60" />
+                    )}
+                    <span className={`relative inline-flex h-2 w-2 rounded-full ${latest ? "bg-[hsl(var(--upload-accent))]" : "bg-[hsl(var(--upload-border-strong))]"}`} />
+                  </span>
+                  Currently live
+                </div>
+                {latest ? (
+                  <>
+                    <h2 className="mt-3 font-serif text-2xl font-semibold leading-tight text-[hsl(var(--upload-ink))] sm:text-[28px]">
+                      {latest.title}
+                    </h2>
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-[hsl(var(--upload-muted))]">
+                      <CalendarDays className="h-3.5 w-3.5" />
+                      {format(parseDateOnly(latest.arrangement_date), "EEEE, d MMMM yyyy")}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="mt-3 font-serif text-2xl font-semibold leading-tight text-[hsl(var(--upload-ink))] sm:text-[28px]">
+                      Nothing live yet
+                    </h2>
+                    <p className="mt-2 text-sm text-[hsl(var(--upload-muted))]">
+                      Publish an arrangement to see it here.
+                    </p>
+                  </>
+                )}
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link
+                    to="/admin/arrangements"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[hsl(var(--upload-border-strong))] bg-white px-3.5 text-xs font-semibold text-[hsl(var(--upload-ink))] transition hover:bg-[hsl(var(--upload-soft))]"
+                  >
+                    Manage <ArrowRight className="h-3 w-3" />
+                  </Link>
+                  <Link
+                    to="/admin/upload"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[hsl(var(--upload-accent))] px-3.5 text-xs font-semibold text-white transition hover:opacity-95"
+                  >
+                    <UploadIcon className="h-3 w-3" /> New
+                  </Link>
+                </div>
               </div>
-              <p className="text-[13px] sm:text-sm text-neutral-600">No arrangement is currently active.</p>
+              <div className="relative hidden overflow-hidden border-l border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:block">
+                <img
+                  src={dashTime.url}
+                  alt=""
+                  aria-hidden
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                  draggable={false}
+                />
+              </div>
             </div>
-          )}
+          </div>
 
-          <div className="mt-5 w-full">
-            <Button
-              asChild
-              className="w-full gap-2 rounded-full h-12 sm:h-14 px-6 sm:px-8 bg-[#b56576] hover:bg-[#9d5266] text-white shadow-[0_12px_28px_-12px_rgba(181,101,118,0.6)] border-0 font-medium text-[15px] sm:text-base"
-            >
-              <Link to="/admin/upload" className="flex items-center justify-center gap-2 w-full"><Upload className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2} />Upload now</Link>
-            </Button>
+          {/* Quick Arrango Gen card */}
+          <Link
+            to="/admin/arrango-gen"
+            className="upload-panel group relative flex items-center gap-4 overflow-hidden rounded-lg p-5 transition hover:border-[hsl(var(--upload-accent)/0.5)] sm:p-6"
+          >
+            <div className="relative z-10 min-w-0 flex-1">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--upload-accent))]">Arrango Gen</p>
+              <h3 className="mt-2 font-serif text-xl font-semibold leading-tight text-[hsl(var(--upload-ink))] sm:text-2xl">
+                Auto-build today's arrangement
+              </h3>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[hsl(var(--upload-accent))]">
+                Open <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
+              </span>
+            </div>
+            <img
+              src={dashArrango.url}
+              alt=""
+              aria-hidden
+              className="relative z-10 h-28 w-28 shrink-0 select-none object-contain sm:h-32 sm:w-32 lg:h-36 lg:w-36"
+              draggable={false}
+            />
+            <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[hsl(var(--upload-soft-strong))] blur-2xl" aria-hidden />
+          </Link>
+        </section>
+
+        {/* FUN FACT STRIP */}
+        <section className="relative overflow-hidden rounded-lg border border-[hsl(var(--upload-border))] bg-[linear-gradient(115deg,hsl(var(--upload-soft))_0%,hsl(var(--upload-panel))_60%,hsl(var(--upload-soft-strong))_100%)]">
+          <div className="flex items-center gap-4 p-4 sm:gap-5 sm:p-5">
+            <img
+              src={dashSearch.url}
+              alt=""
+              aria-hidden
+              className="hidden h-24 w-auto shrink-0 select-none object-contain sm:block sm:h-28 lg:h-32"
+              draggable={false}
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--upload-accent))]">
+                <Lightbulb className="h-3 w-3" /> Did you know
+              </div>
+              <p key={factIndex} className="mt-1.5 animate-in fade-in slide-in-from-bottom-1 duration-500 font-serif text-[15px] italic leading-snug text-[hsl(var(--upload-ink))] sm:text-[17px]">
+                {fact}
+              </p>
+              <div className="mt-2.5 flex gap-1">
+                {FUN_FACTS.map((_, i) => (
+                  <span
+                    key={i}
+                    className={`h-1 rounded-full transition-all ${i === factIndex ? "w-6 bg-[hsl(var(--upload-accent))]" : "w-1.5 bg-[hsl(var(--upload-border-strong))]"}`}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         </section>
+
+        {/* TWO-UP: Team + Collab */}
+        <section className="grid gap-4 sm:gap-5 md:grid-cols-2">
+          <Link
+            to="/admin/admins"
+            className="upload-panel group relative overflow-hidden rounded-lg p-5 transition hover:border-[hsl(var(--upload-accent)/0.5)] sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--upload-muted))]">Your team</p>
+                <h3 className="mt-2 font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">
+                  Manage admins
+                </h3>
+              </div>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))] transition group-hover:bg-[hsl(var(--upload-accent))] group-hover:text-white">
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <img
+              src={dashTeam.url}
+              alt=""
+              aria-hidden
+              className="mt-3 h-40 w-full select-none object-contain object-center sm:h-44"
+              draggable={false}
+            />
+          </Link>
+
+          <Link
+            to="/admin/arrangements"
+            className="upload-panel group relative overflow-hidden rounded-lg p-5 transition hover:border-[hsl(var(--upload-accent)/0.5)] sm:p-6"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[hsl(var(--upload-muted))]">Together</p>
+                <h3 className="mt-2 font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">
+                  All arrangements
+                </h3>
+              </div>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))] transition group-hover:bg-[hsl(var(--upload-accent))] group-hover:text-white">
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+            <img
+              src={dashCollab.url}
+              alt=""
+              aria-hidden
+              className="mt-3 h-40 w-full select-none object-contain object-center sm:h-44"
+              draggable={false}
+            />
+          </Link>
+        </section>
+      </div>
       </div>
     </AdminLayout>
   );
 }
 
-function StatCard({ label, shortLabel, value, tone, icon }: {
-  label: string; shortLabel: string; value: number; tone: "mauve" | "sage" | "apricot"; icon: React.ReactNode;
-}) {
+function StatTile({ label, value, icon, tint }: { label: string; value: number; icon: React.ReactNode; tint: "soft" | "accent" | "ink" }) {
   const styles = {
-    mauve: {
-      bg: "bg-[linear-gradient(160deg,#f3e8ee_0%,#f8eff3_55%,#eddde5_100%)]",
-      label: "text-[#8a5a6e]",
-      iconBg: "bg-white/85 text-[#8a5a6e] ring-1 ring-[#e2cdd6]",
+    soft: {
+      wrap: "bg-white border-[hsl(var(--upload-border))]",
+      icon: "bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))]",
+      value: "text-[hsl(var(--upload-ink))]",
     },
-    sage: {
-      bg: "bg-[linear-gradient(160deg,#e8efe1_0%,#eef3e9_55%,#dde8d4_100%)]",
-      label: "text-[#6b8467]",
-      iconBg: "bg-white/85 text-[#6b8467] ring-1 ring-[#c9d8bf]",
+    accent: {
+      wrap: "bg-[linear-gradient(160deg,hsl(var(--upload-soft))_0%,hsl(var(--upload-soft-strong))_100%)] border-[hsl(var(--upload-border-strong))]",
+      icon: "bg-white text-[hsl(var(--upload-accent))]",
+      value: "text-[hsl(var(--upload-accent))]",
     },
-    apricot: {
-      bg: "bg-[linear-gradient(160deg,#f6e8d8_0%,#faeee1_55%,#f2dbc4_100%)]",
-      label: "text-[#a97255]",
-      iconBg: "bg-white/85 text-[#a97255] ring-1 ring-[#e8cdb2]",
+    ink: {
+      wrap: "bg-[hsl(var(--upload-ink))] border-[hsl(var(--upload-ink))]",
+      icon: "bg-[hsl(var(--upload-on-dark)/0.14)] text-[hsl(var(--upload-on-dark))]",
+      value: "text-[hsl(var(--upload-on-dark))]",
     },
-  }[tone];
-
+  }[tint];
+  const labelColor = tint === "ink" ? "text-[hsl(var(--upload-on-dark)/0.7)]" : "text-[hsl(var(--upload-muted))]";
   return (
-    <div className={`relative overflow-hidden rounded-[18px] sm:rounded-[20px] ${styles.bg} ring-1 ring-white/60 shadow-[0_8px_24px_-18px_rgba(80,60,60,0.22)] px-3 py-3 min-h-[98px] sm:min-h-[122px] sm:px-5 sm:py-5 lg:min-h-[132px]`}>
-      <div className="flex items-start justify-between gap-2 sm:gap-3">
-        <p className={`min-w-0 text-[9px] sm:text-[10.5px] uppercase tracking-[0.13em] sm:tracking-[0.16em] leading-[1.35] font-semibold ${styles.label}`}>
-          <span className="sm:hidden">{shortLabel}</span>
-          <span className="hidden sm:inline">{label}</span>
-        </p>
-        <div className={`h-7 w-7 sm:h-8 sm:w-8 rounded-xl flex items-center justify-center shrink-0 ${styles.iconBg}`}>
-          {icon}
-        </div>
+    <div className={`relative overflow-hidden rounded-lg border px-3 py-3.5 sm:px-5 sm:py-5 ${styles.wrap}`}>
+      <div className="flex items-center justify-between gap-2">
+        <p className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${labelColor}`}>{label}</p>
+        <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${styles.icon}`}>{icon}</span>
       </div>
-      <p className="mt-4 sm:mt-3 text-[26px] sm:text-[34px] lg:text-[38px] font-sans font-extrabold leading-none tabular-nums text-neutral-900 tracking-tight">
+      <p className={`mt-3 font-serif text-[28px] font-semibold leading-none tabular-nums sm:text-[38px] ${styles.value}`}>
         {value}
       </p>
     </div>
