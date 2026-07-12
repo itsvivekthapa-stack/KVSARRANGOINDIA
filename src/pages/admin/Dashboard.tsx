@@ -62,6 +62,8 @@ export default function AdminDashboard() {
               draggable={false}
               loading="eager"
               decoding="async"
+              // @ts-expect-error fetchpriority is a valid HTML attribute
+              fetchpriority="high"
             />
             <div className="upload-hero-shade absolute inset-0" aria-hidden />
             <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-8 lg:p-10">
