@@ -356,7 +356,7 @@ export default function Admins() {
                   </div>
                   <div className="pl-3 sm:pl-5">
                     <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[42px]">{adminCount}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Admins</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Administration</p>
                   </div>
                 </div>
               </div>
