@@ -557,6 +557,7 @@ export default function Admins() {
                               <p className="truncate text-[11px] text-[hsl(var(--upload-muted))]">{p.email}</p>
                             </div>
                           </div>
+                          {!readOnly && (
                           <div className="mt-2.5 flex gap-2">
                             <button
                               type="button"
@@ -574,6 +575,7 @@ export default function Admins() {
                               <XCircle className="h-3 w-3" />
                             </button>
                           </div>
+                          )}
                         </li>
                       ))}
                     </ul>
