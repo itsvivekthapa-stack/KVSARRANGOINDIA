@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { format, isSameDay, addDays, startOfWeek, addWeeks, subWeeks } from "date-fns";
+import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
@@ -19,6 +19,7 @@ import { parseDateOnly } from "@/lib/utils";
 import { assetUrl } from "@/lib/assetUrl";
 import heroArt from "@/assets/arrangements-hero.png.asset.json";
 import calendarArt from "@/assets/arrangements-calendar.png.asset.json";
+import checklistArt from "@/assets/arrangements-checklist.png.asset.json";
 import emptyArt from "@/assets/arrangements-empty.png.asset.json";
 
 interface Item {
@@ -28,6 +29,7 @@ interface Item {
 }
 
 type StatusFilter = "all" | "active" | "scheduled" | "archived";
+const PAGE = 40;
 
 export default function Arrangements() {
   useDocumentTitle("Arrangements");
@@ -37,18 +39,21 @@ export default function Arrangements() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [calendarMonth, setCalendarMonth] = useState<Date>(new Date());
+  const [visible, setVisible] = useState(PAGE);
 
   const load = async () => {
     await publishDueArrangements();
     const { data } = await supabase
       .from("arrangements")
       .select("id,title,status,file_url,file_type,arrangement_date,uploaded_at,uploaded_by_name,scheduled_publish_at")
+      .order("arrangement_date", { ascending: false })
       .order("uploaded_at", { ascending: false });
     setItems((data ?? []) as Item[]);
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
   useArrangementsRealtime(() => { load(); });
+  useEffect(() => { setVisible(PAGE); }, [query, selectedDate, statusFilter]);
 
   const setActive = async (it: Item) => {
     const { error } = await supabase.from("arrangements").update({ status: "active" }).eq("id", it.id);
@@ -81,12 +86,7 @@ export default function Arrangements() {
     return set;
   }, [items]);
 
-  const counts = useMemo(() => ({
-    all: items.length,
-    active: items.filter(i => i.status === "active").length,
-    scheduled: items.filter(i => i.status === "scheduled").length,
-    archived: items.filter(i => i.status === "archived").length,
-  }), [items]);
+  const active = useMemo(() => items.find((i) => i.status === "active") ?? null, [items]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -101,72 +101,47 @@ export default function Arrangements() {
     });
   }, [items, query, selectedDate, statusFilter]);
 
+  const shown = filtered.slice(0, visible);
   const groups = useMemo(() => {
     const map = new Map<string, Item[]>();
-    for (const it of filtered) {
+    for (const it of shown) {
       const d = parseDateOnly(it.arrangement_date);
       const key = format(d, "MMMM yyyy");
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(it);
     }
     return Array.from(map.entries());
-  }, [filtered]);
-
-  const clearFilters = () => { setQuery(""); setSelectedDate(undefined); setStatusFilter("all"); };
-  const hasFilters = !!(query || selectedDate || statusFilter !== "all");
+  }, [shown]);
 
   return (
     <AdminLayout fullWidth>
       <div className="upload-page relative -mx-4 -mt-4 min-h-full px-3 pb-10 pt-3 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8">
-        <div className="mx-auto w-full max-w-[1280px] space-y-4 sm:space-y-6">
+        <div className="mx-auto w-full max-w-[1280px]">
 
-          {/* HERO */}
-          <section className="upload-panel relative overflow-hidden rounded-lg">
-            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.95fr)]">
-              <div className="flex flex-col justify-between gap-8 p-5 sm:p-8 lg:p-10">
-                <div>
-                  <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--upload-muted))]">
-                    Arrangements
-                  </p>
-                  <h1 className="max-w-[16ch] font-serif text-[32px] font-semibold leading-[1.02] text-[hsl(var(--upload-ink))] sm:text-[44px] lg:text-[52px]">
-                    Manage every arrangement.
-                  </h1>
-                </div>
-                <div className="grid grid-cols-3 divide-x divide-[hsl(var(--upload-border))]">
-                  <div className="pr-3 sm:pr-5">
-                    <p className="font-serif text-[28px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:text-[36px]">{counts.all}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Total</p>
-                  </div>
-                  <div className="px-3 sm:px-5">
-                    <p className="font-serif text-[28px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-accent))] sm:text-[36px]">{counts.active}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Active</p>
-                  </div>
-                  <div className="pl-3 sm:pl-5">
-                    <p className="font-serif text-[28px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:text-[36px]">{counts.scheduled}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Scheduled</p>
-                  </div>
-                </div>
-              </div>
-              <div className="relative h-[220px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-[300px] lg:h-auto lg:min-h-[320px] lg:border-l lg:border-t-0">
-                <img
-                  src={assetUrl(heroArt)}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-contain object-bottom p-3 sm:p-4"
-                  draggable={false}
-                  loading="eager"
-                  decoding="async"
-                  // @ts-expect-error fetchpriority is valid
-                  fetchpriority="high"
-                />
-              </div>
+          {/* HERO — image-cover, matches Upload */}
+          <section className="upload-hero relative h-[210px] overflow-hidden rounded-lg sm:h-[280px] lg:h-[330px]">
+            <img
+              src={assetUrl(heroArt)}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover object-[60%_70%]"
+              draggable={false}
+              loading="eager"
+              decoding="async"
+              // @ts-expect-error fetchpriority is valid
+              fetchpriority="high"
+            />
+            <div className="upload-hero-shade absolute inset-0" aria-hidden />
+            <div className="relative z-10 flex h-full items-end p-5 sm:p-8 lg:p-10">
+              <h1 className="max-w-[12ch] font-serif text-[32px] font-semibold leading-[0.98] text-[hsl(var(--upload-on-dark))] sm:text-[48px] lg:text-[56px]">
+                Arrangements
+              </h1>
             </div>
           </section>
 
-          {/* CONTENT */}
-          <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
-            {/* LIST */}
-            <div className="min-w-0 space-y-4">
-              {/* TOOLBAR */}
+          <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            {/* LEFT — controls + list */}
+            <div className="min-w-0 space-y-4 sm:space-y-5">
+              {/* CONTROLS */}
               <div className="upload-panel rounded-lg p-3 sm:p-4">
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <div className="relative min-w-[180px] flex-1">
@@ -175,15 +150,15 @@ export default function Arrangements() {
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="Search"
-                      className="h-10 rounded-md border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] pl-9 text-sm focus-visible:ring-2 focus-visible:ring-[hsl(var(--upload-accent))]"
+                      className="h-11 rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] pl-9 text-sm focus-visible:ring-[hsl(var(--upload-accent))]/30"
                     />
                   </div>
-                  <div className="flex items-center gap-1 overflow-x-auto rounded-md bg-[hsl(var(--upload-field))] p-1">
+                  <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[hsl(var(--upload-field))] p-1">
                     {(["all", "active", "scheduled", "archived"] as const).map((s) => (
                       <button
                         key={s}
                         onClick={() => setStatusFilter(s)}
-                        className={`h-8 whitespace-nowrap rounded px-3 text-xs font-semibold capitalize transition-colors ${
+                        className={`h-9 whitespace-nowrap rounded-md px-3 text-xs font-semibold capitalize transition-colors ${
                           statusFilter === s
                             ? "bg-[hsl(var(--upload-ink))] text-[hsl(var(--upload-on-dark))]"
                             : "text-[hsl(var(--upload-muted))] hover:text-[hsl(var(--upload-ink))]"
@@ -193,44 +168,34 @@ export default function Arrangements() {
                       </button>
                     ))}
                   </div>
-                  {hasFilters && (
-                    <button
-                      onClick={clearFilters}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-[hsl(var(--upload-muted))] hover:text-[hsl(var(--upload-ink))]"
-                    >
-                      <X className="h-3.5 w-3.5" /> Clear
-                    </button>
-                  )}
                 </div>
+                {(query || selectedDate) && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[hsl(var(--upload-border))] pt-3">
+                    {selectedDate && (
+                      <Chip label={format(selectedDate, "d MMM yyyy")} onClear={() => setSelectedDate(undefined)} />
+                    )}
+                    {query && <Chip label={`"${query}"`} onClear={() => setQuery("")} />}
+                    <span className="ml-auto text-xs tabular-nums text-[hsl(var(--upload-muted))]">
+                      {filtered.length} {filtered.length === 1 ? "result" : "results"}
+                    </span>
+                  </div>
+                )}
               </div>
 
+              {/* LIST */}
               {loading ? (
-                <div className="upload-panel rounded-lg p-10 text-center text-sm text-[hsl(var(--upload-muted))]">
-                  Loading…
-                </div>
+                <div className="upload-panel rounded-lg p-10 text-center text-sm text-[hsl(var(--upload-muted))]">Loading…</div>
               ) : filtered.length === 0 ? (
                 <div className="upload-panel overflow-hidden rounded-lg">
-                  <div className="relative h-[220px] bg-[hsl(var(--upload-soft))] sm:h-[260px]">
-                    <img
-                      src={assetUrl(emptyArt)}
-                      alt=""
-                      className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4"
-                      draggable={false}
-                      loading="lazy"
-                      decoding="async"
-                    />
+                  <div className="upload-checklist-visual relative h-[220px] overflow-hidden sm:h-[260px]">
+                    <img src={assetUrl(emptyArt)} alt="" className="h-full w-full object-contain p-4" draggable={false} loading="lazy" decoding="async" />
                   </div>
-                  <div className="p-6 text-center sm:p-8">
-                    <p className="font-serif text-lg font-semibold text-[hsl(var(--upload-ink))] sm:text-xl">
-                      {hasFilters ? "Nothing matches." : "No arrangements yet."}
-                    </p>
-                    <p className="mt-1 text-sm text-[hsl(var(--upload-muted))]">
-                      {hasFilters ? "Try clearing filters." : "Upload one to get started."}
-                    </p>
+                  <div className="p-5 text-center sm:p-6">
+                    <p className="font-serif text-lg font-semibold text-[hsl(var(--upload-ink))] sm:text-xl">Nothing here yet</p>
                   </div>
                 </div>
               ) : (
-                <div className="space-y-5 sm:space-y-6">
+                <>
                   {groups.map(([month, list]) => (
                     <section key={month}>
                       <div className="mb-2 flex items-center gap-3 px-1">
@@ -240,48 +205,66 @@ export default function Arrangements() {
                       </div>
                       <ul className="upload-panel divide-y divide-[hsl(var(--upload-border))] overflow-hidden rounded-lg">
                         {list.map((it) => (
-                          <Row
-                            key={it.id}
-                            it={it}
-                            onActive={() => setActive(it)}
-                            onArchive={() => archive(it)}
-                            onDelete={() => remove(it)}
-                          />
+                          <Row key={it.id} it={it} onActive={() => setActive(it)} onArchive={() => archive(it)} onDelete={() => remove(it)} />
                         ))}
                       </ul>
                     </section>
                   ))}
-                </div>
+                  {visible < filtered.length && (
+                    <div className="flex items-center justify-center pt-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => setVisible((v) => v + PAGE)}
+                        className="h-11 rounded-lg border-[hsl(var(--upload-border-strong))] bg-[hsl(var(--upload-panel))] px-6 text-sm font-semibold text-[hsl(var(--upload-ink))] hover:bg-[hsl(var(--upload-soft))]"
+                      >
+                        Show {Math.min(PAGE, filtered.length - visible)} more
+                      </Button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
-            {/* SIDEBAR */}
-            <aside className="space-y-4 lg:sticky lg:top-4">
-              {/* Mobile week strip */}
-              <div className="upload-panel rounded-lg p-4 lg:hidden">
-                <WeekStrip selectedDate={selectedDate} onSelect={setSelectedDate} daysWithItems={daysWithItems} />
+            {/* RIGHT — sidebar */}
+            <aside className="space-y-4 sm:space-y-6 xl:sticky xl:top-6 xl:self-start">
+              {/* Today / Active */}
+              <div className="upload-panel overflow-hidden rounded-lg">
+                <div className="upload-checklist-visual relative h-[170px] overflow-hidden sm:h-[190px]">
+                  <img src={assetUrl(checklistArt)} alt="" className="h-full w-full object-contain p-3" draggable={false} loading="lazy" decoding="async" />
+                </div>
+                <div className="p-5 sm:p-6">
+                  <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))]">Today</h2>
+                  <div className="mt-3">
+                    {active ? (
+                      <>
+                        <p className="truncate font-serif text-base font-semibold text-[hsl(var(--upload-ink))]">{active.title}</p>
+                        <p className="mt-1 text-xs text-[hsl(var(--upload-muted))]">
+                          {format(parseDateOnly(active.arrangement_date), "EEEE, d MMM yyyy")}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-sm text-[hsl(var(--upload-muted))]">Nothing active.</p>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              {/* Desktop month calendar */}
-              <div className="upload-panel hidden overflow-hidden rounded-lg lg:block">
-                <div className="relative h-[160px] bg-[hsl(var(--upload-soft))]">
-                  <img
-                    src={assetUrl(calendarArt)}
-                    alt=""
-                    className="absolute inset-0 h-full w-full object-contain p-2"
-                    draggable={false}
-                    loading="lazy"
-                    decoding="async"
-                  />
+              {/* Mobile: week strip. Desktop: month calendar */}
+              <div className="upload-panel overflow-hidden rounded-lg xl:hidden">
+                <div className="p-4 sm:p-5">
+                  <WeekStrip selectedDate={selectedDate} onSelect={setSelectedDate} daysWithItems={daysWithItems} />
                 </div>
-                <div className="p-4">
+              </div>
+
+              <div className="upload-panel hidden overflow-hidden rounded-lg xl:block">
+                <div className="upload-checklist-visual relative h-[160px] overflow-hidden">
+                  <img src={assetUrl(calendarArt)} alt="" className="h-full w-full object-contain p-2" draggable={false} loading="lazy" decoding="async" />
+                </div>
+                <div className="p-4 sm:p-5">
                   <div className="mb-3 flex items-center justify-between">
-                    <h3 className="font-serif text-base font-semibold text-[hsl(var(--upload-ink))]">Calendar</h3>
+                    <h2 className="font-serif text-lg font-semibold text-[hsl(var(--upload-ink))]">Calendar</h2>
                     {selectedDate && (
-                      <button
-                        onClick={() => setSelectedDate(undefined)}
-                        className="text-xs font-semibold text-[hsl(var(--upload-accent))] hover:underline"
-                      >
+                      <button onClick={() => setSelectedDate(undefined)} className="text-xs font-semibold text-[hsl(var(--upload-accent))] hover:underline">
                         reset
                       </button>
                     )}
@@ -323,55 +306,72 @@ export default function Arrangements() {
   );
 }
 
+function Chip({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <button
+      onClick={onClear}
+      className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--upload-soft))] px-3 py-1 text-xs font-semibold text-[hsl(var(--upload-ink))] hover:bg-[hsl(var(--upload-soft-strong))]"
+    >
+      {label}
+      <span className="text-[hsl(var(--upload-muted))]">×</span>
+    </button>
+  );
+}
+
 function Row({ it, onActive, onArchive, onDelete }: {
   it: Item; onActive: () => void; onArchive: () => void; onDelete: () => void;
 }) {
-  const statusStyles: Record<string, string> = {
+  const dot: Record<string, string> = {
     active: "bg-[hsl(var(--upload-accent))]",
     scheduled: "bg-amber-500",
     archived: "bg-[hsl(var(--upload-border-strong))]",
   };
   return (
-    <li className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[hsl(var(--upload-field))] sm:px-5">
-      <span className={`h-2 w-2 shrink-0 rounded-full ${statusStyles[it.status] ?? "bg-[hsl(var(--upload-border-strong))]"}`} aria-hidden />
+    <li className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[hsl(var(--upload-field))] sm:px-5 sm:py-4">
+      <span className={`h-2 w-2 shrink-0 rounded-full ${dot[it.status] ?? "bg-[hsl(var(--upload-border-strong))]"}`} aria-hidden />
       <div className="min-w-0 flex-1">
-        <h4 className="truncate font-serif text-[15px] font-semibold text-[hsl(var(--upload-ink))]">{it.title}</h4>
+        <h4 className="truncate font-serif text-[15px] font-semibold text-[hsl(var(--upload-ink))] sm:text-base">{it.title}</h4>
         <p className="mt-0.5 truncate text-xs text-[hsl(var(--upload-muted))]">
           {format(parseDateOnly(it.arrangement_date), "d MMM yyyy")}
           {it.uploaded_by_name && <> · {it.uploaded_by_name}</>}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-        <Button asChild variant="ghost" size="sm" className="h-8 rounded-md px-2 text-xs font-semibold text-[hsl(var(--upload-muted))] hover:text-[hsl(var(--upload-ink))]">
-          <a href={it.file_url} target="_blank" rel="noopener noreferrer" download>Open</a>
-        </Button>
+      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <a
+          href={it.file_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-md px-2 py-1.5 text-xs font-semibold text-[hsl(var(--upload-muted))] hover:bg-[hsl(var(--upload-soft))] hover:text-[hsl(var(--upload-ink))]"
+        >
+          Open
+        </a>
         {it.status !== "active" ? (
-          <Button variant="ghost" size="sm" className="h-8 rounded-md px-2 text-xs font-semibold text-[hsl(var(--upload-accent))] hover:bg-[hsl(var(--upload-soft))]" onClick={onActive}>
+          <button
+            onClick={onActive}
+            className="rounded-md px-2 py-1.5 text-xs font-semibold text-[hsl(var(--upload-accent))] hover:bg-[hsl(var(--upload-soft))]"
+          >
             Activate
-          </Button>
+          </button>
         ) : (
-          <Button variant="ghost" size="sm" className="h-8 rounded-md px-2 text-xs font-semibold text-[hsl(var(--upload-muted))] hover:text-[hsl(var(--upload-ink))]" onClick={onArchive}>
+          <button
+            onClick={onArchive}
+            className="rounded-md px-2 py-1.5 text-xs font-semibold text-[hsl(var(--upload-muted))] hover:bg-[hsl(var(--upload-soft))] hover:text-[hsl(var(--upload-ink))]"
+          >
             Archive
-          </Button>
+          </button>
         )}
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 rounded-md px-2 text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive">
-              Delete
-            </Button>
+            <button className="rounded-md px-2 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10">Delete</button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Delete this arrangement?</AlertDialogTitle>
-              <AlertDialogDescription>
-                "{it.title}" will be permanently removed. This cannot be undone.
-              </AlertDialogDescription>
+              <AlertDialogDescription>"{it.title}" will be permanently removed.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={onDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                Delete
-              </AlertDialogAction>
+              <AlertDialogAction onClick={onDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
