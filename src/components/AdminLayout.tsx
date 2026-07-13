@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { CreditLine } from "@/components/CreditLine";
+import { AdminIntro } from "@/components/AdminIntro";
 import { cn } from "@/lib/utils";
 
 const nav = [
