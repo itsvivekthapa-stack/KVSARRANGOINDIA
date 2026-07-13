@@ -77,7 +77,7 @@ function RoleCard({
       className="group institutional-card aura-hover relative p-7 sm:p-9 focus-ring block text-center"
       aria-label={title}
     >
-      <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-[0.28em] text-foreground transition-colors duration-300 group-hover:text-primary">
+      <h2 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold tracking-[0.18em] sm:tracking-[0.22em] text-foreground transition-colors duration-300 group-hover:text-primary break-words">
         {title}
       </h2>
       <p className="mt-3 text-xs sm:text-sm uppercase tracking-[0.18em] text-muted-foreground">
