@@ -199,8 +199,9 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
                 alt={a.title}
                 style={{ transform: `rotate(${rotation}deg)` }}
                 className={cn(
-                  "object-contain rounded-sm shadow-institutional transition-transform duration-300",
-                  isSideways ? "max-h-[90vw] max-w-[85vh]" : "max-h-full max-w-full"
+                  "object-contain rounded-sm shadow-institutional transition-transform duration-300 w-full h-auto",
+                  fullscreen && "max-h-full w-auto",
+                  isSideways && !fullscreen && "max-w-[80vh]"
                 )}
               />
             ) : (
@@ -209,8 +210,9 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
                 title={a.title}
                 style={{ transform: `rotate(${rotation}deg)` }}
                 className={cn(
-                  "rounded-sm bg-white shadow-institutional border border-border transition-transform duration-300",
-                  isSideways ? "h-[85vw] w-[90vh]" : "h-full w-full min-h-[50vh]"
+                  "rounded-sm bg-white shadow-institutional border border-border transition-transform duration-300 w-full",
+                  fullscreen ? "h-full" : "h-[70vh]",
+                  isSideways && !fullscreen && "h-[85vw] w-[90vh]"
                 )}
               />
             )}
