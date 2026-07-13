@@ -253,6 +253,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
 
   return (
     <div className="min-h-dvh flex bg-background">
+      <AdminIntro name={profile?.name} />
       <div className="hidden md:block sticky top-0 h-dvh">{RailContent({ mobile: false })}</div>
 
       <div className="flex-1 min-w-0 flex flex-col">
