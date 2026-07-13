@@ -199,7 +199,7 @@ export default function Upload() {
                   <Input
                     id="title"
                     value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    onChange={(e) => { setTitle(e.target.value); setTitleEdited(true); }}
                     maxLength={200}
                     placeholder="Arrangement for 28 April 2026"
                     required
