@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, Inbox, Clock, Minimize2, Maximize2, RotateCw } from "lucide-react";
+import { Calendar, Inbox, Clock, Minus, Expand, Shrink, RotateCw } from "lucide-react";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
