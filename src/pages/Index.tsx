@@ -36,18 +36,10 @@ const Index = () => {
 
           <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto mt-10 sm:mt-14">
             <div className="animate-fade-up" style={{ animationDelay: "240ms" }}>
-              <RoleCard
-                to="/student"
-                title="STUDENT"
-                subtitle="View today's arrangement"
-              />
+              <RoleCard to="/student" title="STUDENT" />
             </div>
             <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
-              <RoleCard
-                to="/auth"
-                title="ADMINISTRATION"
-                subtitle="Sign in to manage"
-              />
+              <RoleCard to="/auth" title="ADMINISTRATION" />
             </div>
           </div>
 
@@ -68,24 +60,16 @@ const Index = () => {
   );
 };
 
-function RoleCard({
-  to, title, subtitle,
-}: { to: string; title: string; subtitle: string }) {
+function RoleCard({ to, title }: { to: string; title: string }) {
   return (
     <Link
       to={to}
-      className="group institutional-card aura-hover relative p-7 sm:p-9 focus-ring block text-center"
+      className="group institutional-card aura-hover relative p-6 sm:p-7 focus-ring flex items-center justify-center min-h-[132px] sm:min-h-[148px]"
       aria-label={title}
     >
-      <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold tracking-[0.14em] sm:tracking-[0.18em] lg:tracking-[0.22em] text-foreground transition-colors duration-300 group-hover:text-primary whitespace-nowrap">
+      <h2 className="font-sans text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-[0.14em] sm:tracking-[0.18em] text-foreground transition-colors duration-300 group-hover:text-primary whitespace-nowrap">
         {title}
       </h2>
-      <p className="mt-3 text-xs sm:text-sm uppercase tracking-[0.18em] text-muted-foreground">
-        {subtitle}
-      </p>
-      <p className="mt-5 text-[11px] sm:text-xs uppercase tracking-[0.32em] text-primary/80 font-semibold opacity-70 transition-opacity duration-300 group-hover:opacity-100">
-        Enter
-      </p>
     </Link>
   );
 }
