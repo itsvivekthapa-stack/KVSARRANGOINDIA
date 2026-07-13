@@ -476,6 +476,7 @@ export default function Admins() {
                               </span>
                             </div>
                           </div>
+                          {!readOnly && (
                           <div onClick={(e) => e.stopPropagation()} className="absolute right-2 top-3 sm:right-3 sm:top-4">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
@@ -505,6 +506,7 @@ export default function Admins() {
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </div>
+                          )}
                         </motion.div>
                       </motion.li>
                     );
