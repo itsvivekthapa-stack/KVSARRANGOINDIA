@@ -317,7 +317,7 @@ export default function Admins() {
                   onClick={() => setAddOpen(true)}
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-[hsl(var(--upload-ink))] shadow-md transition hover:bg-white/90 sm:h-12 sm:px-6"
                 >
-                  <UserPlus className="h-4 w-4" /> Add administrator
+                  <UserPlus className="h-4 w-4" /> Add administration
                 </button>
                 {pending.length > 0 && (
                   <button
