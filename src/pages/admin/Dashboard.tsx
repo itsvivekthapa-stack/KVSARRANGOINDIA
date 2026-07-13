@@ -92,7 +92,7 @@ export default function AdminDashboard() {
                   </div>
                   <div className="pl-3 sm:pl-5">
                     <p className="font-serif text-[36px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[48px]">{stats.admins}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Admins</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Administration</p>
                   </div>
                 </div>
               </div>
