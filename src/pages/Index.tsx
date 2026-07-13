@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { GraduationCap, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import combinedLogo from "@/assets/kvs-pmshri-combined.png";
