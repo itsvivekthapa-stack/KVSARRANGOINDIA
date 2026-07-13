@@ -20,7 +20,7 @@ const nav = [
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: LayoutGrid },
   { to: "/admin/timetable", label: "Manage Timetable", icon: CalendarRange, disabled: true },
   { to: "/admin/teachers", label: "Manage Teachers", icon: GraduationCap, disabled: true },
-  { to: "/admin/admins", label: "Manage Administration", icon: Users, superOnly: true },
+  { to: "/admin/admins", label: "Manage Administration", icon: Users },
 ];
 
 const desktopNavOrder = [
@@ -69,7 +69,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
     );
   }
 
-  const visibleNav = nav.filter((n) => !n.superOnly || isSuperAdmin);
+  const visibleNav = nav;
   const desktopNav = desktopNavOrder
     .map((path) => visibleNav.find((item) => item.to === path))
     .filter(Boolean) as typeof nav;

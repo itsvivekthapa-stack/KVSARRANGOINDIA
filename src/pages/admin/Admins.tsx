@@ -282,15 +282,8 @@ export default function Admins() {
     toast({ title: "No pending requests", description: "New admin requests will appear here." });
   };
 
-  if (!isSuperAdmin) {
-    return (
-      <AdminLayout>
-        <div className="rounded-3xl bg-white p-10 text-center text-muted-foreground shadow-sm">
-          Only primary administration can manage administration accounts.
-        </div>
-      </AdminLayout>
-    );
-  }
+  const readOnly = !isSuperAdmin;
+
 
   return (
     <AdminLayout fullWidth>
@@ -312,14 +305,21 @@ export default function Admins() {
                 Administration
               </h1>
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <button
-                  type="button"
-                  onClick={() => setAddOpen(true)}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-[hsl(var(--upload-ink))] shadow-md transition hover:bg-white/90 sm:h-12 sm:px-6"
-                >
-                  <UserPlus className="h-4 w-4" /> Add administration
-                </button>
-                {pending.length > 0 && (
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => setAddOpen(true)}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-[hsl(var(--upload-ink))] shadow-md transition hover:bg-white/90 sm:h-12 sm:px-6"
+                  >
+                    <UserPlus className="h-4 w-4" /> Add administration
+                  </button>
+                )}
+                {readOnly && (
+                  <span className="inline-flex h-11 items-center gap-2 rounded-lg bg-white/15 px-4 text-sm font-medium text-white ring-1 ring-white/25 backdrop-blur sm:h-12">
+                    <Eye className="h-4 w-4" /> View only
+                  </span>
+                )}
+                {!readOnly && pending.length > 0 && (
                   <button
                     type="button"
                     onClick={openNotifications}
@@ -331,6 +331,7 @@ export default function Admins() {
                   </button>
                 )}
               </div>
+
             </div>
           </section>
 
@@ -371,7 +372,7 @@ export default function Admins() {
                   decoding="async"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,hsl(var(--upload-ink)/0.28)_0%,transparent_45%)]" aria-hidden />
-                {pending.length > 0 && (
+                {!readOnly && pending.length > 0 && (
                   <button
                     type="button"
                     onClick={openNotifications}
@@ -475,6 +476,7 @@ export default function Admins() {
                               </span>
                             </div>
                           </div>
+                          {!readOnly && (
                           <div onClick={(e) => e.stopPropagation()} className="absolute right-2 top-3 sm:right-3 sm:top-4">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
@@ -504,6 +506,7 @@ export default function Admins() {
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </div>
+                          )}
                         </motion.div>
                       </motion.li>
                     );
@@ -554,6 +557,7 @@ export default function Admins() {
                               <p className="truncate text-[11px] text-[hsl(var(--upload-muted))]">{p.email}</p>
                             </div>
                           </div>
+                          {!readOnly && (
                           <div className="mt-2.5 flex gap-2">
                             <button
                               type="button"
@@ -571,6 +575,7 @@ export default function Admins() {
                               <XCircle className="h-3 w-3" />
                             </button>
                           </div>
+                          )}
                         </li>
                       ))}
                     </ul>
