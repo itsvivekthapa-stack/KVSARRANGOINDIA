@@ -36,6 +36,10 @@ export default function Upload() {
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
 
+  const autoTitleFor = (d: string) => {
+    const dt = d ? new Date(d + "T00:00:00") : new Date();
+    return `Arrangement – ${dt.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}`;
+  };
   const onPick = (f: File | null) => {
     if (!f) return;
     if (f.size > 20 * 1024 * 1024) {
@@ -43,7 +47,7 @@ export default function Upload() {
       return;
     }
     setFile(f);
-    if (!title) setTitle(f.name.replace(/\.[^.]+$/, ""));
+    if (!title.trim()) setTitle(autoTitleFor(date));
   };
 
   const onSubmit = async (e: React.FormEvent) => {
