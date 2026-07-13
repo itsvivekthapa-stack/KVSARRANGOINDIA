@@ -20,7 +20,7 @@ const nav = [
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: LayoutGrid },
   { to: "/admin/timetable", label: "Manage Timetable", icon: CalendarRange, disabled: true },
   { to: "/admin/teachers", label: "Manage Teachers", icon: GraduationCap, disabled: true },
-  { to: "/admin/admins", label: "Manage Administration", icon: Users, superOnly: true },
+  { to: "/admin/admins", label: "Manage Administration", icon: Users },
 ];
 
 const desktopNavOrder = [
