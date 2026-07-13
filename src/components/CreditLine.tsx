@@ -46,7 +46,7 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
           {variant === "home" ? (
             <>Developed &amp; Programmed by {vivek} · Idea by {nikunj}</>
           ) : variant === "backend" ? (
-            <>Backend developed by {vivek}</>
+            <>Arrango Gen developed by {vivek}</>
           ) : variant === "admin" ? (
             <>Frontend &amp; Backend Administration by {vivek}</>
           ) : (
