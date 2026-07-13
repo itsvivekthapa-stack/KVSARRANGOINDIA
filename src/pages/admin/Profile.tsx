@@ -59,7 +59,22 @@ async function signedUrlFor(path: string | null | undefined): Promise<string | n
 
 export default function Profile() {
   useDocumentTitle("Profile");
-  const { user, profile, refreshRole, isSuperAdmin } = useAuth();
+  const { user, profile, refreshRole, isSuperAdmin, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await logActivity("Signed out").catch(() => {});
+      await signOut();
+      toast({ title: "Signed out", description: "You have been securely signed out." });
+      navigate("/auth", { replace: true });
+    } catch (err: any) {
+      toast({ title: "Sign out failed", description: err.message, variant: "destructive" });
+      setSigningOut(false);
+    }
+  };
 
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
