@@ -372,7 +372,7 @@ export default function Admins() {
                   decoding="async"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,hsl(var(--upload-ink)/0.28)_0%,transparent_45%)]" aria-hidden />
-                {pending.length > 0 && (
+                {!readOnly && pending.length > 0 && (
                   <button
                     type="button"
                     onClick={openNotifications}
