@@ -197,7 +197,11 @@ export default function Profile() {
   const displayName = profile?.name || emailStr.split("@")[0] || "You";
   const displayTagline = profile?.tagline || (isSuperAdmin ? "Super Administrator" : "Administrator");
   const createdAt = (user as any)?.created_at ? new Date((user as any).created_at) : null;
-  const lastSignIn = (user as any)?.last_sign_in_at ? new Date((user as any).last_sign_in_at) : null;
+  const lastSignIn = profile?.last_login
+    ? new Date(profile.last_login)
+    : (user as any)?.last_sign_in_at
+    ? new Date((user as any).last_sign_in_at)
+    : null;
   const daysJoined = createdAt ? Math.max(1, Math.floor((Date.now() - createdAt.getTime()) / 86400000)) : null;
   const lastSignInShort = lastSignIn ? formatDistanceToNow(lastSignIn, { addSuffix: false }).replace("about ", "") : "—";
 

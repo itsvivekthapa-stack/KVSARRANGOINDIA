@@ -11,7 +11,7 @@ interface AuthCtx {
   isAdmin: boolean;
   isSuperAdmin: boolean;
   loading: boolean;
-  profile: { name: string; email: string; avatar_url: string | null; banner_url: string | null; tagline: string | null } | null;
+  profile: { name: string; email: string; avatar_url: string | null; banner_url: string | null; tagline: string | null; last_login: string | null } | null;
   refreshRole: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadRoleAndProfile = async (uid: string) => {
     const [{ data: roles }, { data: prof }] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", uid),
-      supabase.from("profiles").select("name,email,avatar_url,banner_url,tagline").eq("id", uid).maybeSingle(),
+      supabase.from("profiles").select("name,email,avatar_url,banner_url,tagline,last_login").eq("id", uid).maybeSingle(),
     ]);
     if (roles && roles.length > 0) {
       const hasSuper = roles.some((r) => r.role === "super_admin");
@@ -55,16 +55,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         avatar_url: avatarSigned,
         banner_url: bannerSigned,
         tagline: (prof as any).tagline ?? null,
+        last_login: (prof as any).last_login ?? null,
       });
     }
   };
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, sess) => {
+    let lastTouch = 0;
+    const touchLastLogin = async (uid: string, force = false) => {
+      const now = Date.now();
+      // Throttle DB writes to at most once per 2 minutes per tab.
+      if (!force && now - lastTouch < 2 * 60 * 1000) return;
+      lastTouch = now;
+      await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", uid);
+    };
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, sess) => {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        setTimeout(() => loadRoleAndProfile(sess.user.id), 0);
+        const uid = sess.user.id;
+        setTimeout(() => loadRoleAndProfile(uid), 0);
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+          setTimeout(() => touchLastLogin(uid, event === "SIGNED_IN"), 0);
+        }
       } else {
         setRole(null);
         setProfile(null);
@@ -73,10 +87,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data: { session: sess } }) => {
       setSession(sess);
       setUser(sess?.user ?? null);
-      if (sess?.user) loadRoleAndProfile(sess.user.id).finally(() => setLoading(false));
-      else setLoading(false);
+      if (sess?.user) {
+        const uid = sess.user.id;
+        loadRoleAndProfile(uid).finally(() => setLoading(false));
+        touchLastLogin(uid, true);
+      } else setLoading(false);
     });
-    return () => sub.subscription.unsubscribe();
+
+    // Heartbeat: refresh last_login when the tab regains focus.
+    const onFocus = () => {
+      supabase.auth.getSession().then(({ data: { session: s } }) => {
+        if (s?.user) touchLastLogin(s.user.id);
+      });
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
   }, []);
 
   const refreshRole = async () => {
