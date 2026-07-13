@@ -466,7 +466,7 @@ export default function Admins() {
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 rounded-md border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--upload-muted))]">
-                                  <ShieldCheck className="h-3 w-3" /> Admin
+                                  <ShieldCheck className="h-3 w-3" /> Administration
                                 </span>
                               )}
                               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[hsl(var(--upload-muted))]">
