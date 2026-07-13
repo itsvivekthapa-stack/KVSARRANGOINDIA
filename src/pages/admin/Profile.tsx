@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Loader2, Save, KeyRound, Mail, Shield, Eye, EyeOff, Check, X,
-  Camera, Pencil, ImagePlus, Trash2, User as UserIcon,
+  Camera, Pencil, ImagePlus, Trash2, User as UserIcon, LogOut,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { z } from "zod";
@@ -15,6 +15,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { useNavigate } from "react-router-dom";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const BUCKET = "profile-media";
 const SIGNED_TTL = 60 * 60 * 24 * 7; // 7 days
@@ -54,7 +59,22 @@ async function signedUrlFor(path: string | null | undefined): Promise<string | n
 
 export default function Profile() {
   useDocumentTitle("Profile");
-  const { user, profile, refreshRole, isSuperAdmin } = useAuth();
+  const { user, profile, refreshRole, isSuperAdmin, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await logActivity("Signed out").catch(() => {});
+      await signOut();
+      toast({ title: "Signed out", description: "You have been securely signed out." });
+      navigate("/auth", { replace: true });
+    } catch (err: any) {
+      toast({ title: "Sign out failed", description: err.message, variant: "destructive" });
+      setSigningOut(false);
+    }
+  };
 
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
@@ -477,6 +497,48 @@ export default function Profile() {
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Last sign-in</p>
               <p className="font-medium mt-1">{lastSignIn ? formatDistanceToNow(lastSignIn, { addSuffix: true }) : "—"}</p>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6">
+        <div className="institutional-card p-6 sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h3 className="font-serif text-lg font-semibold flex items-center gap-2">
+                <LogOut className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Sign out
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                End your session on this device. You'll need to sign in again to access the dashboard.
+              </p>
+            </div>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive shrink-0">
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Sign out of your account?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    You'll be returned to the sign-in screen. Any unsaved changes on this page will be lost.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={signingOut}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleSignOut}
+                    disabled={signingOut}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    {signingOut ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <LogOut className="h-4 w-4 mr-2" />}
+                    Sign out
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </div>
