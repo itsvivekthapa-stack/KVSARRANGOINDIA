@@ -1,6 +1,6 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-type Variant = "default" | "home" | "backend";
+type Variant = "default" | "home" | "backend" | "admin";
 
 interface Props {
   className?: string;
@@ -47,6 +47,8 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
             <>Developed &amp; Programmed by {vivek} · Idea by {nikunj}</>
           ) : variant === "backend" ? (
             <>Backend developed by {vivek}</>
+          ) : variant === "admin" ? (
+            <>Frontend &amp; Backend Administration by {vivek}</>
           ) : (
             <>Developed &amp; Programmed by {vivek}</>
           )}
@@ -55,12 +57,12 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
           <TooltipTrigger asChild>
             <span
               className={`inline-flex items-center rounded-sm border px-2 py-[3px] text-[10px] font-medium uppercase tracking-wider tabular-nums ${badgeClass}`}
-              aria-label="KVS Arrango version 1.0.7"
+              aria-label="KVS Arrango version 1.1.18"
             >
-              KVS Arrango · v1.0.7
+              KVS Arrango · v1.1.18
             </span>
           </TooltipTrigger>
-          <TooltipContent side="top">Build 1.0.7 — Production Release</TooltipContent>
+          <TooltipContent side="top">Build 1.1.18 — Production Release</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>

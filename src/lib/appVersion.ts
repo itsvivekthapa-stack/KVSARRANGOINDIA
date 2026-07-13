@@ -3,7 +3,7 @@
 // pointing to an older bundle. We poll /app-version.json (served no-cache)
 // and silently reload once when it changes.
 
-export const APP_VERSION = "1.0.7";
+export const APP_VERSION = "1.1.18";
 
 const VERSION_URL = "/app-version.json";
 const STORAGE_KEY = "kvs-arrango:last-seen-version";
