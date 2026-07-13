@@ -45,7 +45,7 @@ const Index = () => {
             <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
               <RoleCard
                 to="/auth"
-                title="ADMIN"
+                title="ADMINISTRATION"
                 subtitle="Sign in to manage"
               />
             </div>
