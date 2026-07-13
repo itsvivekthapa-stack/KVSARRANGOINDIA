@@ -185,11 +185,11 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
 
           <div
             className={cn(
-              "flex items-center justify-center overflow-hidden p-3 sm:p-4 transition-all duration-300",
+              "flex items-center justify-center overflow-hidden px-3 sm:px-4 pb-3 sm:pb-4 pt-14 sm:pt-16 transition-all duration-300",
               fullscreen
                 ? "h-screen w-screen"
                 : minimized
-                  ? "min-h-[140px] h-[140px]"
+                  ? "min-h-[160px] h-[160px]"
                   : "min-h-[55vh] sm:min-h-[60vh] lg:min-h-[70vh]"
             )}
           >
