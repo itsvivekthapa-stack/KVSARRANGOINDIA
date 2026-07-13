@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { GraduationCap, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import combinedLogo from "@/assets/kvs-pmshri-combined.png";
@@ -39,15 +38,15 @@ const Index = () => {
             <div className="animate-fade-up" style={{ animationDelay: "240ms" }}>
               <RoleCard
                 to="/student"
-                icon={<GraduationCap className="h-5 w-5" />}
                 title="STUDENT"
+                subtitle="View today's arrangement"
               />
             </div>
             <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
               <RoleCard
                 to="/auth"
-                icon={<ShieldCheck className="h-5 w-5" />}
-                title="ADMIN"
+                title="ADMINISTRATION"
+                subtitle="Sign in to manage"
               />
             </div>
           </div>
@@ -70,23 +69,23 @@ const Index = () => {
 };
 
 function RoleCard({
-  to, icon, title,
-}: { to: string; icon: React.ReactNode; title: string }) {
+  to, title, subtitle,
+}: { to: string; title: string; subtitle: string }) {
   return (
     <Link
       to={to}
-      className="group institutional-card aura-hover relative p-6 sm:p-7 focus-ring block"
+      className="group institutional-card aura-hover relative p-7 sm:p-9 focus-ring block text-center"
       aria-label={title}
     >
-      <div className="flex items-center justify-between mb-7 sm:mb-9">
-        <div className="inline-flex items-center justify-center h-11 w-11 rounded-lg bg-primary-soft text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-[1.04]">
-          {icon}
-        </div>
-        <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground group-hover:scale-110" />
-      </div>
-      <h2 className="font-serif text-xl sm:text-2xl font-semibold tracking-[0.2em]">
+      <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold tracking-[0.14em] sm:tracking-[0.18em] lg:tracking-[0.22em] text-foreground transition-colors duration-300 group-hover:text-primary whitespace-nowrap">
         {title}
       </h2>
+      <p className="mt-3 text-xs sm:text-sm uppercase tracking-[0.18em] text-muted-foreground">
+        {subtitle}
+      </p>
+      <p className="mt-5 text-[11px] sm:text-xs uppercase tracking-[0.32em] text-primary/80 font-semibold opacity-70 transition-opacity duration-300 group-hover:opacity-100">
+        Enter
+      </p>
     </Link>
   );
 }
