@@ -244,7 +244,7 @@ export default function Admins() {
     try {
       await setRoleAtomic(row.user_id, newRole);
       await logActivity("Role changed", `${row.email} → ${newRole}`);
-      toast({ title: "Role updated", description: `${row.name || row.email} is now ${newRole === "super_admin" ? "Super Admin" : "Admin"}.` });
+      toast({ title: "Role updated", description: `${row.name || row.email} is now ${newRole === "super_admin" ? "Primary Administration" : "Administration"}.` });
       load();
     } catch (err: any) { toast({ title: "Failed", description: err.message, variant: "destructive" }); }
   };
