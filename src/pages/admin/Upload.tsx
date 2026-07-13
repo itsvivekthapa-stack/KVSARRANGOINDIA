@@ -29,7 +29,11 @@ export default function Upload() {
   const { user, profile } = useAuth();
   const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(() => {
+    const dt = new Date();
+    return `Arrangement – ${dt.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}`;
+  });
+  const [titleEdited, setTitleEdited] = useState(false);
   const [notes, setNotes] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [setActive, setSetActive] = useState(true);
