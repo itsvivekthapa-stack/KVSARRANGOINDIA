@@ -364,7 +364,7 @@ export default function Admins() {
               <div className="relative min-h-[230px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-ink))] sm:min-h-[290px] lg:min-h-0 lg:border-l lg:border-t-0">
                 <img
                   src={assetUrl(adminsStats)}
-                  alt="Administrator workspace illustration"
+                  alt="Administration workspace illustration"
                   className="absolute inset-0 h-full w-full object-cover object-center"
                   draggable={false}
                   loading="lazy"
@@ -520,7 +520,7 @@ export default function Admins() {
                     <div className="relative h-[240px] bg-[hsl(var(--upload-ink))] sm:h-[290px] xl:h-[255px]">
                       <img
                         src={assetUrl(adminsPending)}
-                        alt="Administrator request illustration"
+                        alt="Administration request illustration"
                         className="absolute inset-0 h-full w-full object-cover object-center"
                         draggable={false}
                         loading="lazy"
@@ -538,7 +538,7 @@ export default function Admins() {
                 ) : (
                   <div className="relative">
                     <div className="relative h-[210px] overflow-hidden bg-[hsl(var(--upload-ink))] sm:h-[260px] xl:h-[220px]">
-                      <img src={assetUrl(adminsPending)} alt="Administrator requests" className="absolute inset-0 h-full w-full object-cover object-center" draggable={false} loading="lazy" decoding="async" />
+                      <img src={assetUrl(adminsPending)} alt="Administration requests" className="absolute inset-0 h-full w-full object-cover object-center" draggable={false} loading="lazy" decoding="async" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-[linear-gradient(0deg,hsl(var(--upload-ink)/0.88)_0%,transparent_100%)] px-4 pb-4 pt-14 text-[hsl(var(--upload-on-dark))] sm:px-5">
                         <h2 className="font-serif text-xl font-semibold">Requests</h2>
                         <span className="flex h-8 min-w-8 items-center justify-center rounded-md bg-[hsl(var(--upload-on-dark)/0.16)] px-2 text-sm font-semibold backdrop-blur">{pending.length}</span>
@@ -692,7 +692,7 @@ export default function Admins() {
       {/* Profile detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
         <DialogContent className="w-[calc(100vw-1rem)] max-w-[480px] gap-0 overflow-visible rounded-lg border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] p-0 shadow-[0_24px_80px_-36px_hsl(var(--upload-ink)/0.78)] max-h-[calc(100vh-1rem)]">
-          <DialogTitle className="sr-only">Administrator profile details</DialogTitle>
+          <DialogTitle className="sr-only">Administration profile details</DialogTitle>
           {detail && (
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.98 }}
