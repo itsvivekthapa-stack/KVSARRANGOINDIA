@@ -282,15 +282,8 @@ export default function Admins() {
     toast({ title: "No pending requests", description: "New admin requests will appear here." });
   };
 
-  if (!isSuperAdmin) {
-    return (
-      <AdminLayout>
-        <div className="rounded-3xl bg-white p-10 text-center text-muted-foreground shadow-sm">
-          Only primary administration can manage administration accounts.
-        </div>
-      </AdminLayout>
-    );
-  }
+  const readOnly = !isSuperAdmin;
+
 
   return (
     <AdminLayout fullWidth>
