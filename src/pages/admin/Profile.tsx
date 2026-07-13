@@ -195,7 +195,7 @@ export default function Profile() {
 
   const emailStr = user?.email ?? "";
   const displayName = profile?.name || emailStr.split("@")[0] || "You";
-  const displayTagline = profile?.tagline || (isSuperAdmin ? "Super Administrator" : "Administrator");
+  const displayTagline = profile?.tagline || (isSuperAdmin ? "Primary Administration" : "Administration");
   const createdAt = (user as any)?.created_at ? new Date((user as any).created_at) : null;
   const lastSignIn = profile?.last_login
     ? new Date(profile.last_login)
