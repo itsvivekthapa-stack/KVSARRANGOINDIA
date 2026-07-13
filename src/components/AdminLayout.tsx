@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { CreditLine } from "@/components/CreditLine";
+import { AdminCreditWhisper } from "@/components/AdminCreditWhisper";
 import { cn } from "@/lib/utils";
 
 const nav = [
@@ -244,6 +244,33 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
                 </TooltipContent>
               )}
             </Tooltip>
+
+            {/* Subtle signature monogram — hover to reveal full credit */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  className={cn(
+                    "mt-4 select-none",
+                    showLabel ? "flex items-center justify-center gap-1.5" : "flex justify-center"
+                  )}
+                  aria-label="Admin build credit"
+                >
+                  <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#eef0ff,#f5efff)] px-1.5 text-[9px] font-semibold tracking-[0.18em] text-[#5b4fb4] ring-1 ring-[#dcd6f7]">
+                    VBT
+                  </span>
+                  {showLabel && (
+                    <span className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground/70">
+                      Admin build
+                    </span>
+                  )}
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="right" sideOffset={10} className="z-[200]">
+                <p className="text-[11px] font-semibold">Frontend &amp; Backend Administration</p>
+                <p className="text-[11px]">by Vivek Bahadur Thapa</p>
+                <p className="text-[10px] opacity-70 mt-0.5">KVS Arrango · v1.1.18</p>
+              </TooltipContent>
+            </Tooltip>
           </div>
         </aside>
       </TooltipProvider>
@@ -279,12 +306,8 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
         <main className="flex-1 p-4 sm:p-6 lg:p-8 animate-fade-in">
           <div className={cn("w-full mx-auto", fullWidth ? "max-w-none" : "max-w-6xl")}>{children}</div>
         </main>
-        <footer className="px-4 sm:px-6 lg:px-8 pb-4 sm:pb-6">
-          <div className="max-w-6xl mx-auto rounded-2xl bg-[linear-gradient(180deg,#f5eef1_0%,#efe6ea_100%)] ring-1 ring-[#e8dde2] py-3 px-4 sm:px-6">
-            <CreditLine />
-          </div>
-        </footer>
       </div>
+      <AdminCreditWhisper />
     </div>
   );
 }
