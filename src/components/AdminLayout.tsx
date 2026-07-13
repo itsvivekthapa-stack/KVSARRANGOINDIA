@@ -69,7 +69,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
     );
   }
 
-  const visibleNav = nav.filter((n) => !n.superOnly || isSuperAdmin);
+  const visibleNav = nav;
   const desktopNav = desktopNavOrder
     .map((path) => visibleNav.find((item) => item.to === path))
     .filter(Boolean) as typeof nav;
