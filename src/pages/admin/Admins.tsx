@@ -681,7 +681,7 @@ export default function Admins() {
             </RadioGroup>
             <div className="mt-5 space-y-2">
               <Button className="upload-submit h-11 w-full rounded-lg" onClick={confirmApprove}>
-                Approve as {approveRole === "super_admin" ? "Super Admin" : "Admin"}
+                Approve as {approveRole === "super_admin" ? "Primary Administration" : "Administration"}
               </Button>
               <Button variant="outline" className="h-11 w-full rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))]" onClick={() => setApproving(null)}>Cancel</Button>
             </div>
