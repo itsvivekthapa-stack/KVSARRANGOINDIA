@@ -500,6 +500,48 @@ export default function Profile() {
           </div>
         </div>
       </div>
+
+      <div className="mt-6">
+        <div className="institutional-card p-6 sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h3 className="font-serif text-lg font-semibold flex items-center gap-2">
+                <LogOut className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Sign out
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                End your session on this device. You'll need to sign in again to access the dashboard.
+              </p>
+            </div>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive shrink-0">
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Sign out of your account?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    You'll be returned to the sign-in screen. Any unsaved changes on this page will be lost.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={signingOut}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleSignOut}
+                    disabled={signingOut}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    {signingOut ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <LogOut className="h-4 w-4 mr-2" />}
+                    Sign out
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        </div>
+      </div>
     </AdminLayout>
   );
 }
