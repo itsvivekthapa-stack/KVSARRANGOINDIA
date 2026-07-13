@@ -200,8 +200,8 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
                 style={{ transform: `rotate(${rotation}deg)` }}
                 className={cn(
                   "object-contain rounded-sm shadow-institutional transition-transform duration-300",
-                  fullscreen ? "max-h-full max-w-full" : "max-w-full max-h-[75vh] w-auto h-auto",
-                  isSideways && !fullscreen && "max-w-[75vh]"
+                  fullscreen ? "max-h-full max-w-full" : "w-full max-h-[80vh] h-auto",
+                  isSideways && !fullscreen && "max-w-[75vh] w-auto"
                 )}
               />
             ) : (
