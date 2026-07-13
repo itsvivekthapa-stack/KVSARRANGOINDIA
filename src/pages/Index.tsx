@@ -39,7 +39,7 @@ const Index = () => {
               <RoleCard to="/student" title="STUDENT" />
             </div>
             <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
-              <RoleCard to="/auth" title="ADMINISTRATION" />
+              <RoleCard to="/auth" title="ADMIN" />
             </div>
           </div>
 
