@@ -214,7 +214,7 @@ export default function Upload() {
                     id="date"
                     type="date"
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
+                    onChange={(e) => onDateChange(e.target.value)}
                     required
                     className="h-11 rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] text-[hsl(var(--upload-ink))] focus-visible:ring-[hsl(var(--upload-accent))]/30"
                   />
