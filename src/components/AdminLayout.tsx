@@ -231,7 +231,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
                     <span className="min-w-0 text-left leading-tight">
                       <span className="block text-[13px] font-semibold text-foreground truncate">{profile?.name || user.email}</span>
                       <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground truncate">
-                        {isSuperAdmin ? "Super Admin" : "Admin"}
+                        {isSuperAdmin ? "Primary Administration" : "Administration"}
                       </span>
                     </span>
                   )}
