@@ -629,9 +629,9 @@ export default function Admins() {
                   <RadioGroupItem value="super_admin" className="mt-0.5" />
                   <div>
                     <p className="font-medium text-sm flex items-center gap-1.5">
-                      <Crown className="h-3.5 w-3.5" /> Super Admin
+                      <Crown className="h-3.5 w-3.5" /> Primary Administration
                     </p>
-                    <p className="text-xs text-[hsl(var(--upload-muted))]">Full access including admin management.</p>
+                    <p className="text-xs text-[hsl(var(--upload-muted))]">Full access including administration management.</p>
                   </div>
                 </label>
               </RadioGroup>
