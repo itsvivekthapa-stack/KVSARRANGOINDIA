@@ -294,6 +294,29 @@
   .upload-page [role="switch"][data-state="unchecked"] {
     background: hsl(var(--upload-border-strong)) !important;
   }
+  .arrangement-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arrangement-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+  }
+  @media (min-width: 640px) {
+    .arrangement-toolbar {
+      grid-template-columns: minmax(180px, 1fr) minmax(230px, auto) auto;
+    }
+    .arrangement-selects {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(110px, 1fr));
+    }
+    .arrangement-row {
+      grid-template-columns: 54px minmax(0, 1fr) 110px auto;
+    }
+  }
+  @media (min-width: 1280px) {
+    .arrangement-toolbar {
+      grid-template-columns: minmax(180px, 1fr) minmax(230px, auto);
+    }
+  }
   @media (max-width: 639px) {
     .upload-hero-shade {
       background: linear-gradient(0deg, hsl(222 42% 10% / 0.9) 0%, hsl(222 42% 10% / 0.18) 76%);
