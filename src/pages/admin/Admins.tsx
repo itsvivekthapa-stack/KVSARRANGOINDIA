@@ -489,12 +489,12 @@ export default function Admins() {
                               <DropdownMenuContent align="end" className="w-52">
                                 {r.role === "admin" && (
                                   <DropdownMenuItem onClick={() => changeRole(r, "super_admin")}>
-                                    <ArrowUp className="mr-2 h-4 w-4" /> Promote to Super Admin
+                                    <ArrowUp className="mr-2 h-4 w-4" /> Promote to Primary Administration
                                   </DropdownMenuItem>
                                 )}
                                 {r.role === "super_admin" && (
                                   <DropdownMenuItem onClick={() => changeRole(r, "admin")} disabled={isSelf}>
-                                    <ArrowDown className="mr-2 h-4 w-4" /> Demote to Admin
+                                    <ArrowDown className="mr-2 h-4 w-4" /> Demote to Administration
                                   </DropdownMenuItem>
                                 )}
                                 <DropdownMenuSeparator />
