@@ -286,7 +286,7 @@ export default function Admins() {
     return (
       <AdminLayout>
         <div className="rounded-3xl bg-white p-10 text-center text-muted-foreground shadow-sm">
-          Only super administrators can manage admin accounts.
+          Only primary administration can manage administration accounts.
         </div>
       </AdminLayout>
     );
