@@ -18,7 +18,7 @@ export function SiteHeader(_props: { variant?: "home" | "student" } = {}) {
         </Link>
         <nav className="flex items-center gap-1.5 shrink-0">
           <HeaderLink to="/student">Student</HeaderLink>
-          <HeaderLink to="/auth">Admin</HeaderLink>
+          <HeaderLink to="/auth">Administration</HeaderLink>
         </nav>
       </div>
     </header>
