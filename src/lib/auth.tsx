@@ -11,7 +11,7 @@ interface AuthCtx {
   isAdmin: boolean;
   isSuperAdmin: boolean;
   loading: boolean;
-  profile: { name: string; email: string; avatar_url: string | null; banner_url: string | null; tagline: string | null } | null;
+  profile: { name: string; email: string; avatar_url: string | null; banner_url: string | null; tagline: string | null; last_login: string | null } | null;
   refreshRole: () => Promise<void>;
   signOut: () => Promise<void>;
 }
