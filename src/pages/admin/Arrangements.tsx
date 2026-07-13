@@ -109,7 +109,16 @@ export default function Arrangements() {
       <div className="upload-page relative -mx-4 -mt-4 min-h-full px-3 pb-10 pt-3 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8">
         <div className="mx-auto w-full max-w-[1280px] space-y-4 sm:space-y-6">
           <section className="upload-hero relative h-[190px] overflow-hidden rounded-lg sm:h-[240px] lg:h-[270px]">
-            <img src={assetUrl(heroArt)} alt="" className="absolute inset-0 h-full w-full object-cover object-[60%_54%] sm:object-center" draggable={false} loading="eager" decoding="async" fetchPriority="high" />
+            <img
+              src={assetUrl(heroArt)}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover object-[60%_54%] sm:object-center"
+              draggable={false}
+              loading="eager"
+              decoding="async"
+              // @ts-expect-error React 18 expects the browser-native lowercase attribute
+              fetchpriority="high"
+            />
             <div className="upload-hero-shade absolute inset-0" aria-hidden />
             <div className="relative z-10 flex h-full items-end justify-between gap-4 p-5 sm:p-8 lg:p-9">
               <h1 className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-on-dark))] sm:text-[46px] lg:text-[52px]">Arrangements</h1>
@@ -121,7 +130,7 @@ export default function Arrangements() {
             <section className="upload-panel relative min-h-[136px] overflow-hidden rounded-lg sm:min-h-[164px]">
               <div className="relative z-10 flex min-h-[136px] w-[62%] flex-col justify-center p-5 sm:min-h-[164px] sm:w-[66%] sm:p-7">
                 <span className="mb-2 text-[10px] font-semibold uppercase text-[hsl(var(--upload-accent))]">Live</span>
-                <h2 className="line-clamp-2 font-serif text-xl font-semibold leading-tight text-[hsl(var(--upload-ink))] sm:text-2xl">{active.title}</h2>
+                <h2 className="truncate font-serif text-xl font-semibold leading-tight text-[hsl(var(--upload-ink))] sm:text-2xl">{active.title}</h2>
                 <div className="mt-3 flex items-center gap-4 text-xs font-semibold">
                   <span className="text-[hsl(var(--upload-muted))]">{format(parseDateOnly(active.arrangement_date), "d MMM yyyy")}</span>
                   <a href={active.file_url} target="_blank" rel="noopener noreferrer" className="text-[hsl(var(--upload-accent))] hover:underline">Open →</a>
@@ -135,14 +144,14 @@ export default function Arrangements() {
 
           <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
             <section className="upload-panel min-w-0 overflow-hidden rounded-lg">
-              <div className="grid gap-2 border-b border-[hsl(var(--upload-border))] p-3 sm:grid-cols-[minmax(180px,1fr)_auto_auto_auto] sm:items-center sm:p-4">
+              <div className="arrangement-toolbar grid gap-2 border-b border-[hsl(var(--upload-border))] p-3 sm:items-center sm:p-4">
                 <label className="relative block min-w-0">
                   <span className="sr-only">Search arrangements</span>
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--upload-muted))]" />
                   <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" className="h-10 rounded-md border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] pl-9 text-sm text-[hsl(var(--upload-ink))] focus-visible:ring-[hsl(var(--upload-accent))]/30" />
                 </label>
 
-                <div className="grid grid-cols-2 gap-2 sm:contents">
+                <div className="arrangement-selects grid grid-cols-2 gap-2">
                   <select aria-label="Month" value={selectedMonth} onChange={(event) => { setSelectedMonth(event.target.value); setSelectedDate(undefined); }} className="h-10 min-w-0 rounded-md border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] px-3 text-xs font-semibold text-[hsl(var(--upload-ink))] outline-none focus:border-[hsl(var(--upload-accent))]">
                     <option value="all">All dates</option>
                     {months.map((month) => <option key={month} value={month}>{format(parseDateOnly(`${month}-01`), "MMM yyyy")}</option>)}
@@ -232,7 +241,7 @@ function ArrangementCalendar({ selectedDate, onSelect, daysWithItems }: { select
 function ArrangementRow({ item, onActive, onArchive, onDelete }: { item: Item; onActive: () => void; onArchive: () => void; onDelete: () => void }) {
   const date = parseDateOnly(item.arrangement_date);
   return (
-    <li className="group grid min-h-[72px] grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[hsl(var(--upload-field))] sm:min-h-[78px] sm:grid-cols-[54px_minmax(0,1fr)_110px_auto] sm:px-5">
+    <li className="arrangement-row group grid min-h-[72px] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[hsl(var(--upload-field))] sm:min-h-[78px] sm:px-5">
       <div className="flex h-11 w-11 flex-col items-center justify-center rounded-md bg-[hsl(var(--upload-soft))] leading-none">
         <span className="text-[9px] font-semibold uppercase text-[hsl(var(--upload-muted))]">{format(date, "MMM")}</span>
         <span className="mt-1 font-serif text-base font-semibold text-[hsl(var(--upload-ink))]">{format(date, "d")}</span>
