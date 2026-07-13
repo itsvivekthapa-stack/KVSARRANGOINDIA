@@ -734,11 +734,11 @@ export default function Admins() {
                 <div className="mt-3 flex flex-wrap gap-1.5 justify-center">
                   {detail.role === "super_admin" ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--upload-soft-strong))] px-2.5 py-1 text-[11px] font-medium text-[hsl(var(--upload-accent))]">
-                      <Crown className="h-3 w-3" /> Super Admin
+                      <Crown className="h-3 w-3" /> Primary Administration
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--upload-soft))] px-2.5 py-1 text-[11px] font-medium text-[hsl(var(--upload-ink))]">
-                      <ShieldCheck className="h-3 w-3" /> Admin
+                      <ShieldCheck className="h-3 w-3" /> Administration
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--upload-field))] px-2.5 py-1 text-[11px] text-[hsl(var(--upload-muted))]">
