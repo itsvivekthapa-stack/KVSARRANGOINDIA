@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Loader2, Save, KeyRound, Mail, Shield, Eye, EyeOff, Check, X,
-  Camera, Pencil, ImagePlus, Trash2, User as UserIcon,
+  Camera, Pencil, ImagePlus, Trash2, User as UserIcon, LogOut,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { z } from "zod";
