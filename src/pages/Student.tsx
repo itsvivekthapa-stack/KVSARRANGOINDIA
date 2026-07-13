@@ -141,93 +141,96 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
 
   return (
     <article className="institutional-card overflow-hidden fade-in-up">
-      <div className="grid lg:grid-cols-5">
-        <div
-          ref={wrapRef}
-          className={cn(
-            "lg:col-span-3 relative bg-muted/40 border-b lg:border-b-0 lg:border-r border-border",
-            fullscreen && "bg-background"
-          )}
-        >
-          {/* Controls */}
-          <div className="absolute top-3 right-3 z-20 flex items-center rounded-full bg-background/90 backdrop-blur-md border border-border shadow-md overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setMinimized((m) => !m)}
-              aria-label={minimized ? "Restore size" : "Minimize"}
-              title={minimized ? "Restore" : "Minimize"}
-              className="h-9 w-9 sm:h-9 sm:w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
-            >
-              <Minus className="h-4 w-4" />
-            </button>
-            <span className="h-5 w-px bg-border" aria-hidden />
-            <button
-              type="button"
-              onClick={rotate}
-              aria-label="Rotate 90 degrees"
-              title="Rotate"
-              className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
-            >
-              <RotateCw className="h-4 w-4" />
-            </button>
-            <span className="h-5 w-px bg-border" aria-hidden />
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-              title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-              className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
-            >
-              {fullscreen ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
-            </button>
-          </div>
-
-
-          <div
-            className={cn(
-              "flex items-center justify-center overflow-hidden px-3 sm:px-4 pb-3 sm:pb-4 pt-14 sm:pt-16 transition-all duration-300",
-              fullscreen
-                ? "h-screen w-screen"
-                : minimized
-                  ? "min-h-[160px] h-[160px]"
-                  : "min-h-[55vh] sm:min-h-[60vh] lg:min-h-[70vh]"
-            )}
-          >
-            {isImage ? (
-              <img
-                src={a.file_url}
-                alt={a.title}
-                style={{ transform: `rotate(${rotation}deg)` }}
-                className={cn(
-                  "object-contain rounded-sm shadow-institutional transition-transform duration-300",
-                  isSideways ? "max-h-[90vw] max-w-[85vh]" : "max-h-full max-w-full"
-                )}
-              />
-            ) : (
-              <iframe
-                src={`${a.file_url}#view=FitH&toolbar=0`}
-                title={a.title}
-                style={{ transform: `rotate(${rotation}deg)` }}
-                className={cn(
-                  "rounded-sm bg-white shadow-institutional border border-border transition-transform duration-300",
-                  isSideways ? "h-[85vw] w-[90vh]" : "h-full w-full min-h-[50vh]"
-                )}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="lg:col-span-2 p-5 sm:p-7 lg:p-9 flex flex-col">
-          <h3 className="font-serif text-lg sm:text-2xl lg:text-3xl font-semibold leading-tight mb-3 break-words">{a.title}</h3>
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground mb-4">
-            <Calendar className="h-4 w-4 shrink-0" />
+      {/* Meta header */}
+      <div className="px-4 sm:px-6 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="font-serif text-base sm:text-xl lg:text-2xl font-semibold leading-tight break-words">{a.title}</h3>
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground mt-1">
+            <Calendar className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{format(parseDateOnly(a.arrangement_date), "EEEE, d MMMM yyyy")}</span>
           </div>
-          {a.notes && (
-            <p className="text-sm text-foreground/80 leading-relaxed mb-6 border-l-2 border-primary/30 pl-3 whitespace-pre-wrap break-words">{a.notes}</p>
+        </div>
+        {a.uploaded_by_name && (
+          <p className="text-xs text-muted-foreground sm:text-right shrink-0">Issued by {a.uploaded_by_name}</p>
+        )}
+      </div>
+
+      {a.notes && (
+        <p className="text-sm text-foreground/80 leading-relaxed px-4 sm:px-6 py-3 border-b border-border border-l-2 border-l-primary/30 whitespace-pre-wrap break-words">{a.notes}</p>
+      )}
+
+      {/* Viewer */}
+      <div
+        ref={wrapRef}
+        className={cn(
+          "relative bg-muted/40",
+          fullscreen && "bg-background"
+        )}
+      >
+        {/* Controls */}
+        <div className="absolute top-3 right-3 z-20 flex items-center rounded-full bg-background/90 backdrop-blur-md border border-border shadow-md overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setMinimized((m) => !m)}
+            aria-label={minimized ? "Restore size" : "Minimize"}
+            title={minimized ? "Restore" : "Minimize"}
+            className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+          <span className="h-5 w-px bg-border" aria-hidden />
+          <button
+            type="button"
+            onClick={rotate}
+            aria-label="Rotate 90 degrees"
+            title="Rotate"
+            className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+          >
+            <RotateCw className="h-4 w-4" />
+          </button>
+          <span className="h-5 w-px bg-border" aria-hidden />
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+            title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+            className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+          >
+            {fullscreen ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+          </button>
+        </div>
+
+        <div
+          className={cn(
+            "flex items-center justify-center overflow-hidden px-3 sm:px-4 pb-3 sm:pb-4 pt-14 sm:pt-16 transition-all duration-300",
+            fullscreen
+              ? "h-screen w-screen"
+              : minimized
+                ? "h-[160px]"
+                : ""
           )}
-          {a.uploaded_by_name && (
-            <p className="text-xs text-muted-foreground mt-auto pt-4 border-t border-border">Issued by {a.uploaded_by_name}</p>
+        >
+          {isImage ? (
+            <img
+              src={a.file_url}
+              alt={a.title}
+              style={{ transform: `rotate(${rotation}deg)` }}
+              className={cn(
+                "object-contain rounded-sm shadow-institutional transition-transform duration-300 h-auto",
+                fullscreen ? "max-h-full max-w-full w-auto" : "max-w-full max-h-[82vh] w-auto mx-auto"
+              )}
+            />
+          ) : (
+            <iframe
+              src={`${a.file_url}#view=FitH&toolbar=0`}
+              title={a.title}
+              style={{ transform: `rotate(${rotation}deg)` }}
+              className={cn(
+                "rounded-sm bg-white shadow-institutional border border-border transition-transform duration-300 w-full",
+                fullscreen ? "h-full" : "h-[75vh]",
+                isSideways && !fullscreen && "h-[85vw] w-[90vh]"
+              )}
+            />
           )}
         </div>
       </div>
