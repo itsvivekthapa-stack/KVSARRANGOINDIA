@@ -54,7 +54,7 @@ export default function Auth() {
         if (error) throw error;
         toast({
           title: "Request submitted",
-          description: "Your account is pending approval by a super admin.",
+          description: "Your account is pending approval by primary administration.",
         });
         setMode("signin");
       } else {
