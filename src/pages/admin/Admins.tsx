@@ -223,7 +223,7 @@ export default function Admins() {
     try {
       await setRoleAtomic(approving.user_id, approveRole);
       await logActivity("Admin approved", `${approveRole} → ${approving.email}`);
-      toast({ title: "Approved", description: `${approving.name || approving.email} is now ${approveRole === "super_admin" ? "Super Admin" : "Admin"}.` });
+      toast({ title: "Approved", description: `${approving.name || approving.email} is now ${approveRole === "super_admin" ? "Primary Administration" : "Administration"}.` });
       setApproving(null); setApproveRole("admin"); load();
     } catch (err: any) { toast({ title: "Failed", description: err.message, variant: "destructive" }); }
   };
