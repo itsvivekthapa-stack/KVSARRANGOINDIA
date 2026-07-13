@@ -667,15 +667,15 @@ export default function Admins() {
               <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${approveRole === "admin" ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))] shadow-sm" : "border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] hover:bg-[hsl(var(--upload-field))]"}`}>
                 <RadioGroupItem value="admin" className="mt-0.5" />
                 <div className="min-w-0">
-                  <p className="font-semibold text-sm flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Admin</p>
+                  <p className="font-semibold text-sm flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Administration</p>
                   <p className="text-xs leading-relaxed text-[hsl(var(--upload-muted))]">Can manage and publish arrangements.</p>
                 </div>
               </label>
               <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${approveRole === "super_admin" ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))] shadow-sm" : "border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] hover:bg-[hsl(var(--upload-field))]"}`}>
                 <RadioGroupItem value="super_admin" className="mt-0.5" />
                 <div className="min-w-0">
-                  <p className="font-semibold text-sm flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Super Admin</p>
-                  <p className="text-xs leading-relaxed text-[hsl(var(--upload-muted))]">Full access including admin management.</p>
+                  <p className="font-semibold text-sm flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Primary Administration</p>
+                  <p className="text-xs leading-relaxed text-[hsl(var(--upload-muted))]">Full access including administration management.</p>
                 </div>
               </label>
             </RadioGroup>
