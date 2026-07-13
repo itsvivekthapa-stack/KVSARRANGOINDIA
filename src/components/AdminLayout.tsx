@@ -240,7 +240,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
               {!showLabel && (
                 <TooltipContent side="right" sideOffset={10} className="z-[200] font-medium">
                   <p className="text-[12px] font-semibold">{profile?.name || user.email}</p>
-                  <p className="text-[10px] opacity-70">{isSuperAdmin ? "Super Admin" : "Admin"}</p>
+                  <p className="text-[10px] opacity-70">{isSuperAdmin ? "Primary Administration" : "Administration"}</p>
                 </TooltipContent>
               )}
             </Tooltip>
