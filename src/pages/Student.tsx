@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, Inbox, Clock, Minimize2, Maximize2, RotateCw } from "lucide-react";
+import { Calendar, Inbox, Clock, Minus, Expand, Shrink, RotateCw } from "lucide-react";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -150,43 +150,46 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
           )}
         >
           {/* Controls */}
-          <div className="absolute top-2 right-2 z-10 flex gap-1.5 rounded-md bg-background/85 backdrop-blur border border-border p-1 shadow-sm">
-            <Button
-              type="button" variant="ghost" size="icon"
-              className="h-8 w-8"
+          <div className="absolute top-3 right-3 z-20 flex items-center rounded-full bg-background/90 backdrop-blur-md border border-border shadow-md overflow-hidden">
+            <button
+              type="button"
               onClick={() => setMinimized((m) => !m)}
-              aria-label={minimized ? "Expand" : "Minimize"}
-              title={minimized ? "Expand" : "Minimize"}
+              aria-label={minimized ? "Restore size" : "Minimize"}
+              title={minimized ? "Restore" : "Minimize"}
+              className="h-9 w-9 sm:h-9 sm:w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
             >
-              <Minimize2 className="h-4 w-4" />
-            </Button>
-            <Button
-              type="button" variant="ghost" size="icon"
-              className="h-8 w-8"
+              <Minus className="h-4 w-4" />
+            </button>
+            <span className="h-5 w-px bg-border" aria-hidden />
+            <button
+              type="button"
               onClick={rotate}
-              aria-label="Rotate"
+              aria-label="Rotate 90 degrees"
               title="Rotate"
+              className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
             >
               <RotateCw className="h-4 w-4" />
-            </Button>
-            <Button
-              type="button" variant="ghost" size="icon"
-              className="h-8 w-8"
+            </button>
+            <span className="h-5 w-px bg-border" aria-hidden />
+            <button
+              type="button"
               onClick={toggleFullscreen}
-              aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+              aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+              className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
             >
-              <Maximize2 className="h-4 w-4" />
-            </Button>
+              {fullscreen ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+            </button>
           </div>
+
 
           <div
             className={cn(
-              "flex items-center justify-center overflow-hidden p-3 sm:p-4 transition-all duration-300",
+              "flex items-center justify-center overflow-hidden px-3 sm:px-4 pb-3 sm:pb-4 pt-14 sm:pt-16 transition-all duration-300",
               fullscreen
                 ? "h-screen w-screen"
                 : minimized
-                  ? "min-h-[140px] h-[140px]"
+                  ? "min-h-[160px] h-[160px]"
                   : "min-h-[55vh] sm:min-h-[60vh] lg:min-h-[70vh]"
             )}
           >
