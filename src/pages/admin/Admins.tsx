@@ -400,8 +400,8 @@ export default function Admins() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All roles</SelectItem>
-                    <SelectItem value="super_admin">Super Admin</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
+                    <SelectItem value="super_admin">Primary Administration</SelectItem>
+                    <SelectItem value="admin">Administration</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
