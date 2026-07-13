@@ -61,7 +61,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
           </div>
           <h1 className="font-serif text-2xl font-semibold mb-2">Awaiting approval</h1>
           <p className="text-muted-foreground mb-6">
-            Your account has been registered. A super administrator must approve it before you can access the dashboard.
+            Your account has been registered. Primary administration must approve it before you can access the dashboard.
           </p>
           <Button onClick={async () => { await signOut(); navigate("/"); }} variant="outline">Sign out</Button>
         </div>

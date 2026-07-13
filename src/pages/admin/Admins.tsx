@@ -286,7 +286,7 @@ export default function Admins() {
     return (
       <AdminLayout>
         <div className="rounded-3xl bg-white p-10 text-center text-muted-foreground shadow-sm">
-          Only super administrators can manage admin accounts.
+          Only primary administration can manage administration accounts.
         </div>
       </AdminLayout>
     );
@@ -462,7 +462,7 @@ export default function Admins() {
                             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                               {r.role === "super_admin" ? (
                                 <span className="inline-flex items-center gap-1 rounded-md border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--upload-accent))]">
-                                  <Crown className="h-3 w-3" /> Super
+                                  <Crown className="h-3 w-3" /> Primary
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 rounded-md border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--upload-muted))]">
