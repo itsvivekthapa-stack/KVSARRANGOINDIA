@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Download, CalendarDays, Calendar, Inbox, Clock } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Calendar, Inbox, Clock, Minimize2, Maximize2, RotateCw } from "lucide-react";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
-import { parseDateOnly } from "@/lib/utils";
+import { parseDateOnly, cn } from "@/lib/utils";
 
 interface Arrangement {
   id: string;
@@ -49,12 +49,8 @@ export default function Student() {
   useEffect(() => {
     reload();
     let tick: ReturnType<typeof setInterval> | null = null;
-    const start = () => {
-      if (!tick) tick = setInterval(() => setNow(Date.now()), 1000);
-    };
-    const stop = () => {
-      if (tick) { clearInterval(tick); tick = null; }
-    };
+    const start = () => { if (!tick) tick = setInterval(() => setNow(Date.now()), 1000); };
+    const stop = () => { if (tick) { clearInterval(tick); tick = null; } };
     const onVis = () => {
       if (document.visibilityState === "visible") { reload(); start(); } else { stop(); }
     };
@@ -65,8 +61,6 @@ export default function Student() {
 
   useArrangementsRealtime(() => { reload(); });
 
-  // When a scheduled arrangement passes its publish time, force a reload so it
-  // is promoted to active and shown immediately.
   const upcomingDue = all.some(
     (a) => a.status === "scheduled" && a.scheduled_publish_at && new Date(a.scheduled_publish_at).getTime() <= now,
   );
@@ -75,7 +69,7 @@ export default function Student() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [upcomingDue]);
 
-  const { active, previous, upcoming } = useMemo(() => {
+  const { active, upcoming } = useMemo(() => {
     const visible = all.filter((a) => isVisible(a, now));
     const upcoming = all
       .filter((a) => a.status === "scheduled" && a.scheduled_publish_at && new Date(a.scheduled_publish_at).getTime() > now)
@@ -83,23 +77,22 @@ export default function Student() {
     const active = visible.find((a) => a.status === "active")
       ?? visible.find((a) => a.status === "scheduled")
       ?? null;
-    const previous = visible.filter((a) => a.id !== active?.id);
-    return { active, previous, upcoming };
+    return { active, upcoming };
   }, [all, now]);
 
   return (
     <div className="min-h-dvh flex flex-col bg-background overflow-x-hidden">
       <SiteHeader variant="student" />
 
-      <main className="flex-1 container py-6 sm:py-10 animate-fade-in">
-        <div className="mb-6 sm:mb-10">
-          <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
+      <main className="flex-1 container py-5 sm:py-8 lg:py-10 animate-fade-in">
+        <div className="mb-5 sm:mb-8">
+          <h1 className="font-serif text-xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
             {active ? format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy") : "No arrangement today"}
           </h1>
         </div>
 
         {loading ? (
-          <Skeleton className="h-[420px] w-full rounded-md" />
+          <Skeleton className="h-[60vh] w-full rounded-md" />
         ) : active ? (
           <ActiveArrangementCard a={active} />
         ) : (
@@ -107,29 +100,13 @@ export default function Student() {
         )}
 
         {upcoming.length > 0 && (
-          <div className="mt-12 sm:mt-16 fade-in-up">
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold mb-4">Scheduled arrangements</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="mt-10 sm:mt-14 fade-in-up">
+            <h2 className="font-serif text-lg sm:text-2xl font-semibold mb-4">Scheduled arrangements</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {upcoming.map((a) => <UpcomingCard key={a.id} a={a} now={now} />)}
             </div>
           </div>
         )}
-
-        <div className="mt-12 sm:mt-16">
-          <div className="flex items-end justify-between mb-6">
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold">Previous arrangements</h2>
-            <p className="text-sm text-muted-foreground hidden sm:block">
-              {previous.length} {previous.length === 1 ? "record" : "records"}
-            </p>
-          </div>
-          {previous.length === 0 ? (
-            <p className="text-muted-foreground text-sm py-8">No previous arrangements yet.</p>
-          ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {previous.map((a) => <PreviousCard key={a.id} a={a} />)}
-            </div>
-          )}
-        </div>
       </main>
       <SiteFooter home />
     </div>
@@ -138,36 +115,117 @@ export default function Student() {
 
 function ActiveArrangementCard({ a }: { a: Arrangement }) {
   const isImage = a.file_type.startsWith("image/");
+  const [minimized, setMinimized] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [rotation, setRotation] = useState(0);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onFsChange = () => setFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await wrapRef.current?.requestFullscreen?.();
+      } else {
+        await document.exitFullscreen?.();
+      }
+    } catch { /* noop */ }
+  };
+
+  const rotate = () => setRotation((r) => (r + 90) % 360);
+  const isSideways = rotation % 180 !== 0;
+
   return (
     <article className="institutional-card overflow-hidden fade-in-up">
       <div className="grid lg:grid-cols-5">
-        <div className="lg:col-span-3 bg-muted/40 border-b lg:border-b-0 lg:border-r border-border flex items-center justify-center min-h-[320px] sm:min-h-[460px] p-4">
-          {isImage ? (
-            <img src={a.file_url} alt={a.title} className="max-h-[560px] w-auto object-contain rounded-sm shadow-institutional" />
-          ) : (
-            <iframe src={`${a.file_url}#view=FitH&toolbar=0`} title={a.title}
-              className="w-full h-[460px] sm:h-[560px] rounded-sm bg-white shadow-institutional border border-border" />
+        <div
+          ref={wrapRef}
+          className={cn(
+            "lg:col-span-3 relative bg-muted/40 border-b lg:border-b-0 lg:border-r border-border",
+            fullscreen && "bg-background"
           )}
-        </div>
-        <div className="lg:col-span-2 p-6 sm:p-9 flex flex-col">
-          <h3 className="font-serif text-2xl sm:text-3xl font-semibold leading-tight mb-3">{a.title}</h3>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-            <Calendar className="h-4 w-4" />
-            {format(parseDateOnly(a.arrangement_date), "EEEE, d MMMM yyyy")}
-          </div>
-          {a.notes && (
-            <p className="text-sm text-foreground/80 leading-relaxed mb-6 border-l-2 border-primary/30 pl-3">{a.notes}</p>
-          )}
-          <div className="mt-auto pt-6 border-t border-border">
-            <Button asChild size="lg" className="w-full gap-2">
-              <a href={a.file_url} target="_blank" rel="noopener noreferrer" download>
-                <Download className="h-4 w-4" /> Download arrangement
-              </a>
+        >
+          {/* Controls */}
+          <div className="absolute top-2 right-2 z-10 flex gap-1.5 rounded-md bg-background/85 backdrop-blur border border-border p-1 shadow-sm">
+            <Button
+              type="button" variant="ghost" size="icon"
+              className="h-8 w-8"
+              onClick={() => setMinimized((m) => !m)}
+              aria-label={minimized ? "Expand" : "Minimize"}
+              title={minimized ? "Expand" : "Minimize"}
+            >
+              <Minimize2 className="h-4 w-4" />
             </Button>
-            {a.uploaded_by_name && (
-              <p className="text-xs text-muted-foreground mt-3 text-center">Issued by {a.uploaded_by_name}</p>
+            <Button
+              type="button" variant="ghost" size="icon"
+              className="h-8 w-8"
+              onClick={rotate}
+              aria-label="Rotate"
+              title="Rotate"
+            >
+              <RotateCw className="h-4 w-4" />
+            </Button>
+            <Button
+              type="button" variant="ghost" size="icon"
+              className="h-8 w-8"
+              onClick={toggleFullscreen}
+              aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+              title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+            >
+              <Maximize2 className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <div
+            className={cn(
+              "flex items-center justify-center overflow-hidden p-3 sm:p-4 transition-all duration-300",
+              fullscreen
+                ? "h-screen w-screen"
+                : minimized
+                  ? "min-h-[140px] h-[140px]"
+                  : "min-h-[55vh] sm:min-h-[60vh] lg:min-h-[70vh]"
+            )}
+          >
+            {isImage ? (
+              <img
+                src={a.file_url}
+                alt={a.title}
+                style={{ transform: `rotate(${rotation}deg)` }}
+                className={cn(
+                  "object-contain rounded-sm shadow-institutional transition-transform duration-300",
+                  isSideways ? "max-h-[90vw] max-w-[85vh]" : "max-h-full max-w-full"
+                )}
+              />
+            ) : (
+              <iframe
+                src={`${a.file_url}#view=FitH&toolbar=0`}
+                title={a.title}
+                style={{ transform: `rotate(${rotation}deg)` }}
+                className={cn(
+                  "rounded-sm bg-white shadow-institutional border border-border transition-transform duration-300",
+                  isSideways ? "h-[85vw] w-[90vh]" : "h-full w-full min-h-[50vh]"
+                )}
+              />
             )}
           </div>
+        </div>
+
+        <div className="lg:col-span-2 p-5 sm:p-7 lg:p-9 flex flex-col">
+          <h3 className="font-serif text-lg sm:text-2xl lg:text-3xl font-semibold leading-tight mb-3 break-words">{a.title}</h3>
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground mb-4">
+            <Calendar className="h-4 w-4 shrink-0" />
+            <span className="truncate">{format(parseDateOnly(a.arrangement_date), "EEEE, d MMMM yyyy")}</span>
+          </div>
+          {a.notes && (
+            <p className="text-sm text-foreground/80 leading-relaxed mb-6 border-l-2 border-primary/30 pl-3 whitespace-pre-wrap break-words">{a.notes}</p>
+          )}
+          {a.uploaded_by_name && (
+            <p className="text-xs text-muted-foreground mt-auto pt-4 border-t border-border">Issued by {a.uploaded_by_name}</p>
+          )}
         </div>
       </div>
     </article>
@@ -191,7 +249,7 @@ function UpcomingCard({ a, now }: { a: Arrangement; now: number }) {
   const when = new Date(a.scheduled_publish_at!);
   const remaining = when.getTime() - now;
   return (
-    <div className="institutional-card lift-hover p-5">
+    <div className="institutional-card lift-hover p-4 sm:p-5">
       <div className="flex items-start gap-3 mb-3">
         <div className="h-10 w-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
           <Clock className="h-5 w-5" />
@@ -210,26 +268,9 @@ function UpcomingCard({ a, now }: { a: Arrangement; now: number }) {
   );
 }
 
-function PreviousCard({ a }: { a: Arrangement }) {
-  return (
-    <a href={a.file_url} target="_blank" rel="noopener noreferrer"
-      className="institutional-card aura-hover p-5 focus-ring block group">
-      <div className="flex items-start gap-4">
-        <div className="h-11 w-11 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
-          <CalendarDays className="h-5 w-5" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="font-medium text-sm sm:text-base truncate group-hover:text-primary transition-colors">{a.title}</h4>
-          <p className="text-xs text-muted-foreground mt-1">{format(parseDateOnly(a.arrangement_date), "d MMM yyyy")}</p>
-        </div>
-      </div>
-    </a>
-  );
-}
-
 function EmptyState() {
   return (
-    <div className="institutional-card p-12 sm:p-16 text-center">
+    <div className="institutional-card p-10 sm:p-16 text-center">
       <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-5">
         <Inbox className="h-7 w-7 text-muted-foreground" />
       </div>
