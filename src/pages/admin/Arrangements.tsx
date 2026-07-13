@@ -75,7 +75,9 @@ export default function Arrangements() {
     try {
       const path = item.file_url.split("/arrangements/")[1];
       if (path) await supabase.storage.from("arrangements").remove([path]);
-    } catch {}
+    } catch {
+      // The database row is already deleted; a missing storage file needs no further action.
+    }
     await logActivity("Arrangement deleted", item.title);
     toast({ title: "Deleted", description: item.title });
     load();
