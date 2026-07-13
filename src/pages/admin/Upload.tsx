@@ -29,13 +29,21 @@ export default function Upload() {
   const { user, profile } = useAuth();
   const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(() => {
+    const dt = new Date();
+    return `Arrangement – ${dt.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}`;
+  });
+  const [titleEdited, setTitleEdited] = useState(false);
   const [notes, setNotes] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [setActive, setSetActive] = useState(true);
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
 
+  const autoTitleFor = (d: string) => {
+    const dt = d ? new Date(d + "T00:00:00") : new Date();
+    return `Arrangement – ${dt.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}`;
+  };
   const onPick = (f: File | null) => {
     if (!f) return;
     if (f.size > 20 * 1024 * 1024) {
@@ -43,7 +51,12 @@ export default function Upload() {
       return;
     }
     setFile(f);
-    if (!title) setTitle(f.name.replace(/\.[^.]+$/, ""));
+    if (!titleEdited) setTitle(autoTitleFor(date));
+  };
+
+  const onDateChange = (d: string) => {
+    setDate(d);
+    if (!titleEdited) setTitle(autoTitleFor(d));
   };
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -186,7 +199,7 @@ export default function Upload() {
                   <Input
                     id="title"
                     value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    onChange={(e) => { setTitle(e.target.value); setTitleEdited(true); }}
                     maxLength={200}
                     placeholder="Arrangement for 28 April 2026"
                     required
@@ -201,7 +214,7 @@ export default function Upload() {
                     id="date"
                     type="date"
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
+                    onChange={(e) => onDateChange(e.target.value)}
                     required
                     className="h-11 rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] text-[hsl(var(--upload-ink))] focus-visible:ring-[hsl(var(--upload-accent))]/30"
                   />
