@@ -791,27 +791,29 @@ export default function Admins() {
                   </div>
                 </div>
 
-                <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 w-full">
-                  {detail.role === "admin" && (
-                    <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "super_admin"); setDetail(null); }}>
-                      <ArrowUp className="h-4 w-4 mr-1.5" /> Promote
-                    </Button>
-                  )}
-                  {detail.role === "super_admin" && detail.user_id !== user?.id && (
-                    <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "admin"); setDetail(null); }}>
-                      <ArrowDown className="h-4 w-4 mr-1.5" /> Demote
-                    </Button>
-                  )}
-                  {detail.user_id !== user?.id && (
-                    <Button
-                      size="sm"
-                      className="rounded-full h-10 text-xs bg-destructive hover:bg-destructive/90 text-destructive-foreground"
-                      onClick={() => { revoke(detail); setDetail(null); }}
-                    >
-                      <Trash2 className="h-4 w-4 mr-1.5" /> Remove
-                    </Button>
-                  )}
-                </div>
+                {!readOnly && (
+                  <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 w-full">
+                    {detail.role === "admin" && (
+                      <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "super_admin"); setDetail(null); }}>
+                        <ArrowUp className="h-4 w-4 mr-1.5" /> Promote
+                      </Button>
+                    )}
+                    {detail.role === "super_admin" && detail.user_id !== user?.id && (
+                      <Button variant="outline" size="sm" className="rounded-full h-10 text-xs" onClick={() => { changeRole(detail, "admin"); setDetail(null); }}>
+                        <ArrowDown className="h-4 w-4 mr-1.5" /> Demote
+                      </Button>
+                    )}
+                    {detail.user_id !== user?.id && (
+                      <Button
+                        size="sm"
+                        className="rounded-full h-10 text-xs bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                        onClick={() => { revoke(detail); setDetail(null); }}
+                      >
+                        <Trash2 className="h-4 w-4 mr-1.5" /> Remove
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
               </div>
             </motion.div>
