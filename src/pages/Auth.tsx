@@ -89,7 +89,7 @@ export default function Auth() {
           </div>
           <div className="text-center mb-7">
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold">
-              {mode === "signin" ? "Admin Sign In" : "Request Admin Access"}
+              {mode === "signin" ? "Administration Sign In" : "Request Administration Access"}
             </h1>
           </div>
 

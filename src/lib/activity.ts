@@ -8,6 +8,6 @@ export async function logActivity(action: string, details?: string) {
     action,
     details: details ?? null,
     user_id: user.id,
-    user_name: prof?.name ?? user.email ?? "Admin",
+    user_name: prof?.name ?? user.email ?? "Administration",
   });
 }

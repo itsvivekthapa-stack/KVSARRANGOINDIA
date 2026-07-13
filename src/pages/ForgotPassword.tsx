@@ -55,7 +55,7 @@ export default function ForgotPassword() {
             <p className="text-xs uppercase tracking-[0.2em] text-primary font-medium mb-2">Account recovery</p>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold">Forgot password</h1>
             <p className="text-sm text-muted-foreground mt-2">
-              Enter your admin email. We will send a secure reset link.
+              Enter your administration email. We will send a secure reset link.
             </p>
           </div>
           <div className="institutional-card p-6 sm:p-8">

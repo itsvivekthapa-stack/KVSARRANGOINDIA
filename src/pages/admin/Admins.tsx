@@ -103,7 +103,7 @@ function Avatar({
 }
 
 export default function Admins() {
-  useDocumentTitle("Manage Admins");
+  useDocumentTitle("Manage Administration");
   const { isSuperAdmin, user } = useAuth();
   const [rows, setRows] = useState<AdminRow[]>([]);
   const [pending, setPending] = useState<PendingRow[]>([]);
@@ -211,7 +211,7 @@ export default function Admins() {
       }
       await setRoleAtomic(prof.id, role);
       await logActivity("Admin role granted", `${role} → ${email}`);
-      toast({ title: "Admin added", description: `${prof.name || email} is now ${role === "super_admin" ? "Super Admin" : "Admin"}.` });
+      toast({ title: "Administration added", description: `${prof.name || email} is now ${role === "super_admin" ? "Primary Administration" : "Administration"}.` });
       setEmail(""); setAddOpen(false); load();
     } catch (err: any) {
       toast({ title: "Failed", description: err.message, variant: "destructive" });
@@ -223,7 +223,7 @@ export default function Admins() {
     try {
       await setRoleAtomic(approving.user_id, approveRole);
       await logActivity("Admin approved", `${approveRole} → ${approving.email}`);
-      toast({ title: "Approved", description: `${approving.name || approving.email} is now ${approveRole === "super_admin" ? "Super Admin" : "Admin"}.` });
+      toast({ title: "Approved", description: `${approving.name || approving.email} is now ${approveRole === "super_admin" ? "Primary Administration" : "Administration"}.` });
       setApproving(null); setApproveRole("admin"); load();
     } catch (err: any) { toast({ title: "Failed", description: err.message, variant: "destructive" }); }
   };
@@ -244,7 +244,7 @@ export default function Admins() {
     try {
       await setRoleAtomic(row.user_id, newRole);
       await logActivity("Role changed", `${row.email} → ${newRole}`);
-      toast({ title: "Role updated", description: `${row.name || row.email} is now ${newRole === "super_admin" ? "Super Admin" : "Admin"}.` });
+      toast({ title: "Role updated", description: `${row.name || row.email} is now ${newRole === "super_admin" ? "Primary Administration" : "Administration"}.` });
       load();
     } catch (err: any) { toast({ title: "Failed", description: err.message, variant: "destructive" }); }
   };
@@ -309,7 +309,7 @@ export default function Admins() {
             <div className="upload-hero-shade absolute inset-0" aria-hidden />
             <div className="relative z-10 flex h-full flex-col justify-end gap-4 p-5 sm:p-8 lg:p-10">
               <h1 className="max-w-[12ch] font-serif text-[32px] font-semibold leading-[0.98] text-[hsl(var(--upload-on-dark))] sm:text-[48px] lg:text-[56px]">
-                Administrators
+                Administration
               </h1>
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <button
@@ -317,7 +317,7 @@ export default function Admins() {
                   onClick={() => setAddOpen(true)}
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-[hsl(var(--upload-ink))] shadow-md transition hover:bg-white/90 sm:h-12 sm:px-6"
                 >
-                  <UserPlus className="h-4 w-4" /> Add administrator
+                  <UserPlus className="h-4 w-4" /> Add administration
                 </button>
                 {pending.length > 0 && (
                   <button
@@ -352,11 +352,11 @@ export default function Admins() {
                   </div>
                   <div className="px-3 sm:px-5">
                     <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-accent))] tabular-nums sm:text-[42px]">{superCount}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Super</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Primary</p>
                   </div>
                   <div className="pl-3 sm:pl-5">
                     <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[42px]">{adminCount}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Admins</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Administration</p>
                   </div>
                 </div>
               </div>
@@ -364,7 +364,7 @@ export default function Admins() {
               <div className="relative min-h-[230px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-ink))] sm:min-h-[290px] lg:min-h-0 lg:border-l lg:border-t-0">
                 <img
                   src={assetUrl(adminsStats)}
-                  alt="Administrator workspace illustration"
+                  alt="Administration workspace illustration"
                   className="absolute inset-0 h-full w-full object-cover object-center"
                   draggable={false}
                   loading="lazy"
@@ -400,8 +400,8 @@ export default function Admins() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All roles</SelectItem>
-                    <SelectItem value="super_admin">Super Admin</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
+                    <SelectItem value="super_admin">Primary Administration</SelectItem>
+                    <SelectItem value="admin">Administration</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -466,7 +466,7 @@ export default function Admins() {
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 rounded-md border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[hsl(var(--upload-muted))]">
-                                  <ShieldCheck className="h-3 w-3" /> Admin
+                                  <ShieldCheck className="h-3 w-3" /> Administration
                                 </span>
                               )}
                               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[hsl(var(--upload-muted))]">
@@ -489,12 +489,12 @@ export default function Admins() {
                               <DropdownMenuContent align="end" className="w-52">
                                 {r.role === "admin" && (
                                   <DropdownMenuItem onClick={() => changeRole(r, "super_admin")}>
-                                    <ArrowUp className="mr-2 h-4 w-4" /> Promote to Super Admin
+                                    <ArrowUp className="mr-2 h-4 w-4" /> Promote to Primary Administration
                                   </DropdownMenuItem>
                                 )}
                                 {r.role === "super_admin" && (
                                   <DropdownMenuItem onClick={() => changeRole(r, "admin")} disabled={isSelf}>
-                                    <ArrowDown className="mr-2 h-4 w-4" /> Demote to Admin
+                                    <ArrowDown className="mr-2 h-4 w-4" /> Demote to Administration
                                   </DropdownMenuItem>
                                 )}
                                 <DropdownMenuSeparator />
@@ -520,7 +520,7 @@ export default function Admins() {
                     <div className="relative h-[240px] bg-[hsl(var(--upload-ink))] sm:h-[290px] xl:h-[255px]">
                       <img
                         src={assetUrl(adminsPending)}
-                        alt="Administrator request illustration"
+                        alt="Administration request illustration"
                         className="absolute inset-0 h-full w-full object-cover object-center"
                         draggable={false}
                         loading="lazy"
@@ -538,7 +538,7 @@ export default function Admins() {
                 ) : (
                   <div className="relative">
                     <div className="relative h-[210px] overflow-hidden bg-[hsl(var(--upload-ink))] sm:h-[260px] xl:h-[220px]">
-                      <img src={assetUrl(adminsPending)} alt="Administrator requests" className="absolute inset-0 h-full w-full object-cover object-center" draggable={false} loading="lazy" decoding="async" />
+                      <img src={assetUrl(adminsPending)} alt="Administration requests" className="absolute inset-0 h-full w-full object-cover object-center" draggable={false} loading="lazy" decoding="async" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-[linear-gradient(0deg,hsl(var(--upload-ink)/0.88)_0%,transparent_100%)] px-4 pb-4 pt-14 text-[hsl(var(--upload-on-dark))] sm:px-5">
                         <h2 className="font-serif text-xl font-semibold">Requests</h2>
                         <span className="flex h-8 min-w-8 items-center justify-center rounded-md bg-[hsl(var(--upload-on-dark)/0.16)] px-2 text-sm font-semibold backdrop-blur">{pending.length}</span>
@@ -620,7 +620,7 @@ export default function Admins() {
                   <RadioGroupItem value="admin" className="mt-0.5" />
                   <div>
                     <p className="font-medium text-sm flex items-center gap-1.5">
-                      <ShieldCheck className="h-3.5 w-3.5" /> Admin
+                      <ShieldCheck className="h-3.5 w-3.5" /> Administration
                     </p>
                     <p className="text-xs text-[hsl(var(--upload-muted))]">Manage and publish arrangements.</p>
                   </div>
@@ -629,9 +629,9 @@ export default function Admins() {
                   <RadioGroupItem value="super_admin" className="mt-0.5" />
                   <div>
                     <p className="font-medium text-sm flex items-center gap-1.5">
-                      <Crown className="h-3.5 w-3.5" /> Super Admin
+                      <Crown className="h-3.5 w-3.5" /> Primary Administration
                     </p>
-                    <p className="text-xs text-[hsl(var(--upload-muted))]">Full access including admin management.</p>
+                    <p className="text-xs text-[hsl(var(--upload-muted))]">Full access including administration management.</p>
                   </div>
                 </label>
               </RadioGroup>
@@ -667,21 +667,21 @@ export default function Admins() {
               <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${approveRole === "admin" ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))] shadow-sm" : "border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] hover:bg-[hsl(var(--upload-field))]"}`}>
                 <RadioGroupItem value="admin" className="mt-0.5" />
                 <div className="min-w-0">
-                  <p className="font-semibold text-sm flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Admin</p>
+                  <p className="font-semibold text-sm flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Administration</p>
                   <p className="text-xs leading-relaxed text-[hsl(var(--upload-muted))]">Can manage and publish arrangements.</p>
                 </div>
               </label>
               <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${approveRole === "super_admin" ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))] shadow-sm" : "border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] hover:bg-[hsl(var(--upload-field))]"}`}>
                 <RadioGroupItem value="super_admin" className="mt-0.5" />
                 <div className="min-w-0">
-                  <p className="font-semibold text-sm flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Super Admin</p>
-                  <p className="text-xs leading-relaxed text-[hsl(var(--upload-muted))]">Full access including admin management.</p>
+                  <p className="font-semibold text-sm flex items-center gap-1.5"><Crown className="h-3.5 w-3.5" /> Primary Administration</p>
+                  <p className="text-xs leading-relaxed text-[hsl(var(--upload-muted))]">Full access including administration management.</p>
                 </div>
               </label>
             </RadioGroup>
             <div className="mt-5 space-y-2">
               <Button className="upload-submit h-11 w-full rounded-lg" onClick={confirmApprove}>
-                Approve as {approveRole === "super_admin" ? "Super Admin" : "Admin"}
+                Approve as {approveRole === "super_admin" ? "Primary Administration" : "Administration"}
               </Button>
               <Button variant="outline" className="h-11 w-full rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))]" onClick={() => setApproving(null)}>Cancel</Button>
             </div>
@@ -692,7 +692,7 @@ export default function Admins() {
       {/* Profile detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
         <DialogContent className="w-[calc(100vw-1rem)] max-w-[480px] gap-0 overflow-visible rounded-lg border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] p-0 shadow-[0_24px_80px_-36px_hsl(var(--upload-ink)/0.78)] max-h-[calc(100vh-1rem)]">
-          <DialogTitle className="sr-only">Administrator profile details</DialogTitle>
+          <DialogTitle className="sr-only">Administration profile details</DialogTitle>
           {detail && (
             <motion.div
               initial={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -734,11 +734,11 @@ export default function Admins() {
                 <div className="mt-3 flex flex-wrap gap-1.5 justify-center">
                   {detail.role === "super_admin" ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--upload-soft-strong))] px-2.5 py-1 text-[11px] font-medium text-[hsl(var(--upload-accent))]">
-                      <Crown className="h-3 w-3" /> Super Admin
+                      <Crown className="h-3 w-3" /> Primary Administration
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--upload-soft))] px-2.5 py-1 text-[11px] font-medium text-[hsl(var(--upload-ink))]">
-                      <ShieldCheck className="h-3 w-3" /> Admin
+                      <ShieldCheck className="h-3 w-3" /> Administration
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--upload-field))] px-2.5 py-1 text-[11px] text-[hsl(var(--upload-muted))]">

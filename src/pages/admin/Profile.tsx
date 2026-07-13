@@ -195,7 +195,7 @@ export default function Profile() {
 
   const emailStr = user?.email ?? "";
   const displayName = profile?.name || emailStr.split("@")[0] || "You";
-  const displayTagline = profile?.tagline || (isSuperAdmin ? "Super Administrator" : "Administrator");
+  const displayTagline = profile?.tagline || (isSuperAdmin ? "Primary Administration" : "Administration");
   const createdAt = (user as any)?.created_at ? new Date((user as any).created_at) : null;
   const lastSignIn = profile?.last_login
     ? new Date(profile.last_login)
@@ -366,9 +366,9 @@ export default function Profile() {
             <Label>Role</Label>
             <div className="rounded-md border border-border bg-muted/30 px-3 py-2 flex items-center gap-2 text-sm">
               {isSuperAdmin ? (
-                <><Shield className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Super Administrator</>
+                <><Shield className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Primary Administration</>
               ) : (
-                <><Shield className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Administrator</>
+                <><Shield className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Administration</>
               )}
 
             </div>

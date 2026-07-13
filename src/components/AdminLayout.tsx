@@ -20,7 +20,7 @@ const nav = [
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: LayoutGrid },
   { to: "/admin/timetable", label: "Manage Timetable", icon: CalendarRange, disabled: true },
   { to: "/admin/teachers", label: "Manage Teachers", icon: GraduationCap, disabled: true },
-  { to: "/admin/admins", label: "Manage Admins", icon: Users, superOnly: true },
+  { to: "/admin/admins", label: "Manage Administration", icon: Users, superOnly: true },
 ];
 
 const desktopNavOrder = [
@@ -231,7 +231,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
                     <span className="min-w-0 text-left leading-tight">
                       <span className="block text-[13px] font-semibold text-foreground truncate">{profile?.name || user.email}</span>
                       <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground truncate">
-                        {isSuperAdmin ? "Super Admin" : "Admin"}
+                        {isSuperAdmin ? "Primary Administration" : "Administration"}
                       </span>
                     </span>
                   )}
@@ -240,7 +240,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
               {!showLabel && (
                 <TooltipContent side="right" sideOffset={10} className="z-[200] font-medium">
                   <p className="text-[12px] font-semibold">{profile?.name || user.email}</p>
-                  <p className="text-[10px] opacity-70">{isSuperAdmin ? "Super Admin" : "Admin"}</p>
+                  <p className="text-[10px] opacity-70">{isSuperAdmin ? "Primary Administration" : "Administration"}</p>
                 </TooltipContent>
               )}
             </Tooltip>
