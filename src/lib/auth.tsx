@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadRoleAndProfile = async (uid: string) => {
     const [{ data: roles }, { data: prof }] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", uid),
-      supabase.from("profiles").select("name,email,avatar_url,banner_url,tagline").eq("id", uid).maybeSingle(),
+      supabase.from("profiles").select("name,email,avatar_url,banner_url,tagline,last_login").eq("id", uid).maybeSingle(),
     ]);
     if (roles && roles.length > 0) {
       const hasSuper = roles.some((r) => r.role === "super_admin");
@@ -55,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         avatar_url: avatarSigned,
         banner_url: bannerSigned,
         tagline: (prof as any).tagline ?? null,
+        last_login: (prof as any).last_login ?? null,
       });
     }
   };
