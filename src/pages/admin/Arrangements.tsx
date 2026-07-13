@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download, Trash2, CheckCircle2, Archive, FileText, ImageIcon, Search, CalendarDays, X, Inbox, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { format, isSameDay, addDays, startOfWeek, addWeeks, subWeeks } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -17,7 +16,10 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
 import { parseDateOnly } from "@/lib/utils";
-import arrangementsBanner from "@/assets/arrangements-banner.png";
+import { assetUrl } from "@/lib/assetUrl";
+import heroArt from "@/assets/arrangements-hero.png.asset.json";
+import calendarArt from "@/assets/arrangements-calendar.png.asset.json";
+import emptyArt from "@/assets/arrangements-empty.png.asset.json";
 
 interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
@@ -79,6 +81,13 @@ export default function Arrangements() {
     return set;
   }, [items]);
 
+  const counts = useMemo(() => ({
+    all: items.length,
+    active: items.filter(i => i.status === "active").length,
+    scheduled: items.filter(i => i.status === "scheduled").length,
+    archived: items.filter(i => i.status === "archived").length,
+  }), [items]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((it) => {
@@ -104,158 +113,210 @@ export default function Arrangements() {
   }, [filtered]);
 
   const clearFilters = () => { setQuery(""); setSelectedDate(undefined); setStatusFilter("all"); };
-  const hasFilters = query || selectedDate || statusFilter !== "all";
+  const hasFilters = !!(query || selectedDate || statusFilter !== "all");
 
   return (
-    <AdminLayout>
-      <div className="relative -mx-4 sm:-mx-6 lg:-mx-8 -mt-4 sm:-mt-6 lg:-mt-8 px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-8 sm:pb-10 min-h-full bg-white">
-        {/* Hero banner */}
-        <section className="mb-5 sm:mb-6">
-          <div className="rounded-[22px] sm:rounded-[30px] overflow-hidden ring-1 ring-[#eadfd9] shadow-[0_14px_36px_-22px_rgba(126,67,88,0.32)] bg-white">
-            <img
-              src={arrangementsBanner}
-              alt="All arrangements — browse, filter and manage every uploaded arrangement"
-              className="block w-full h-auto select-none"
-              draggable={false}
-              loading="eager"
-              decoding="async"
-            />
-          </div>
-        </section>
+    <AdminLayout fullWidth>
+      <div className="upload-page relative -mx-4 -mt-4 min-h-full px-3 pb-10 pt-3 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8">
+        <div className="mx-auto w-full max-w-[1280px] space-y-4 sm:space-y-6">
 
-        <div className="grid lg:grid-cols-[1fr_320px] gap-4 sm:gap-6 items-start">
-          {/* Main list */}
-          <div className="min-w-0 order-2 lg:order-1">
-            {/* Toolbar */}
-            <div className="rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-sm p-3 sm:p-4 mb-4 flex flex-wrap items-center gap-2 sm:gap-3">
-              <div className="relative flex-1 min-w-[180px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search by title or uploader…"
-                  className="pl-9 h-10 rounded-full bg-neutral-100/80 border-0 focus-visible:ring-2 focus-visible:ring-[#c9b8ff]"
+          {/* HERO */}
+          <section className="upload-panel relative overflow-hidden rounded-lg">
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.95fr)]">
+              <div className="flex flex-col justify-between gap-8 p-5 sm:p-8 lg:p-10">
+                <div>
+                  <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--upload-muted))]">
+                    Arrangements
+                  </p>
+                  <h1 className="max-w-[16ch] font-serif text-[32px] font-semibold leading-[1.02] text-[hsl(var(--upload-ink))] sm:text-[44px] lg:text-[52px]">
+                    Manage every arrangement.
+                  </h1>
+                </div>
+                <div className="grid grid-cols-3 divide-x divide-[hsl(var(--upload-border))]">
+                  <div className="pr-3 sm:pr-5">
+                    <p className="font-serif text-[28px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:text-[36px]">{counts.all}</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Total</p>
+                  </div>
+                  <div className="px-3 sm:px-5">
+                    <p className="font-serif text-[28px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-accent))] sm:text-[36px]">{counts.active}</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Active</p>
+                  </div>
+                  <div className="pl-3 sm:pl-5">
+                    <p className="font-serif text-[28px] font-semibold leading-none tabular-nums text-[hsl(var(--upload-ink))] sm:text-[36px]">{counts.scheduled}</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Scheduled</p>
+                  </div>
+                </div>
+              </div>
+              <div className="relative h-[220px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-[300px] lg:h-auto lg:min-h-[320px] lg:border-l lg:border-t-0">
+                <img
+                  src={assetUrl(heroArt)}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-contain object-bottom p-3 sm:p-4"
+                  draggable={false}
+                  loading="eager"
+                  decoding="async"
+                  // @ts-expect-error fetchpriority is valid
+                  fetchpriority="high"
                 />
               </div>
-              <div className="flex items-center gap-1 rounded-full bg-neutral-100/80 p-1 overflow-x-auto max-w-full">
-                {(["all", "active", "scheduled", "archived"] as const).map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setStatusFilter(s)}
-                    className={`px-3 h-8 rounded-full text-xs font-medium capitalize transition-colors whitespace-nowrap ${
-                      statusFilter === s ? "bg-neutral-900 text-white shadow-sm" : "text-neutral-600 hover:text-neutral-900"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
+            </div>
+          </section>
+
+          {/* CONTENT */}
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
+            {/* LIST */}
+            <div className="min-w-0 space-y-4">
+              {/* TOOLBAR */}
+              <div className="upload-panel rounded-lg p-3 sm:p-4">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <div className="relative min-w-[180px] flex-1">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--upload-muted))]" />
+                    <Input
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Search"
+                      className="h-10 rounded-md border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] pl-9 text-sm focus-visible:ring-2 focus-visible:ring-[hsl(var(--upload-accent))]"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1 overflow-x-auto rounded-md bg-[hsl(var(--upload-field))] p-1">
+                    {(["all", "active", "scheduled", "archived"] as const).map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => setStatusFilter(s)}
+                        className={`h-8 whitespace-nowrap rounded px-3 text-xs font-semibold capitalize transition-colors ${
+                          statusFilter === s
+                            ? "bg-[hsl(var(--upload-ink))] text-[hsl(var(--upload-on-dark))]"
+                            : "text-[hsl(var(--upload-muted))] hover:text-[hsl(var(--upload-ink))]"
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                  {hasFilters && (
+                    <button
+                      onClick={clearFilters}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-[hsl(var(--upload-muted))] hover:text-[hsl(var(--upload-ink))]"
+                    >
+                      <X className="h-3.5 w-3.5" /> Clear
+                    </button>
+                  )}
+                </div>
               </div>
-              {hasFilters && (
-                <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1.5 h-9 rounded-full">
-                  <X className="h-3.5 w-3.5" /> Clear
-                </Button>
+
+              {loading ? (
+                <div className="upload-panel rounded-lg p-10 text-center text-sm text-[hsl(var(--upload-muted))]">
+                  Loading…
+                </div>
+              ) : filtered.length === 0 ? (
+                <div className="upload-panel overflow-hidden rounded-lg">
+                  <div className="relative h-[220px] bg-[hsl(var(--upload-soft))] sm:h-[260px]">
+                    <img
+                      src={assetUrl(emptyArt)}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4"
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="p-6 text-center sm:p-8">
+                    <p className="font-serif text-lg font-semibold text-[hsl(var(--upload-ink))] sm:text-xl">
+                      {hasFilters ? "Nothing matches." : "No arrangements yet."}
+                    </p>
+                    <p className="mt-1 text-sm text-[hsl(var(--upload-muted))]">
+                      {hasFilters ? "Try clearing filters." : "Upload one to get started."}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-5 sm:space-y-6">
+                  {groups.map(([month, list]) => (
+                    <section key={month}>
+                      <div className="mb-2 flex items-center gap-3 px-1">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[hsl(var(--upload-muted))]">{month}</h3>
+                        <div className="h-px flex-1 bg-[hsl(var(--upload-border))]" />
+                        <span className="text-[11px] tabular-nums text-[hsl(var(--upload-muted))]">{list.length}</span>
+                      </div>
+                      <ul className="upload-panel divide-y divide-[hsl(var(--upload-border))] overflow-hidden rounded-lg">
+                        {list.map((it) => (
+                          <Row
+                            key={it.id}
+                            it={it}
+                            onActive={() => setActive(it)}
+                            onArchive={() => archive(it)}
+                            onDelete={() => remove(it)}
+                          />
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
               )}
             </div>
 
-            {loading ? (
-              <div className="rounded-2xl bg-white ring-1 ring-black/5 p-10 text-center text-sm text-neutral-500">
-                Loading…
+            {/* SIDEBAR */}
+            <aside className="space-y-4 lg:sticky lg:top-4">
+              {/* Mobile week strip */}
+              <div className="upload-panel rounded-lg p-4 lg:hidden">
+                <WeekStrip selectedDate={selectedDate} onSelect={setSelectedDate} daysWithItems={daysWithItems} />
               </div>
-            ) : filtered.length === 0 ? (
-              <div className="rounded-2xl bg-white ring-1 ring-black/5 p-12 text-center">
-                <div className="h-14 w-14 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-4">
-                  <Inbox className="h-6 w-6 text-neutral-400" />
+
+              {/* Desktop month calendar */}
+              <div className="upload-panel hidden overflow-hidden rounded-lg lg:block">
+                <div className="relative h-[160px] bg-[hsl(var(--upload-soft))]">
+                  <img
+                    src={assetUrl(calendarArt)}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-contain p-2"
+                    draggable={false}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </div>
-                <p className="font-medium mb-1">No arrangements found</p>
-                <p className="text-sm text-neutral-500">
-                  {hasFilters ? "Try clearing filters or picking a different date." : "Upload one to get started."}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {groups.map(([month, list]) => (
-                  <div key={month}>
-                    <div className="flex items-center gap-3 mb-2 px-1">
-                      <h3 className="text-[11px] uppercase tracking-[0.2em] text-neutral-500 font-semibold">{month}</h3>
-                      <div className="flex-1 h-px bg-neutral-200/70" />
-                      <span className="text-[11px] text-neutral-400 tabular-nums">{list.length}</span>
-                    </div>
-                    <ul className="rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-[0_2px_10px_-4px_rgba(80,60,180,0.15)] overflow-hidden divide-y divide-neutral-100">
-                      {list.map((it) => (
-                        <Row
-                          key={it.id}
-                          it={it}
-                          onActive={() => setActive(it)}
-                          onArchive={() => archive(it)}
-                          onDelete={() => remove(it)}
-                        />
-                      ))}
-                    </ul>
+                <div className="p-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h3 className="font-serif text-base font-semibold text-[hsl(var(--upload-ink))]">Calendar</h3>
+                    {selectedDate && (
+                      <button
+                        onClick={() => setSelectedDate(undefined)}
+                        className="text-xs font-semibold text-[hsl(var(--upload-accent))] hover:underline"
+                      >
+                        reset
+                      </button>
+                    )}
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Calendar sidebar — horizontal week strip on mobile/tablet, full month on desktop */}
-          <aside className="order-1 lg:order-2 lg:sticky lg:top-4">
-            {/* Mobile & tablet: week strip */}
-            <div className="lg:hidden rounded-2xl bg-white ring-1 ring-black/5 shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] p-4">
-              <WeekStrip
-                selectedDate={selectedDate}
-                onSelect={setSelectedDate}
-                daysWithItems={daysWithItems}
-              />
-            </div>
-
-            {/* Desktop: full month calendar */}
-            <div className="hidden lg:block rounded-2xl bg-white/95 ring-1 ring-black/5 shadow-[0_10px_30px_-16px_rgba(80,60,180,0.25)] p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <CalendarDays className="h-4 w-4 text-[#7a5cc4]" />
-                  <h3 className="font-serif text-lg font-semibold">Calendar</h3>
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    month={calendarMonth}
+                    onMonthChange={setCalendarMonth}
+                    modifiers={{ hasItem: (d) => daysWithItems.has(format(d, "yyyy-MM-dd")) }}
+                    modifiersClassNames={{
+                      hasItem: "font-semibold relative after:content-[''] after:absolute after:bottom-0.5 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-[hsl(var(--upload-accent))]",
+                    }}
+                    className="w-full p-0"
+                    classNames={{
+                      months: "flex flex-col w-full",
+                      month: "space-y-3 w-full",
+                      table: "w-full border-collapse",
+                      head_row: "grid grid-cols-7 w-full",
+                      head_cell: "text-[hsl(var(--upload-muted))] font-semibold uppercase tracking-wider text-[0.65rem] text-center py-1",
+                      row: "grid grid-cols-7 w-full mt-1",
+                      cell: "relative p-0 text-center focus-within:relative focus-within:z-20 aspect-square",
+                      day: "mx-auto h-9 w-9 rounded-md p-0 font-normal text-sm inline-flex items-center justify-center hover:bg-[hsl(var(--upload-soft))] aria-selected:opacity-100",
+                      day_selected: "bg-[hsl(var(--upload-accent))] text-[hsl(var(--upload-on-dark))] hover:bg-[hsl(var(--upload-accent))] hover:text-[hsl(var(--upload-on-dark))]",
+                      day_today: "ring-1 ring-[hsl(var(--upload-accent))]",
+                      day_outside: "text-[hsl(var(--upload-muted))]/40",
+                      day_disabled: "text-[hsl(var(--upload-muted))]/40",
+                      day_hidden: "invisible",
+                    }}
+                  />
                 </div>
-                {selectedDate && (
-                  <button onClick={() => setSelectedDate(undefined)} className="text-xs text-[#7a5cc4] hover:underline">
-                    reset
-                  </button>
-                )}
               </div>
-              <Calendar
-                mode="single"
-                selected={selectedDate}
-                onSelect={setSelectedDate}
-                month={calendarMonth}
-                onMonthChange={setCalendarMonth}
-                modifiers={{
-                  hasItem: (date) => daysWithItems.has(format(date, "yyyy-MM-dd")),
-                }}
-                modifiersClassNames={{
-                  hasItem: "font-semibold text-primary relative after:content-[''] after:absolute after:bottom-0.5 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-primary",
-                }}
-                className="p-0 w-full"
-                classNames={{
-                  months: "flex flex-col w-full",
-                  month: "space-y-3 w-full",
-                  table: "w-full border-collapse",
-                  head_row: "grid grid-cols-7 w-full",
-                  head_cell: "text-muted-foreground font-normal text-[0.78rem] text-center py-1",
-                  row: "grid grid-cols-7 w-full mt-1",
-                  cell: "relative p-0 text-center focus-within:relative focus-within:z-20 aspect-square",
-                  day: "mx-auto h-9 w-9 rounded-full p-0 font-normal text-sm inline-flex items-center justify-center hover:bg-accent hover:text-accent-foreground aria-selected:opacity-100",
-                  day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
-                  day_today: "bg-accent text-accent-foreground",
-                  day_outside: "text-muted-foreground/50",
-                  day_disabled: "text-muted-foreground/40",
-                  day_hidden: "invisible",
-                }}
-              />
-              <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                day has an arrangement
-              </div>
-            </div>
-          </aside>
+            </aside>
+          </div>
         </div>
       </div>
     </AdminLayout>
@@ -265,56 +326,45 @@ export default function Arrangements() {
 function Row({ it, onActive, onArchive, onDelete }: {
   it: Item; onActive: () => void; onArchive: () => void; onDelete: () => void;
 }) {
-  const isImg = it.file_type.startsWith("image/");
+  const statusStyles: Record<string, string> = {
+    active: "bg-[hsl(var(--upload-accent))]",
+    scheduled: "bg-amber-500",
+    archived: "bg-[hsl(var(--upload-border-strong))]",
+  };
   return (
-    <li className="group px-3 sm:px-4 py-3 flex items-center gap-3 hover:bg-neutral-50/70 transition-colors">
-      <div className="h-10 w-10 rounded-xl bg-neutral-100 flex items-center justify-center shrink-0">
-        {isImg
-          ? <ImageIcon className="h-4 w-4 text-neutral-500" />
-          : <FileText className="h-4 w-4 text-neutral-500" />}
-      </div>
+    <li className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[hsl(var(--upload-field))] sm:px-5">
+      <span className={`h-2 w-2 shrink-0 rounded-full ${statusStyles[it.status] ?? "bg-[hsl(var(--upload-border-strong))]"}`} aria-hidden />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 flex-wrap">
-          <h4 className="font-medium text-sm truncate">{it.title}</h4>
-          {it.status === "active" ? (
-            <Badge className="bg-[#dcfce7] text-[#166534] hover:bg-[#dcfce7] border-0 h-5 text-[10px] px-1.5">Active</Badge>
-          ) : it.status === "scheduled" ? (
-            <Badge className="bg-[#ede9fe] text-[#5b21b6] hover:bg-[#ede9fe] border-0 h-5 text-[10px] px-1.5">Scheduled</Badge>
-          ) : (
-            <Badge variant="secondary" className="h-5 text-[10px] px-1.5">Archived</Badge>
-          )}
-        </div>
-        <p className="text-xs text-neutral-500 truncate mt-0.5">
+        <h4 className="truncate font-serif text-[15px] font-semibold text-[hsl(var(--upload-ink))]">{it.title}</h4>
+        <p className="mt-0.5 truncate text-xs text-[hsl(var(--upload-muted))]">
           {format(parseDateOnly(it.arrangement_date), "d MMM yyyy")}
           {it.uploaded_by_name && <> · {it.uploaded_by_name}</>}
         </p>
       </div>
-      <div className="flex items-center gap-0.5 opacity-70 group-hover:opacity-100 transition-opacity">
-        <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-full" title="Download">
-          <a href={it.file_url} target="_blank" rel="noopener noreferrer" download>
-            <Download className="h-4 w-4" />
-          </a>
+      <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <Button asChild variant="ghost" size="sm" className="h-8 rounded-md px-2 text-xs font-semibold text-[hsl(var(--upload-muted))] hover:text-[hsl(var(--upload-ink))]">
+          <a href={it.file_url} target="_blank" rel="noopener noreferrer" download>Open</a>
         </Button>
         {it.status !== "active" ? (
-          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" title="Set active" onClick={onActive}>
-            <CheckCircle2 className="h-4 w-4" />
+          <Button variant="ghost" size="sm" className="h-8 rounded-md px-2 text-xs font-semibold text-[hsl(var(--upload-accent))] hover:bg-[hsl(var(--upload-soft))]" onClick={onActive}>
+            Activate
           </Button>
         ) : (
-          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" title="Archive" onClick={onArchive}>
-            <Archive className="h-4 w-4" />
+          <Button variant="ghost" size="sm" className="h-8 rounded-md px-2 text-xs font-semibold text-[hsl(var(--upload-muted))] hover:text-[hsl(var(--upload-ink))]" onClick={onArchive}>
+            Archive
           </Button>
         )}
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10">
-              <Trash2 className="h-4 w-4" />
+            <Button variant="ghost" size="sm" className="h-8 rounded-md px-2 text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive">
+              Delete
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Delete this arrangement?</AlertDialogTitle>
               <AlertDialogDescription>
-                “{it.title}” will be permanently removed. This cannot be undone.
+                "{it.title}" will be permanently removed. This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -342,41 +392,29 @@ function WeekStrip({
   const today = new Date();
   const anchor = selectedDate ?? today;
   const [weekStart, setWeekStart] = useState<Date>(startOfWeek(anchor, { weekStartsOn: 0 }));
-
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const monthLabel = format(weekStart, "MMMM yyyy");
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-3">
+      <div className="mb-3 flex items-center justify-between">
         <button
           onClick={() => setWeekStart((w) => subWeeks(w, 1))}
-          className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-neutral-100 text-neutral-600"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-[hsl(var(--upload-muted))] hover:bg-[hsl(var(--upload-field))]"
           aria-label="Previous week"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <div className="flex items-center gap-2">
-          <h3 className="font-serif text-base sm:text-lg font-semibold text-neutral-900">{monthLabel}</h3>
-          {selectedDate && (
-            <button
-              onClick={() => onSelect(undefined)}
-              className="text-[11px] text-[#7a5cc4] hover:underline"
-            >
-              reset
-            </button>
-          )}
-        </div>
+        <h3 className="font-serif text-sm font-semibold text-[hsl(var(--upload-ink))]">{monthLabel}</h3>
         <button
           onClick={() => setWeekStart((w) => addWeeks(w, 1))}
-          className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-neutral-100 text-neutral-600"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-[hsl(var(--upload-muted))] hover:bg-[hsl(var(--upload-field))]"
           aria-label="Next week"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>
-
-      <div className="grid grid-cols-7 gap-1 sm:gap-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
         {days.map((d) => {
           const isSelected = selectedDate ? isSameDay(d, selectedDate) : false;
           const isToday = isSameDay(d, today);
@@ -385,31 +423,22 @@ function WeekStrip({
             <button
               key={d.toISOString()}
               onClick={() => onSelect(isSelected ? undefined : d)}
-              className={`flex flex-col items-center justify-center gap-1 py-2 sm:py-3 rounded-2xl transition-all ${
+              className={`flex flex-col items-center justify-center gap-1 rounded-md py-2 transition-colors ${
                 isSelected
-                  ? "bg-[#7a5cc4] text-white shadow-[0_6px_16px_-6px_rgba(122,92,196,0.6)]"
-                  : "bg-neutral-50 hover:bg-neutral-100 text-neutral-700"
+                  ? "bg-[hsl(var(--upload-accent))] text-[hsl(var(--upload-on-dark))]"
+                  : "bg-[hsl(var(--upload-field))] text-[hsl(var(--upload-ink))] hover:bg-[hsl(var(--upload-soft))]"
               }`}
             >
-              <span className={`text-[10px] sm:text-[11px] uppercase tracking-wide font-medium ${isSelected ? "text-white/80" : "text-neutral-500"}`}>
+              <span className={`text-[9px] font-semibold uppercase tracking-wider ${isSelected ? "text-[hsl(var(--upload-on-dark))]/80" : "text-[hsl(var(--upload-muted))]"}`}>
                 {format(d, "EEE")}
               </span>
-              <span className={`text-sm sm:text-base font-semibold tabular-nums ${isToday && !isSelected ? "text-[#7a5cc4]" : ""}`}>
+              <span className={`text-sm font-semibold tabular-nums ${isToday && !isSelected ? "text-[hsl(var(--upload-accent))]" : ""}`}>
                 {format(d, "d")}
               </span>
-              <span
-                className={`h-1 w-1 rounded-full ${
-                  hasItem ? (isSelected ? "bg-white" : "bg-[#7a5cc4]") : "bg-transparent"
-                }`}
-              />
+              <span className={`h-1 w-1 rounded-full ${hasItem ? (isSelected ? "bg-[hsl(var(--upload-on-dark))]" : "bg-[hsl(var(--upload-accent))]") : "bg-transparent"}`} />
             </button>
           );
         })}
-      </div>
-
-      <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center gap-2 text-[11px] text-neutral-500">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#7a5cc4]" />
-        day has an arrangement
       </div>
     </div>
   );
