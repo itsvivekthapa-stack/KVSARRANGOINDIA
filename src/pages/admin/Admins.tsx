@@ -103,7 +103,7 @@ function Avatar({
 }
 
 export default function Admins() {
-  useDocumentTitle("Manage Admins");
+  useDocumentTitle("Manage Administration");
   const { isSuperAdmin, user } = useAuth();
   const [rows, setRows] = useState<AdminRow[]>([]);
   const [pending, setPending] = useState<PendingRow[]>([]);
