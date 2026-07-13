@@ -61,11 +61,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, sess) => {
+    let lastTouch = 0;
+    const touchLastLogin = async (uid: string, force = false) => {
+      const now = Date.now();
+      // Throttle DB writes to at most once per 2 minutes per tab.
+      if (!force && now - lastTouch < 2 * 60 * 1000) return;
+      lastTouch = now;
+      await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", uid);
+    };
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, sess) => {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        setTimeout(() => loadRoleAndProfile(sess.user.id), 0);
+        const uid = sess.user.id;
+        setTimeout(() => loadRoleAndProfile(uid), 0);
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+          setTimeout(() => touchLastLogin(uid, event === "SIGNED_IN"), 0);
+        }
       } else {
         setRole(null);
         setProfile(null);
@@ -74,10 +87,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data: { session: sess } }) => {
       setSession(sess);
       setUser(sess?.user ?? null);
-      if (sess?.user) loadRoleAndProfile(sess.user.id).finally(() => setLoading(false));
-      else setLoading(false);
+      if (sess?.user) {
+        const uid = sess.user.id;
+        loadRoleAndProfile(uid).finally(() => setLoading(false));
+        touchLastLogin(uid, true);
+      } else setLoading(false);
     });
-    return () => sub.subscription.unsubscribe();
+
+    // Heartbeat: refresh last_login when the tab regains focus.
+    const onFocus = () => {
+      supabase.auth.getSession().then(({ data: { session: s } }) => {
+        if (s?.user) touchLastLogin(s.user.id);
+      });
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
   }, []);
 
   const refreshRole = async () => {
