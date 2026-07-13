@@ -51,7 +51,12 @@ export default function Upload() {
       return;
     }
     setFile(f);
-    if (!title.trim()) setTitle(autoTitleFor(date));
+    if (!titleEdited) setTitle(autoTitleFor(date));
+  };
+
+  const onDateChange = (d: string) => {
+    setDate(d);
+    if (!titleEdited) setTitle(autoTitleFor(d));
   };
 
   const onSubmit = async (e: React.FormEvent) => {
