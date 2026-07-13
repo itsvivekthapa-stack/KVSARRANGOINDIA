@@ -620,7 +620,7 @@ export default function Admins() {
                   <RadioGroupItem value="admin" className="mt-0.5" />
                   <div>
                     <p className="font-medium text-sm flex items-center gap-1.5">
-                      <ShieldCheck className="h-3.5 w-3.5" /> Admin
+                      <ShieldCheck className="h-3.5 w-3.5" /> Administration
                     </p>
                     <p className="text-xs text-[hsl(var(--upload-muted))]">Manage and publish arrangements.</p>
                   </div>
