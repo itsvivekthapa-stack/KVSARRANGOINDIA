@@ -46,7 +46,7 @@ export default function AdminDashboard() {
 
   useArrangementsRealtime(() => { load(); });
 
-  const firstName = (profile?.name || "Admin").split(" ")[0];
+  const firstName = (profile?.name || "Administration").split(" ")[0];
 
   return (
     <AdminLayout fullWidth>
