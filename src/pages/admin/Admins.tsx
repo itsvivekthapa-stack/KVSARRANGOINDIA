@@ -211,7 +211,7 @@ export default function Admins() {
       }
       await setRoleAtomic(prof.id, role);
       await logActivity("Admin role granted", `${role} → ${email}`);
-      toast({ title: "Admin added", description: `${prof.name || email} is now ${role === "super_admin" ? "Super Admin" : "Admin"}.` });
+      toast({ title: "Administration added", description: `${prof.name || email} is now ${role === "super_admin" ? "Primary Administration" : "Administration"}.` });
       setEmail(""); setAddOpen(false); load();
     } catch (err: any) {
       toast({ title: "Failed", description: err.message, variant: "destructive" });
