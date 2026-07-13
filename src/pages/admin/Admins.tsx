@@ -352,7 +352,7 @@ export default function Admins() {
                   </div>
                   <div className="px-3 sm:px-5">
                     <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-accent))] tabular-nums sm:text-[42px]">{superCount}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Super</p>
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Primary</p>
                   </div>
                   <div className="pl-3 sm:pl-5">
                     <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[42px]">{adminCount}</p>
