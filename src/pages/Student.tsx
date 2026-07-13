@@ -189,8 +189,8 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
               fullscreen
                 ? "h-screen w-screen"
                 : minimized
-                  ? "min-h-[160px] h-[160px]"
-                  : "min-h-[55vh] sm:min-h-[60vh] lg:min-h-[70vh]"
+                  ? "h-[160px]"
+                  : ""
             )}
           >
             {isImage ? (
