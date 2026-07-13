@@ -309,7 +309,7 @@ export default function Admins() {
             <div className="upload-hero-shade absolute inset-0" aria-hidden />
             <div className="relative z-10 flex h-full flex-col justify-end gap-4 p-5 sm:p-8 lg:p-10">
               <h1 className="max-w-[12ch] font-serif text-[32px] font-semibold leading-[0.98] text-[hsl(var(--upload-on-dark))] sm:text-[48px] lg:text-[56px]">
-                Administrators
+                Administration
               </h1>
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <button
