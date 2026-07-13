@@ -66,12 +66,12 @@ export default function Profile() {
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
-      await logActivity("Signed out").catch(() => {});
+      await logActivity("Logged out").catch(() => {});
       await signOut();
-      toast({ title: "Signed out", description: "You have been securely signed out." });
+      toast({ title: "Logged out", description: "You have been securely logged out." });
       navigate("/auth", { replace: true });
     } catch (err: any) {
-      toast({ title: "Sign out failed", description: err.message, variant: "destructive" });
+      toast({ title: "Log out failed", description: err.message, variant: "destructive" });
       setSigningOut(false);
     }
   };
@@ -506,7 +506,7 @@ export default function Profile() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <h3 className="font-serif text-lg font-semibold flex items-center gap-2">
-                <LogOut className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Sign out
+                <LogOut className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} /> Log out
               </h3>
               <p className="text-xs text-muted-foreground mt-1">
                 End your session on this device. You'll need to sign in again to access the dashboard.
@@ -516,12 +516,12 @@ export default function Profile() {
               <AlertDialogTrigger asChild>
                 <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive shrink-0">
                   <LogOut className="h-4 w-4" />
-                  Sign out
+                  Log out
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Sign out of your account?</AlertDialogTitle>
+                  <AlertDialogTitle>Log out of your account?</AlertDialogTitle>
                   <AlertDialogDescription>
                     You'll be returned to the sign-in screen. Any unsaved changes on this page will be lost.
                   </AlertDialogDescription>
@@ -534,7 +534,7 @@ export default function Profile() {
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
                     {signingOut ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <LogOut className="h-4 w-4 mr-2" />}
-                    Sign out
+                    Log out
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
