@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CreditLine } from "@/components/CreditLine";
 
@@ -19,6 +21,8 @@ export function AuthShell({
   description,
   children,
   showcase,
+  backTo,
+  backLabel = "Back",
   className,
 }: AuthShellProps) {
   return (
@@ -27,6 +31,15 @@ export function AuthShell({
         <div className={cn("auth-shell", className)}>
           <section className="auth-panel auth-form-panel">
             <div className="auth-form-wrap">
+              {backTo && (
+                <div className="auth-topbar">
+                  <Link to={backTo} className="auth-back-link">
+                    <ChevronLeft className="h-4 w-4" />
+                    <span>{backLabel}</span>
+                  </Link>
+                </div>
+              )}
+              
               <div className="auth-heading">
                 <h1 className="auth-title">{title}</h1>
                 {description ? <p className="auth-description">{description}</p> : null}
@@ -42,7 +55,7 @@ export function AuthShell({
         </div>
       </main>
       <footer className="auth-page-footer-fixed">
-        <CreditLine variant="admin" />
+        <CreditLine variant="default" />
       </footer>
     </div>
   );
