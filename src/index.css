@@ -805,6 +805,7 @@
     .auth-form-wrap { padding: 0; gap: 16px; max-width: 100%; }
     .auth-title { font-size: 1.75rem; line-height: 1.1; }
     .auth-description { font-size: 0.86rem; margin-top: 6px; }
+    .auth-compact-tagline { font-size: 0.72rem; padding: 6px 11px; margin-top: 10px; }
     /* Hide the illustration showcase on phones — save vertical space, less noise */
     .auth-showcase-panel { display: none; }
     .auth-social-btn { width: 42px; height: 42px; }
