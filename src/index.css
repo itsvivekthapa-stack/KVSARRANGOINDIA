@@ -775,7 +775,7 @@
     .auth-showcase-image { max-width: 58%; }
     .auth-showcase-avatar { width: 42px; height: 42px; }
     .auth-showcase-avatar--mr { width: 38px; height: 38px; }
-    .auth-showcase-tagline { display: none; }
+    .auth-showcase-tagline { display: block; font-size: 0.95rem; margin-top: 10px; }
     .auth-showcase-dots { margin-top: 6px; }
     .auth-title { font-size: 2rem; }
   }
