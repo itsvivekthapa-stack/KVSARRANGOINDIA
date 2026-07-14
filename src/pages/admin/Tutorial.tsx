@@ -92,9 +92,6 @@ export default function Tutorial() {
       <div className="max-w-[1180px] mx-auto space-y-5">
         <div className="flex items-center justify-between gap-3">
           <Button asChild variant="ghost" size="sm"><Link to="/admin"><ArrowLeft className="h-4 w-4 mr-1.5" />Dashboard</Link></Button>
-          {isSuperAdmin && (
-            <Button asChild variant="outline" size="sm"><Link to="/admin/tutorial/upload"><UploadCloud className="h-4 w-4 mr-1.5" />Replace video</Link></Button>
-          )}
         </div>
 
         <header>
