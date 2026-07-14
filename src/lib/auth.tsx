@@ -34,7 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (roles && roles.length > 0) {
       const hasSuper = roles.some((r) => r.role === "super_admin");
       const hasAdmin = roles.some((r) => r.role === "admin");
-      setRole(hasSuper ? "super_admin" : hasAdmin ? "admin" : null);
+      const hasPending = roles.some((r) => r.role === "pending_admin");
+      setRole(hasSuper ? "super_admin" : hasAdmin ? "admin" : hasPending ? "pending_admin" : null);
     } else {
       setRole(null);
     }
