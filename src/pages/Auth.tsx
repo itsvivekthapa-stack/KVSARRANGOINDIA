@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { Loader2, AlertCircle } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthShowcase } from "@/components/auth/AuthShowcase";
 import { AUTH_ILLUSTRATIONS } from "@/components/auth/authIllustrations";
@@ -48,7 +47,6 @@ export default function Auth() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const [socialBusy, setSocialBusy] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -66,23 +64,6 @@ export default function Auth() {
 
 
   const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
-
-  const handleGoogleSignIn = async () => {
-    setSocialBusy(true);
-    setErrors({});
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: `${window.location.origin}/auth`,
-      });
-      if (result.error) throw result.error;
-      if (!result.redirected) navigate("/admin", { replace: true });
-    } catch (err: any) {
-      const friendly = mapAuthError(err?.message ?? "Could not continue with Google.");
-      setErrors({ form: friendly });
-      toast({ title: "Google sign-in failed", description: friendly, variant: "destructive" });
-      setSocialBusy(false);
-    }
-  };
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,7 +87,7 @@ export default function Auth() {
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin + "/auth",
+            emailRedirectTo: window.location.origin + "/admin",
             data: { name: name.trim() || email.split("@")[0] },
           },
         });
@@ -162,7 +143,7 @@ export default function Auth() {
   }
 
   return (
-    <AuthShell backTo="/" backLabel="Home"
+    <AuthShell
       title={mode === "signin" ? "Welcome back!" : "Create account"}
       description={
         mode === "signin" ? (
@@ -267,15 +248,8 @@ export default function Auth() {
       </div>
 
       <div className="auth-social-row" aria-label="Social sign-in options">
-        <button
-          type="button"
-          className="auth-social-btn"
-          aria-label="Continue with Google"
-          title="Continue with Google"
-          onClick={handleGoogleSignIn}
-          disabled={socialBusy}
-        >
-          {socialBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+        <button type="button" className="auth-social-btn" aria-label="Continue with Google" title="Google sign-in coming soon" disabled>
+          <GoogleIcon />
         </button>
         <button type="button" className="auth-social-btn" aria-label="Continue with Apple" disabled>
           <AppleIcon />

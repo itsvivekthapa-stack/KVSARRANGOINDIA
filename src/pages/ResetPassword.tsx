@@ -34,26 +34,18 @@ export default function ResetPassword() {
 
 
   useEffect(() => {
-    let invalidTimer: number | undefined;
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") {
-        window.clearTimeout(invalidTimer);
-        setReady(true);
-        setError(null);
-      }
+      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") setReady(true);
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) setReady(true);
-      else invalidTimer = window.setTimeout(() => {
+      else if (!window.location.hash.includes("access_token")) {
         setError("This reset link is invalid or has expired. Please request a new one.");
-      }, 4500);
+      }
     });
 
-    return () => {
-      window.clearTimeout(invalidTimer);
-      sub.subscription.unsubscribe();
-    };
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -78,7 +70,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <AuthShell backTo="/auth" backLabel="Back to Sign In"
+    <AuthShell
       title="Set new password"
       description="Create a fresh password and continue right into your workspace."
       showcase={<AuthShowcase items={showcaseItems} autoRotate />}
