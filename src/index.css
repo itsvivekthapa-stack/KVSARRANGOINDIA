@@ -389,6 +389,25 @@
     gap: 28px;
   }
   .auth-heading { text-align: left; margin: 0; }
+  .auth-back-btn {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    margin: 0 0 4px -10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #4b5563;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+  .auth-back-btn:hover { background: #f3f4f6; color: #111827; transform: translateX(-2px); }
+  .auth-back-btn:focus-visible { outline: 2px solid #111827; outline-offset: 2px; }
   .auth-eyebrow { display: none; }
   .auth-title {
     margin: 0;
