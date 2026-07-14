@@ -127,8 +127,6 @@ export default function ResetPassword() {
           </Button>
         </form>
       )}
-        </form>
-      )}
       <div className="auth-page-footer">
         <CreditLine variant="admin" />
       </div>
