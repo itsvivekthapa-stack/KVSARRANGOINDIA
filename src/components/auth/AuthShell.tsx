@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { CreditLine } from "@/components/CreditLine";
 
 interface AuthShellProps {
   title: string;
@@ -18,7 +19,6 @@ export function AuthShell({
   description,
   children,
   showcase,
-  footer,
   className,
 }: AuthShellProps) {
   return (
@@ -33,8 +33,6 @@ export function AuthShell({
               </div>
 
               {children}
-
-              {footer ? <div className="auth-inline-footer">{footer}</div> : null}
             </div>
           </section>
 
@@ -43,6 +41,9 @@ export function AuthShell({
           </aside>
         </div>
       </main>
+      <footer className="auth-page-footer-fixed">
+        <CreditLine variant="admin" />
+      </footer>
     </div>
   );
 }
