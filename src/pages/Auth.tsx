@@ -46,13 +46,8 @@ export default function Auth() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useDocumentTitle(mode === "signin" ? "Sign in" : "Register");
+  const [errors, setErrors] = useState<FieldErrors>({});
 
-  useEffect(() => {
-    if (!loading && user) navigate("/admin", { replace: true });
-  }, [user, loading, navigate]);
-
-  const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
 
   const [errors, setErrors] = useState<FieldErrors>({});
 
