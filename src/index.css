@@ -716,12 +716,13 @@
   }
   @media (min-width: 1024px) {
     .auth-shell {
-      grid-template-columns: minmax(360px, 0.9fr) minmax(460px, 1.1fr);
+      grid-template-columns: minmax(380px, 0.95fr) minmax(460px, 1.05fr);
       align-items: stretch;
       min-height: min(680px, calc(100dvh - 60px));
       gap: 32px;
     }
-    .auth-form-panel { padding: 56px 48px; min-height: 100%; justify-content: center; }
+    .auth-form-panel { padding: 56px 40px; min-height: 100%; justify-content: center; }
+    .auth-form-wrap { width: 100%; max-width: 460px; }
     .auth-showcase-panel { padding: 44px 40px 36px; min-height: 100%; }
     .auth-form-wrap { justify-content: center; }
   }
