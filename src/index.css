@@ -826,3 +826,39 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Tutorial player scrub bar — transparent native range with visible white thumb */
+input.scrub {
+  background: transparent;
+}
+input.scrub::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 4px;
+}
+input.scrub::-moz-range-track {
+  background: transparent;
+  height: 4px;
+}
+input.scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid hsl(var(--upload-accent));
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  margin-top: -5px;
+  cursor: pointer;
+}
+input.scrub::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid hsl(var(--upload-accent));
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  cursor: pointer;
+}
+input.scrub:focus { outline: none; }
+input.scrub:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px hsl(var(--upload-accent) / 0.4); }
