@@ -174,27 +174,13 @@ export default function Tutorial() {
                   <button onClick={toggle} className="h-9 w-9 flex items-center justify-center rounded-full text-white hover:bg-white/15">
                     {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" fill="currentColor" />}
                   </button>
-                  <button
-                    onClick={() => { const v = videoRef.current; if (v) v.muted = !v.muted; }}
-                    className="h-9 w-9 flex items-center justify-center rounded-full text-white hover:bg-white/15"
-                  >
-                    {muted || volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-                  </button>
-                  <div className="w-24 hidden sm:block">
-                    <Slider
-                      value={[muted ? 0 : volume * 100]}
-                      max={100}
-                      step={1}
-                      onValueChange={(v) => { const el = videoRef.current; if (!el) return; el.muted = false; el.volume = v[0] / 100; }}
-                    />
-                  </div>
                   <div className="flex-1" />
                   <button
-                    onClick={() => wrapRef.current?.requestFullscreen()}
+                    onClick={toggleFullscreen}
                     className="h-9 w-9 flex items-center justify-center rounded-full text-white hover:bg-white/15"
-                    aria-label="Fullscreen"
+                    aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                   >
-                    <Maximize className="h-5 w-5" />
+                    {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
                   </button>
                 </div>
               </div>
@@ -203,7 +189,7 @@ export default function Tutorial() {
         </div>
 
         <p className="text-xs text-muted-foreground text-center">
-          Space / K play · ← → seek 5s · M mute · F fullscreen
+          Space / K play · ← → seek 5s · F fullscreen
         </p>
       </div>
     </AdminLayout>
