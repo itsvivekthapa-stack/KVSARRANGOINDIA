@@ -337,6 +337,15 @@ export type Database = {
         Args: { _date: string; _entries: Json }
         Returns: number
       }
+      find_profile_for_recovery: {
+        Args: { _email: string }
+        Returns: {
+          avatar_url: string
+          email: string
+          id: string
+          name: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
