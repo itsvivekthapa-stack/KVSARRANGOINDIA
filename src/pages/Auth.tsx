@@ -23,9 +23,13 @@ const signinSchema = z.object({
 const signupSchema = z.object({
   email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255),
   password: z.string().min(6, "Password must be at least 6 characters").max(128),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
+}).refine((d) => d.password === d.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
 });
 
-type FieldErrors = { email?: string; password?: string; name?: string; form?: string };
+type FieldErrors = { email?: string; password?: string; confirmPassword?: string; name?: string; form?: string };
 
 function mapAuthError(message: string): string {
   const m = message.toLowerCase();
@@ -45,6 +49,7 @@ export default function Auth() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
@@ -71,7 +76,8 @@ export default function Auth() {
     e.preventDefault();
     setErrors({});
     const schema = mode === "signin" ? signinSchema : signupSchema;
-    const parsed = schema.safeParse({ email, password });
+    const payload = mode === "signin" ? { email, password } : { email, password, confirmPassword };
+    const parsed = schema.safeParse(payload);
     if (!parsed.success) {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -85,7 +91,7 @@ export default function Auth() {
     setBusy(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -94,8 +100,21 @@ export default function Auth() {
           },
         });
         if (error) throw error;
+        // Supabase returns success with empty identities when the email already exists.
+        // In that case the password is NOT updated — warn the user instead of silently failing.
+        const identities = (data?.user as any)?.identities;
+        if (Array.isArray(identities) && identities.length === 0) {
+          const msg = "An account with this email already exists. Please sign in, or reset your password if you forgot it.";
+          setErrors({ form: msg });
+          toast({ title: "Account already exists", description: msg, variant: "destructive" });
+          setMode("signin");
+          setPassword("");
+          setConfirmPassword("");
+          return;
+        }
         toast({ title: "Request submitted", description: "Your account is pending approval." });
         setPassword("");
+        setConfirmPassword("");
         setMode("signin");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -236,6 +255,23 @@ export default function Auth() {
           />
           {errors.password ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.password}</p> : null}
         </div>
+
+        {mode === "signup" ? (
+          <div className="auth-field">
+            <Label htmlFor="confirmPassword" className="auth-field-label">Confirm password</Label>
+            <PasswordInput
+              id="confirmPassword"
+              value={confirmPassword}
+              onChange={(e) => { setConfirmPassword(e.target.value); if (errors.confirmPassword || errors.form) setErrors((p) => ({ ...p, confirmPassword: undefined, form: undefined })); }}
+              required
+              autoComplete="new-password"
+              placeholder="Re-enter password"
+              aria-invalid={!!errors.confirmPassword}
+              className="auth-input auth-password-input"
+            />
+            {errors.confirmPassword ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.confirmPassword}</p> : null}
+          </div>
+        ) : null}
 
         {mode === "signin" ? (
           <div className="auth-forgot-row">
