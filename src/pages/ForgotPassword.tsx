@@ -105,6 +105,8 @@ export default function ForgotPassword() {
     <AuthShell
       title={shellTitle}
       description={shellDesc}
+      backTo="/auth"
+      backLabel="Back to sign in"
       showcase={<AuthShowcase items={showcaseItems} autoRotate />}
     >
       {error ? (
