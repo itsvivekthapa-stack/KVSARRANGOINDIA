@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadRoleAndProfile = async (uid: string) => {
     const [{ data: roles }, { data: prof }] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", uid),
-      supabase.from("profiles").select("name,email,avatar_url,banner_url,tagline,last_login").eq("id", uid).maybeSingle(),
+      supabase.from("profiles").select("name,email,avatar_url,banner_url,tagline,last_login,access_status,access_note,rejection_reason").eq("id", uid).maybeSingle(),
     ]);
     if (roles && roles.length > 0) {
       const hasSuper = roles.some((r) => r.role === "super_admin");
@@ -42,7 +42,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (prof) {
       const signPath = async (path: string | null | undefined) => {
         if (!path) return null;
-        // Already a URL? Use as-is.
         if (/^https?:\/\//i.test(path) || path.startsWith("data:") || path.startsWith("blob:")) return path;
         const { data } = await supabase.storage.from("profile-media").createSignedUrl(path, 60 * 60);
         return data?.signedUrl ?? null;
@@ -52,12 +51,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signPath((prof as any).banner_url),
       ]);
       setProfile({
-        name: prof.name,
-        email: prof.email,
+        name: (prof as any).name,
+        email: (prof as any).email,
         avatar_url: avatarSigned,
         banner_url: bannerSigned,
         tagline: (prof as any).tagline ?? null,
         last_login: (prof as any).last_login ?? null,
+        access_status: (prof as any).access_status ?? null,
+        access_note: (prof as any).access_note ?? null,
+        rejection_reason: (prof as any).rejection_reason ?? null,
       });
     }
   };
