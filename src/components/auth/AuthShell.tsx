@@ -55,9 +55,9 @@ export function AuthShell({
               <div className="auth-heading">
                 <h1 className="auth-title">{title}</h1>
                 {description ? <p className="auth-description">{description}</p> : null}
-                <p className="auth-compact-tagline" aria-hidden="true">
-                  <span className="auth-compact-tagline-dot" />
-                  Work made easier with <strong>KVS ARRANGO</strong>
+                <p className="auth-inline-tagline">
+                  Make your work easier and organized<br />
+                  with <strong>KVS ARRANGO</strong>
                 </p>
               </div>
 
