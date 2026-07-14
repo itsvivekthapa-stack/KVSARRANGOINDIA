@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/PasswordInput";
-import { CreditLine } from "@/components/CreditLine";
+
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -37,6 +37,8 @@ function mapAuthError(message: string): string {
   return message || "Something went wrong. Please try again.";
 }
 
+const MAX_ATTEMPTS = 5;
+
 export default function Auth() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
@@ -45,9 +47,9 @@ export default function Auth() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
 
   const [errors, setErrors] = useState<FieldErrors>({});
-
 
   useDocumentTitle(mode === "signin" ? "Sign in" : "Register");
 
@@ -56,9 +58,10 @@ export default function Auth() {
   }, [user, loading, navigate]);
 
   useEffect(() => {
-    // Clear errors when switching mode for a smoother flow
     setErrors({});
+    setFailedAttempts(0);
   }, [mode]);
+
 
   const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
 
@@ -104,12 +107,32 @@ export default function Auth() {
       }
     } catch (err: any) {
       const friendly = mapAuthError(err?.message ?? "");
-      setErrors({ form: friendly });
+      if (mode === "signin" && /incorrect email or password/i.test(friendly)) {
+        const next = failedAttempts + 1;
+        setFailedAttempts(next);
+        const remaining = MAX_ATTEMPTS - next;
+        if (remaining <= 0) {
+          toast({
+            title: "Too many failed attempts",
+            description: "Redirecting you to password recovery…",
+            variant: "destructive",
+          });
+          setTimeout(() => navigate(`/forgot-password?email=${encodeURIComponent(email)}`), 900);
+          setErrors({ form: "Maximum attempts reached. Redirecting to password recovery…" });
+        } else {
+          setErrors({
+            form: `${friendly} You have ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`,
+          });
+        }
+      } else {
+        setErrors({ form: friendly });
+      }
       toast({ title: mode === "signin" ? "Sign-in failed" : "Registration failed", description: friendly, variant: "destructive" });
     } finally {
       setBusy(false);
     }
   };
+
 
   if (loading || user) {
     return (
@@ -234,10 +257,6 @@ export default function Auth() {
         <button type="button" className="auth-social-btn" aria-label="Continue with Facebook" disabled>
           <FacebookIcon />
         </button>
-      </div>
-
-      <div className="auth-page-footer">
-        <CreditLine variant="admin" />
       </div>
     </AuthShell>
   );
