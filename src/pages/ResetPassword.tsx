@@ -74,16 +74,7 @@ export default function ResetPassword() {
     <AuthShell
       title="Set new password"
       description="Create a fresh password and continue right into your workspace."
-      showcase={
-        <AuthShowcase
-          items={showcaseItems}
-          autoRotate
-          cardTitle="New password"
-          cardSubtitle="Secure update"
-          cardChip="Update"
-          cardPercent={96}
-        />
-      }
+      showcase={<AuthShowcase items={showcaseItems} autoRotate />}
       footer={
         <>
           <span className="auth-footer-label">Need a fresh link?</span>

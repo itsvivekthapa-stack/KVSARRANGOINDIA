@@ -52,16 +52,7 @@ export default function ForgotPassword() {
     <AuthShell
       title="Forgot password?"
       description="Enter the email tied to your account and we'll send you a secure reset link."
-      showcase={
-        <AuthShowcase
-          items={showcaseItems}
-          autoRotate
-          cardTitle="Recovery link"
-          cardSubtitle="Secure reset"
-          cardChip="Email"
-          cardPercent={72}
-        />
-      }
+      showcase={<AuthShowcase items={showcaseItems} autoRotate />}
       footer={
         <>
           <span className="auth-footer-label">Remembered it?</span>
