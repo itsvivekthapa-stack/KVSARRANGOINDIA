@@ -27,7 +27,7 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <Toaster />
-          <Sonner duration={1000} />
+          <Sonner duration={500} />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/student" element={<Student />} />
