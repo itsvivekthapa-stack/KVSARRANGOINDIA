@@ -80,7 +80,7 @@ export default function ForgotPassword() {
       toast({ title: "Reset link sent", description: `Check ${profile.email} for your secure password-reset link.` });
       setStep("sent");
     } catch (err: any) {
-      setError(err.message ?? "Could not send the verification code.");
+      setError(err.message ?? "Could not send the password-reset link.");
     } finally {
       setBusy(false);
     }
