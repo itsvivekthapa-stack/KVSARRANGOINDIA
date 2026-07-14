@@ -18,6 +18,7 @@ export default function PendingApproval() {
 
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     if (loading) return;
@@ -28,6 +29,11 @@ export default function PendingApproval() {
   useEffect(() => {
     setNote(profile?.access_note ?? "");
   }, [profile?.access_note]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   if (loading || !user || isAdmin) {
     return (
@@ -41,6 +47,11 @@ export default function PendingApproval() {
   const name = profile?.name ?? email.split("@")[0];
   const status = profile?.access_status ?? "pending";
   const isRejected = status === "rejected";
+  const lastRequestedAt = profile?.access_requested_at ? new Date(profile.access_requested_at).getTime() : 0;
+  const cooldownSeconds = Math.max(0, Math.ceil((lastRequestedAt + 2 * 60 * 1000 - now) / 1000));
+  const cooldownLabel = cooldownSeconds > 0
+    ? `${Math.floor(cooldownSeconds / 60)}:${String(cooldownSeconds % 60).padStart(2, "0")}`
+    : null;
 
   const submitRequest = async () => {
     setSubmitting(true);
@@ -48,6 +59,7 @@ export default function PendingApproval() {
       const { error } = await (supabase as any).rpc("request_admin_access", { _note: note.trim() });
       if (error) throw error;
       await refreshRole();
+      setNow(Date.now());
       toast({ title: "Request sent", description: "Your access request has been re-submitted." });
     } catch (e: any) {
       toast({ title: "Couldn't send request", description: e?.message ?? "Please try again.", variant: "destructive" });
@@ -137,12 +149,12 @@ export default function PendingApproval() {
             <Button
               className="flex-1 rounded-full h-11 text-sm bg-emerald-600 hover:bg-emerald-700"
               onClick={submitRequest}
-              disabled={submitting}
+              disabled={submitting || cooldownSeconds > 0}
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : (
                 <>
                   <Send className="h-4 w-4 mr-2" />
-                  {isRejected ? "Send new request" : (profile?.access_note ? "Update request" : "Send request")}
+                  {cooldownLabel ? `Try again in ${cooldownLabel}` : isRejected ? "Send new request" : (profile?.access_note ? "Update request" : "Send request")}
                 </>
               )}
             </Button>

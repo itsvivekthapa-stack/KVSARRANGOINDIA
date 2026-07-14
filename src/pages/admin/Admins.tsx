@@ -3,6 +3,7 @@ import {
   Trash2, ShieldCheck, UserPlus, Mail, MoreVertical,
   ArrowUp, ArrowDown, Search, Crown, Clock, CheckCircle2, XCircle, Bell, Sparkles,
   Eye, EyeOff, Copy, Check,
+  MessageSquare,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { motion } from "framer-motion";
@@ -13,6 +14,7 @@ import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -47,6 +49,7 @@ interface PendingRow {
   email: string;
   created_at: string;
   avatar_path: string | null;
+  access_note: string | null;
 }
 
 const schema = z.object({ email: z.string().trim().email("Enter a valid email").max(255) });
@@ -122,36 +125,28 @@ export default function Admins() {
 
   const [approving, setApproving] = useState<PendingRow | null>(null);
   const [approveRole, setApproveRole] = useState<"admin" | "super_admin">("admin");
+  const [rejecting, setRejecting] = useState<PendingRow | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [rejectingBusy, setRejectingBusy] = useState(false);
 
   const load = async () => {
-    const { data: roles } = await supabase.from("user_roles").select("user_id, role, created_at");
-    if (!roles) { setRows([]); setPending([]); return; }
-    const ids = [...new Set(roles.map((r) => r.user_id))];
-    if (ids.length === 0) { setRows([]); setPending([]); return; }
-    const { data: profs } = await supabase
-      .from("profiles")
-      .select("id, name, email, last_login, avatar_url, banner_url, tagline")
-      .in("id", ids);
+    const [{ data: roles, error: rolesError }, { data: profs, error: profilesError }] = await Promise.all([
+      supabase.from("user_roles").select("user_id, role, created_at"),
+      supabase.from("profiles").select("id, name, email, created_at, last_login, avatar_url, banner_url, tagline, access_status, access_note, access_requested_at"),
+    ]);
+    if (rolesError || profilesError || !roles || !profs) {
+      setRows([]);
+      setPending([]);
+      toast({ title: "Couldn't load administration", description: rolesError?.message ?? profilesError?.message, variant: "destructive" });
+      return;
+    }
     const profById = new Map((profs ?? []).map((p: any) => [p.id, p]));
 
     const dedup = new Map<string, AdminRow>();
-    const pendingMap = new Map<string, PendingRow>();
     for (const r of roles as Array<{ user_id: string; role: string; created_at: string }>) {
       const p: any = profById.get(r.user_id);
       if (!p) continue;
-      if (r.role === "pending_admin") {
-        if (!dedup.has(r.user_id) && !pendingMap.has(r.user_id)) {
-          pendingMap.set(r.user_id, {
-            user_id: r.user_id,
-            name: p?.name ?? "—",
-            email: p?.email ?? "—",
-            created_at: r.created_at,
-            avatar_path: p?.avatar_url ?? null,
-          });
-        }
-        continue;
-      }
-      pendingMap.delete(r.user_id);
+      if (r.role === "pending_admin") continue;
       const existing = dedup.get(r.user_id);
       const newRole = (existing?.role === "super_admin" ? "super_admin" : r.role) as "admin" | "super_admin";
       dedup.set(r.user_id, {
@@ -164,6 +159,18 @@ export default function Admins() {
         avatar_path: p?.avatar_url ?? null,
         banner_path: p?.banner_url ?? null,
         tagline: p?.tagline ?? null,
+      });
+    }
+    const pendingMap = new Map<string, PendingRow>();
+    for (const p of profs as any[]) {
+      if (p.access_status !== "pending" || dedup.has(p.id)) continue;
+      pendingMap.set(p.id, {
+        user_id: p.id,
+        name: p.name ?? "—",
+        email: p.email ?? "—",
+        created_at: p.access_requested_at ?? p.created_at,
+        avatar_path: p.avatar_url ?? null,
+        access_note: p.access_note ?? null,
       });
     }
     const admins = [...dedup.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -228,13 +235,25 @@ export default function Admins() {
     } catch (err: any) { toast({ title: "Failed", description: err.message, variant: "destructive" }); }
   };
 
-  const reject = async (row: PendingRow) => {
-    const { error } = await (supabase.from("user_roles") as any)
-      .delete().eq("user_id", row.user_id).eq("role", "pending_admin");
-    if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
-    await logActivity("Admin request rejected", row.email);
-    toast({ title: "Rejected", description: row.email });
-    load();
+  const reject = async () => {
+    if (!rejecting) return;
+    setRejectingBusy(true);
+    try {
+      const { error } = await (supabase as any).rpc("reject_admin_access", {
+        _target: rejecting.user_id,
+        _reason: rejectionReason.trim(),
+      });
+      if (error) throw error;
+      await logActivity("Admin request rejected", rejecting.email);
+      toast({ title: "Request rejected", description: `${rejecting.name || rejecting.email} can submit a new request after two minutes.` });
+      setRejecting(null);
+      setRejectionReason("");
+      await load();
+    } catch (err: any) {
+      toast({ title: "Couldn't reject request", description: err.message, variant: "destructive" });
+    } finally {
+      setRejectingBusy(false);
+    }
   };
 
   const changeRole = async (row: AdminRow, newRole: "admin" | "super_admin") => {
@@ -555,6 +574,12 @@ export default function Admins() {
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-semibold text-[hsl(var(--upload-ink))]">{p.name || "—"}</p>
                               <p className="truncate text-[11px] text-[hsl(var(--upload-muted))]">{p.email}</p>
+                              {p.access_note && (
+                                <p className="mt-2 line-clamp-3 rounded-md bg-[hsl(var(--upload-field))] p-2 text-[11px] leading-relaxed text-[hsl(var(--upload-ink))]">
+                                  <MessageSquare className="mr-1 inline h-3 w-3 text-[hsl(var(--upload-accent))]" />
+                                  {p.access_note}
+                                </p>
+                              )}
                             </div>
                           </div>
                           {!readOnly && (
@@ -568,7 +593,7 @@ export default function Admins() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => reject(p)}
+                              onClick={() => { setRejecting(p); setRejectionReason(""); }}
                               className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[hsl(var(--upload-border))] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[hsl(var(--upload-muted))] transition hover:bg-[hsl(var(--upload-soft))]"
                               aria-label="Reject"
                             >
@@ -669,6 +694,12 @@ export default function Admins() {
           </div>
           <div className="px-5 sm:px-7 pt-12 pb-5 sm:pb-6">
             <RadioGroup value={approveRole} onValueChange={(v) => setApproveRole(v as any)} className="space-y-3">
+              {approving?.access_note && (
+                <div className="rounded-lg border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] p-3.5 text-left">
+                  <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[hsl(var(--upload-muted))]"><MessageSquare className="h-3.5 w-3.5" /> Request note</p>
+                  <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[hsl(var(--upload-ink))]">{approving.access_note}</p>
+                </div>
+              )}
               <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-all ${approveRole === "admin" ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))] shadow-sm" : "border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] hover:bg-[hsl(var(--upload-field))]"}`}>
                 <RadioGroupItem value="admin" className="mt-0.5" />
                 <div className="min-w-0">
@@ -691,6 +722,41 @@ export default function Admins() {
               <Button variant="outline" className="h-11 w-full rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))]" onClick={() => setApproving(null)}>Cancel</Button>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject request dialog */}
+      <Dialog open={!!rejecting} onOpenChange={(open) => { if (!open && !rejectingBusy) { setRejecting(null); setRejectionReason(""); } }}>
+        <DialogContent className="w-[calc(100vw-1rem)] max-w-[460px] rounded-lg border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))]">
+          <DialogHeader className="text-left">
+            <DialogTitle className="font-serif text-2xl text-[hsl(var(--upload-ink))]">Reject access request</DialogTitle>
+            <DialogDescription>
+              {rejecting ? `Send ${rejecting.name || rejecting.email} a clear reason so they can improve their next request.` : ""}
+            </DialogDescription>
+          </DialogHeader>
+          {rejecting?.access_note && (
+            <div className="rounded-lg bg-[hsl(var(--upload-field))] p-3 text-[13px] leading-relaxed text-[hsl(var(--upload-ink))]">
+              <span className="font-semibold">Their note: </span>{rejecting.access_note}
+            </div>
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="rejection-reason">Reason (optional)</Label>
+            <Textarea
+              id="rejection-reason"
+              value={rejectionReason}
+              onChange={(event) => setRejectionReason(event.target.value.slice(0, 500))}
+              placeholder="Briefly explain why access was not approved."
+              rows={4}
+              className="resize-none rounded-lg"
+            />
+            <p className="text-right text-[11px] text-[hsl(var(--upload-muted))]">{rejectionReason.length}/500</p>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => { setRejecting(null); setRejectionReason(""); }} disabled={rejectingBusy}>Cancel</Button>
+            <Button variant="destructive" onClick={reject} disabled={rejectingBusy}>
+              {rejectingBusy ? "Rejecting…" : "Reject request"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
