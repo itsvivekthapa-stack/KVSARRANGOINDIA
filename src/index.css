@@ -753,20 +753,7 @@
     .auth-showcase-dots { margin-top: 6px; }
     .auth-title { font-size: 2rem; }
   }
-    .auth-desc-short { display: inline; }
-    .auth-desc-full { display: none; }
-  }
 
-  /* Tablet (640–1023px): compact showcase, no tagline, smaller avatars */
-  @media (min-width: 640px) and (max-width: 1023px) {
-    .auth-showcase-panel { padding: 24px 22px 22px; min-height: 260px; border-radius: 24px; }
-    .auth-showcase-stage { min-height: 200px; }
-    .auth-showcase-image { max-width: 62%; }
-    .auth-showcase-avatar { width: 44px; height: 44px; }
-    .auth-showcase-avatar--mr { width: 40px; height: 40px; }
-    .auth-showcase-tagline { display: none; }
-    .auth-showcase-dots { margin-top: 6px; }
-  }
 
   @media (max-width: 639px) {
     .upload-hero-shade {
