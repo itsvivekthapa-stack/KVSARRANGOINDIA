@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/PasswordInput";
-import { CreditLine } from "@/components/CreditLine";
+
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -257,10 +257,6 @@ export default function Auth() {
         <button type="button" className="auth-social-btn" aria-label="Continue with Facebook" disabled>
           <FacebookIcon />
         </button>
-      </div>
-
-      <div className="auth-page-footer">
-        <CreditLine variant="admin" />
       </div>
     </AuthShell>
   );
