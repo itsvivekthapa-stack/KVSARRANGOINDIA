@@ -91,7 +91,7 @@ export default function Auth() {
     setBusy(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -100,8 +100,21 @@ export default function Auth() {
           },
         });
         if (error) throw error;
+        // Supabase returns success with empty identities when the email already exists.
+        // In that case the password is NOT updated — warn the user instead of silently failing.
+        const identities = (data?.user as any)?.identities;
+        if (Array.isArray(identities) && identities.length === 0) {
+          const msg = "An account with this email already exists. Please sign in, or reset your password if you forgot it.";
+          setErrors({ form: msg });
+          toast({ title: "Account already exists", description: msg, variant: "destructive" });
+          setMode("signin");
+          setPassword("");
+          setConfirmPassword("");
+          return;
+        }
         toast({ title: "Request submitted", description: "Your account is pending approval." });
         setPassword("");
+        setConfirmPassword("");
         setMode("signin");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
