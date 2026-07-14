@@ -136,61 +136,53 @@ export default function Auth() {
         )
       }
       showcase={<AuthShowcase items={showcaseItems} autoRotate />}
-      footer={
-        <>
-          <span className="auth-footer-label">
-            {mode === "signin" ? "Not a member?" : "Already have access?"}
-          </span>
-          <button
-            type="button"
-            onClick={() => setMode((c) => (c === "signin" ? "signup" : "signin"))}
-            className="auth-text-link"
-          >
-            {mode === "signin" ? "Register now" : "Sign in"}
-          </button>
-        </>
-      }
     >
-      <form onSubmit={handleEmail} className="auth-form-stack" noValidate>
+      <form onSubmit={handleEmail} className="auth-form-stack auth-fade-in" noValidate>
         {mode === "signup" ? (
-          <div>
+          <div className="auth-field">
             <Label htmlFor="name" className="auth-field-label">Full name</Label>
             <Input
               id="name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => { setName(e.target.value); if (errors.name) setErrors((p) => ({ ...p, name: undefined })); }}
               placeholder="Full name"
               maxLength={100}
+              aria-invalid={!!errors.name}
               className="auth-input"
             />
+            {errors.name ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.name}</p> : null}
           </div>
         ) : null}
 
-        <div>
+        <div className="auth-field">
           <Label htmlFor="email" className="auth-field-label">Email</Label>
           <Input
             id="email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => { setEmail(e.target.value); if (errors.email || errors.form) setErrors((p) => ({ ...p, email: undefined, form: undefined })); }}
             required
             autoComplete="email"
-            placeholder="Username"
+            placeholder="Email"
+            aria-invalid={!!errors.email}
             className="auth-input"
           />
+          {errors.email ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.email}</p> : null}
         </div>
 
-        <div>
+        <div className="auth-field">
           <Label htmlFor="password" className="auth-field-label">Password</Label>
           <PasswordInput
             id="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => { setPassword(e.target.value); if (errors.password || errors.form) setErrors((p) => ({ ...p, password: undefined, form: undefined })); }}
             required
             autoComplete={mode === "signin" ? "current-password" : "new-password"}
             placeholder="Password"
+            aria-invalid={!!errors.password}
             className="auth-input auth-password-input"
           />
+          {errors.password ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.password}</p> : null}
         </div>
 
         {mode === "signin" ? (
@@ -201,9 +193,29 @@ export default function Auth() {
           </div>
         ) : null}
 
+        {errors.form ? (
+          <div role="alert" className="auth-form-error auth-fade-in">
+            <AlertCircle className="h-4 w-4" />
+            <span>{errors.form}</span>
+          </div>
+        ) : null}
+
         <Button type="submit" size="lg" className="auth-submit" disabled={busy}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Login" : "Register"}
         </Button>
+
+        <div className="auth-inline-switch">
+          <span className="auth-footer-label">
+            {mode === "signin" ? "Not a member?" : "Already have access?"}
+          </span>
+          <button
+            type="button"
+            onClick={() => setMode((c) => (c === "signin" ? "signup" : "signin"))}
+            className="auth-text-link"
+          >
+            {mode === "signin" ? "Register now" : "Sign in"}
+          </button>
+        </div>
       </form>
 
       <div className="auth-divider-row">
@@ -213,31 +225,19 @@ export default function Auth() {
       </div>
 
       <div className="auth-social-row" aria-label="Social sign-in options">
-        <button
-          type="button"
-          className="auth-social-btn"
-          aria-label="Continue with Google"
-          title="Google sign-in coming soon"
-          disabled
-        >
+        <button type="button" className="auth-social-btn" aria-label="Continue with Google" title="Google sign-in coming soon" disabled>
           <GoogleIcon />
         </button>
-        <button
-          type="button"
-          className="auth-social-btn"
-          aria-label="Continue with Apple"
-          disabled
-        >
+        <button type="button" className="auth-social-btn" aria-label="Continue with Apple" disabled>
           <AppleIcon />
         </button>
-        <button
-          type="button"
-          className="auth-social-btn"
-          aria-label="Continue with Facebook"
-          disabled
-        >
+        <button type="button" className="auth-social-btn" aria-label="Continue with Facebook" disabled>
           <FacebookIcon />
         </button>
+      </div>
+
+      <div className="auth-page-footer">
+        <CreditLine variant="admin" />
       </div>
     </AuthShell>
   );
