@@ -26,9 +26,10 @@ await renderMedia({
   composition,
   serveUrl: bundled,
   codec: "h264",
-  outputLocation: "/mnt/documents/kvs-arrango-launch.mp4",
+  outputLocation: "/mnt/documents/kvs-arrango-logo-intro.mp4",
   puppeteerInstance: browser,
-  concurrency: 2,
+  muted: true,
+  concurrency: 1,
 });
 
 await browser.close({ silent: false });
