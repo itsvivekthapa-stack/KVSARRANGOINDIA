@@ -70,7 +70,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <AuthShell
+    <AuthShell backTo="/auth" backLabel="Back to Sign In"
       title="Set new password"
       description="Create a fresh password and continue right into your workspace."
       showcase={<AuthShowcase items={showcaseItems} autoRotate />}

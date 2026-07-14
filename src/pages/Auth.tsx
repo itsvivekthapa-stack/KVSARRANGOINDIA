@@ -143,7 +143,7 @@ export default function Auth() {
   }
 
   return (
-    <AuthShell
+    <AuthShell backTo="/" backLabel="Home"
       title={mode === "signin" ? "Welcome back!" : "Create account"}
       description={
         mode === "signin" ? (

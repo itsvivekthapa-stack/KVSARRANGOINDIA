@@ -41,6 +41,7 @@ export default function ForgotPassword() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
@@ -157,7 +158,7 @@ export default function ForgotPassword() {
       : "Signing you in…";
 
   return (
-    <AuthShell
+    <AuthShell backTo="/auth" backLabel="Back to Sign In"
       title={shellTitle}
       description={shellDesc}
       showcase={<AuthShowcase items={showcaseItems} autoRotate />}
@@ -202,8 +203,8 @@ export default function ForgotPassword() {
         <div className="auth-form-stack auth-fade-in">
           <div className="auth-profile-card">
             <div className="auth-profile-avatar">
-              {profile.avatar_url ? (
-                <img src={profile.avatar_url} alt={profile.name} />
+              {profile.avatar_url && !imgError ? (
+                <img src={profile.avatar_url} alt={profile.name} onError={() => setImgError(true)} />
               ) : (
                 <UserCircle2 className="h-10 w-10 text-muted-foreground" />
               )}
