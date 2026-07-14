@@ -304,7 +304,7 @@
   /* ============== AUTH — Tuga clone (white / mint / black) ============== */
   .auth-page {
     min-height: 100dvh;
-    padding: 16px 16px 88px;
+    padding: 16px; display: flex; flex-direction: column;
     background: hsl(0 0% 100%);
     color: hsl(0 0% 8%);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -316,21 +316,19 @@
   }
   .auth-page-inner {
     width: 100%;
-    min-height: calc(100dvh - 32px - 72px);
+    flex: 1; display: flex; align-items: center; justify-content: center;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .auth-page-footer-fixed {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 18px 16px 22px;
+    margin-top: auto;
+    padding: 24px 16px;
     display: flex;
     justify-content: center;
     border-top: 1px solid hsl(0 0% 94%);
     background: hsl(0 0% 100%);
+    width: 100%;
   }
   .auth-profile-card {
     display: flex;
@@ -375,8 +373,15 @@
     padding: 24px 12px;
     min-height: 100%;
   }
-  .auth-topbar { display: none; }
-  .auth-back-link { display: none; }
+  .auth-topbar { display: flex; align-items: center; min-height: 32px; margin-bottom: -10px; }
+  .auth-back-link {
+    display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+    border: 0; border-radius: 8px; background: transparent; padding: 5px 7px 5px 2px;
+    font: inherit; font-size: 0.82rem; font-weight: 600; color: hsl(0 0% 34%);
+    text-decoration: none; cursor: pointer; transition: color 160ms ease, background-color 160ms ease;
+  }
+  .auth-back-link:hover { color: hsl(0 0% 4%); background: hsl(0 0% 96%); }
+  .auth-back-link:focus-visible { outline: 2px solid hsl(0 0% 15%); outline-offset: 2px; }
   .auth-footnote { display: none; }
   .auth-form-wrap {
     width: min(100%, 420px);
@@ -581,6 +586,7 @@
 
   /* ---- Right showcase panel (mint green) ---- */
   .auth-showcase-panel {
+    display: none;
     position: relative;
     overflow: hidden;
     border-radius: 28px;
@@ -588,7 +594,6 @@
     border: 0;
     padding: 32px 28px 28px;
     min-height: 460px;
-    display: flex;
     flex-direction: column;
   }
   .auth-showcase {
@@ -679,6 +684,14 @@
     color: hsl(0 0% 40%);
     font-weight: 600;
   }
+  .auth-recovery-sent { text-align: center; align-items: center; }
+  .auth-success-icon {
+    width: 54px; height: 54px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: hsl(140 42% 94%); color: hsl(140 55% 30%);
+  }
+  .auth-success-icon svg { width: 28px; height: 28px; }
+  .auth-recovery-sent .auth-state-copy { max-width: 350px; }
 
   @media (min-width: 640px) {
     .arrangement-toolbar {
@@ -693,7 +706,17 @@
     }
     .auth-page { padding: 28px; }
     .auth-form-panel { padding: 40px 24px; }
-    .auth-showcase-panel { padding: 40px 36px 32px; }
+    .auth-showcase-panel {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    background: hsl(88 28% 90%);
+    border: 0;
+    padding: 32px 28px 28px;
+    min-height: 460px;
+    flex-direction: column;
+  }
   }
   @media (min-width: 1024px) {
     .auth-shell {
@@ -703,7 +726,7 @@
       gap: 32px;
     }
     .auth-form-panel { padding: 56px 48px; min-height: 100%; justify-content: center; }
-    .auth-showcase-panel { padding: 44px 40px 36px; min-height: 100%; }
+    .auth-showcase-panel { display: flex; padding: 44px 40px 36px; min-height: 100%; }
     .auth-form-wrap { justify-content: center; }
   }
   @media (min-width: 1280px) {
@@ -722,7 +745,17 @@
     .auth-form-wrap { padding: 0; gap: 20px; max-width: 100%; }
     .auth-title { font-size: 2rem; }
     .auth-description { font-size: 0.88rem; }
-    .auth-showcase-panel { padding: 22px 18px 20px; min-height: 360px; border-radius: 24px; }
+    .auth-showcase-panel {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    background: hsl(88 28% 90%);
+    border: 0;
+    padding: 32px 28px 28px;
+    min-height: 460px;
+    flex-direction: column;
+  }
     .auth-showcase-stage { min-height: 220px; }
     .auth-showcase-image { max-width: 74%; }
     .auth-showcase-avatar { width: 46px; height: 46px; }

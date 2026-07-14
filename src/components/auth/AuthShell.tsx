@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CreditLine } from "@/components/CreditLine";
 
@@ -11,6 +13,7 @@ interface AuthShellProps {
   footer?: ReactNode;
   backTo?: string;
   backLabel?: string;
+  onBack?: () => void;
   className?: string;
 }
 
@@ -19,6 +22,9 @@ export function AuthShell({
   description,
   children,
   showcase,
+  backTo,
+  backLabel = "Back",
+  onBack,
   className,
 }: AuthShellProps) {
   return (
@@ -27,6 +33,22 @@ export function AuthShell({
         <div className={cn("auth-shell", className)}>
           <section className="auth-panel auth-form-panel">
             <div className="auth-form-wrap">
+              {(backTo || onBack) && (
+                <div className="auth-topbar">
+                  {onBack ? (
+                    <button type="button" onClick={onBack} className="auth-back-link">
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>{backLabel}</span>
+                    </button>
+                  ) : (
+                    <Link to={backTo as string} className="auth-back-link">
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>{backLabel}</span>
+                    </Link>
+                  )}
+                </div>
+              )}
+              
               <div className="auth-heading">
                 <h1 className="auth-title">{title}</h1>
                 {description ? <p className="auth-description">{description}</p> : null}
@@ -42,7 +64,7 @@ export function AuthShell({
         </div>
       </main>
       <footer className="auth-page-footer-fixed">
-        <CreditLine variant="admin" />
+        <CreditLine variant="default" />
       </footer>
     </div>
   );
