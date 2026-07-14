@@ -771,6 +771,11 @@
     .auth-desc-full { display: none; }
   }
 
+  /* Show the compact tagline on tablet & mobile */
+  @media (max-width: 1023px) {
+    .auth-compact-tagline { display: inline-flex; }
+  }
+
   /* Tablet (640–1023px): compact showcase, no tagline, anchor content to top */
   @media (min-width: 640px) and (max-width: 1023px) {
     .auth-page-inner { align-items: flex-start; min-height: auto; }
