@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthShowcase } from "@/components/auth/AuthShowcase";
 import { AUTH_ILLUSTRATIONS } from "@/components/auth/authIllustrations";
+import { GoogleIcon, AppleIcon, FacebookIcon } from "@/components/auth/SocialIcons";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,25 +29,13 @@ export default function Auth() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useDocumentTitle(mode === "signin" ? "Sign in" : "Request access");
+  useDocumentTitle(mode === "signin" ? "Sign in" : "Register");
 
   useEffect(() => {
     if (!loading && user) navigate("/admin", { replace: true });
   }, [user, loading, navigate]);
 
-  const showcaseItems = useMemo(() => {
-    if (mode === "signin") return AUTH_ILLUSTRATIONS;
-    return [
-      AUTH_ILLUSTRATIONS[2],
-      AUTH_ILLUSTRATIONS[3],
-      AUTH_ILLUSTRATIONS[5],
-      AUTH_ILLUSTRATIONS[4],
-      AUTH_ILLUSTRATIONS[1],
-      AUTH_ILLUSTRATIONS[6],
-      AUTH_ILLUSTRATIONS[0],
-      AUTH_ILLUSTRATIONS[7],
-    ];
-  }, [mode]);
+  const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,10 +57,7 @@ export default function Auth() {
           },
         });
         if (error) throw error;
-        toast({
-          title: "Request submitted",
-          description: "Your account is pending approval by primary administration.",
-        });
+        toast({ title: "Request submitted", description: "Your account is pending approval." });
         setPassword("");
         setMode("signin");
       } else {
@@ -92,7 +78,7 @@ export default function Auth() {
 
   if (loading || user) {
     return (
-      <div className="min-h-dvh flex items-center justify-center text-muted-foreground">
+      <div className="min-h-dvh flex items-center justify-center text-muted-foreground bg-white">
         <Loader2 className="h-5 w-5 animate-spin" />
       </div>
     );
@@ -100,45 +86,52 @@ export default function Auth() {
 
   return (
     <AuthShell
-      eyebrow={mode === "signin" ? "Secure access" : "Administration onboarding"}
-      title={mode === "signin" ? "Welcome back!" : "Create your access request"}
+      title={mode === "signin" ? "Welcome back!" : "Create account"}
       description={
-        mode === "signin"
-          ? "Sign in to continue managing arrangements, uploads, and administration tools."
-          : "Request administration access with a clean, verified account setup flow."
+        mode === "signin" ? (
+          <>
+            Simplify your workflow and boost your productivity with{" "}
+            <strong>KVS Arrangement</strong>. Get started for free.
+          </>
+        ) : (
+          <>
+            Join <strong>KVS Arrangement</strong> to manage schedules, uploads,
+            and administration in one calm workspace.
+          </>
+        )
       }
-      showcase={<AuthShowcase items={showcaseItems} autoRotate initialIndex={mode === "signin" ? 0 : 2} />}
+      showcase={<AuthShowcase items={showcaseItems} autoRotate />}
       footer={
-        <div className="auth-footer-links">
+        <>
           <span className="auth-footer-label">
-            {mode === "signin" ? "Not a member yet?" : "Already have access?"}
+            {mode === "signin" ? "Not a member?" : "Already have access?"}
           </span>
           <button
             type="button"
-            onClick={() => setMode((current) => (current === "signin" ? "signup" : "signin"))}
+            onClick={() => setMode((c) => (c === "signin" ? "signup" : "signin"))}
             className="auth-text-link"
           >
             {mode === "signin" ? "Register now" : "Sign in"}
           </button>
-        </div>
+        </>
       }
     >
-      <form onSubmit={handleEmail} className="auth-form-stack">
+      <form onSubmit={handleEmail} className="auth-form-stack" noValidate>
         {mode === "signup" ? (
-          <div className="space-y-2">
+          <div>
             <Label htmlFor="name" className="auth-field-label">Full name</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Mr. R. Sharma"
+              placeholder="Full name"
               maxLength={100}
               className="auth-input"
             />
           </div>
         ) : null}
 
-        <div className="space-y-2">
+        <div>
           <Label htmlFor="email" className="auth-field-label">Email</Label>
           <Input
             id="email"
@@ -147,33 +140,34 @@ export default function Auth() {
             onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="email"
-            placeholder="you@school.in"
+            placeholder="Username"
             className="auth-input"
           />
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <Label htmlFor="password" className="auth-field-label">Password</Label>
-            {mode === "signin" ? (
-              <Link to="/forgot-password" className="auth-inline-link">
-                Forgot Password?
-              </Link>
-            ) : null}
-          </div>
+        <div>
+          <Label htmlFor="password" className="auth-field-label">Password</Label>
           <PasswordInput
             id="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             autoComplete={mode === "signin" ? "current-password" : "new-password"}
-            placeholder="••••••••"
+            placeholder="Password"
             className="auth-input auth-password-input"
           />
         </div>
 
+        {mode === "signin" ? (
+          <div className="auth-forgot-row">
+            <Link to="/forgot-password" className="auth-inline-link">
+              Forgot Password?
+            </Link>
+          </div>
+        ) : null}
+
         <Button type="submit" size="lg" className="auth-submit" disabled={busy}>
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Login" : "Request Access"}
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Login" : "Register"}
         </Button>
       </form>
 
@@ -184,14 +178,30 @@ export default function Auth() {
       </div>
 
       <div className="auth-social-row" aria-label="Social sign-in options">
-        <button type="button" className="auth-social-btn" aria-label="Google sign-in placeholder" title="Google sign-in coming later" disabled>
-          G
+        <button
+          type="button"
+          className="auth-social-btn"
+          aria-label="Continue with Google"
+          title="Google sign-in coming soon"
+          disabled
+        >
+          <GoogleIcon />
         </button>
-        <button type="button" className="auth-social-btn" aria-label="Apple sign-in placeholder" disabled>
-          A
+        <button
+          type="button"
+          className="auth-social-btn"
+          aria-label="Continue with Apple"
+          disabled
+        >
+          <AppleIcon />
         </button>
-        <button type="button" className="auth-social-btn" aria-label="Microsoft sign-in placeholder" disabled>
-          M
+        <button
+          type="button"
+          className="auth-social-btn"
+          aria-label="Continue with Facebook"
+          disabled
+        >
+          <FacebookIcon />
         </button>
       </div>
     </AuthShell>
