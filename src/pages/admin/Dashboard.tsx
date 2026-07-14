@@ -79,38 +79,17 @@ export default function AdminDashboard() {
           </section>
 
           {/* TUTORIAL CARD */}
-          <Link
-            to="/admin/tutorial"
-            className="upload-panel group relative block overflow-hidden rounded-lg transition hover:shadow-md"
-            aria-label="Watch the Administration tutorial"
-          >
-            <div className="grid gap-0 sm:grid-cols-[minmax(0,1fr)_minmax(200px,0.55fr)] lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.5fr)]">
-              <div className="flex flex-col justify-between gap-5 p-5 sm:p-7 lg:p-8">
-                <div>
-                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--upload-accent))] sm:text-[11px]">
-                    Getting started
-                  </p>
-                  <h2 className="font-serif text-[22px] font-semibold leading-tight text-[hsl(var(--upload-ink))] sm:text-[26px] lg:text-[30px]">
-                    Administration walkthrough
-                  </h2>
-                </div>
-                <span className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[hsl(var(--upload-ink))] px-4 py-3 text-sm font-semibold text-white transition group-hover:opacity-90">
-                  <PlayCircle className="h-4 w-4" /> Watch tutorial
-                </span>
-              </div>
-
-              <div className="relative h-[160px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[200px] sm:border-l sm:border-t-0 lg:min-h-[220px]">
-                <img
-                  src={assetUrl(tutorialIllo)}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-contain p-4 sm:p-5 lg:p-6"
-                  draggable={false}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+          <aside className="upload-panel overflow-hidden rounded-lg">
+            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px]">
+              <img src={assetUrl(tutorialIllo)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
             </div>
-          </Link>
+            <div className="p-5 sm:p-6">
+              <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Administration walkthrough</h2>
+              <Button asChild className="upload-submit mt-4 h-11 w-full rounded-lg text-sm font-semibold">
+                <Link to="/admin/tutorial"><PlayCircle className="h-4 w-4 mr-1.5" />Watch tutorial</Link>
+              </Button>
+            </div>
+          </aside>
 
 
           <section className="upload-panel relative overflow-hidden rounded-lg">
