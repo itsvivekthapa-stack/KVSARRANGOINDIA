@@ -9,6 +9,7 @@ import Student from "./pages/Student";
 import Auth from "./pages/Auth";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import PendingApproval from "./pages/PendingApproval";
 import AdminDashboard from "./pages/admin/Dashboard";
 import Upload from "./pages/admin/Upload";
 import Arrangements from "./pages/admin/Arrangements";
