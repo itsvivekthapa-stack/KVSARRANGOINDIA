@@ -133,8 +133,8 @@ export default function Tutorial() {
                 onWaiting={() => setBuffering(true)}
                 onPlaying={() => setBuffering(false)}
                 onCanPlay={() => setBuffering(false)}
-                onVolumeChange={(e) => { setMuted(e.currentTarget.muted); setVolume(e.currentTarget.volume); }}
               />
+
 
               {buffering && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
