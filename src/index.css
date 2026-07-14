@@ -304,10 +304,11 @@
   /* ============== AUTH — Tuga clone (white / mint / black) ============== */
   .auth-page {
     min-height: 100dvh;
-    padding: 16px;
+    padding: 16px 16px 88px;
     background: hsl(0 0% 100%);
     color: hsl(0 0% 8%);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    position: relative;
   }
   .auth-page h1, .auth-page h2, .auth-page h3 {
     font-family: 'Inter', system-ui, sans-serif;
@@ -315,11 +316,44 @@
   }
   .auth-page-inner {
     width: 100%;
-    min-height: calc(100dvh - 32px);
+    min-height: calc(100dvh - 32px - 72px);
     display: flex;
     align-items: center;
     justify-content: center;
   }
+  .auth-page-footer-fixed {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 18px 16px 22px;
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid hsl(0 0% 94%);
+    background: hsl(0 0% 100%);
+  }
+  .auth-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid hsl(0 0% 92%);
+    border-radius: 16px;
+    background: hsl(140 30% 98%);
+  }
+  .auth-profile-avatar {
+    width: 52px; height: 52px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: hsl(0 0% 96%);
+    flex-shrink: 0;
+  }
+  .auth-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .auth-profile-meta { display: flex; flex-direction: column; min-width: 0; }
+  .auth-profile-name { font-weight: 600; font-size: 0.98rem; color: hsl(0 0% 10%); margin: 0; }
+  .auth-profile-email { font-size: 0.82rem; color: hsl(0 0% 45%); margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; }
+
   .auth-shell {
     width: min(1200px, 100%);
     display: grid;
