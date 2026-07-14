@@ -1,12 +1,12 @@
 import React from "react";
 import { Composition } from "remotion";
-import { MainVideo, TOTAL_FRAMES } from "./MainVideo";
+import { LogoIntro, LOGO_FRAMES } from "./LogoIntro";
 
 export const RemotionRoot: React.FC = () => (
   <Composition
     id="main"
-    component={MainVideo}
-    durationInFrames={TOTAL_FRAMES}
+    component={LogoIntro}
+    durationInFrames={LOGO_FRAMES}
     fps={30}
     width={1920}
     height={1080}
