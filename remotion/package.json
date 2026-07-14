@@ -1,14 +1,6 @@
 {
   "name": "remotion",
   "module": "index.ts",
-  "type": "module",
-  "private": true,
-  "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^7.0.2"
-  },
   "dependencies": {
     "@remotion/bundler": "^4.0.489",
     "@remotion/cli": "^4.0.489",
@@ -20,5 +12,11 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "remotion": "^4.0.489"
-  }
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "5.5.4"
+  },
+  "private": true,
+  "type": "module"
 }
