@@ -18,6 +18,8 @@ import Profile from "./pages/admin/Profile";
 import ArrangoGen from "./pages/admin/ArrangoGen";
 import Timetable from "./pages/admin/Timetable";
 import Teachers from "./pages/admin/Teachers";
+import Tutorial from "./pages/admin/Tutorial";
+import TutorialUpload from "./pages/admin/TutorialUpload";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -44,6 +46,8 @@ const App = () => (
             <Route path="/admin/arrango-gen" element={<ArrangoGen />} />
             <Route path="/admin/timetable" element={<Timetable />} />
             <Route path="/admin/teachers" element={<Teachers />} />
+            <Route path="/admin/tutorial" element={<Tutorial />} />
+            <Route path="/admin/tutorial/upload" element={<TutorialUpload />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
