@@ -77,6 +77,9 @@ export default function AdminDashboard() {
             </div>
           </section>
 
+          {/* TUTORIAL — always-visible entry point for the guided walkthrough */}
+          <DashboardTutorialCard />
+
           {/* OVERVIEW — divided stats + large illustration */}
           <section className="upload-panel relative overflow-hidden rounded-lg">
             <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)]">
