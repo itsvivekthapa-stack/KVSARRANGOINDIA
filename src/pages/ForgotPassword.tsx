@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2, AlertCircle, Mail, ShieldCheck, UserCircle2 } from "lucide-react";
+import { Loader2, AlertCircle, Mail, UserCircle2, CheckCircle2 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -9,25 +9,13 @@ import { AUTH_ILLUSTRATIONS } from "@/components/auth/authIllustrations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PasswordInput } from "@/components/PasswordInput";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
-type Step = "email" | "confirm" | "otp" | "password" | "done";
+type Step = "email" | "confirm" | "sent";
 type ProfilePreview = { id: string; name: string; email: string; avatar_url: string | null };
 
 const emailSchema = z.object({ email: z.string().trim().email("Enter a valid email").max(255) });
-const passwordSchema = z
-  .object({
-    password: z.string().min(8, "At least 8 characters").max(128),
-    confirm: z.string(),
-  })
-  .refine((d) => d.password === d.confirm, { message: "Passwords do not match", path: ["confirm"] });
 
 export default function ForgotPassword() {
   useDocumentTitle("Recover access");
@@ -37,19 +25,14 @@ export default function ForgotPassword() {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [profile, setProfile] = useState<ProfilePreview | null>(null);
-  const [otp, setOtp] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
 
-  // Auto-lookup if email came from redirect
   useEffect(() => {
-    if (params.get("email") && step === "email") {
-      lookup(params.get("email") as string);
-    }
+    const pre = params.get("email");
+    if (pre && step === "email") lookup(pre);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -80,63 +63,24 @@ export default function ForgotPassword() {
     }
   };
 
-  const sendOtp = async () => {
+  const sendResetLink = async () => {
     if (!profile) return;
     setBusy(true);
     setError(null);
     try {
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email: profile.email,
-        options: { shouldCreateUser: false },
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(profile.email, {
+        redirectTo: `${window.location.origin}/reset-password`,
       });
-      if (otpError) throw otpError;
-      toast({ title: "Code sent", description: `We emailed a 6-digit code to ${profile.email}.` });
-      setStep("otp");
-    } catch (err: any) {
-      setError(err.message ?? "Could not send the verification code.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const verifyOtp = async () => {
-    if (!profile || otp.length !== 6) {
-      setError("Enter the 6-digit code from your email.");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const { error: vErr } = await supabase.auth.verifyOtp({
-        email: profile.email,
-        token: otp,
-        type: "email",
+      if (resetError) throw resetError;
+      toast({
+        title: "Check your inbox",
+        description: `We sent a secure reset link to ${profile.email}. If you don't see it, check spam.`,
       });
-      if (vErr) throw vErr;
-      setStep("password");
+      setStep("sent");
     } catch (err: any) {
-      setError(err.message?.includes("expired") ? "Code expired. Please request a new one." : "Invalid code. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const updatePassword = async () => {
-    const parsed = passwordSchema.safeParse({ password, confirm });
-    if (!parsed.success) {
-      setError(parsed.error.issues[0].message);
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const { error: upErr } = await supabase.auth.updateUser({ password });
-      if (upErr) throw upErr;
-      toast({ title: "Password updated", description: "You are now signed in." });
-      setStep("done");
-      setTimeout(() => navigate("/admin", { replace: true }), 700);
-    } catch (err: any) {
-      setError(err.message ?? "Could not update password.");
+      const msg = err.message ?? "Could not send the reset link.";
+      setError(msg);
+      toast({ title: "Could not send link", description: msg, variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -145,16 +89,12 @@ export default function ForgotPassword() {
   const shellTitle =
     step === "email" ? "Recover access"
       : step === "confirm" ? "Is this you?"
-      : step === "otp" ? "Verify it's you"
-      : step === "password" ? "Set a new password"
-      : "All set";
+      : "Check your email";
 
   const shellDesc =
     step === "email" ? "Enter the email tied to your account and we'll help you back in."
-      : step === "confirm" ? "Confirm this is your account, then we'll email you a 6-digit code."
-      : step === "otp" ? `Enter the 6-digit code sent to ${profile?.email ?? "your inbox"}.`
-      : step === "password" ? "Passwords cannot be viewed — create a new one to sign in."
-      : "Signing you in…";
+      : step === "confirm" ? "Confirm this is your account, then we'll email you a secure sign-in link."
+      : `We sent a one-click secure link to ${profile?.email ?? "your inbox"}. Open it on this device to set a new password.`;
 
   return (
     <AuthShell
@@ -213,8 +153,10 @@ export default function ForgotPassword() {
               <p className="auth-profile-email">{profile.email}</p>
             </div>
           </div>
-          <Button size="lg" className="auth-submit" onClick={sendOtp} disabled={busy}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Mail className="h-4 w-4 mr-2" /> Yes, send me a code</>}
+          <Button size="lg" className="auth-submit" onClick={sendResetLink} disabled={busy}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : (
+              <><Mail className="h-4 w-4 mr-2" /> Yes, email me a secure link</>
+            )}
           </Button>
           <button
             type="button"
@@ -226,64 +168,25 @@ export default function ForgotPassword() {
         </div>
       )}
 
-      {step === "otp" && (
-        <div className="auth-form-stack auth-fade-in">
-          <div className="flex justify-center">
-            <InputOTP maxLength={6} value={otp} onChange={setOtp}>
-              <InputOTPGroup>
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <InputOTPSlot key={i} index={i} />
-                ))}
-              </InputOTPGroup>
-            </InputOTP>
-          </div>
-          <Button size="lg" className="auth-submit" onClick={verifyOtp} disabled={busy || otp.length !== 6}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><ShieldCheck className="h-4 w-4 mr-2" /> Verify code</>}
-          </Button>
-          <button type="button" className="auth-text-link" onClick={sendOtp} disabled={busy}>
-            Resend code
-          </button>
-        </div>
-      )}
-
-      {step === "password" && (
-        <form
-          onSubmit={(e) => { e.preventDefault(); updatePassword(); }}
-          className="auth-form-stack auth-fade-in"
-          noValidate
-        >
-          <div className="auth-field">
-            <Label htmlFor="new-password" className="auth-field-label">New password</Label>
-            <PasswordInput
-              id="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="new-password"
-              placeholder="At least 8 characters"
-              className="auth-input auth-password-input"
-            />
-          </div>
-          <div className="auth-field">
-            <Label htmlFor="confirm-password" className="auth-field-label">Confirm password</Label>
-            <PasswordInput
-              id="confirm-password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              autoComplete="new-password"
-              placeholder="Repeat the password"
-              className="auth-input auth-password-input"
-            />
-          </div>
-          <Button type="submit" size="lg" className="auth-submit" disabled={busy}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update password & sign in"}
-          </Button>
-        </form>
-      )}
-
-      {step === "done" && (
+      {step === "sent" && (
         <div className="auth-form-stack auth-fade-in text-center">
-          <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-          <p className="auth-footer-label">Redirecting to your workspace…</p>
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50">
+            <CheckCircle2 className="h-7 w-7 text-emerald-600" />
+          </div>
+          <p className="auth-footer-label">
+            Didn't get it within 2 minutes? Check your spam folder, then try again.
+          </p>
+          <Button
+            variant="outline"
+            className="auth-secondary-submit"
+            onClick={sendResetLink}
+            disabled={busy}
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Resend link"}
+          </Button>
+          <button type="button" className="auth-text-link" onClick={() => navigate("/auth")}>
+            Back to sign in
+          </button>
         </div>
       )}
     </AuthShell>
