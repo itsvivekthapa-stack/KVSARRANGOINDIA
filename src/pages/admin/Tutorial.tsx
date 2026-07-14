@@ -7,8 +7,6 @@ import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { assetUrl } from "@/lib/assetUrl";
-import tutorialPoster from "@/assets/tutorial-poster.png.asset.json";
 
 function fmt(t: number) {
   if (!isFinite(t)) return "0:00";
@@ -124,7 +122,6 @@ export default function Tutorial() {
                 className="absolute inset-0 h-full w-full object-contain"
                 playsInline
                 preload="metadata"
-                poster={assetUrl(tutorialPoster)}
                 onClick={toggle}
                 onPlay={() => { setPlaying(true); nudgeControls(); }}
                 onPause={() => { setPlaying(false); setShowControls(true); }}
