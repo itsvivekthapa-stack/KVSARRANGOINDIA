@@ -499,6 +499,52 @@
   }
   .auth-text-link:hover { text-decoration: underline; }
 
+  .auth-field { display: flex; flex-direction: column; }
+  .auth-input[aria-invalid="true"] {
+    border-color: hsl(0 72% 55%) !important;
+    box-shadow: 0 0 0 3px hsl(0 72% 55% / 0.10) !important;
+  }
+  .auth-field-error {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 8px 4px 0; font-size: 0.78rem; color: hsl(0 72% 42%);
+    animation: auth-fade-in 220ms ease-out both;
+  }
+  .auth-form-error {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-radius: 12px;
+    background: hsl(0 82% 96%); border: 1px solid hsl(0 72% 88%);
+    color: hsl(0 72% 34%); font-size: 0.85rem;
+  }
+  .auth-inline-switch {
+    display: flex; align-items: center; justify-content: center;
+    gap: 6px; font-size: 0.9rem; margin-top: 2px;
+  }
+  .auth-inline-switch .auth-footer-label { color: hsl(0 0% 42%); }
+  .auth-page-footer {
+    margin-top: 28px; padding-top: 18px;
+    border-top: 1px solid hsl(0 0% 92%);
+  }
+  @keyframes auth-fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .auth-fade-in { animation: auth-fade-in 320ms ease-out both; }
+  .auth-form-wrap > * { animation: auth-fade-in 380ms ease-out both; }
+  .auth-form-wrap > *:nth-child(1) { animation-delay: 40ms; }
+  .auth-form-wrap > *:nth-child(2) { animation-delay: 110ms; }
+  .auth-form-wrap > *:nth-child(3) { animation-delay: 180ms; }
+  .auth-form-wrap > *:nth-child(4) { animation-delay: 240ms; }
+  .auth-form-wrap > *:nth-child(5) { animation-delay: 300ms; }
+  .auth-input, .auth-submit, .auth-social-btn, .auth-text-link, .auth-inline-link {
+    transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .auth-submit:hover:not(:disabled) { transform: translateY(-1px); }
+  .auth-submit:active:not(:disabled) { transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .auth-fade-in, .auth-form-wrap > *, .auth-field-error { animation: none !important; }
+    .auth-input, .auth-submit, .auth-social-btn { transition: none !important; }
+  }
+
   /* ---- Right showcase panel (mint green) ---- */
   .auth-showcase-panel {
     position: relative;
