@@ -114,6 +114,8 @@ export default function Tutorial() {
                 src={signedUrl}
                 className="absolute inset-0 h-full w-full object-contain"
                 playsInline
+                preload="metadata"
+                poster={assetUrl(tutorialPoster)}
                 onClick={toggle}
                 onPlay={() => { setPlaying(true); nudgeControls(); }}
                 onPause={() => { setPlaying(false); setShowControls(true); }}
