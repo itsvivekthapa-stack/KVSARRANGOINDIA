@@ -124,6 +124,10 @@ export type Database = {
       }
       profiles: {
         Row: {
+          access_note: string | null
+          access_requested_at: string | null
+          access_reviewed_at: string | null
+          access_status: string
           avatar_url: string | null
           banner_url: string | null
           created_at: string
@@ -131,9 +135,14 @@ export type Database = {
           id: string
           last_login: string | null
           name: string
+          rejection_reason: string | null
           tagline: string | null
         }
         Insert: {
+          access_note?: string | null
+          access_requested_at?: string | null
+          access_reviewed_at?: string | null
+          access_status?: string
           avatar_url?: string | null
           banner_url?: string | null
           created_at?: string
@@ -141,9 +150,14 @@ export type Database = {
           id: string
           last_login?: string | null
           name?: string
+          rejection_reason?: string | null
           tagline?: string | null
         }
         Update: {
+          access_note?: string | null
+          access_requested_at?: string | null
+          access_reviewed_at?: string | null
+          access_status?: string
           avatar_url?: string | null
           banner_url?: string | null
           created_at?: string
@@ -151,6 +165,7 @@ export type Database = {
           id?: string
           last_login?: string | null
           name?: string
+          rejection_reason?: string | null
           tagline?: string | null
         }
         Relationships: []
@@ -355,6 +370,11 @@ export type Database = {
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       publish_due_arrangements: { Args: never; Returns: number }
+      reject_admin_access: {
+        Args: { _reason: string; _target: string }
+        Returns: undefined
+      }
+      request_admin_access: { Args: { _note: string }; Returns: undefined }
       reset_weekly_sub_counts: {
         Args: { _teacher_id: string; _week_start: string }
         Returns: number
