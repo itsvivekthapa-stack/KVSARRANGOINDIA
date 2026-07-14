@@ -16,7 +16,7 @@ import overviewArt from "@/assets/dashboard-148.png.asset.json";
 import arrangoArt from "@/assets/dashboard-149.png.asset.json";
 import assistantArt from "@/assets/dashboard-150.png.asset.json";
 import uploadArt from "@/assets/dashboard-151.png.asset.json";
-import tutorialArt from "@/assets/tutorial-illo.png.asset.json";
+import tutorialBanner from "@/assets/tutorial-banner.png.asset.json";
 import { PlayCircle } from "lucide-react";
 
 interface Stats { total: number; active: number; admins: number; }
@@ -81,35 +81,20 @@ export default function AdminDashboard() {
           {/* TUTORIAL CARD */}
           <Link
             to="/admin/tutorial"
-            className="upload-panel group relative block overflow-hidden rounded-lg transition hover:shadow-md"
+            className="group relative block overflow-hidden rounded-lg ring-1 ring-[hsl(var(--upload-border))] transition hover:shadow-lg"
+            aria-label="Watch the Administration tutorial"
           >
-            <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(220px,300px)]">
-              <div className="flex flex-col justify-center gap-3 p-5 sm:p-7 lg:p-8">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--upload-accent))]">
-                  Onboarding
-                </p>
-                <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">
-                  New here? Get a quick tutorial.
-                </h2>
-                <p className="text-sm text-[hsl(var(--upload-muted))] max-w-md">
-                  A guided walkthrough of the Administration panel — attendance, generation, and publishing.
-                </p>
-                <div className="mt-1 flex items-center gap-2 text-sm font-semibold text-[hsl(var(--upload-accent))]">
-                  <PlayCircle className="h-4 w-4" />
-                  <span className="group-hover:underline">Watch tutorial →</span>
-                </div>
-              </div>
-              <div className="relative h-[180px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[200px] sm:border-l sm:border-t-0">
-                <img
-                  src={assetUrl(tutorialArt)}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover"
-                  draggable={false}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </div>
+            <img
+              src={assetUrl(tutorialBanner)}
+              alt="Administration Tutorial — step-by-step guide"
+              className="block h-auto w-full transition duration-500 group-hover:scale-[1.01]"
+              draggable={false}
+              loading="lazy"
+              decoding="async"
+            />
+            <span className="pointer-events-none absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-[hsl(var(--upload-accent))] shadow-md backdrop-blur-sm sm:right-6 sm:top-6">
+              <PlayCircle className="h-4 w-4" /> Watch
+            </span>
           </Link>
 
           <section className="upload-panel relative overflow-hidden rounded-lg">

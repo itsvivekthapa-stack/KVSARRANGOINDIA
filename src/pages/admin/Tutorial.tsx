@@ -7,6 +7,8 @@ import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { assetUrl } from "@/lib/assetUrl";
+import tutorialPoster from "@/assets/tutorial-poster.png.asset.json";
 
 function fmt(t: number) {
   if (!isFinite(t)) return "0:00";
@@ -84,11 +86,7 @@ export default function Tutorial() {
         </div>
 
         <header>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-2">Onboarding</p>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-foreground">Administration walkthrough</h1>
-          <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
-            A guided tour of KVS ARRANGO — attendance, generation, publishing, and the student portal.
-          </p>
         </header>
 
         <div
