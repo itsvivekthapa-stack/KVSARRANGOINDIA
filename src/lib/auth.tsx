@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-type Role = "super_admin" | "admin" | null;
+type Role = "super_admin" | "admin" | "pending_admin" | null;
 
 interface AuthCtx {
   user: User | null;
@@ -10,6 +10,7 @@ interface AuthCtx {
   role: Role;
   isAdmin: boolean;
   isSuperAdmin: boolean;
+  isPending: boolean;
   loading: boolean;
   profile: { name: string; email: string; avatar_url: string | null; banner_url: string | null; tagline: string | null; last_login: string | null } | null;
   refreshRole: () => Promise<void>;
