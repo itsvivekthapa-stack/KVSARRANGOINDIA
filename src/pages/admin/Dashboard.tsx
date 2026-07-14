@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { Link as RLink } from "react-router-dom";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -16,6 +17,8 @@ import overviewArt from "@/assets/dashboard-148.png.asset.json";
 import arrangoArt from "@/assets/dashboard-149.png.asset.json";
 import assistantArt from "@/assets/dashboard-150.png.asset.json";
 import uploadArt from "@/assets/dashboard-151.png.asset.json";
+import tutorialArt from "@/assets/tutorial-illo.png.asset.json";
+import { PlayCircle, UploadCloud } from "lucide-react";
 
 interface Stats { total: number; active: number; admins: number; }
 
