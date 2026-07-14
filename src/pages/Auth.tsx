@@ -91,11 +91,11 @@ export default function Auth() {
         mode === "signin" ? (
           <>
             Simplify your workflow and boost your productivity with{" "}
-            <strong>KVS Arrangement</strong>. Get started for free.
+            <strong>KVS ARRANGO</strong>. Get started for free.
           </>
         ) : (
           <>
-            Join <strong>KVS Arrangement</strong> to manage schedules, uploads,
+            Join <strong>KVS ARRANGO</strong> to manage schedules, uploads,
             and administration in one calm workspace.
           </>
         )
