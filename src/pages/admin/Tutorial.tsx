@@ -87,21 +87,23 @@ export default function Tutorial() {
 
   return (
     <AdminLayout fullWidth>
-      <div className="max-w-[1180px] mx-auto space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <Button asChild variant="ghost" size="sm"><Link to="/admin"><ArrowLeft className="h-4 w-4 mr-1.5" />Dashboard</Link></Button>
-        </div>
+      <div className="upload-page relative -mx-4 -mt-4 min-h-full px-3 pb-10 pt-3 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8">
+        <div className="mx-auto w-full max-w-[1180px] space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <Button asChild variant="ghost" size="sm" className="text-[hsl(var(--upload-ink))] hover:bg-[hsl(var(--upload-soft))]"><Link to="/admin"><ArrowLeft className="h-4 w-4 mr-1.5" />Dashboard</Link></Button>
+          </div>
 
-        <header>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-foreground">Administration walkthrough</h1>
-        </header>
+          <header>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--upload-accent))] sm:text-[11px]">Getting started</p>
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[hsl(var(--upload-ink))]">Administration walkthrough</h1>
+          </header>
 
-        <div
-          ref={wrapRef}
-          onMouseMove={nudgeControls}
-          onMouseLeave={() => playing && setShowControls(false)}
-          className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-xl ring-1 ring-black/10 group"
-        >
+          <div
+            ref={wrapRef}
+            onMouseMove={nudgeControls}
+            onMouseLeave={() => playing && setShowControls(false)}
+            className="upload-panel relative aspect-video w-full overflow-hidden rounded-lg bg-black ring-1 ring-[hsl(var(--upload-border))] group"
+          >
           {loadingUrl && (
             <div className="absolute inset-0 flex items-center justify-center text-white/80"><Loader2 className="h-6 w-6 animate-spin" /></div>
           )}
@@ -183,8 +185,8 @@ export default function Tutorial() {
               </div>
             </>
           )}
+          </div>
         </div>
-
       </div>
     </AdminLayout>
   );
