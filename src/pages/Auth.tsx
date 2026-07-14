@@ -49,8 +49,6 @@ export default function Auth() {
   const [errors, setErrors] = useState<FieldErrors>({});
 
 
-  const [errors, setErrors] = useState<FieldErrors>({});
-
   useDocumentTitle(mode === "signin" ? "Sign in" : "Register");
 
   useEffect(() => {
