@@ -92,8 +92,6 @@ export default function ForgotPassword() {
           </Button>
         </form>
       )}
-        </form>
-      )}
       <div className="auth-page-footer">
         <CreditLine variant="admin" />
       </div>
