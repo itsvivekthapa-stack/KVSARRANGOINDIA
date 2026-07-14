@@ -426,6 +426,36 @@
     max-width: 360px;
   }
   .auth-description strong { color: hsl(0 0% 10%); font-weight: 700; }
+
+  /* Compact tagline for mobile & tablet (hidden on desktop) */
+  .auth-compact-tagline {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 8px 12px;
+    width: fit-content;
+    max-width: 100%;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: hsl(0 0% 22%);
+    background: hsl(150 55% 96%);
+    border: 1px solid hsl(150 40% 88%);
+    border-radius: 999px;
+    letter-spacing: -0.005em;
+  }
+  .auth-compact-tagline strong {
+    font-weight: 700;
+    color: hsl(0 0% 8%);
+    letter-spacing: -0.01em;
+  }
+  .auth-compact-tagline-dot {
+    width: 6px; height: 6px; border-radius: 999px;
+    background: hsl(158 64% 42%);
+    box-shadow: 0 0 0 3px hsl(158 64% 42% / 0.18);
+    flex-shrink: 0;
+  }
   .auth-form-stack {
     display: flex;
     flex-direction: column;
@@ -741,6 +771,11 @@
     .auth-desc-full { display: none; }
   }
 
+  /* Show the compact tagline on tablet & mobile */
+  @media (max-width: 1023px) {
+    .auth-compact-tagline { display: inline-flex; }
+  }
+
   /* Tablet (640–1023px): compact showcase, no tagline, anchor content to top */
   @media (min-width: 640px) and (max-width: 1023px) {
     .auth-page-inner { align-items: flex-start; min-height: auto; }
@@ -770,6 +805,7 @@
     .auth-form-wrap { padding: 0; gap: 16px; max-width: 100%; }
     .auth-title { font-size: 1.75rem; line-height: 1.1; }
     .auth-description { font-size: 0.86rem; margin-top: 6px; }
+    .auth-compact-tagline { font-size: 0.72rem; padding: 6px 11px; margin-top: 10px; }
     /* Hide the illustration showcase on phones — save vertical space, less noise */
     .auth-showcase-panel { display: none; }
     .auth-social-btn { width: 42px; height: 42px; }
