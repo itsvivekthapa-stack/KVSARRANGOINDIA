@@ -1,11 +1,10 @@
-import secureLock from "@/assets/auth/auth-secure-lock.png.asset.json";
 import mobileTouch from "@/assets/auth/auth-mobile-touch.png.asset.json";
 import collaboration from "@/assets/auth/auth-collaboration.png.asset.json";
 import workspace from "@/assets/auth/auth-workspace.png.asset.json";
-import identityKey from "@/assets/auth/auth-identity-key.png.asset.json";
 import verifiedAccess from "@/assets/auth/auth-verified-access.png.asset.json";
 import aiAssist from "@/assets/auth/auth-ai-assist.png.asset.json";
 import recoveryKey from "@/assets/auth/auth-recovery-key.png.asset.json";
+
 
 export type AuthIllustration = {
   id: string;
