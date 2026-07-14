@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -12,13 +12,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/PasswordInput";
+import { CreditLine } from "@/components/CreditLine";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
-const schema = z.object({
-  email: z.string().trim().email("Enter a valid email").max(255),
-  password: z.string().min(6, "At least 6 characters").max(128),
+const signinSchema = z.object({
+  email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255),
+  password: z.string().min(1, "Password is required").max(128),
 });
+const signupSchema = z.object({
+  email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255),
+  password: z.string().min(6, "Password must be at least 6 characters").max(128),
+});
+
+type FieldErrors = { email?: string; password?: string; name?: string; form?: string };
+
+function mapAuthError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("invalid login")) return "Incorrect email or password. Please try again.";
+  if (m.includes("email not confirmed")) return "Please confirm your email before signing in.";
+  if (m.includes("user already")) return "An account with this email already exists.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Please wait a moment and retry.";
+  if (m.includes("network")) return "Network error. Check your connection and try again.";
+  return message || "Something went wrong. Please try again.";
+}
 
 export default function Auth() {
   const navigate = useNavigate();
