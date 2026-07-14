@@ -17,7 +17,7 @@ import arrangoArt from "@/assets/dashboard-149.png.asset.json";
 import assistantArt from "@/assets/dashboard-150.png.asset.json";
 import uploadArt from "@/assets/dashboard-151.png.asset.json";
 import tutorialArt from "@/assets/tutorial-illo.png.asset.json";
-import { PlayCircle, UploadCloud } from "lucide-react";
+import { PlayCircle } from "lucide-react";
 
 interface Stats { total: number; active: number; admins: number; }
 
