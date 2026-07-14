@@ -13,6 +13,7 @@ interface AuthShellProps {
   footer?: ReactNode;
   backTo?: string;
   backLabel?: string;
+  onBack?: () => void;
   className?: string;
 }
 
@@ -23,6 +24,7 @@ export function AuthShell({
   showcase,
   backTo,
   backLabel = "Back",
+  onBack,
   className,
 }: AuthShellProps) {
   return (
@@ -31,12 +33,19 @@ export function AuthShell({
         <div className={cn("auth-shell", className)}>
           <section className="auth-panel auth-form-panel">
             <div className="auth-form-wrap">
-              {backTo && (
+              {(backTo || onBack) && (
                 <div className="auth-topbar">
-                  <Link to={backTo} className="auth-back-link">
-                    <ChevronLeft className="h-4 w-4" />
-                    <span>{backLabel}</span>
-                  </Link>
+                  {onBack ? (
+                    <button type="button" onClick={onBack} className="auth-back-link">
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>{backLabel}</span>
+                    </button>
+                  ) : (
+                    <Link to={backTo as string} className="auth-back-link">
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>{backLabel}</span>
+                    </Link>
+                  )}
                 </div>
               )}
               
