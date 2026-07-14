@@ -734,7 +734,25 @@
   .auth-desc-short { display: none; }
   .auth-desc-full { display: inline; }
 
-  @media (max-width: 767px) {
+  /* Short description on anything below desktop */
+  @media (max-width: 1023px) {
+    .auth-desc-short { display: inline; }
+    .auth-desc-full { display: none; }
+  }
+
+  /* Tablet (640–1023px): compact showcase, no tagline, anchor content to top */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .auth-form-panel { padding: 32px 24px 16px; min-height: auto; }
+    .auth-form-wrap { justify-content: flex-start; flex: 0 1 auto; gap: 22px; width: min(100%, 520px); }
+    .auth-showcase-panel { padding: 24px 22px 22px; min-height: 240px; border-radius: 24px; max-width: 520px; margin: 0 auto; width: 100%; }
+    .auth-showcase-stage { min-height: 190px; }
+    .auth-showcase-image { max-width: 58%; }
+    .auth-showcase-avatar { width: 42px; height: 42px; }
+    .auth-showcase-avatar--mr { width: 38px; height: 38px; }
+    .auth-showcase-tagline { display: none; }
+    .auth-showcase-dots { margin-top: 6px; }
+    .auth-title { font-size: 2rem; }
+  }
     .auth-desc-short { display: inline; }
     .auth-desc-full { display: none; }
   }
