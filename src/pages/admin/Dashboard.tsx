@@ -16,7 +16,7 @@ import overviewArt from "@/assets/dashboard-148.png.asset.json";
 import arrangoArt from "@/assets/dashboard-149.png.asset.json";
 import assistantArt from "@/assets/dashboard-150.png.asset.json";
 import uploadArt from "@/assets/dashboard-151.png.asset.json";
-import tutorialBanner from "@/assets/tutorial-banner.png.asset.json";
+import tutorialIllo from "@/assets/tutorial-illo.png.asset.json";
 import { PlayCircle } from "lucide-react";
 
 interface Stats { total: number; active: number; admins: number; }
@@ -81,21 +81,40 @@ export default function AdminDashboard() {
           {/* TUTORIAL CARD */}
           <Link
             to="/admin/tutorial"
-            className="group relative block overflow-hidden rounded-lg ring-1 ring-[hsl(var(--upload-border))] transition hover:shadow-lg"
+            className="upload-panel group relative block overflow-hidden rounded-lg transition hover:shadow-md"
             aria-label="Watch the Administration tutorial"
           >
-            <img
-              src={assetUrl(tutorialBanner)}
-              alt="Administration Tutorial — step-by-step guide"
-              className="block h-auto w-full transition duration-500 group-hover:scale-[1.01]"
-              draggable={false}
-              loading="lazy"
-              decoding="async"
-            />
-            <span className="pointer-events-none absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-[hsl(var(--upload-accent))] shadow-md backdrop-blur-sm sm:right-6 sm:top-6">
-              <PlayCircle className="h-4 w-4" /> Watch
-            </span>
+            <div className="grid gap-0 sm:grid-cols-[minmax(0,1fr)_minmax(200px,0.55fr)] lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.5fr)]">
+              <div className="flex flex-col justify-between gap-5 p-5 sm:p-7 lg:p-8">
+                <div>
+                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--upload-accent))] sm:text-[11px]">
+                    Getting started
+                  </p>
+                  <h2 className="font-serif text-[22px] font-semibold leading-tight text-[hsl(var(--upload-ink))] sm:text-[26px] lg:text-[30px]">
+                    Administration walkthrough
+                  </h2>
+                  <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-[hsl(var(--upload-muted))] sm:text-[15px]">
+                    A quick, guided tour of every panel — attendance, generation, uploads and the student view.
+                  </p>
+                </div>
+                <span className="inline-flex w-max items-center gap-2 rounded-full bg-[hsl(var(--upload-accent))] px-4 py-2 text-xs font-semibold text-white shadow-sm transition group-hover:translate-x-0.5 sm:text-sm">
+                  <PlayCircle className="h-4 w-4" /> Watch tutorial
+                </span>
+              </div>
+
+              <div className="relative h-[160px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[200px] sm:border-l sm:border-t-0 lg:min-h-[220px]">
+                <img
+                  src={assetUrl(tutorialIllo)}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-contain p-4 sm:p-5 lg:p-6"
+                  draggable={false}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
           </Link>
+
 
           <section className="upload-panel relative overflow-hidden rounded-lg">
             <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)]">
