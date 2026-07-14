@@ -23,9 +23,13 @@ const signinSchema = z.object({
 const signupSchema = z.object({
   email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255),
   password: z.string().min(6, "Password must be at least 6 characters").max(128),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
+}).refine((d) => d.password === d.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
 });
 
-type FieldErrors = { email?: string; password?: string; name?: string; form?: string };
+type FieldErrors = { email?: string; password?: string; confirmPassword?: string; name?: string; form?: string };
 
 function mapAuthError(message: string): string {
   const m = message.toLowerCase();
