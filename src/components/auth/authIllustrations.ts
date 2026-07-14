@@ -16,13 +16,6 @@ export type AuthIllustration = {
 
 export const AUTH_ILLUSTRATIONS: AuthIllustration[] = [
   {
-    id: "secure-lock",
-    title: "Protected access",
-    subtitle: "Secure sign-in for administration workflows.",
-    alt: "Blue lock illustration symbolizing protected account access.",
-    asset: secureLock,
-  },
-  {
     id: "mobile-touch",
     title: "Fast on every device",
     subtitle: "Responsive authentication built for touch and desktop.",
@@ -43,13 +36,7 @@ export const AUTH_ILLUSTRATIONS: AuthIllustration[] = [
     alt: "Blue illustration of a laptop workspace setup.",
     asset: workspace,
   },
-  {
-    id: "identity-key",
-    title: "Identity first",
-    subtitle: "Account identity, verification, and safe recovery.",
-    alt: "Blue illustration of an identity key with face and fingerprint icons.",
-    asset: identityKey,
-  },
+
   {
     id: "verified-access",
     title: "Verified entry",
