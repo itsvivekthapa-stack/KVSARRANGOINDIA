@@ -68,8 +68,13 @@ export default function ForgotPassword() {
     setBusy(true);
     setError(null);
     try {
+      // Always send users back to the production app, regardless of where
+      // they requested the reset from (preview URL, localhost, etc.)
+      const PROD_URL = "https://kvsarrango.web.app";
+      const isProd = window.location.origin === PROD_URL;
+      const redirectBase = isProd ? window.location.origin : PROD_URL;
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(profile.email, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: `${redirectBase}/reset-password`,
       });
       if (resetError) throw resetError;
       toast({
