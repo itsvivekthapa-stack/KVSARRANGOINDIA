@@ -76,7 +76,8 @@ export default function Auth() {
     e.preventDefault();
     setErrors({});
     const schema = mode === "signin" ? signinSchema : signupSchema;
-    const parsed = schema.safeParse({ email, password });
+    const payload = mode === "signin" ? { email, password } : { email, password, confirmPassword };
+    const parsed = schema.safeParse(payload);
     if (!parsed.success) {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
