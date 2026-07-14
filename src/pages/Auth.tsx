@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthShowcase } from "@/components/auth/AuthShowcase";
+import { AUTH_ILLUSTRATIONS } from "@/components/auth/authIllustrations";
 import { useAuth } from "@/lib/auth";
-import { Brand } from "@/components/Brand";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +20,6 @@ const schema = z.object({
 });
 
 export default function Auth() {
-  useDocumentTitle("Sign in");
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -29,9 +28,25 @@ export default function Auth() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
+  useDocumentTitle(mode === "signin" ? "Sign in" : "Request access");
+
   useEffect(() => {
     if (!loading && user) navigate("/admin", { replace: true });
   }, [user, loading, navigate]);
+
+  const showcaseItems = useMemo(() => {
+    if (mode === "signin") return AUTH_ILLUSTRATIONS;
+    return [
+      AUTH_ILLUSTRATIONS[2],
+      AUTH_ILLUSTRATIONS[3],
+      AUTH_ILLUSTRATIONS[5],
+      AUTH_ILLUSTRATIONS[4],
+      AUTH_ILLUSTRATIONS[1],
+      AUTH_ILLUSTRATIONS[6],
+      AUTH_ILLUSTRATIONS[0],
+      AUTH_ILLUSTRATIONS[7],
+    ];
+  }, [mode]);
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +55,7 @@ export default function Auth() {
       toast({ title: "Check your details", description: parsed.error.issues[0].message, variant: "destructive" });
       return;
     }
+
     setBusy(true);
     try {
       if (mode === "signup") {
@@ -56,12 +72,15 @@ export default function Auth() {
           title: "Request submitted",
           description: "Your account is pending approval by primary administration.",
         });
+        setPassword("");
         setMode("signin");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        const { data: { user: u } } = await supabase.auth.getUser();
-        if (u) await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", u.id);
+        const { data: { user: signedUser } } = await supabase.auth.getUser();
+        if (signedUser) {
+          await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", signedUser.id);
+        }
         navigate("/admin", { replace: true });
       }
     } catch (err: any) {
@@ -80,69 +99,101 @@ export default function Auth() {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col bg-background">
-      <SiteHeader />
-      <main className="flex-1 flex items-center justify-center px-4 py-10 sm:py-14 animate-fade-up">
-        <div className="w-full max-w-md">
-          <div className="flex justify-center mb-6">
-            <Brand size="lg" showText={false} />
-          </div>
-          <div className="text-center mb-7">
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold">
-              {mode === "signin" ? "Administration Sign In" : "Request Administration Access"}
-            </h1>
-          </div>
-
-          <div className="institutional-card p-6 sm:p-8">
-            <form onSubmit={handleEmail} className="space-y-4">
-              {mode === "signup" && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="name">Full name</Label>
-                  <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Mr. R. Sharma" maxLength={100} />
-                </div>
-              )}
-              <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="you@school.in" />
-              </div>
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
-                  {mode === "signin" && (
-                    <Link to="/forgot-password" className="text-xs text-primary hover:underline">
-                      Forgot password?
-                    </Link>
-                  )}
-                </div>
-                <PasswordInput
-                  id="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                  placeholder="••••••••"
-                />
-              </div>
-              <Button type="submit" size="lg" className="w-full bg-foreground text-background hover:bg-foreground/90" disabled={busy}>
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Sign in" : "Request access"}
-              </Button>
-            </form>
-          </div>
-
-          <div className="flex items-center justify-center gap-5 text-sm text-muted-foreground mt-6">
-            <Link to="/" className="hover:text-foreground transition-colors">← Back to home</Link>
-            <span className="opacity-40">·</span>
-            <button
-              type="button"
-              onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-              className="hover:text-foreground transition-colors"
-            >
-              {mode === "signin" ? "Request access" : "Sign in instead"}
-            </button>
-          </div>
+    <AuthShell
+      eyebrow={mode === "signin" ? "Secure access" : "Administration onboarding"}
+      title={mode === "signin" ? "Welcome back!" : "Create your access request"}
+      description={
+        mode === "signin"
+          ? "Sign in to continue managing arrangements, uploads, and administration tools."
+          : "Request administration access with a clean, verified account setup flow."
+      }
+      showcase={<AuthShowcase items={showcaseItems} autoRotate initialIndex={mode === "signin" ? 0 : 2} />}
+      footer={
+        <div className="auth-footer-links">
+          <span className="auth-footer-label">
+            {mode === "signin" ? "Not a member yet?" : "Already have access?"}
+          </span>
+          <button
+            type="button"
+            onClick={() => setMode((current) => (current === "signin" ? "signup" : "signin"))}
+            className="auth-text-link"
+          >
+            {mode === "signin" ? "Register now" : "Sign in"}
+          </button>
         </div>
-      </main>
-      <SiteFooter />
-    </div>
+      }
+    >
+      <form onSubmit={handleEmail} className="auth-form-stack">
+        {mode === "signup" ? (
+          <div className="space-y-2">
+            <Label htmlFor="name" className="auth-field-label">Full name</Label>
+            <Input
+              id="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Mr. R. Sharma"
+              maxLength={100}
+              className="auth-input"
+            />
+          </div>
+        ) : null}
+
+        <div className="space-y-2">
+          <Label htmlFor="email" className="auth-field-label">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+            placeholder="you@school.in"
+            className="auth-input"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="password" className="auth-field-label">Password</Label>
+            {mode === "signin" ? (
+              <Link to="/forgot-password" className="auth-inline-link">
+                Forgot Password?
+              </Link>
+            ) : null}
+          </div>
+          <PasswordInput
+            id="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            autoComplete={mode === "signin" ? "current-password" : "new-password"}
+            placeholder="••••••••"
+            className="auth-input auth-password-input"
+          />
+        </div>
+
+        <Button type="submit" size="lg" className="auth-submit" disabled={busy}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Login" : "Request Access"}
+        </Button>
+      </form>
+
+      <div className="auth-divider-row">
+        <span className="auth-divider-line" />
+        <span className="auth-divider-text">or continue with</span>
+        <span className="auth-divider-line" />
+      </div>
+
+      <div className="auth-social-row" aria-label="Social sign-in options">
+        <button type="button" className="auth-social-btn" aria-label="Google sign-in placeholder" title="Google sign-in coming later" disabled>
+          G
+        </button>
+        <button type="button" className="auth-social-btn" aria-label="Apple sign-in placeholder" disabled>
+          A
+        </button>
+        <button type="button" className="auth-social-btn" aria-label="Microsoft sign-in placeholder" disabled>
+          M
+        </button>
+      </div>
+    </AuthShell>
   );
 }
