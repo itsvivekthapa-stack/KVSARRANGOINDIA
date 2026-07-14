@@ -21,10 +21,8 @@ export default function ForgotPassword() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const showcaseItems = useMemo(
-    () => [AUTH_ILLUSTRATIONS[7], AUTH_ILLUSTRATIONS[0], AUTH_ILLUSTRATIONS[4], AUTH_ILLUSTRATIONS[5], AUTH_ILLUSTRATIONS[1], AUTH_ILLUSTRATIONS[2], AUTH_ILLUSTRATIONS[3], AUTH_ILLUSTRATIONS[6]],
-    []
-  );
+  const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

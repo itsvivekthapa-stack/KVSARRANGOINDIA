@@ -30,10 +30,8 @@ export default function ResetPassword() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const showcaseItems = useMemo(
-    () => [AUTH_ILLUSTRATIONS[5], AUTH_ILLUSTRATIONS[7], AUTH_ILLUSTRATIONS[0], AUTH_ILLUSTRATIONS[6], AUTH_ILLUSTRATIONS[1], AUTH_ILLUSTRATIONS[2], AUTH_ILLUSTRATIONS[3], AUTH_ILLUSTRATIONS[4]],
-    []
-  );
+  const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
+
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
