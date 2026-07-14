@@ -35,6 +35,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/pending-approval" element={<PendingApproval />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/upload" element={<Upload />} />
             <Route path="/admin/arrangements" element={<Arrangements />} />
