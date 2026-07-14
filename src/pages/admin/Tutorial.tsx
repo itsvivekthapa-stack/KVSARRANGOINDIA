@@ -94,7 +94,6 @@ export default function Tutorial() {
           </div>
 
           <header>
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--upload-accent))] sm:text-[11px]">Getting started</p>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[hsl(var(--upload-ink))]">Administration walkthrough</h1>
           </header>
 
