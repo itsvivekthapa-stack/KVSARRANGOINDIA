@@ -54,8 +54,10 @@ export default function Auth() {
   useDocumentTitle(mode === "signin" ? "Sign in" : "Register");
 
   useEffect(() => {
-    if (!loading && user) navigate("/admin", { replace: true });
-  }, [user, loading, navigate]);
+    if (loading || !user) return;
+    if (isAdmin) navigate("/admin", { replace: true });
+    else if (isPending) navigate("/pending-approval", { replace: true });
+  }, [user, loading, isAdmin, isPending, navigate]);
 
   useEffect(() => {
     setErrors({});
