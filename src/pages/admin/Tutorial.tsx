@@ -52,18 +52,31 @@ export default function Tutorial() {
 
   const seek = (val: number) => { const v = videoRef.current; if (v) v.currentTime = val; };
 
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      wrapRef.current?.requestFullscreen();
+    }
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!videoRef.current) return;
       if (e.key === " " || e.key.toLowerCase() === "k") { e.preventDefault(); toggle(); }
       else if (e.key === "ArrowRight") videoRef.current.currentTime += 5;
       else if (e.key === "ArrowLeft") videoRef.current.currentTime -= 5;
-      else if (e.key.toLowerCase() === "m") setMuted((m) => !m);
-      else if (e.key.toLowerCase() === "f") wrapRef.current?.requestFullscreen();
+      else if (e.key.toLowerCase() === "f") toggleFullscreen();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggle]);
+  }, [toggle, toggleFullscreen]);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
 
   const nudgeControls = () => {
     setShowControls(true);
