@@ -103,9 +103,24 @@ export default function Auth() {
         const { data: { user: signedUser } } = await supabase.auth.getUser();
         if (signedUser) {
           await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", signedUser.id);
+          // Check role to route pending users to the approval queue page.
+          const { data: roleRows } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", signedUser.id);
+          const roles = (roleRows ?? []).map((r: any) => r.role);
+          const isAdminRole = roles.some((r) => r === "admin" || r === "super_admin");
+          const isPendingRole = roles.some((r) => r === "pending_admin");
+          if (isAdminRole) {
+            toast({ title: "Welcome back", description: "Signing you in…" });
+            navigate("/admin", { replace: true });
+          } else if (isPendingRole || roles.length === 0) {
+            toast({ title: "Awaiting approval", description: "Your account is in the admin approval queue." });
+            navigate("/pending-approval", { replace: true });
+          } else {
+            navigate("/admin", { replace: true });
+          }
         }
-        toast({ title: "Welcome back", description: "Signing you in…" });
-        navigate("/admin", { replace: true });
       }
     } catch (err: any) {
       const friendly = mapAuthError(err?.message ?? "");
