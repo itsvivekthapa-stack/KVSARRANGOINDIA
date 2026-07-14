@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { Play, Pause, Volume2, VolumeX, Maximize, ArrowLeft, Loader2, UploadCloud } from "lucide-react";
+import { Play, Pause, Maximize, Minimize, ArrowLeft, Loader2, UploadCloud } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { AdminLayout } from "@/components/AdminLayout";
@@ -28,10 +28,9 @@ export default function Tutorial() {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState(1);
   const [buffering, setBuffering] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const hideTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -53,18 +52,31 @@ export default function Tutorial() {
 
   const seek = (val: number) => { const v = videoRef.current; if (v) v.currentTime = val; };
 
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      wrapRef.current?.requestFullscreen();
+    }
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!videoRef.current) return;
       if (e.key === " " || e.key.toLowerCase() === "k") { e.preventDefault(); toggle(); }
       else if (e.key === "ArrowRight") videoRef.current.currentTime += 5;
       else if (e.key === "ArrowLeft") videoRef.current.currentTime -= 5;
-      else if (e.key.toLowerCase() === "m") setMuted((m) => !m);
-      else if (e.key.toLowerCase() === "f") wrapRef.current?.requestFullscreen();
+      else if (e.key.toLowerCase() === "f") toggleFullscreen();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggle]);
+  }, [toggle, toggleFullscreen]);
+
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
 
   const nudgeControls = () => {
     setShowControls(true);
@@ -80,9 +92,6 @@ export default function Tutorial() {
       <div className="max-w-[1180px] mx-auto space-y-5">
         <div className="flex items-center justify-between gap-3">
           <Button asChild variant="ghost" size="sm"><Link to="/admin"><ArrowLeft className="h-4 w-4 mr-1.5" />Dashboard</Link></Button>
-          {isSuperAdmin && (
-            <Button asChild variant="outline" size="sm"><Link to="/admin/tutorial/upload"><UploadCloud className="h-4 w-4 mr-1.5" />Replace video</Link></Button>
-          )}
         </div>
 
         <header>
@@ -124,8 +133,8 @@ export default function Tutorial() {
                 onWaiting={() => setBuffering(true)}
                 onPlaying={() => setBuffering(false)}
                 onCanPlay={() => setBuffering(false)}
-                onVolumeChange={(e) => { setMuted(e.currentTarget.muted); setVolume(e.currentTarget.volume); }}
               />
+
 
               {buffering && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -165,27 +174,13 @@ export default function Tutorial() {
                   <button onClick={toggle} className="h-9 w-9 flex items-center justify-center rounded-full text-white hover:bg-white/15">
                     {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" fill="currentColor" />}
                   </button>
-                  <button
-                    onClick={() => { const v = videoRef.current; if (v) v.muted = !v.muted; }}
-                    className="h-9 w-9 flex items-center justify-center rounded-full text-white hover:bg-white/15"
-                  >
-                    {muted || volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-                  </button>
-                  <div className="w-24 hidden sm:block">
-                    <Slider
-                      value={[muted ? 0 : volume * 100]}
-                      max={100}
-                      step={1}
-                      onValueChange={(v) => { const el = videoRef.current; if (!el) return; el.muted = false; el.volume = v[0] / 100; }}
-                    />
-                  </div>
                   <div className="flex-1" />
                   <button
-                    onClick={() => wrapRef.current?.requestFullscreen()}
+                    onClick={toggleFullscreen}
                     className="h-9 w-9 flex items-center justify-center rounded-full text-white hover:bg-white/15"
-                    aria-label="Fullscreen"
+                    aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                   >
-                    <Maximize className="h-5 w-5" />
+                    {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
                   </button>
                 </div>
               </div>
@@ -194,7 +189,7 @@ export default function Tutorial() {
         </div>
 
         <p className="text-xs text-muted-foreground text-center">
-          Space / K play · ← → seek 5s · M mute · F fullscreen
+          Space / K play · ← → seek 5s · F fullscreen
         </p>
       </div>
     </AdminLayout>
