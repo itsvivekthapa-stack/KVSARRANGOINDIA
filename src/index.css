@@ -742,9 +742,12 @@
 
   /* Tablet (640–1023px): compact showcase, no tagline, anchor content to top */
   @media (min-width: 640px) and (max-width: 1023px) {
-    .auth-form-panel { padding: 32px 24px 16px; min-height: auto; }
-    .auth-form-wrap { justify-content: flex-start; flex: 0 1 auto; gap: 22px; width: min(100%, 520px); }
-    .auth-showcase-panel { padding: 24px 22px 22px; min-height: 240px; border-radius: 24px; max-width: 520px; margin: 0 auto; width: 100%; }
+    .auth-page-inner { align-items: flex-start; min-height: auto; }
+    .auth-page { padding: 24px 24px 96px; }
+    .auth-shell { width: min(560px, 100%); margin: 0 auto; gap: 20px; }
+    .auth-form-panel { padding: 8px 4px 8px; min-height: auto; }
+    .auth-form-wrap { justify-content: flex-start; flex: 0 1 auto; gap: 22px; width: 100%; max-width: 100%; padding: 0; }
+    .auth-showcase-panel { padding: 24px 22px 22px; min-height: 240px; border-radius: 24px; width: 100%; }
     .auth-showcase-stage { min-height: 190px; }
     .auth-showcase-image { max-width: 58%; }
     .auth-showcase-avatar { width: 42px; height: 42px; }
