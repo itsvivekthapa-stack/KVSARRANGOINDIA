@@ -54,11 +54,33 @@ export default function Auth() {
 
   const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
 
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+  useDocumentTitle(mode === "signin" ? "Sign in" : "Register");
+
+  useEffect(() => {
+    if (!loading && user) navigate("/admin", { replace: true });
+  }, [user, loading, navigate]);
+
+  useEffect(() => {
+    // Clear errors when switching mode for a smoother flow
+    setErrors({});
+  }, [mode]);
+
+  const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
+
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrors({});
+    const schema = mode === "signin" ? signinSchema : signupSchema;
     const parsed = schema.safeParse({ email, password });
     if (!parsed.success) {
-      toast({ title: "Check your details", description: parsed.error.issues[0].message, variant: "destructive" });
+      const next: FieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as keyof FieldErrors;
+        if (!next[key]) next[key] = issue.message;
+      }
+      setErrors(next);
       return;
     }
 
@@ -84,10 +106,13 @@ export default function Auth() {
         if (signedUser) {
           await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", signedUser.id);
         }
+        toast({ title: "Welcome back", description: "Signing you in…" });
         navigate("/admin", { replace: true });
       }
     } catch (err: any) {
-      toast({ title: "Authentication failed", description: err.message, variant: "destructive" });
+      const friendly = mapAuthError(err?.message ?? "");
+      setErrors({ form: friendly });
+      toast({ title: mode === "signin" ? "Sign-in failed" : "Registration failed", description: friendly, variant: "destructive" });
     } finally {
       setBusy(false);
     }
