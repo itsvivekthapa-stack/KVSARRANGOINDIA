@@ -256,6 +256,23 @@ export default function Auth() {
           {errors.password ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.password}</p> : null}
         </div>
 
+        {mode === "signup" ? (
+          <div className="auth-field">
+            <Label htmlFor="confirmPassword" className="auth-field-label">Confirm password</Label>
+            <PasswordInput
+              id="confirmPassword"
+              value={confirmPassword}
+              onChange={(e) => { setConfirmPassword(e.target.value); if (errors.confirmPassword || errors.form) setErrors((p) => ({ ...p, confirmPassword: undefined, form: undefined })); }}
+              required
+              autoComplete="new-password"
+              placeholder="Re-enter password"
+              aria-invalid={!!errors.confirmPassword}
+              className="auth-input auth-password-input"
+            />
+            {errors.confirmPassword ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.confirmPassword}</p> : null}
+          </div>
+        ) : null}
+
         {mode === "signin" ? (
           <div className="auth-forgot-row">
             <Link to="/forgot-password" className="auth-inline-link">
