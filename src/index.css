@@ -507,7 +507,7 @@
     background: hsl(88 28% 90%);
     border: 0;
     padding: 32px 28px 28px;
-    min-height: 500px;
+    min-height: 460px;
     display: flex;
     flex-direction: column;
   }
@@ -516,93 +516,45 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
+    justify-content: space-between;
   }
   .auth-showcase-compact { min-height: 100%; }
   .auth-showcase-stage {
     position: relative;
     flex: 1;
-    min-height: 320px;
+    min-height: 260px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .auth-showcase-image {
-    max-width: 78%;
+    max-width: 82%;
     max-height: 100%;
     width: auto;
     height: auto;
     object-fit: contain;
     filter: drop-shadow(0 20px 32px hsl(140 25% 25% / 0.12));
-    transition: opacity 400ms ease;
+    animation: authFadeSwap 500ms ease;
   }
   .auth-showcase-avatar {
     position: absolute;
-    width: 62px;
-    height: 62px;
+    width: 58px;
+    height: 58px;
     border-radius: 999px;
     background: hsl(0 0% 100%);
     padding: 4px;
     box-shadow: 0 10px 22px -12px hsl(140 25% 20% / 0.32);
     overflow: hidden;
+    animation: authFloat 6s ease-in-out infinite;
   }
   .auth-showcase-avatar img {
     width: 100%; height: 100%;
     object-fit: cover;
     border-radius: 999px;
   }
-  .auth-showcase-avatar--tl { top: 4%; left: 4%; }
-  .auth-showcase-avatar--mr { top: 44%; right: 2%; width: 56px; height: 56px; }
-  .auth-showcase-card {
-    position: absolute;
-    left: 6%;
-    bottom: 10%;
-    background: hsl(0 0% 100%);
-    border-radius: 18px;
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    box-shadow: 0 16px 30px -16px hsl(140 20% 18% / 0.28);
-    border: 1px solid hsl(88 20% 88%);
-  }
-  .auth-showcase-card-body { display: flex; flex-direction: column; gap: 4px; }
-  .auth-showcase-card-title { font-size: 0.88rem; font-weight: 700; color: hsl(0 0% 10%); line-height: 1.1; }
-  .auth-showcase-card-sub { font-size: 0.72rem; color: hsl(0 0% 45%); line-height: 1; }
-  .auth-showcase-card-chip {
-    margin-top: 6px;
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: hsl(0 0% 97%);
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: hsl(0 0% 20%);
-    border: 1px solid hsl(0 0% 90%);
-    align-self: flex-start;
-  }
-  .auth-showcase-ring {
-    position: relative;
-    width: 42px; height: 42px;
-    border-radius: 999px;
-    background: conic-gradient(hsl(140 55% 52%) 0 84%, hsl(0 0% 92%) 84% 100%);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-  .auth-showcase-ring::after {
-    content: "";
-    position: absolute; inset: 4px;
-    border-radius: 999px;
-    background: hsl(0 0% 100%);
-  }
-  .auth-showcase-ring span {
-    position: relative;
-    font-size: 0.6rem;
-    font-weight: 700;
-    color: hsl(140 55% 30%);
-    z-index: 1;
-  }
+  .auth-showcase-avatar--tl { top: 6%; left: 4%; }
+  .auth-showcase-avatar--mr { top: 46%; right: 3%; width: 52px; height: 52px; animation-delay: -3s; }
   .auth-showcase-dots {
     display: flex;
     align-items: center;
@@ -615,19 +567,19 @@
     border: 0;
     padding: 0;
     cursor: pointer;
-    transition: width 180ms ease, background-color 180ms ease;
+    transition: width 220ms ease, background-color 220ms ease;
   }
   .auth-showcase-dot.is-active { width: 22px; background: hsl(0 0% 15%); }
   .auth-showcase-tagline {
     text-align: center;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 500;
     color: hsl(0 0% 12%);
-    line-height: 1.45;
+    line-height: 1.5;
     padding: 0 12px;
     margin: 0;
   }
-  .auth-showcase-tagline strong { font-weight: 800; }
+  .auth-showcase-tagline strong { font-weight: 800; letter-spacing: -0.01em; }
 
   .auth-state-card {
     display: flex; flex-direction: column; gap: 10px;
@@ -665,13 +617,14 @@
   }
   @media (min-width: 1024px) {
     .auth-shell {
-      grid-template-columns: minmax(360px, 0.88fr) minmax(460px, 1.12fr);
+      grid-template-columns: minmax(360px, 0.9fr) minmax(460px, 1.1fr);
       align-items: stretch;
       min-height: min(680px, calc(100dvh - 60px));
       gap: 32px;
     }
-    .auth-form-panel { padding: 48px 40px; min-height: 100%; }
+    .auth-form-panel { padding: 56px 48px; min-height: 100%; justify-content: center; }
     .auth-showcase-panel { padding: 44px 40px 36px; min-height: 100%; }
+    .auth-form-wrap { justify-content: center; }
   }
   @media (min-width: 1280px) {
     .arrangement-toolbar {
@@ -684,18 +637,17 @@
     }
     .auth-page { padding: 12px; }
     .auth-page-inner { min-height: calc(100dvh - 24px); }
-    .auth-shell { gap: 16px; }
-    .auth-form-panel { padding: 20px 14px 8px; }
-    .auth-form-wrap { padding: 0; gap: 22px; }
-    .auth-title { font-size: 2.1rem; }
-    .auth-showcase-panel { padding: 22px 18px 20px; min-height: 380px; border-radius: 24px; }
+    .auth-shell { gap: 18px; }
+    .auth-form-panel { padding: 18px 14px 6px; }
+    .auth-form-wrap { padding: 0; gap: 20px; max-width: 100%; }
+    .auth-title { font-size: 2rem; }
+    .auth-description { font-size: 0.88rem; }
+    .auth-showcase-panel { padding: 22px 18px 20px; min-height: 360px; border-radius: 24px; }
     .auth-showcase-stage { min-height: 220px; }
-    .auth-showcase-avatar { width: 48px; height: 48px; }
-    .auth-showcase-avatar--mr { width: 44px; height: 44px; }
-    .auth-showcase-card { padding: 10px 12px; left: 4%; bottom: 6%; gap: 10px; }
-    .auth-showcase-card-title { font-size: 0.8rem; }
-    .auth-showcase-ring { width: 36px; height: 36px; }
-    .auth-showcase-tagline { font-size: 0.92rem; }
+    .auth-showcase-image { max-width: 74%; }
+    .auth-showcase-avatar { width: 46px; height: 46px; }
+    .auth-showcase-avatar--mr { width: 42px; height: 42px; top: 42%; }
+    .auth-showcase-tagline { font-size: 0.9rem; }
     .auth-social-btn { width: 44px; height: 44px; }
   }
 
@@ -703,7 +655,16 @@
     from { opacity: 0; transform: translateY(8px); }
     to   { opacity: 1; transform: translateY(0); }
   }
+  @keyframes authFadeSwap {
+    from { opacity: 0; transform: scale(0.98); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes authFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
