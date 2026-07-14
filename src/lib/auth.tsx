@@ -125,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user, session, role,
       isAdmin: role === "admin" || role === "super_admin",
       isSuperAdmin: role === "super_admin",
+      isPending: role === "pending_admin",
       loading, profile, refreshRole, signOut,
     }}>
       {children}
