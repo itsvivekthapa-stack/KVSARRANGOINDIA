@@ -193,6 +193,9 @@ export default function Tutorial() {
           )}
         </div>
 
+        <p className="text-xs text-muted-foreground text-center">
+          Space / K play · ← → seek 5s · M mute · F fullscreen
+        </p>
       </div>
     </AdminLayout>
   );
