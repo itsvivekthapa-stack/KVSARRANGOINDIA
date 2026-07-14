@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { Play, Pause, Volume2, VolumeX, Maximize, ArrowLeft, Loader2, UploadCloud } from "lucide-react";
+import { Play, Pause, Maximize, Minimize, ArrowLeft, Loader2, UploadCloud } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { AdminLayout } from "@/components/AdminLayout";
