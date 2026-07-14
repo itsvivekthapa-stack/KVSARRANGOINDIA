@@ -730,24 +730,45 @@
       grid-template-columns: minmax(180px, 1fr) minmax(230px, auto);
     }
   }
+  /* Description short/full switch (mobile ↔ desktop) */
+  .auth-desc-short { display: none; }
+  .auth-desc-full { display: inline; }
+
+  @media (max-width: 767px) {
+    .auth-desc-short { display: inline; }
+    .auth-desc-full { display: none; }
+  }
+
+  /* Tablet (640–1023px): compact showcase, no tagline, smaller avatars */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .auth-showcase-panel { padding: 24px 22px 22px; min-height: 260px; border-radius: 24px; }
+    .auth-showcase-stage { min-height: 200px; }
+    .auth-showcase-image { max-width: 62%; }
+    .auth-showcase-avatar { width: 44px; height: 44px; }
+    .auth-showcase-avatar--mr { width: 40px; height: 40px; }
+    .auth-showcase-tagline { display: none; }
+    .auth-showcase-dots { margin-top: 6px; }
+  }
+
   @media (max-width: 639px) {
     .upload-hero-shade {
       background: linear-gradient(0deg, hsl(222 42% 10% / 0.9) 0%, hsl(222 42% 10% / 0.18) 76%);
     }
-    .auth-page { padding: 12px; }
-    .auth-page-inner { min-height: calc(100dvh - 24px); }
-    .auth-shell { gap: 18px; }
-    .auth-form-panel { padding: 18px 14px 6px; }
-    .auth-form-wrap { padding: 0; gap: 20px; max-width: 100%; }
-    .auth-title { font-size: 2rem; }
-    .auth-description { font-size: 0.88rem; }
-    .auth-showcase-panel { padding: 22px 18px 20px; min-height: 360px; border-radius: 24px; }
-    .auth-showcase-stage { min-height: 220px; }
-    .auth-showcase-image { max-width: 74%; }
-    .auth-showcase-avatar { width: 46px; height: 46px; }
-    .auth-showcase-avatar--mr { width: 42px; height: 42px; top: 42%; }
-    .auth-showcase-tagline { font-size: 0.9rem; }
-    .auth-social-btn { width: 44px; height: 44px; }
+    .auth-page { padding: 10px; }
+    .auth-page-inner { min-height: calc(100dvh - 20px); }
+    .auth-shell { gap: 0; }
+    .auth-form-panel { padding: 14px 12px 8px; }
+    .auth-form-wrap { padding: 0; gap: 16px; max-width: 100%; }
+    .auth-title { font-size: 1.75rem; line-height: 1.1; }
+    .auth-description { font-size: 0.86rem; margin-top: 6px; }
+    /* Hide the illustration showcase on phones — save vertical space, less noise */
+    .auth-showcase-panel { display: none; }
+    .auth-social-btn { width: 42px; height: 42px; }
+    .auth-back-btn { font-size: 0.82rem; padding: 6px 8px; }
+    .auth-submit { height: 48px; font-size: 0.95rem; }
+    .auth-input { height: 46px; font-size: 0.92rem; }
+    .auth-divider-row { margin: 4px 0; }
+    .auth-page-footer-fixed { font-size: 0.7rem; padding: 8px 10px; }
   }
 
   @keyframes fadeInUp {
