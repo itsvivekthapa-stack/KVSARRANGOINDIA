@@ -48,7 +48,9 @@ export default function PendingApproval() {
   const status = profile?.access_status ?? "pending";
   const isRejected = status === "rejected";
   const lastRequestedAt = profile?.access_requested_at ? new Date(profile.access_requested_at).getTime() : 0;
-  const cooldownSeconds = Math.max(0, Math.ceil((lastRequestedAt + 2 * 60 * 1000 - now) / 1000));
+  const lastReviewedAt = profile?.access_reviewed_at ? new Date(profile.access_reviewed_at).getTime() : 0;
+  const cooldownStartedAt = Math.max(lastRequestedAt, lastReviewedAt);
+  const cooldownSeconds = Math.max(0, Math.ceil((cooldownStartedAt + 2 * 60 * 1000 - now) / 1000));
   const cooldownLabel = cooldownSeconds > 0
     ? `${Math.floor(cooldownSeconds / 60)}:${String(cooldownSeconds % 60).padStart(2, "0")}`
     : null;

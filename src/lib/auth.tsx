@@ -12,7 +12,7 @@ interface AuthCtx {
   isSuperAdmin: boolean;
   isPending: boolean;
   loading: boolean;
-  profile: { name: string; email: string; avatar_url: string | null; banner_url: string | null; tagline: string | null; last_login: string | null; access_status: string | null; access_note: string | null; rejection_reason: string | null; access_requested_at: string | null } | null;
+  profile: { name: string; email: string; avatar_url: string | null; banner_url: string | null; tagline: string | null; last_login: string | null; access_status: string | null; access_note: string | null; rejection_reason: string | null; access_requested_at: string | null; access_reviewed_at: string | null } | null;
   refreshRole: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadRoleAndProfile = async (uid: string) => {
     const [{ data: roles }, { data: prof }] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", uid),
-      supabase.from("profiles").select("name,email,avatar_url,banner_url,tagline,last_login,access_status,access_note,rejection_reason,access_requested_at").eq("id", uid).maybeSingle(),
+      supabase.from("profiles").select("name,email,avatar_url,banner_url,tagline,last_login,access_status,access_note,rejection_reason,access_requested_at,access_reviewed_at").eq("id", uid).maybeSingle(),
     ]);
     if (roles && roles.length > 0) {
       const hasSuper = roles.some((r) => r.role === "super_admin");
@@ -61,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         access_note: (prof as any).access_note ?? null,
         rejection_reason: (prof as any).rejection_reason ?? null,
         access_requested_at: (prof as any).access_requested_at ?? null,
+        access_reviewed_at: (prof as any).access_reviewed_at ?? null,
       });
     }
   };
