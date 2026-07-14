@@ -761,10 +761,7 @@
     .auth-desc-full { display: none; }
   }
 
-  /* Show the compact tagline on tablet & mobile */
-  @media (max-width: 1023px) {
-    .auth-compact-tagline { display: inline-flex; }
-  }
+  /* Inline tagline is mobile-only; on tablet/desktop the showcase panel carries the tagline */
 
   /* Tablet (640–1023px): compact showcase, no tagline, anchor content to top */
   @media (min-width: 640px) and (max-width: 1023px) {
