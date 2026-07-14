@@ -41,7 +41,7 @@ const MAX_ATTEMPTS = 5;
 
 export default function Auth() {
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
+  const { user, loading, isAdmin, isPending } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,8 +54,10 @@ export default function Auth() {
   useDocumentTitle(mode === "signin" ? "Sign in" : "Register");
 
   useEffect(() => {
-    if (!loading && user) navigate("/admin", { replace: true });
-  }, [user, loading, navigate]);
+    if (loading || !user) return;
+    if (isAdmin) navigate("/admin", { replace: true });
+    else if (isPending) navigate("/pending-approval", { replace: true });
+  }, [user, loading, isAdmin, isPending, navigate]);
 
   useEffect(() => {
     setErrors({});
@@ -101,9 +103,24 @@ export default function Auth() {
         const { data: { user: signedUser } } = await supabase.auth.getUser();
         if (signedUser) {
           await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", signedUser.id);
+          // Check role to route pending users to the approval queue page.
+          const { data: roleRows } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", signedUser.id);
+          const roles = (roleRows ?? []).map((r: any) => r.role);
+          const isAdminRole = roles.some((r) => r === "admin" || r === "super_admin");
+          const isPendingRole = roles.some((r) => r === "pending_admin");
+          if (isAdminRole) {
+            toast({ title: "Welcome back", description: "Signing you in…" });
+            navigate("/admin", { replace: true });
+          } else if (isPendingRole || roles.length === 0) {
+            toast({ title: "Awaiting approval", description: "Your account is in the admin approval queue." });
+            navigate("/pending-approval", { replace: true });
+          } else {
+            navigate("/admin", { replace: true });
+          }
         }
-        toast({ title: "Welcome back", description: "Signing you in…" });
-        navigate("/admin", { replace: true });
       }
     } catch (err: any) {
       const friendly = mapAuthError(err?.message ?? "");

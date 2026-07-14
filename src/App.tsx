@@ -9,6 +9,7 @@ import Student from "./pages/Student";
 import Auth from "./pages/Auth";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import PendingApproval from "./pages/PendingApproval";
 import AdminDashboard from "./pages/admin/Dashboard";
 import Upload from "./pages/admin/Upload";
 import Arrangements from "./pages/admin/Arrangements";
@@ -34,6 +35,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/pending-approval" element={<PendingApproval />} />
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/upload" element={<Upload />} />
             <Route path="/admin/arrangements" element={<Arrangements />} />
