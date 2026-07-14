@@ -12,7 +12,7 @@ interface AuthCtx {
   isSuperAdmin: boolean;
   isPending: boolean;
   loading: boolean;
-  profile: { name: string; email: string; avatar_url: string | null; banner_url: string | null; tagline: string | null; last_login: string | null } | null;
+  profile: { name: string; email: string; avatar_url: string | null; banner_url: string | null; tagline: string | null; last_login: string | null; access_status: string | null; access_note: string | null; rejection_reason: string | null } | null;
   refreshRole: () => Promise<void>;
   signOut: () => Promise<void>;
 }
