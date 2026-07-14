@@ -21,7 +21,7 @@ export default function ForgotPassword() {
   const [sent, setSent] = useState(false);
 
   const showcaseItems = useMemo(
-    () => [AUTH_ILLUSTRATIONS[7], AUTH_ILLUSTRATIONS[0], AUTH_ILLUSTRATIONS[4], AUTH_ILLUSTRATIONS[5]],
+    () => [AUTH_ILLUSTRATIONS[7], AUTH_ILLUSTRATIONS[0], AUTH_ILLUSTRATIONS[4], AUTH_ILLUSTRATIONS[5], AUTH_ILLUSTRATIONS[1], AUTH_ILLUSTRATIONS[2], AUTH_ILLUSTRATIONS[3], AUTH_ILLUSTRATIONS[6]],
     []
   );
 
@@ -50,47 +50,56 @@ export default function ForgotPassword() {
 
   return (
     <AuthShell
-      eyebrow="Account recovery"
-      title="Forgot password"
-      description="Enter your administration email and we will send a secure reset link."
-      showcase={<AuthShowcase items={showcaseItems} initialIndex={0} compact />}
-      backTo="/auth"
-      backLabel="Back to sign in"
-      footer={<Link to="/auth" className="auth-text-link">Return to sign in</Link>}
+      title="Forgot password?"
+      description="Enter the email tied to your account and we'll send you a secure reset link."
+      showcase={
+        <AuthShowcase
+          items={showcaseItems}
+          autoRotate
+          cardTitle="Recovery link"
+          cardSubtitle="Secure reset"
+          cardChip="Email"
+          cardPercent={72}
+        />
+      }
+      footer={
+        <>
+          <span className="auth-footer-label">Remembered it?</span>
+          <Link to="/auth" className="auth-text-link">Sign in</Link>
+        </>
+      }
     >
-      <div className="auth-form-stack">
-        {sent ? (
-          <div className="auth-state-card">
-            <p className="auth-state-title">Reset link sent</p>
-            <p className="auth-state-copy">
-              A secure reset link has been sent to <span className="font-semibold text-foreground">{email}</span>.
-            </p>
-            <p className="auth-state-note">If you do not see it, check spam and then return to sign in after resetting.</p>
-            <Button asChild className="auth-secondary-submit">
-              <Link to="/auth">Return to sign in</Link>
-            </Button>
+      {sent ? (
+        <div className="auth-state-card">
+          <p className="auth-state-title">Reset link sent</p>
+          <p className="auth-state-copy">
+            A secure reset link has been sent to <strong>{email}</strong>.
+          </p>
+          <p className="auth-state-note">If you don't see it, check spam and try again.</p>
+          <Button asChild className="auth-secondary-submit">
+            <Link to="/auth">Return to sign in</Link>
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="auth-form-stack" noValidate>
+          <div>
+            <Label htmlFor="email" className="auth-field-label">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              placeholder="Email"
+              className="auth-input"
+            />
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="auth-form-stack">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="auth-field-label">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                placeholder="name@kvs.gov.in"
-                className="auth-input"
-              />
-            </div>
-            <Button type="submit" size="lg" className="auth-submit" disabled={busy}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send reset link"}
-            </Button>
-          </form>
-        )}
-      </div>
+          <Button type="submit" size="lg" className="auth-submit" disabled={busy}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send reset link"}
+          </Button>
+        </form>
+      )}
     </AuthShell>
   );
 }
