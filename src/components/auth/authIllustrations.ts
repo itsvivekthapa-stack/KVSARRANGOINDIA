@@ -1,10 +1,7 @@
 import mobileTouch from "@/assets/auth/auth-mobile-touch.png.asset.json";
 import collaboration from "@/assets/auth/auth-collaboration.png.asset.json";
 import workspace from "@/assets/auth/auth-workspace.png.asset.json";
-import verifiedAccess from "@/assets/auth/auth-verified-access.png.asset.json";
 import aiAssist from "@/assets/auth/auth-ai-assist.png.asset.json";
-import recoveryKey from "@/assets/auth/auth-recovery-key.png.asset.json";
-
 
 export type AuthIllustration = {
   id: string;
@@ -36,26 +33,11 @@ export const AUTH_ILLUSTRATIONS: AuthIllustration[] = [
     alt: "Blue illustration of a laptop workspace setup.",
     asset: workspace,
   },
-
-  {
-    id: "verified-access",
-    title: "Verified entry",
-    subtitle: "Clear confirmation states for account access.",
-    alt: "Blue illustration of a verified mobile login screen with shield and key.",
-    asset: verifiedAccess,
-  },
   {
     id: "ai-assist",
     title: "Helpful support",
     subtitle: "Guided recovery and communication when needed.",
     alt: "Blue illustration of a user interacting with an AI assistant.",
     asset: aiAssist,
-  },
-  {
-    id: "recovery-key",
-    title: "Recovery ready",
-    subtitle: "Reliable password reset and access restoration.",
-    alt: "Minimal illustration of a recovery key and secure envelope.",
-    asset: recoveryKey,
   },
 ];
