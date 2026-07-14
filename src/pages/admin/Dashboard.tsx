@@ -16,7 +16,7 @@ import overviewArt from "@/assets/dashboard-148.png.asset.json";
 import arrangoArt from "@/assets/dashboard-149.png.asset.json";
 import assistantArt from "@/assets/dashboard-150.png.asset.json";
 import uploadArt from "@/assets/dashboard-151.png.asset.json";
-import tutorialIllo from "@/assets/tutorial-illo.png.asset.json";
+import tutorialIllo from "@/assets/tutorial-puzzle.png.asset.json";
 import { PlayCircle } from "lucide-react";
 
 interface Stats { total: number; active: number; admins: number; }
@@ -93,11 +93,8 @@ export default function AdminDashboard() {
                   <h2 className="font-serif text-[22px] font-semibold leading-tight text-[hsl(var(--upload-ink))] sm:text-[26px] lg:text-[30px]">
                     Administration walkthrough
                   </h2>
-                  <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-[hsl(var(--upload-muted))] sm:text-[15px]">
-                    A quick, guided tour of every panel — attendance, generation, uploads and the student view.
-                  </p>
                 </div>
-                <span className="inline-flex w-max items-center gap-2 rounded-full bg-[hsl(var(--upload-accent))] px-4 py-2 text-xs font-semibold text-white shadow-sm transition group-hover:translate-x-0.5 sm:text-sm">
+                <span className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[hsl(var(--upload-ink))] px-4 py-3 text-sm font-semibold text-white transition group-hover:opacity-90">
                   <PlayCircle className="h-4 w-4" /> Watch tutorial
                 </span>
               </div>
