@@ -9,6 +9,7 @@ import { AUTH_ILLUSTRATIONS } from "@/components/auth/authIllustrations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CreditLine } from "@/components/CreditLine";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -91,6 +92,9 @@ export default function ForgotPassword() {
           </Button>
         </form>
       )}
+      <div className="auth-page-footer">
+        <CreditLine variant="admin" />
+      </div>
     </AuthShell>
   );
 }

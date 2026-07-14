@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -12,13 +12,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/PasswordInput";
+import { CreditLine } from "@/components/CreditLine";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
-const schema = z.object({
-  email: z.string().trim().email("Enter a valid email").max(255),
-  password: z.string().min(6, "At least 6 characters").max(128),
+const signinSchema = z.object({
+  email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255),
+  password: z.string().min(1, "Password is required").max(128),
 });
+const signupSchema = z.object({
+  email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255),
+  password: z.string().min(6, "Password must be at least 6 characters").max(128),
+});
+
+type FieldErrors = { email?: string; password?: string; name?: string; form?: string };
+
+function mapAuthError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("invalid login")) return "Incorrect email or password. Please try again.";
+  if (m.includes("email not confirmed")) return "Please confirm your email before signing in.";
+  if (m.includes("user already")) return "An account with this email already exists.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Please wait a moment and retry.";
+  if (m.includes("network")) return "Network error. Check your connection and try again.";
+  return message || "Something went wrong. Please try again.";
+}
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -29,19 +46,34 @@ export default function Auth() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+
   useDocumentTitle(mode === "signin" ? "Sign in" : "Register");
 
   useEffect(() => {
     if (!loading && user) navigate("/admin", { replace: true });
   }, [user, loading, navigate]);
 
+  useEffect(() => {
+    // Clear errors when switching mode for a smoother flow
+    setErrors({});
+  }, [mode]);
+
   const showcaseItems = useMemo(() => AUTH_ILLUSTRATIONS, []);
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrors({});
+    const schema = mode === "signin" ? signinSchema : signupSchema;
     const parsed = schema.safeParse({ email, password });
     if (!parsed.success) {
-      toast({ title: "Check your details", description: parsed.error.issues[0].message, variant: "destructive" });
+      const next: FieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as keyof FieldErrors;
+        if (!next[key]) next[key] = issue.message;
+      }
+      setErrors(next);
       return;
     }
 
@@ -67,10 +99,13 @@ export default function Auth() {
         if (signedUser) {
           await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", signedUser.id);
         }
+        toast({ title: "Welcome back", description: "Signing you in…" });
         navigate("/admin", { replace: true });
       }
     } catch (err: any) {
-      toast({ title: "Authentication failed", description: err.message, variant: "destructive" });
+      const friendly = mapAuthError(err?.message ?? "");
+      setErrors({ form: friendly });
+      toast({ title: mode === "signin" ? "Sign-in failed" : "Registration failed", description: friendly, variant: "destructive" });
     } finally {
       setBusy(false);
     }
@@ -101,61 +136,53 @@ export default function Auth() {
         )
       }
       showcase={<AuthShowcase items={showcaseItems} autoRotate />}
-      footer={
-        <>
-          <span className="auth-footer-label">
-            {mode === "signin" ? "Not a member?" : "Already have access?"}
-          </span>
-          <button
-            type="button"
-            onClick={() => setMode((c) => (c === "signin" ? "signup" : "signin"))}
-            className="auth-text-link"
-          >
-            {mode === "signin" ? "Register now" : "Sign in"}
-          </button>
-        </>
-      }
     >
-      <form onSubmit={handleEmail} className="auth-form-stack" noValidate>
+      <form onSubmit={handleEmail} className="auth-form-stack auth-fade-in" noValidate>
         {mode === "signup" ? (
-          <div>
+          <div className="auth-field">
             <Label htmlFor="name" className="auth-field-label">Full name</Label>
             <Input
               id="name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => { setName(e.target.value); if (errors.name) setErrors((p) => ({ ...p, name: undefined })); }}
               placeholder="Full name"
               maxLength={100}
+              aria-invalid={!!errors.name}
               className="auth-input"
             />
+            {errors.name ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.name}</p> : null}
           </div>
         ) : null}
 
-        <div>
+        <div className="auth-field">
           <Label htmlFor="email" className="auth-field-label">Email</Label>
           <Input
             id="email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => { setEmail(e.target.value); if (errors.email || errors.form) setErrors((p) => ({ ...p, email: undefined, form: undefined })); }}
             required
             autoComplete="email"
-            placeholder="Username"
+            placeholder="Email"
+            aria-invalid={!!errors.email}
             className="auth-input"
           />
+          {errors.email ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.email}</p> : null}
         </div>
 
-        <div>
+        <div className="auth-field">
           <Label htmlFor="password" className="auth-field-label">Password</Label>
           <PasswordInput
             id="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => { setPassword(e.target.value); if (errors.password || errors.form) setErrors((p) => ({ ...p, password: undefined, form: undefined })); }}
             required
             autoComplete={mode === "signin" ? "current-password" : "new-password"}
             placeholder="Password"
+            aria-invalid={!!errors.password}
             className="auth-input auth-password-input"
           />
+          {errors.password ? <p className="auth-field-error"><AlertCircle className="h-3.5 w-3.5" />{errors.password}</p> : null}
         </div>
 
         {mode === "signin" ? (
@@ -166,9 +193,29 @@ export default function Auth() {
           </div>
         ) : null}
 
+        {errors.form ? (
+          <div role="alert" className="auth-form-error auth-fade-in">
+            <AlertCircle className="h-4 w-4" />
+            <span>{errors.form}</span>
+          </div>
+        ) : null}
+
         <Button type="submit" size="lg" className="auth-submit" disabled={busy}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Login" : "Register"}
         </Button>
+
+        <div className="auth-inline-switch">
+          <span className="auth-footer-label">
+            {mode === "signin" ? "Not a member?" : "Already have access?"}
+          </span>
+          <button
+            type="button"
+            onClick={() => setMode((c) => (c === "signin" ? "signup" : "signin"))}
+            className="auth-text-link"
+          >
+            {mode === "signin" ? "Register now" : "Sign in"}
+          </button>
+        </div>
       </form>
 
       <div className="auth-divider-row">
@@ -178,31 +225,19 @@ export default function Auth() {
       </div>
 
       <div className="auth-social-row" aria-label="Social sign-in options">
-        <button
-          type="button"
-          className="auth-social-btn"
-          aria-label="Continue with Google"
-          title="Google sign-in coming soon"
-          disabled
-        >
+        <button type="button" className="auth-social-btn" aria-label="Continue with Google" title="Google sign-in coming soon" disabled>
           <GoogleIcon />
         </button>
-        <button
-          type="button"
-          className="auth-social-btn"
-          aria-label="Continue with Apple"
-          disabled
-        >
+        <button type="button" className="auth-social-btn" aria-label="Continue with Apple" disabled>
           <AppleIcon />
         </button>
-        <button
-          type="button"
-          className="auth-social-btn"
-          aria-label="Continue with Facebook"
-          disabled
-        >
+        <button type="button" className="auth-social-btn" aria-label="Continue with Facebook" disabled>
           <FacebookIcon />
         </button>
+      </div>
+
+      <div className="auth-page-footer">
+        <CreditLine variant="admin" />
       </div>
     </AuthShell>
   );
