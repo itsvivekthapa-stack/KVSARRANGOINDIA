@@ -73,6 +73,11 @@ export function formatClassLabel(cell: string): string {
   if (!cell) return "";
   const t = cell.replace(/\s+/g, " ").trim();
   if (/^(CLA)$/i.test(t)) return "CLA";
+  // CCA of a specific class, e.g. "CLA-XIIA" → "XII A (CCA)"
+  if (/^CLA[-\s]/i.test(t)) {
+    const key = classKey(t);
+    return key ? `${key} (CCA)` : t.toUpperCase();
+  }
   const key = classKey(t);
   if (key) {
     // Append PRAC / LAB only when the slot is genuinely a practical/lab session.
@@ -86,7 +91,9 @@ export function formatClassLabel(cell: string): string {
 // Extract a normalised "class key" like "XI A", "VI D" — used for suspended class matching.
 export function classKey(cell: string): string | null {
   if (!cell) return null;
-  const t = cell.replace(/\s+/g, " ").trim().toUpperCase();
+  let t = cell.replace(/\s+/g, " ").trim().toUpperCase();
+  // Strip CCA prefix so "CLA-XIIA" resolves to "XII A".
+  t = t.replace(/^CLA[-\s]+/, "");
   const m = t.match(/^(XII|XI|VIII|VII|VI|IX|X)\s*-?\s*([A-F])\b/);
   if (!m) return null;
   return `${m[1]} ${m[2]}`;

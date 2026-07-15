@@ -233,14 +233,20 @@ function sharedSlotCovered(ctx: Ctx, absentTeacherId: string, period: number, ra
   });
 }
 
-// Find a "pair teacher" — another teacher who has the exact same cell for
-// the same period AND is present. Used to surface them as the substitute
-// on the arrangement sheet (e.g. XI C practical listed on Vijay + Anjali:
-// if one is absent, the other takes it). Returns null if none / if the pair
-// is already assigned to something else this period.
+// Vijay ↔ Anjali pair rule applies ONLY to Saturday P7/P8 XI C practical.
+// If one is absent and the other is present, the present teacher is surfaced
+// as the substitute on the sheet (they are already teaching that practical).
+// Does NOT apply anywhere else — no generic co-teaching shortcut.
+function isXICSatPracSlot(day: Day, period: number, rawClass: string): boolean {
+  if (day !== "SAT") return false;
+  if (period !== 7 && period !== 8) return false;
+  const norm = (rawClass || "").replace(/\s+/g, " ").trim().toUpperCase();
+  return norm === "XI C (PR)";
+}
+
 function findPairTeacher(ctx: Ctx, absentTeacherId: string, period: number, rawClass: string): Teacher | null {
+  if (!isXICSatPracSlot(ctx.day, period, rawClass)) return null;
   const norm = rawClass.replace(/\s+/g, " ").trim().toUpperCase();
-  if (!norm) return null;
   const candidates = TEACHERS.filter((t) => {
     if (t.id === absentTeacherId) return false;
     if (ctx.absentSet.get(t.id)!.has(period)) return false;
@@ -249,7 +255,6 @@ function findPairTeacher(ctx: Ctx, absentTeacherId: string, period: number, rawC
     return c === norm;
   });
   if (!candidates.length) return null;
-  // Prefer lowest weekly load if multiple pair teachers exist.
   candidates.sort((a, b) => (ctx.weekly.get(a.id) ?? 0) - (ctx.weekly.get(b.id) ?? 0));
   return candidates[0];
 }
@@ -362,6 +367,26 @@ export function generateArrangement(
       slots.push({ teacherId: t.id, period: p, rawClass: raw, prac: hasPracTag(raw) });
     });
   });
+
+  // Dedupe co-taught slots: if multiple absent teachers share the exact same
+  // cell in the same period (e.g. Vijay + Anjali both on "XI C (PR)" P7/P8),
+  // only ONE substitute is needed for that class/period. Keep a single slot
+  // (assigned to the first teacher alphabetically for stability) and drop the
+  // duplicates so we never assign two teachers to the same class + period.
+  {
+    const seen = new Map<string, Slot>();
+    for (const s of slots) {
+      const key = `${s.period}|${s.rawClass.replace(/\s+/g, " ").trim().toUpperCase()}`;
+      const existing = seen.get(key);
+      if (!existing) { seen.set(key, s); continue; }
+      // Prefer the teacher whose name sorts first for deterministic ownership.
+      const a = TEACHERS.find((x) => x.id === existing.teacherId)!;
+      const b = TEACHERS.find((x) => x.id === s.teacherId)!;
+      if (b.formalName.localeCompare(a.formalName) < 0) seen.set(key, s);
+    }
+    slots.length = 0;
+    slots.push(...seen.values());
+  }
 
   const rowMap = new Map<string, ArrangementRow>();
   const ensureRow = (teacherId: string): ArrangementRow => {
