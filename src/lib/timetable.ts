@@ -167,6 +167,42 @@ export const SAT_CCA_PREFERRED_POOL: string[] = [
   "HARISH",
 ];
 
+// ============================================================================
+// ACCESSIBILITY RULE — MS. BHARTI PANDEY (TGT SCIENCE)
+// ----------------------------------------------------------------------------
+// MS. BHARTI PANDEY has a leg disability. Whenever she is a valid substitute
+// candidate, the scoring engine strongly prefers Ground Floor classrooms.
+// This is a soft bias (preference), NOT a hard filter — if no Ground Floor
+// slot is available she can still cover an Upper Floor slot rather than
+// leaving the period vacant. All existing hard rules (PGT-only senior gate,
+// availability, no double-booking, weekly cap, Sat CCA fallbacks, etc.) take
+// absolute priority. Applies ONLY to her — no other teacher is affected.
+// ----------------------------------------------------------------------------
+// G13 (X D / VIII A shared room) is intentionally EXCLUDED — the room maps to
+// different classes depending on the timetable, so we can't guarantee ground
+// floor placement.
+// ============================================================================
+export const ACCESSIBILITY_TEACHER_NAME = "BHARTI PANDEY";
+
+export const GROUND_FLOOR_CLASS_KEYS: ReadonlySet<string> = new Set([
+  "VII A", "VII B",
+  "VIII B", "VIII C", "VIII D", "VIII E", "VIII F",
+  "IX B",
+  "XI A", "XI B", "XI C", "XI D", "XI F",
+  "XII A", "XII B", "XII C", "XII D", "XII E", "XII F",
+]);
+
+export function isAccessibilityTeacher(t: { displayName?: string }): boolean {
+  const name = (t.displayName || "").toUpperCase().trim();
+  return name === ACCESSIBILITY_TEACHER_NAME || name.includes(ACCESSIBILITY_TEACHER_NAME);
+}
+
+export function isGroundFloorCell(rawClass: string): boolean {
+  const key = classKey(rawClass);
+  if (!key) return false;
+  return GROUND_FLOOR_CLASS_KEYS.has(key);
+}
+
 export function isInSatCcaPool(t: { displayName?: string }): boolean {
   const name = (t.displayName || "").toUpperCase().trim();
   if (!name) return false;
