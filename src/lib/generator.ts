@@ -516,11 +516,18 @@ export function generateArrangement(
         .map((r) => ({ r, cell: r.cells[p] }))
         .filter((x) => x.cell && x.cell.fallback === "VACANT");
 
+      // One substitute can only physically supervise TWO sections at once.
+      // Track which covered cells have already absorbed a vacant sibling and
+      // don't allow further merges into them.
+      const alreadyMerged = new Set<any>();
+
       for (const v of vacant) {
         const vk = classKey(v.cell!.rawClass);
         if (!vk) continue;
         const vg = vk.split(" ")[0];
         const match = covered.find((c) => {
+          if (alreadyMerged.has(c.cell)) return false;
+          if (c.cell!.merged) return false;
           const ck = classKey(c.cell!.rawClass);
           if (!ck) return false;
           return ck.split(" ")[0] === vg && ck !== vk;
@@ -535,6 +542,7 @@ export function generateArrangement(
         v.cell!.fallback = undefined;
         v.cell!.merged = [cKey, vk];
         v.cell!.classLabel = mergedLabel;
+        alreadyMerged.add(match.cell);
         conflicts--;
       }
     }
