@@ -233,6 +233,27 @@ function sharedSlotCovered(ctx: Ctx, absentTeacherId: string, period: number, ra
   });
 }
 
+// Find a "pair teacher" — another teacher who has the exact same cell for
+// the same period AND is present. Used to surface them as the substitute
+// on the arrangement sheet (e.g. XI C practical listed on Vijay + Anjali:
+// if one is absent, the other takes it). Returns null if none / if the pair
+// is already assigned to something else this period.
+function findPairTeacher(ctx: Ctx, absentTeacherId: string, period: number, rawClass: string): Teacher | null {
+  const norm = rawClass.replace(/\s+/g, " ").trim().toUpperCase();
+  if (!norm) return null;
+  const candidates = TEACHERS.filter((t) => {
+    if (t.id === absentTeacherId) return false;
+    if (ctx.absentSet.get(t.id)!.has(period)) return false;
+    if (ctx.assignedPerPeriod.get(period)!.has(t.id)) return false;
+    const c = (t.schedule[ctx.day][period] || "").replace(/\s+/g, " ").trim().toUpperCase();
+    return c === norm;
+  });
+  if (!candidates.length) return null;
+  // Prefer lowest weekly load if multiple pair teachers exist.
+  candidates.sort((a, b) => (ctx.weekly.get(a.id) ?? 0) - (ctx.weekly.get(b.id) ?? 0));
+  return candidates[0];
+}
+
 // Godmode scoring: lower = better.
 function scoreCandidate(
   ctx: Ctx,
@@ -338,10 +359,6 @@ export function generateArrangement(
       const raw = t.schedule[day][p];
       if (!isCoverableClass(raw)) return;
       if (isSuspendedCell(raw, suspended)) return;
-      // Only skip when a co-teacher is already handling the SAME practical/lab
-      // slot (e.g. XI C practical listed on both Vijay & Anjali). For regular
-      // theory classes shared across teachers in the data, we still need a sub.
-      if (hasPracTag(raw) && sharedSlotCovered(ctx, t.id, p, raw)) return;
       slots.push({ teacherId: t.id, period: p, rawClass: raw, prac: hasPracTag(raw) });
     });
   });
@@ -378,8 +395,32 @@ export function generateArrangement(
     const first = group[0];
     const row = ensureRow(first.teacherId);
 
-    // (lunch break is between P4 and P5 — never blocks a period.)
-
+    // Pair-teacher shortcut: if every slot in this group has a present pair
+    // teacher (same exact cell, same period), assign the pair as the sub
+    // across the whole group. They are already teaching this class, so we do
+    // NOT increment their weekly load — just surface them on the sheet.
+    let pair: Teacher | null = null;
+    for (const s of group) {
+      const p = findPairTeacher(ctx, s.teacherId, s.period, s.rawClass);
+      if (!p) { pair = null; break; }
+      if (pair && p.id !== pair.id) { pair = null; break; }
+      pair = p;
+    }
+    if (pair) {
+      for (const s of group) {
+        ctx.assignedPerPeriod.get(s.period)!.add(pair.id);
+        ctx.assignedPeriods.get(pair.id)!.add(s.period);
+        if (!ctx.coveredFor.has(s.teacherId)) ctx.coveredFor.set(s.teacherId, new Set());
+        ctx.coveredFor.get(s.teacherId)!.add(pair.id);
+        row.cells[s.period] = {
+          classLabel: formatClassLabel(s.rawClass),
+          rawClass: s.rawClass,
+          substituteId: pair.id,
+          substituteName: pair.displayName,
+        };
+      }
+      continue;
+    }
 
     // Candidates eligible for EVERY period in the group.
     let commonCands: Teacher[] | null = null;
