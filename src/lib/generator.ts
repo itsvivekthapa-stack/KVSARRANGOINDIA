@@ -395,8 +395,32 @@ export function generateArrangement(
     const first = group[0];
     const row = ensureRow(first.teacherId);
 
-    // (lunch break is between P4 and P5 — never blocks a period.)
-
+    // Pair-teacher shortcut: if every slot in this group has a present pair
+    // teacher (same exact cell, same period), assign the pair as the sub
+    // across the whole group. They are already teaching this class, so we do
+    // NOT increment their weekly load — just surface them on the sheet.
+    let pair: Teacher | null = null;
+    for (const s of group) {
+      const p = findPairTeacher(ctx, s.teacherId, s.period, s.rawClass);
+      if (!p) { pair = null; break; }
+      if (pair && p.id !== pair.id) { pair = null; break; }
+      pair = p;
+    }
+    if (pair) {
+      for (const s of group) {
+        ctx.assignedPerPeriod.get(s.period)!.add(pair.id);
+        ctx.assignedPeriods.get(pair.id)!.add(s.period);
+        if (!ctx.coveredFor.has(s.teacherId)) ctx.coveredFor.set(s.teacherId, new Set());
+        ctx.coveredFor.get(s.teacherId)!.add(pair.id);
+        row.cells[s.period] = {
+          classLabel: formatClassLabel(s.rawClass),
+          rawClass: s.rawClass,
+          substituteId: pair.id,
+          substituteName: pair.displayName,
+        };
+      }
+      continue;
+    }
 
     // Candidates eligible for EVERY period in the group.
     let commonCands: Teacher[] | null = null;
