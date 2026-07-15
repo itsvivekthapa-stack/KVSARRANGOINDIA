@@ -359,10 +359,6 @@ export function generateArrangement(
       const raw = t.schedule[day][p];
       if (!isCoverableClass(raw)) return;
       if (isSuspendedCell(raw, suspended)) return;
-      // Only skip when a co-teacher is already handling the SAME practical/lab
-      // slot (e.g. XI C practical listed on both Vijay & Anjali). For regular
-      // theory classes shared across teachers in the data, we still need a sub.
-      if (hasPracTag(raw) && sharedSlotCovered(ctx, t.id, p, raw)) return;
       slots.push({ teacherId: t.id, period: p, rawClass: raw, prac: hasPracTag(raw) });
     });
   });
