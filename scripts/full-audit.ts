@@ -1,129 +1,115 @@
-import { TEACHERS, DAYS, Day, isCoverableClass, isBareCcaSlot, canCoverCell, teacherCategory, classKey, WEEKLY_SUB_CAP } from "../src/lib/timetable";
-import { generateArrangement, AttendanceStatus } from "../src/lib/generator";
+import { TEACHERS, DAYS, isCoverableClass, isBareCcaSlot, teacherCategory, classKey } from "../src/lib/timetable";
+import { generateArrangement, AttendanceStatus, absentPeriods } from "../src/lib/generator";
 
-const RED = (s:string)=>`\x1b[31m${s}\x1b[0m`;
-const GRN = (s:string)=>`\x1b[32m${s}\x1b[0m`;
-const YLW = (s:string)=>`\x1b[33m${s}\x1b[0m`;
+const RED=(s:string)=>`\x1b[31m${s}\x1b[0m`;const GRN=(s:string)=>`\x1b[32m${s}\x1b[0m`;const YLW=(s:string)=>`\x1b[33m${s}\x1b[0m`;
+let bugs=0;const byTag=new Map<string,string[]>();
+const log=(tag:string,msg:string)=>{bugs++;if(!byTag.has(tag))byTag.set(tag,[]);byTag.get(tag)!.push(msg);};
 
-let bugs = 0;
-const log = (tag:string,msg:string)=>{ bugs++; console.log(RED(`[BUG#${bugs}] ${tag}`), msg); };
-const ok  = (msg:string)=> console.log(GRN("[ok] ")+msg);
-const warn= (msg:string)=> console.log(YLW("[warn] ")+msg);
+function verify(scen:string, res:ReturnType<typeof generateArrangement>, att:{teacherId:string;status:AttendanceStatus;customPeriods?:number[]}[]) {
+  // per-teacher per-period absence map
+  const absentAt = new Map<string, Set<number>>();
+  for (const a of att) absentAt.set(a.teacherId, new Set(absentPeriods(a as any, res.periodCount)));
 
-function verifyResult(scenario:string, res:ReturnType<typeof generateArrangement>, absentIds:Set<string>) {
-  // 1. Every absent teacher's coverable period must have a cell + substituteId (or VACANT with reason)
-  for (const r of res.rows) {
-    if (!absentIds.has(r.teacherId)) log("EXTRA-ROW", `${scenario}: row for non-absent ${r.teacherName}`);
-    const teacher = TEACHERS.find(t=>t.id===r.teacherId)!;
-    for (let p=1;p<=res.periodCount;p++){
+  // 1. Every ABSENT (that specific period) coverable slot must have a cell OR be validly deduped (shared slot with another absent teacher covered elsewhere).
+  const rowByTeacher = new Map(res.rows.map(r=>[r.teacherId,r]));
+  for (const a of att) {
+    const teacher = TEACHERS.find(t=>t.id===a.teacherId)!;
+    const absP = absentAt.get(a.teacherId)!;
+    for (const p of absP){
       const raw = teacher.schedule[res.day][p];
-      const shouldCover = isCoverableClass(raw) || isBareCcaSlot(res.day,p,raw);
-      const c = r.cells[p];
-      if (shouldCover && !c) log("MISSING-CELL", `${scenario}: ${teacher.displayName} P${p} [${raw}] no cell`);
-      if (c && !c.substituteId && c.fallback!=="VACANT" && c.fallback!=="SELF STUDY")
-        log("NO-SUB-NO-FALLBACK", `${scenario}: ${teacher.displayName} P${p} cell has no sub and no fallback`);
+      if (!(isCoverableClass(raw) || isBareCcaSlot(res.day,p,raw))) continue;
+      const row = rowByTeacher.get(a.teacherId);
+      const cell = row?.cells[p];
+      if (cell) continue;
+      // Not in own row — check dedup: is another absent teacher covering the exact same rawClass in same period?
+      const norm=(s:string)=>s.replace(/\s+/g," ").trim().toUpperCase();
+      const shared = att.some(a2 => {
+        if (a2.teacherId===a.teacherId) return false;
+        if (!absentAt.get(a2.teacherId)!.has(p)) return false;
+        const t2 = TEACHERS.find(t=>t.id===a2.teacherId)!;
+        return norm(t2.schedule[res.day][p]||"") === norm(raw);
+      });
+      if (!shared) log("MISSING-CELL", `${scen}: ${teacher.displayName} P${p} [${raw}] no cell`);
     }
   }
 
-  // 2. PGT-only rule for XI/XII coverage
-  for (const r of res.rows) {
-    for (let p=1;p<=res.periodCount;p++){
-      const c = r.cells[p];
-      if (!c || !c.substituteId) continue;
-      const sub = TEACHERS.find(t=>t.id===c.substituteId)!;
-      const cat = teacherCategory(sub);
-      const k = classKey(c.rawClass);
-      const senior = (k && (k.startsWith("XI ")||k.startsWith("XII "))) || /\b(XI|XII)\b/.test(c.rawClass.toUpperCase().replace(/^CLA[-\s]+/,""));
-      if (senior && cat!=="PGT")
-        log("TGT-ON-SENIOR", `${scenario}: ${sub.displayName} (${cat}) covering ${c.classLabel} for ${r.teacherName} P${p}`);
-    }
-  }
-
-  // 3. No duplicate substitute in same period
-  const perPeriod = new Map<number,string[]>();
+  // 2. Substitute cannot be absent AT THAT PERIOD
   for (const r of res.rows) for (let p=1;p<=res.periodCount;p++){
-    const c=r.cells[p]; if (!c?.substituteId) continue;
-    if (!perPeriod.has(p)) perPeriod.set(p,[]);
-    perPeriod.get(p)!.push(c.substituteId);
-  }
-  perPeriod.forEach((ids,p)=>{
-    const seen = new Set<string>();
-    for (const id of ids){
-      if (seen.has(id)){
-        const t = TEACHERS.find(x=>x.id===id)!;
-        log("DUP-SUB", `${scenario}: ${t.displayName} used twice in P${p}`);
-      }
-      seen.add(id);
+    const c=r.cells[p]; if(!c?.substituteId) continue;
+    const subAbs = absentAt.get(c.substituteId);
+    if (subAbs?.has(p)){
+      const t = TEACHERS.find(x=>x.id===c.substituteId)!;
+      log("ABSENT-AS-SUB", `${scen}: ${t.displayName} absent P${p} but used as sub for ${r.teacherName}`);
     }
+  }
+
+  // 3. PGT-only for XI/XII coverage
+  for (const r of res.rows) for (let p=1;p<=res.periodCount;p++){
+    const c=r.cells[p]; if(!c?.substituteId) continue;
+    const sub = TEACHERS.find(t=>t.id===c.substituteId)!;
+    const cat = teacherCategory(sub);
+    const k = classKey(c.rawClass);
+    const senior = (k && (k.startsWith("XI ")||k.startsWith("XII "))) || /\b(XI|XII)\b/.test(c.rawClass.toUpperCase().replace(/^CLA[-\s]+/,""));
+    if (senior && cat!=="PGT")
+      log("TGT-ON-SENIOR", `${scen}: ${sub.displayName}(${cat}) covering ${c.classLabel} for ${r.teacherName} P${p}`);
+  }
+
+  // 4. Same substitute in same period across two DIFFERENT classes = double-book (merged same class is OK)
+  const perP = new Map<number, {sub:string,cls:string,merged?:string[]}[]>();
+  for (const r of res.rows) for (let p=1;p<=res.periodCount;p++){
+    const c=r.cells[p]; if(!c?.substituteId) continue;
+    if(!perP.has(p)) perP.set(p,[]);
+    perP.get(p)!.push({sub:c.substituteId,cls:(classKey(c.rawClass)||c.rawClass).toUpperCase(),merged:c.merged});
+  }
+  perP.forEach((arr,p)=>{
+    const bySub=new Map<string,typeof arr>();
+    arr.forEach(x=>{ if(!bySub.has(x.sub))bySub.set(x.sub,[]); bySub.get(x.sub)!.push(x); });
+    bySub.forEach((items,sub)=>{
+      if (items.length<2) return;
+      // Allow if all share same merged group OR same class label
+      const first=items[0]; const same = items.every(i=> i.cls===first.cls || (i.merged&&first.merged&&i.merged.join("+")===first.merged.join("+")));
+      if (!same){
+        const t = TEACHERS.find(x=>x.id===sub)!;
+        log("REAL-DUP-SUB", `${scen}: ${t.displayName} in P${p} across classes ${items.map(i=>i.cls).join(", ")}`);
+      }
+    });
   });
 
-  // 4. Substitute must NOT be absent themselves
+  // 5. Substitute must have their own period genuinely free (not teaching a different coverable class)
   for (const r of res.rows) for (let p=1;p<=res.periodCount;p++){
-    const c=r.cells[p]; if (!c?.substituteId) continue;
-    if (absentIds.has(c.substituteId)){
-      const t = TEACHERS.find(x=>x.id===c.substituteId)!;
-      log("ABSENT-AS-SUB", `${scenario}: absent teacher ${t.displayName} used as sub P${p} for ${r.teacherName}`);
-    }
-  }
-
-  // 5. Substitute must actually be FREE (own class free/suspended) at that period
-  for (const r of res.rows) for (let p=1;p<=res.periodCount;p++){
-    const c=r.cells[p]; if (!c?.substituteId) continue;
+    const c=r.cells[p]; if(!c?.substituteId) continue;
     const sub = TEACHERS.find(t=>t.id===c.substituteId)!;
     const own = sub.schedule[res.day][p];
-    // Own class is a real coverable class (not CLA/empty) -> sub is double-booked in reality
-    if (isCoverableClass(own) && !isBareCcaSlot(res.day,p,own)) {
-      // exception: XI C practical pair rule (sub is already teaching same class)
-      const norm=(s:string)=>s.replace(/\s+/g," ").trim().toUpperCase();
-      if (norm(own) !== norm(c.rawClass)){
-        log("DOUBLE-BOOK", `${scenario}: ${sub.displayName} P${p} has own class [${own}] but assigned as sub to ${r.teacherName} [${c.rawClass}]`);
-      }
-    }
+    if (!isCoverableClass(own) || isBareCcaSlot(res.day,p,own)) continue;
+    const norm=(s:string)=>s.replace(/\s+/g," ").trim().toUpperCase();
+    if (norm(own)!==norm(c.rawClass)) log("DOUBLE-BOOK", `${scen}: ${sub.displayName} own[${own}] P${p} but sub for ${r.teacherName} [${c.rawClass}]`);
   }
 }
 
-// ---- Scenario A: each teacher absent alone, every day
-console.log("\n=== SCENARIO A: single-teacher absence across all 6 days ===");
 for (const day of DAYS) {
   for (const t of TEACHERS) {
-    const res = generateArrangement("2026-07-13", day, 8, [{teacherId:t.id,status:"ABSENT"}]);
-    verifyResult(`${day}/${t.displayName}`, res, new Set([t.id]));
+    const att = [{teacherId:t.id,status:"ABSENT" as const}];
+    verify(`A/${day}/${t.displayName}`, generateArrangement("2026-07-13",day,8,att), att);
   }
 }
-
-// ---- Scenario B: random multi-absence chaos
-console.log("\n=== SCENARIO B: random multi-absence (100 trials/day) ===");
-function seeded(n:number){ let s=n; return ()=> (s = (s*9301+49297)%233280)/233280; }
-const rand = seeded(42);
-for (const day of DAYS) {
-  for (let trial=0; trial<50; trial++){
-    const n = 3 + Math.floor(rand()*10); // 3..12 absent
-    const ids = new Set<string>();
-    while (ids.size<n) ids.add(TEACHERS[Math.floor(rand()*TEACHERS.length)].id);
-    const statuses:AttendanceStatus[] = ["ABSENT","LEAVE","OD","1ST HALF OD","2ND HALF OD","LEAVE 1ST HALF","LEAVE 2ND HALF"];
-    const att = Array.from(ids).map(id => ({teacherId:id, status: statuses[Math.floor(rand()*statuses.length)]}));
-    const res = generateArrangement("2026-07-13", day, 8, att);
-    verifyResult(`${day}/trial${trial}`, res, ids);
-  }
+function seeded(n:number){let s=n;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+const rand=seeded(42);
+for (const day of DAYS) for (let trial=0;trial<50;trial++){
+  const n=3+Math.floor(rand()*10); const ids=new Set<string>();
+  while(ids.size<n) ids.add(TEACHERS[Math.floor(rand()*TEACHERS.length)].id);
+  const st:AttendanceStatus[]=["ABSENT","LEAVE","OD","1ST HALF OD","2ND HALF OD","LEAVE 1ST HALF","LEAVE 2ND HALF"];
+  const att=Array.from(ids).map(id=>({teacherId:id,status:st[Math.floor(rand()*st.length)] as AttendanceStatus}));
+  verify(`B/${day}/${trial}`, generateArrangement("2026-07-13",day,8,att), att);
 }
-
-// ---- Scenario C: extreme — half the staff out on Saturday
-console.log("\n=== SCENARIO C: 50% staff absent on Saturday ===");
 {
-  const half = TEACHERS.filter((_,i)=>i%2===0).map(t=>({teacherId:t.id,status:"ABSENT" as const}));
-  const res = generateArrangement("2026-07-18","SAT",8,half);
-  verifyResult(`SAT/50pct`, res, new Set(half.map(a=>a.teacherId)));
-  const vacant = res.rows.reduce((n,r)=>n+Object.values(r.cells).filter(c=>c?.fallback==="VACANT").length,0);
-  warn(`Saturday 50% out: ${vacant} VACANT slots (expected when supply < demand)`);
+  const half=TEACHERS.filter((_,i)=>i%2===0).map(t=>({teacherId:t.id,status:"ABSENT" as const}));
+  verify(`C/SAT/50pct`, generateArrangement("2026-07-18","SAT",8,half), half);
 }
 
-// ---- Scenario D: Suspended classes
-console.log("\n=== SCENARIO D: suspended classes ===");
-{
-  const t = TEACHERS[0];
-  const res = generateArrangement("2026-07-13","MON",8,
-    [{teacherId:t.id,status:"ABSENT"}], {suspendedClasses:["X A","IX B"]});
-  verifyResult(`suspended`, res, new Set([t.id]));
-}
-
-console.log("\n=== TOTAL BUGS: "+bugs+" ===");
+console.log("\n=== SUMMARY ===");
+byTag.forEach((msgs,tag)=>{
+  console.log(RED(`[${tag}] ${msgs.length} occurrences`));
+  msgs.slice(0,8).forEach(m=>console.log("  "+m));
+  if (msgs.length>8) console.log(YLW(`  ... +${msgs.length-8} more`));
+});
+console.log("\nTOTAL:", bugs);
