@@ -173,14 +173,22 @@ export function isInSatCcaPool(t: { displayName?: string }): boolean {
   return SAT_CCA_PREFERRED_POOL.some((p) => name === p || name.startsWith(p + " ") || name.includes(" " + p));
 }
 
-// Is this slot a Saturday CCA slot (P7/P8, CLA-* with a class key)?
-// Used to trigger the preferred-pool soft bias.
+// Is this slot a Saturday CCA slot (P7/P8, any CLA — with or without class)?
+// Used to trigger the preferred-pool soft bias and to make bare "CLA" on
+// Sat P7/P8 coverable (it represents that teacher's CCA duty).
 export function isSaturdayCcaSlot(day: Day, period: number, rawClass: string): boolean {
   if (day !== "SAT") return false;
   if (period !== 7 && period !== 8) return false;
   const t = (rawClass || "").trim().toUpperCase();
-  if (!/^CLA[-\s]/.test(t)) return false;
-  return classKey(t) !== null;
+  return /^CLA(\b|[-\s])/.test(t);
+}
+
+// Bare "CLA" is only coverable when it's a Saturday P7/P8 CCA slot.
+// Everywhere else, bare "CLA" stays generic admin duty (non-coverable).
+export function isBareCcaSlot(day: Day, period: number, rawClass: string): boolean {
+  if (day !== "SAT") return false;
+  if (period !== 7 && period !== 8) return false;
+  return (rawClass || "").trim().toUpperCase() === "CLA";
 }
 
 // Subject tokens we recognise on teacher designations and on raw schedule cells.
