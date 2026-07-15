@@ -369,7 +369,8 @@ export function generateArrangement(
     if (!t) return;
     absentPeriods(e, periodCount).forEach((p) => {
       const raw = t.schedule[day][p];
-      if (!isCoverableClass(raw)) return;
+      const coverable = isCoverableClass(raw) || isBareCcaSlot(day, p, raw);
+      if (!coverable) return;
       if (isSuspendedCell(raw, suspended)) return;
       slots.push({ teacherId: t.id, period: p, rawClass: raw, prac: hasPracTag(raw) });
     });
