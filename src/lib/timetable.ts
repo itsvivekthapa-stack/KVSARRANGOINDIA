@@ -105,8 +105,9 @@ export function isCoverableClass(cell: string): boolean {
   if (!cell) return false;
   const t = cell.trim().toUpperCase();
   if (!t) return false;
-  // CLA = clerical/admin period — not a class; skip
-  if (t === "CLA") return false;
+  // CLA = CCA / class-teacher period — default admin slot, never needs a sub.
+  // Matches "CLA", "CLA-XIIA", "CLA XII A", "CLA-XI C", etc.
+  if (/^CLA\b/.test(t)) return false;
   return true;
 }
 
