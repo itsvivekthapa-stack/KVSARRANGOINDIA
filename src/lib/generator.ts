@@ -297,6 +297,11 @@ function scoreCandidate(
   // Big negative weight so pool members outrank non-pool peers, but doesn't
   // override cap/fairness enough to break the system when pool is unavailable.
   const satCcaPref = isSaturdayCcaSlot(ctx.day, period, rawClass) && isInSatCcaPool(t) ? 1 : 0;
+  // Accessibility: MS. BHARTI PANDEY (leg disability) — strongly prefer
+  // Ground Floor classrooms whenever she is a candidate. Soft bias only;
+  // upper floors still allowed if no ground floor option exists.
+  const accessibilityPenalty =
+    isAccessibilityTeacher(t) && !isGroundFloorCell(rawClass) ? 1 : 0;
   return (
     weekly * 100 +           // fairness across the week (primary)
     today * 40 +             // spread today's load
@@ -305,7 +310,8 @@ function scoreCandidate(
     continuity * 40 -        // prefer same sub for same absent teacher
     subjectMatch * 60 -      // prefer subject match (especially for senior)
     halfDayReturn * 20 -     // prefer half-day returning teacher for their free half
-    satCcaPref * 250         // Sat P7/P8 CCA: prefer teacher-feedback pool
+    satCcaPref * 250 +       // Sat P7/P8 CCA: prefer teacher-feedback pool
+    accessibilityPenalty * 400 // Bharti Pandey: avoid upper floor when possible
   );
 }
 
