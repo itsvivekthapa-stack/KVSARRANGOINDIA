@@ -191,6 +191,29 @@ export function isBareCcaSlot(day: Day, period: number, rawClass: string): boole
   return (rawClass || "").trim().toUpperCase() === "CLA";
 }
 
+// Infer a teacher's "home class" for CCA purposes — the class they teach most
+// often across the week. Used to label bare "CLA" Saturday CCA slots with the
+// actual class (e.g. "X B (CCA)") instead of a generic "CLA".
+export function teacherHomeClass(t: { schedule: Record<Day, Record<number, string>> }): string | null {
+  const counts = new Map<string, number>();
+  DAYS.forEach((d) => {
+    for (let p = 1; p <= 8; p++) {
+      const cell = t.schedule[d]?.[p];
+      if (!cell) continue;
+      const key = classKey(cell);
+      if (!key) continue;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  });
+  if (!counts.size) return null;
+  let best: string | null = null;
+  let bestN = -1;
+  counts.forEach((n, k) => {
+    if (n > bestN || (n === bestN && best && k < best)) { best = k; bestN = n; }
+  });
+  return best;
+}
+
 // Subject tokens we recognise on teacher designations and on raw schedule cells.
 const SUBJECT_TOKENS = [
   "MATHS","MATH","PHYSICS","PHY","CHEMISTRY","CHEM","BIOLOGY","BIO",
