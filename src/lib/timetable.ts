@@ -191,10 +191,24 @@ export function isBareCcaSlot(day: Day, period: number, rawClass: string): boole
   return (rawClass || "").trim().toUpperCase() === "CLA";
 }
 
-// Infer a teacher's "home class" for CCA purposes — the class they teach most
-// often across the week. Used to label bare "CLA" Saturday CCA slots with the
-// actual class (e.g. "X B (CCA)") instead of a generic "CLA".
-export function teacherHomeClass(t: { schedule: Record<Day, Record<number, string>> }): string | null {
+// Authoritative class-teacher assignments for bare Saturday CLA cells. These
+// must win over timetable-frequency inference because subject teachers can
+// teach several classes equally often.
+export const SAT_CCA_HOME_CLASS_BY_TEACHER: Record<string, string> = {
+  "ANIL KUMAR MEENA": "X A",
+  "MUKESH JOSHI": "X B",
+};
+
+// Resolve a teacher's home class for CCA purposes. Use the authoritative
+// class-teacher assignment first, then infer only when no mapping is available.
+export function teacherHomeClass(t: {
+  displayName?: string;
+  schedule: Record<Day, Record<number, string>>;
+}): string | null {
+  const displayName = (t.displayName || "").trim().toUpperCase();
+  const assignedClass = SAT_CCA_HOME_CLASS_BY_TEACHER[displayName];
+  if (assignedClass) return assignedClass;
+
   const counts = new Map<string, number>();
   DAYS.forEach((d) => {
     for (let p = 1; p <= 8; p++) {
