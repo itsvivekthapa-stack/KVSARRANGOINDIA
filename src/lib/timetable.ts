@@ -105,9 +105,10 @@ export function isCoverableClass(cell: string): boolean {
   if (!cell) return false;
   const t = cell.trim().toUpperCase();
   if (!t) return false;
-  // CLA = CCA / class-teacher period — default admin slot, never needs a sub.
-  // Matches "CLA", "CLA-XIIA", "CLA XII A", "CLA-XI C", etc.
-  if (/^CLA\b/.test(t)) return false;
+  // CLA with an attached class (e.g. "CLA-XIIA") IS coverable — a specific
+  // class teacher runs CCA for that class and needs a sub when absent.
+  // Bare "CLA" (no class) is generic admin duty — never needs a sub.
+  if (/^CLA\b/.test(t)) return classKey(t) !== null;
   return true;
 }
 
