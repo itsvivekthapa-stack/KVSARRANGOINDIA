@@ -130,11 +130,21 @@ export function teacherCategory(t: { designation?: string }): TeacherCategory {
 
 // Senior-secondary classes (XI/XII) — only PGT can cover them.
 const SENIOR_GRADES = new Set(["XI", "XII"]);
+// Matches any XI or XII mention in raw cell text (handles quirky formats like
+// "XI - AI", "XII-COMP", "CLA-XIIA" etc.) so the PGT gate can't be bypassed
+// just because classKey fails to parse the exact section letter.
+const SENIOR_RE = /\b(XII|XI)\b/;
 export function canCoverCell(category: TeacherCategory, cell: string): boolean {
   const key = classKey(cell);
-  if (!key) return true; // non-graded slot
-  const grade = key.split(" ")[0];
-  if (SENIOR_GRADES.has(grade)) return category === "PGT";
+  if (key) {
+    const grade = key.split(" ")[0];
+    if (SENIOR_GRADES.has(grade)) return category === "PGT";
+    return true;
+  }
+  // No parseable class key — still block TGT/OTHER if the cell clearly
+  // references a senior grade anywhere in its text.
+  const up = (cell || "").toUpperCase().replace(/^CLA[-\s]+/, "");
+  if (SENIOR_RE.test(up)) return category === "PGT";
   return true;
 }
 
