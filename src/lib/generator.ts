@@ -2,8 +2,21 @@ import {
   TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
   teacherCategory, canCoverCell,
   teacherSubject, cellSubject,
-  isSaturdayCcaSlot, isInSatCcaPool, isBareCcaSlot,
+  isSaturdayCcaSlot, isInSatCcaPool, isBareCcaSlot, teacherHomeClass,
 } from "./timetable";
+
+// Label a slot's class. For bare "CLA" on Sat P7/P8 (which has no class in the
+// source data), fall back to the absent teacher's inferred home class so the
+// sheet reads e.g. "X B (CCA)" instead of a bare "CLA".
+function labelForSlot(rawClass: string, absentTeacherId: string, day: Day, period: number): string {
+  if (isBareCcaSlot(day, period, rawClass)) {
+    const t = TEACHERS.find((x) => x.id === absentTeacherId);
+    const home = t ? teacherHomeClass(t) : null;
+    if (home) return `${home} (CCA)`;
+    return "CCA";
+  }
+  return formatClassLabel(rawClass);
+}
 
 export type AttendanceStatus =
   | "PRESENT" | "ABSENT" | "OD" | "LEAVE"
