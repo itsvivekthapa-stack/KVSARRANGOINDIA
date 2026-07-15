@@ -447,18 +447,9 @@ export function generateArrangement(
     }
   }
 
-  // Saturday CLA labels: periods 7 & 8 on SAT become CLA - <class>
-  if (day === "SAT") {
-    for (const row of rowMap.values()) {
-      for (const p of [7, 8]) {
-        const c = row.cells[p];
-        if (c && c.fallback === "VACANT") {
-          c.cla = true;
-          c.classLabel = `CLA - ${formatClassLabel(c.rawClass)}`;
-        }
-      }
-    }
-  }
+  // Saturday P7/P8 are CCA (CLA) periods — handled by class teachers directly
+  // via their own schedules (e.g. "CLA-XIIA"). They are not coverable and never
+  // appear in the arrangement sheet.
 
   const rows = Array.from(rowMap.values()).sort((a, b) => a.teacherName.localeCompare(b.teacherName));
 
