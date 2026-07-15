@@ -368,6 +368,26 @@ export function generateArrangement(
     });
   });
 
+  // Dedupe co-taught slots: if multiple absent teachers share the exact same
+  // cell in the same period (e.g. Vijay + Anjali both on "XI C (PR)" P7/P8),
+  // only ONE substitute is needed for that class/period. Keep a single slot
+  // (assigned to the first teacher alphabetically for stability) and drop the
+  // duplicates so we never assign two teachers to the same class + period.
+  {
+    const seen = new Map<string, Slot>();
+    for (const s of slots) {
+      const key = `${s.period}|${s.rawClass.replace(/\s+/g, " ").trim().toUpperCase()}`;
+      const existing = seen.get(key);
+      if (!existing) { seen.set(key, s); continue; }
+      // Prefer the teacher whose name sorts first for deterministic ownership.
+      const a = TEACHERS.find((x) => x.id === existing.teacherId)!;
+      const b = TEACHERS.find((x) => x.id === s.teacherId)!;
+      if (b.formalName.localeCompare(a.formalName) < 0) seen.set(key, s);
+    }
+    slots.length = 0;
+    slots.push(...seen.values());
+  }
+
   const rowMap = new Map<string, ArrangementRow>();
   const ensureRow = (teacherId: string): ArrangementRow => {
     let r = rowMap.get(teacherId);
