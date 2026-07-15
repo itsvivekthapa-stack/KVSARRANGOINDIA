@@ -2,8 +2,21 @@ import {
   TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
   teacherCategory, canCoverCell,
   teacherSubject, cellSubject,
-  isSaturdayCcaSlot, isInSatCcaPool, isBareCcaSlot,
+  isSaturdayCcaSlot, isInSatCcaPool, isBareCcaSlot, teacherHomeClass,
 } from "./timetable";
+
+// Label a slot's class. For bare "CLA" on Sat P7/P8 (which has no class in the
+// source data), fall back to the absent teacher's inferred home class so the
+// sheet reads e.g. "X B (CCA)" instead of a bare "CLA".
+function labelForSlot(rawClass: string, absentTeacherId: string, day: Day, period: number): string {
+  if (isBareCcaSlot(day, period, rawClass)) {
+    const t = TEACHERS.find((x) => x.id === absentTeacherId);
+    const home = t ? teacherHomeClass(t) : null;
+    if (home) return `${home} (CCA)`;
+    return "CCA";
+  }
+  return formatClassLabel(rawClass);
+}
 
 export type AttendanceStatus =
   | "PRESENT" | "ABSENT" | "OD" | "LEAVE"
@@ -446,7 +459,7 @@ export function generateArrangement(
         if (!ctx.coveredFor.has(s.teacherId)) ctx.coveredFor.set(s.teacherId, new Set());
         ctx.coveredFor.get(s.teacherId)!.add(pair.id);
         row.cells[s.period] = {
-          classLabel: formatClassLabel(s.rawClass),
+          classLabel: labelForSlot(s.rawClass, s.teacherId, ctx.day, s.period),
           rawClass: s.rawClass,
           substituteId: pair.id,
           substituteName: pair.displayName,
@@ -469,7 +482,7 @@ export function generateArrangement(
         const eligible = freeCandidates(ctx, s.teacherId, s.period, s.rawClass);
         if (eligible.length === 0) {
           row.cells[s.period] = {
-            classLabel: formatClassLabel(s.rawClass),
+            classLabel: labelForSlot(s.rawClass, s.teacherId, ctx.day, s.period),
             rawClass: s.rawClass,
             substituteId: null,
             substituteName: "VACANT",
@@ -609,7 +622,7 @@ function commitAssignment(ctx: Ctx, row: ArrangementRow, s: Slot, pick: Teacher)
   if (!ctx.coveredFor.has(s.teacherId)) ctx.coveredFor.set(s.teacherId, new Set());
   ctx.coveredFor.get(s.teacherId)!.add(pick.id);
   row.cells[s.period] = {
-    classLabel: formatClassLabel(s.rawClass),
+    classLabel: labelForSlot(s.rawClass, s.teacherId, ctx.day, s.period),
     rawClass: s.rawClass,
     substituteId: pick.id,
     substituteName: pick.displayName,
