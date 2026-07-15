@@ -233,6 +233,27 @@ function sharedSlotCovered(ctx: Ctx, absentTeacherId: string, period: number, ra
   });
 }
 
+// Find a "pair teacher" — another teacher who has the exact same cell for
+// the same period AND is present. Used to surface them as the substitute
+// on the arrangement sheet (e.g. XI C practical listed on Vijay + Anjali:
+// if one is absent, the other takes it). Returns null if none / if the pair
+// is already assigned to something else this period.
+function findPairTeacher(ctx: Ctx, absentTeacherId: string, period: number, rawClass: string): Teacher | null {
+  const norm = rawClass.replace(/\s+/g, " ").trim().toUpperCase();
+  if (!norm) return null;
+  const candidates = TEACHERS.filter((t) => {
+    if (t.id === absentTeacherId) return false;
+    if (ctx.absentSet.get(t.id)!.has(period)) return false;
+    if (ctx.assignedPerPeriod.get(period)!.has(t.id)) return false;
+    const c = (t.schedule[ctx.day][period] || "").replace(/\s+/g, " ").trim().toUpperCase();
+    return c === norm;
+  });
+  if (!candidates.length) return null;
+  // Prefer lowest weekly load if multiple pair teachers exist.
+  candidates.sort((a, b) => (ctx.weekly.get(a.id) ?? 0) - (ctx.weekly.get(b.id) ?? 0));
+  return candidates[0];
+}
+
 // Godmode scoring: lower = better.
 function scoreCandidate(
   ctx: Ctx,
