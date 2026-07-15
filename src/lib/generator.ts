@@ -3,6 +3,7 @@ import {
   teacherCategory, canCoverCell,
   teacherSubject, cellSubject,
   isSaturdayCcaSlot, isInSatCcaPool, isBareCcaSlot, teacherHomeClass,
+  isAccessibilityTeacher, isGroundFloorCell,
 } from "./timetable";
 
 // Label a slot's class. For bare "CLA" on Sat P7/P8 (which has no class in the
