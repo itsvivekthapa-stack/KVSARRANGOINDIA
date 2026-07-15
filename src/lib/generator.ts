@@ -2,6 +2,7 @@ import {
   TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
   teacherCategory, canCoverCell,
   teacherSubject, cellSubject,
+  isSaturdayCcaSlot, isInSatCcaPool,
 } from "./timetable";
 
 export type AttendanceStatus =
