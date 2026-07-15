@@ -459,7 +459,7 @@ export function generateArrangement(
         if (!ctx.coveredFor.has(s.teacherId)) ctx.coveredFor.set(s.teacherId, new Set());
         ctx.coveredFor.get(s.teacherId)!.add(pair.id);
         row.cells[s.period] = {
-          classLabel: formatClassLabel(s.rawClass),
+          classLabel: labelForSlot(s.rawClass, s.teacherId, ctx.day, s.period),
           rawClass: s.rawClass,
           substituteId: pair.id,
           substituteName: pair.displayName,
@@ -482,7 +482,7 @@ export function generateArrangement(
         const eligible = freeCandidates(ctx, s.teacherId, s.period, s.rawClass);
         if (eligible.length === 0) {
           row.cells[s.period] = {
-            classLabel: formatClassLabel(s.rawClass),
+            classLabel: labelForSlot(s.rawClass, s.teacherId, ctx.day, s.period),
             rawClass: s.rawClass,
             substituteId: null,
             substituteName: "VACANT",
@@ -622,7 +622,7 @@ function commitAssignment(ctx: Ctx, row: ArrangementRow, s: Slot, pick: Teacher)
   if (!ctx.coveredFor.has(s.teacherId)) ctx.coveredFor.set(s.teacherId, new Set());
   ctx.coveredFor.get(s.teacherId)!.add(pick.id);
   row.cells[s.period] = {
-    classLabel: formatClassLabel(s.rawClass),
+    classLabel: labelForSlot(s.rawClass, s.teacherId, ctx.day, s.period),
     rawClass: s.rawClass,
     substituteId: pick.id,
     substituteName: pick.displayName,
