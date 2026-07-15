@@ -2,6 +2,7 @@ import {
   TEACHERS, Teacher, Day, isCoverableClass, formatClassLabel, classKey,
   teacherCategory, canCoverCell,
   teacherSubject, cellSubject,
+  isSaturdayCcaSlot, isInSatCcaPool,
 } from "./timetable";
 
 export type AttendanceStatus =
@@ -277,6 +278,10 @@ function scoreCandidate(
   const subjectMatch = cSub && tSub && cSub === tSub ? 1 : 0;
   const halfDayReturn = ctx.halfDayLeave.has(t.id) ? 1 : 0;
   const nearCap = weekly >= WEEKLY_CAP - 3 ? 1 : 0;
+  // Soft bias: on Saturday P7/P8 CCA slots, prefer the teacher-feedback pool.
+  // Big negative weight so pool members outrank non-pool peers, but doesn't
+  // override cap/fairness enough to break the system when pool is unavailable.
+  const satCcaPref = isSaturdayCcaSlot(ctx.day, period, rawClass) && isInSatCcaPool(t) ? 1 : 0;
   return (
     weekly * 100 +           // fairness across the week (primary)
     today * 40 +             // spread today's load
@@ -284,7 +289,8 @@ function scoreCandidate(
     adjacent * 5 -           // small penalty for adjacent to avoid burnout
     continuity * 40 -        // prefer same sub for same absent teacher
     subjectMatch * 60 -      // prefer subject match (especially for senior)
-    halfDayReturn * 20       // prefer half-day returning teacher for their free half
+    halfDayReturn * 20 -     // prefer half-day returning teacher for their free half
+    satCcaPref * 250         // Sat P7/P8 CCA: prefer teacher-feedback pool
   );
 }
 

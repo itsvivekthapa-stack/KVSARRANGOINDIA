@@ -150,6 +150,39 @@ export function canCoverCell(category: TeacherCategory, cell: string): boolean {
 
 export const WEEKLY_SUB_CAP = 36;
 
+// Teacher feedback: on Saturday P7/P8 CCA slots, if the class teacher is
+// absent these teachers are the preferred (not mandatory) substitute pool.
+// Matched on displayName (honorific-stripped, uppercase, first token match)
+// so minor renames still resolve. NOT a hard filter — only a soft preference;
+// PGT/TGT senior-class gate still applies.
+export const SAT_CCA_PREFERRED_POOL: string[] = [
+  "EKTA KAPOOR",
+  "SHUBHA",
+  "RUMA DAS",
+  "PREETI SHARMA",
+  "SHAMSHEER",
+  "KRITIKA THAKUR",
+  "ABHISHEK SHARMA",
+  "ANSHUL SHARMA",
+  "HARISH",
+];
+
+export function isInSatCcaPool(t: { displayName?: string }): boolean {
+  const name = (t.displayName || "").toUpperCase().trim();
+  if (!name) return false;
+  return SAT_CCA_PREFERRED_POOL.some((p) => name === p || name.startsWith(p + " ") || name.includes(" " + p));
+}
+
+// Is this slot a Saturday CCA slot (P7/P8, CLA-* with a class key)?
+// Used to trigger the preferred-pool soft bias.
+export function isSaturdayCcaSlot(day: Day, period: number, rawClass: string): boolean {
+  if (day !== "SAT") return false;
+  if (period !== 7 && period !== 8) return false;
+  const t = (rawClass || "").trim().toUpperCase();
+  if (!/^CLA[-\s]/.test(t)) return false;
+  return classKey(t) !== null;
+}
+
 // Subject tokens we recognise on teacher designations and on raw schedule cells.
 const SUBJECT_TOKENS = [
   "MATHS","MATH","PHYSICS","PHY","CHEMISTRY","CHEM","BIOLOGY","BIO",
