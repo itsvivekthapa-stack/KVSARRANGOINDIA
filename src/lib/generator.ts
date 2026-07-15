@@ -174,7 +174,7 @@ function buildCtx(
     let total = 0;
     for (let p = 1; p <= periodCount; p++) {
       const c = t.schedule[day][p];
-      if (isCoverableClass(c) && !isSuspendedCell(c, suspended)) total++;
+      if ((isCoverableClass(c) || isBareCcaSlot(day, p, c)) && !isSuspendedCell(c, suspended)) total++;
     }
     ctx.totalLoad.set(t.id, total);
     ctx.loadToday.set(t.id, 0);
@@ -189,6 +189,7 @@ function buildCtx(
 
 function isOwnClassFree(ctx: Ctx, t: Teacher, p: number) {
   const c = t.schedule[ctx.day][p];
+  if (isBareCcaSlot(ctx.day, p, c)) return false; // Sat P7/P8 CCA = own duty, not free
   if (!isCoverableClass(c)) return true;
   if (isSuspendedCell(c, ctx.suspended)) return true;
   return false;
