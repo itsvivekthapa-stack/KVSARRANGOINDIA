@@ -108,15 +108,6 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
           Back by 12:10 PM IST
         </p>
 
-        <div className="mt-12 text-center">
-          <a
-            href="mailto:itsvivekthapa@gmail.com"
-            className="text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors border-b-2 border-transparent hover:border-slate-900 pb-0.5"
-            style={body}
-          >
-            itsvivekthapa@gmail.com
-          </a>
-        </div>
       </div>
 
       {/* Editorial footer with city illustration */}
