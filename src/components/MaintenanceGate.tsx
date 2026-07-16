@@ -68,8 +68,13 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#fdfaf3]/10 to-[#fdfaf3]" />
         <div className="absolute inset-x-0 bottom-0 px-6 pb-6 sm:pb-10 text-center">
           <p
-            className="text-[10px] sm:text-xs uppercase tracking-[0.4em] font-bold text-[#d97706] mb-3"
-            style={body}
+            className="uppercase tracking-[0.2em] mb-4 leading-none text-3xl sm:text-5xl md:text-6xl"
+            style={{
+              fontFamily: "'Archivo Black', 'Space Grotesk', system-ui, sans-serif",
+              fontWeight: 900,
+              color: "transparent",
+              WebkitTextStroke: "1.5px #0f172a",
+            }}
           >
             KVS ARRANGO
           </p>
