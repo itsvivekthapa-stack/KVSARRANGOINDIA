@@ -100,12 +100,12 @@ function RoleCard({
       className={`group relative block overflow-hidden rounded-2xl bg-card border border-border/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.15)] transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(15,23,42,0.06),0_20px_48px_-16px_rgba(15,23,42,0.28)] hover:ring-2 hover:${ring} focus-ring`}
     >
       {/* Image fills the card */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-card">
+      <div className="relative aspect-[16/10] overflow-hidden bg-card">
         <img
           src={image}
           alt=""
           aria-hidden
-          className="absolute inset-0 h-full w-full object-contain object-center transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+          className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[900ms] ease-out group-hover:scale-[1.045]"
           draggable={false}
           decoding="async"
         />
