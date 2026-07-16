@@ -99,8 +99,8 @@ function RoleCard({
       aria-label={title}
       className={`group relative block overflow-hidden rounded-2xl bg-card border border-border/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.15)] transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(15,23,42,0.06),0_20px_48px_-16px_rgba(15,23,42,0.28)] hover:ring-2 hover:${ring} focus-ring`}
     >
-      {/* Image band */}
-      <div className="relative aspect-[16/9] sm:aspect-[16/8] overflow-hidden">
+      {/* Image fills the card */}
+      <div className="relative aspect-[4/5] sm:aspect-[4/5] overflow-hidden">
         <img
           src={image}
           alt=""
@@ -110,14 +110,8 @@ function RoleCard({
           fetchPriority="high"
           decoding="async"
         />
-        {/* soft bottom fade for text legibility on subtitle bar */}
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-card/95 to-transparent" />
         <div className={`pointer-events-none absolute inset-0 bg-gradient-to-tr ${accent} opacity-0 group-hover:opacity-[0.08] transition-opacity duration-500`} />
-      </div>
-
-      {/* Footer bar */}
-      <div className="flex items-center justify-end px-5 sm:px-6 py-4 sm:py-5">
-        <span className="shrink-0 inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-muted text-foreground/70 transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+        <span className="absolute bottom-4 right-4 sm:bottom-5 sm:right-5 inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-background/90 backdrop-blur text-foreground shadow-md transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
           <ArrowUpRight className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
         </span>
       </div>
