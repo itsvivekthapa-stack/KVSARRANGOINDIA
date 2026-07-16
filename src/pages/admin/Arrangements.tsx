@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { format, isSameDay } from "date-fns";
-import { Search } from "lucide-react";
+import { Search, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/activity";
+import { useAuth } from "@/lib/auth";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
@@ -24,6 +27,7 @@ interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
   arrangement_date: string; uploaded_at: string; uploaded_by_name: string | null;
   scheduled_publish_at: string | null;
+  run_id: string | null; edit_count: number; last_edited_by_name: string | null; last_edited_at: string | null;
 }
 
 type StatusFilter = "all" | "active" | "scheduled" | "archived";
