@@ -140,7 +140,7 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
             alt=""
             aria-hidden
             draggable={false}
-            className="w-full h-auto object-cover object-bottom select-none block mix-blend-multiply"
+            className="w-full h-[26vh] sm:h-[30vh] md:h-[34vh] object-cover object-bottom select-none block mix-blend-multiply"
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#f59e0b]/50 via-transparent to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#fdfaf3] to-transparent" />
