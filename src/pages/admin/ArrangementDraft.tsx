@@ -419,7 +419,7 @@ export default function ArrangementDraft() {
                                 <div className="text-[10px] text-muted-foreground truncate">{c.classLabel}</div>
                                 <SearchableCombobox
                                   value={c.substituteId ?? ""}
-                                  options={teacherOpts}
+                                  options={optionsForCell(row.teacherId, p, c.substituteId ?? null)}
                                   onChange={(v) => applyChange(row.teacherId, p, v || null)}
                                   placeholder={c.substituteName ?? "VACANT"}
                                   triggerClassName="h-7 text-[11px] px-1.5"
