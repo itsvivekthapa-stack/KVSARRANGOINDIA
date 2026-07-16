@@ -35,6 +35,8 @@ const PAGE_SIZE = 6;
 
 export default function Arrangements() {
   useDocumentTitle("Arrangements");
+  const navigate = useNavigate();
+  const { isSuperAdmin } = useAuth();
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -47,7 +49,7 @@ export default function Arrangements() {
     await publishDueArrangements();
     const { data } = await supabase
       .from("arrangements")
-      .select("id,title,status,file_url,file_type,arrangement_date,uploaded_at,uploaded_by_name,scheduled_publish_at")
+      .select("id,title,status,file_url,file_type,arrangement_date,uploaded_at,uploaded_by_name,scheduled_publish_at,run_id,edit_count,last_edited_by_name,last_edited_at")
       .order("arrangement_date", { ascending: false })
       .order("uploaded_at", { ascending: false });
     setItems((data ?? []) as Item[]);
