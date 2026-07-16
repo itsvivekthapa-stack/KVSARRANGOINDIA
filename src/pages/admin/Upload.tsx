@@ -82,6 +82,13 @@ export default function Upload() {
 
       const statusVal: string = setActive ? "active" : "archived";
 
+      // Link to structured payload if Arrango Gen was already saved for this date.
+      const { data: runRow } = await supabase
+        .from("arrangement_runs")
+        .select("id")
+        .eq("arrangement_date", date)
+        .maybeSingle();
+
       const { error: insErr } = await supabase.from("arrangements").insert({
         title: title.trim(),
         file_url: pub.publicUrl,
@@ -92,7 +99,8 @@ export default function Upload() {
         scheduled_publish_at: null,
         uploaded_by: user!.id,
         uploaded_by_name: profile?.name || user!.email,
-      });
+        run_id: (runRow as any)?.id ?? null,
+      } as any);
       if (insErr) throw insErr;
       await logActivity("Arrangement uploaded", `${title.trim()} (${statusVal})`);
       toast({

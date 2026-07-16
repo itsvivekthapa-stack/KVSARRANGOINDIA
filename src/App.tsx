@@ -16,6 +16,7 @@ import Arrangements from "./pages/admin/Arrangements";
 import Admins from "./pages/admin/Admins";
 import Profile from "./pages/admin/Profile";
 import ArrangoGen from "./pages/admin/ArrangoGen";
+import ArrangementDraft from "./pages/admin/ArrangementDraft";
 import Timetable from "./pages/admin/Timetable";
 import Teachers from "./pages/admin/Teachers";
 import Tutorial from "./pages/admin/Tutorial";
@@ -41,6 +42,7 @@ const App = () => (
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/upload" element={<Upload />} />
             <Route path="/admin/arrangements" element={<Arrangements />} />
+            <Route path="/admin/arrangements/:id/draft" element={<ArrangementDraft />} />
             <Route path="/admin/admins" element={<Admins />} />
             <Route path="/admin/profile" element={<Profile />} />
             <Route path="/admin/arrango-gen" element={<ArrangoGen />} />

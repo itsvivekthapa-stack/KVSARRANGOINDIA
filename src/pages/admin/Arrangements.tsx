@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { format, isSameDay } from "date-fns";
-import { Search } from "lucide-react";
+import { Search, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { logActivity } from "@/lib/activity";
+import { useAuth } from "@/lib/auth";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { publishDueArrangements } from "@/lib/publishScheduled";
@@ -24,6 +27,7 @@ interface Item {
   id: string; title: string; status: string; file_url: string; file_type: string;
   arrangement_date: string; uploaded_at: string; uploaded_by_name: string | null;
   scheduled_publish_at: string | null;
+  run_id: string | null; edit_count: number; last_edited_by_name: string | null; last_edited_at: string | null;
 }
 
 type StatusFilter = "all" | "active" | "scheduled" | "archived";
@@ -31,6 +35,8 @@ const PAGE_SIZE = 6;
 
 export default function Arrangements() {
   useDocumentTitle("Arrangements");
+  const navigate = useNavigate();
+  const { isSuperAdmin } = useAuth();
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -43,7 +49,7 @@ export default function Arrangements() {
     await publishDueArrangements();
     const { data } = await supabase
       .from("arrangements")
-      .select("id,title,status,file_url,file_type,arrangement_date,uploaded_at,uploaded_by_name,scheduled_publish_at")
+      .select("id,title,status,file_url,file_type,arrangement_date,uploaded_at,uploaded_by_name,scheduled_publish_at,run_id,edit_count,last_edited_by_name,last_edited_at")
       .order("arrangement_date", { ascending: false })
       .order("uploaded_at", { ascending: false });
     setItems((data ?? []) as Item[]);
@@ -185,7 +191,7 @@ export default function Arrangements() {
                 </div>
               ) : (
                 <ul className="divide-y divide-[hsl(var(--upload-border))]">
-                  {visibleItems.map((item) => <ArrangementRow key={item.id} item={item} onActive={() => setActive(item)} onArchive={() => archive(item)} onDelete={() => remove(item)} />)}
+                  {visibleItems.map((item) => <ArrangementRow key={item.id} item={item} isSuperAdmin={isSuperAdmin} onEdit={() => navigate(`/admin/arrangements/${item.id}/draft`)} onActive={() => setActive(item)} onArchive={() => archive(item)} onDelete={() => remove(item)} />)}
                 </ul>
               )}
 
@@ -238,8 +244,9 @@ function ArrangementCalendar({ selectedDate, onSelect, daysWithItems }: { select
   );
 }
 
-function ArrangementRow({ item, onActive, onArchive, onDelete }: { item: Item; onActive: () => void; onArchive: () => void; onDelete: () => void }) {
+function ArrangementRow({ item, isSuperAdmin, onEdit, onActive, onArchive, onDelete }: { item: Item; isSuperAdmin: boolean; onEdit: () => void; onActive: () => void; onArchive: () => void; onDelete: () => void }) {
   const date = parseDateOnly(item.arrangement_date);
+  const editable = isSuperAdmin && !!item.run_id;
   return (
     <li className="arrangement-row group grid min-h-[72px] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[hsl(var(--upload-field))] sm:min-h-[78px] sm:px-5">
       <div className="flex h-11 w-11 flex-col items-center justify-center rounded-md bg-[hsl(var(--upload-soft))] leading-none">
@@ -247,14 +254,53 @@ function ArrangementRow({ item, onActive, onArchive, onDelete }: { item: Item; o
         <span className="mt-1 font-serif text-base font-semibold text-[hsl(var(--upload-ink))]">{format(date, "d")}</span>
       </div>
       <div className="min-w-0">
-        <a href={item.file_url} target="_blank" rel="noopener noreferrer" className="block truncate font-serif text-[15px] font-semibold text-[hsl(var(--upload-ink))] hover:underline sm:text-base">{item.title}</a>
-        <span className="mt-1 block truncate text-[11px] capitalize text-[hsl(var(--upload-muted))]">{item.status}</span>
+        <div className="flex items-center gap-2 min-w-0">
+          <a href={item.file_url} target="_blank" rel="noopener noreferrer" className="block truncate font-serif text-[15px] font-semibold text-[hsl(var(--upload-ink))] hover:underline sm:text-base">{item.title}</a>
+          {item.edit_count > 0 && (
+            <TooltipProvider delayDuration={120}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-700">Edited {item.edit_count}×</span>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="text-[11px]">
+                  Last edited by {item.last_edited_by_name ?? "—"}
+                  {item.last_edited_at && ` · ${format(new Date(item.last_edited_at), "d MMM, HH:mm")}`}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
+        </div>
+        <span className="mt-1 block truncate text-[11px] capitalize text-[hsl(var(--upload-muted))]">
+          {item.status}{item.uploaded_by_name && ` · Uploaded by ${item.uploaded_by_name}`}
+        </span>
       </div>
       <span className="hidden text-xs text-[hsl(var(--upload-muted))] sm:block">{format(date, "EEE, d MMM")}</span>
       <DropdownMenu>
         <DropdownMenuTrigger asChild><button aria-label={`Actions for ${item.title}`} className="h-9 min-w-9 rounded-md px-2 text-base font-semibold text-[hsl(var(--upload-muted))] hover:bg-[hsl(var(--upload-soft))] hover:text-[hsl(var(--upload-ink))]">•••</button></DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] text-[hsl(var(--upload-ink))]">
           <DropdownMenuItem asChild><a href={item.file_url} target="_blank" rel="noopener noreferrer">Open</a></DropdownMenuItem>
+          {isSuperAdmin && (
+            <TooltipProvider delayDuration={120}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div>
+                    <DropdownMenuItem
+                      onSelect={(e) => { if (!editable) { e.preventDefault(); return; } onEdit(); }}
+                      disabled={!editable}
+                      className="gap-2"
+                    >
+                      <Pencil className="h-3.5 w-3.5" /> Edit as draft
+                    </DropdownMenuItem>
+                  </div>
+                </TooltipTrigger>
+                {!editable && (
+                  <TooltipContent side="left" className="text-[11px] max-w-[220px]">
+                    No structured data — this arrangement was uploaded manually or created before drafts were enabled.
+                  </TooltipContent>
+                )}
+              </Tooltip>
+            </TooltipProvider>
+          )}
           {item.status === "active" ? <DropdownMenuItem onSelect={onArchive}>Archive</DropdownMenuItem> : <DropdownMenuItem onSelect={onActive}>Set active</DropdownMenuItem>}
           <AlertDialog>
             <AlertDialogTrigger asChild><DropdownMenuItem onSelect={(event) => event.preventDefault()} className="text-destructive focus:text-destructive">Delete</DropdownMenuItem></AlertDialogTrigger>

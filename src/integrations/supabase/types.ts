@@ -62,6 +62,60 @@ export type Database = {
         }
         Relationships: []
       }
+      arrangement_drafts: {
+        Row: {
+          arrangement_id: string
+          base_run_id: string | null
+          created_at: string
+          created_by: string
+          created_by_name: string | null
+          diff: Json
+          id: string
+          payload: Json
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          arrangement_id: string
+          base_run_id?: string | null
+          created_at?: string
+          created_by: string
+          created_by_name?: string | null
+          diff?: Json
+          id?: string
+          payload: Json
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          arrangement_id?: string
+          base_run_id?: string | null
+          created_at?: string
+          created_by?: string
+          created_by_name?: string | null
+          diff?: Json
+          id?: string
+          payload?: Json
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arrangement_drafts_arrangement_id_fkey"
+            columns: ["arrangement_id"]
+            isOneToOne: false
+            referencedRelation: "arrangements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arrangement_drafts_base_run_id_fkey"
+            columns: ["base_run_id"]
+            isOneToOne: false
+            referencedRelation: "arrangement_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       arrangement_runs: {
         Row: {
           arrangement_date: string
@@ -104,10 +158,15 @@ export type Database = {
       arrangements: {
         Row: {
           arrangement_date: string
+          edit_count: number
           file_type: string
           file_url: string
           id: string
+          last_edited_at: string | null
+          last_edited_by: string | null
+          last_edited_by_name: string | null
           notes: string | null
+          run_id: string | null
           scheduled_publish_at: string | null
           status: string
           title: string
@@ -117,10 +176,15 @@ export type Database = {
         }
         Insert: {
           arrangement_date?: string
+          edit_count?: number
           file_type?: string
           file_url: string
           id?: string
+          last_edited_at?: string | null
+          last_edited_by?: string | null
+          last_edited_by_name?: string | null
           notes?: string | null
+          run_id?: string | null
           scheduled_publish_at?: string | null
           status?: string
           title: string
@@ -130,10 +194,15 @@ export type Database = {
         }
         Update: {
           arrangement_date?: string
+          edit_count?: number
           file_type?: string
           file_url?: string
           id?: string
+          last_edited_at?: string | null
+          last_edited_by?: string | null
+          last_edited_by_name?: string | null
           notes?: string | null
+          run_id?: string | null
           scheduled_publish_at?: string | null
           status?: string
           title?: string
@@ -141,7 +210,15 @@ export type Database = {
           uploaded_by?: string | null
           uploaded_by_name?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "arrangements_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "arrangement_runs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -373,6 +450,10 @@ export type Database = {
         Args: { _date: string; _entries: Json }
         Returns: number
       }
+      discard_arrangement_draft: {
+        Args: { _draft_id: string }
+        Returns: undefined
+      }
       find_profile_for_recovery: {
         Args: { _email: string }
         Returns: {
@@ -390,6 +471,20 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      open_arrangement_draft: {
+        Args: { _arrangement_id: string }
+        Returns: string
+      }
+      publish_arrangement_draft: {
+        Args: {
+          _diff: Json
+          _draft_id: string
+          _new_file_type: string
+          _new_file_url: string
+          _new_payload: Json
+        }
+        Returns: string
+      }
       publish_due_arrangements: { Args: never; Returns: number }
       reject_admin_access: {
         Args: { _reason: string; _target: string }
