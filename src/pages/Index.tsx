@@ -108,7 +108,6 @@ function RoleCard({
           className="absolute inset-0 h-full w-full object-contain object-center transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
           draggable={false}
           decoding="async"
-          decoding="async"
         />
         <div className={`pointer-events-none absolute inset-0 bg-gradient-to-tr ${accent} opacity-0 group-hover:opacity-[0.08] transition-opacity duration-500`} />
         <span className="absolute bottom-4 right-4 sm:bottom-5 sm:right-5 inline-flex items-center justify-center h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-background/90 backdrop-blur text-foreground shadow-md transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
