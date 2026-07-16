@@ -150,14 +150,21 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
           <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#fdfaf3] to-transparent" />
         </div>
 
-        {/* Bottom stamp */}
-        <div className="border-t-2 border-slate-900 bg-[#0f172a] text-[#fdfaf3]">
-          <div className="max-w-5xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span className="text-xs uppercase tracking-[0.35em] font-bold" style={body}>KVS ARRANGO</span>
-            <span className="text-xs uppercase tracking-[0.35em] font-bold text-[#f59e0b]" style={body}>Be right back</span>
-            <span className="text-xs uppercase tracking-[0.35em] font-bold text-slate-400" style={body}>v1.1.23</span>
+        {/* Glass footer bar */}
+        <div className="border-t-2 border-slate-900 bg-white/60 backdrop-blur-xl supports-[backdrop-filter]:bg-white/50">
+          <div className="max-w-5xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span className="text-xs uppercase tracking-[0.35em] font-bold text-slate-900" style={body}>KVS ARRANGO</span>
+            <a
+              href="mailto:itsvivekthapa@gmail.com"
+              className="text-sm font-semibold text-slate-700 hover:text-slate-900 transition-colors border-b border-slate-400 hover:border-slate-900 pb-0.5"
+              style={body}
+            >
+              itsvivekthapa@gmail.com
+            </a>
+            <span className="text-xs uppercase tracking-[0.35em] font-bold text-slate-500" style={body}>v1.1.23</span>
           </div>
         </div>
+
       </footer>
 
     </div>
