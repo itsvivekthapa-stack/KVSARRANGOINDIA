@@ -344,8 +344,8 @@ export default function ArrangementDraft() {
               </div>
               <p className="text-xs text-muted-foreground truncate">
                 {arr && `Uploaded by ${arr.uploaded_by_name ?? "—"} · ${format(new Date(arr.arrangement_date + "T00:00:00"), "EEE, d MMM yyyy")}`}
-                {arr && arr.edit_count > 0 && ` · Previously edited ${arr.edit_count}× (last by ${arr.last_edited_by_name ?? "—"})`}
               </p>
+
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
