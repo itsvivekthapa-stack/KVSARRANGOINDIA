@@ -1,6 +1,6 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-type Variant = "default" | "home" | "backend" | "admin";
+type Variant = "default" | "home" | "backend" | "admin" | "public";
 
 interface Props {
   className?: string;
