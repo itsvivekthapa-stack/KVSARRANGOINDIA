@@ -570,12 +570,20 @@ export default function ArrangoGen() {
 
         {/* Big Generate button (initial) */}
         {!result && (
-          <div>
+          <div className="space-y-4">
             <Button size="lg" onClick={handleGenerate} disabled={busy || sunday}
               className="gap-2 w-full sm:w-auto h-12 text-base shadow-md hover:shadow-lg transition-shadow">
               {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-              Generate arrangement
+              {busy ? "Building arrangement…" : "Generate arrangement"}
             </Button>
+            {busy && (
+              <Card className="p-3 sm:p-5">
+                <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
+                <div className="rounded-md border bg-white overflow-hidden">
+                  <PreviewGenerating rows={8} periods={periodCount} />
+                </div>
+              </Card>
+            )}
           </div>
         )}
 
