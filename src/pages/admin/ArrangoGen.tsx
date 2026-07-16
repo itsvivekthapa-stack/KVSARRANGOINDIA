@@ -306,6 +306,7 @@ export default function ArrangoGen() {
     setPublishing(true);
     try {
       const entries: Array<{ teacher_id: string; teacher_name: string; period: number }> = [];
+      const assignmentCounts: Record<string, number> = {};
       result.rows.forEach((r) => Object.entries(r.cells).forEach(([p, c]) => {
         if (c?.substituteId) {
           const t = TEACHERS.find((x) => x.id === c.substituteId);
@@ -314,12 +315,31 @@ export default function ArrangoGen() {
             teacher_name: t?.displayName ?? c.substituteName ?? c.substituteId,
             period: Number(p),
           });
+          assignmentCounts[c.substituteId] = (assignmentCounts[c.substituteId] ?? 0) + 1;
         }
       }));
       const { error } = await supabase.rpc("apply_weekly_sub_counts" as any, {
         _date: result.date, _entries: entries as any,
       });
       if (error) throw error;
+
+      // Persist the full structured result so drafts can be edited later.
+      const { data: userData } = await supabase.auth.getUser();
+      await supabase
+        .from("arrangement_runs")
+        .upsert(
+          {
+            arrangement_date: result.date,
+            day: result.day,
+            period_count: result.periodCount,
+            assignments: assignmentCounts as any,
+            cells: result as any,
+            generated_by: userData.user?.id ?? null,
+            generated_by_name: userData.user?.email ?? null,
+          },
+          { onConflict: "arrangement_date" },
+        );
+
       await refreshWeekly(new Date(result.date + "T00:00:00"));
       setDirty(false); setSavedOnce(true);
       toast({ title: "Saved to weekly ledger", description: `${entries.length} assignments recorded.` });
