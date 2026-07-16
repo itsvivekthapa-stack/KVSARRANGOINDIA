@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
+import { MaintenanceGate } from "@/components/MaintenanceGate";
 import Index from "./pages/Index";
 import Student from "./pages/Student";
 import Auth from "./pages/Auth";
