@@ -108,18 +108,6 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
           Back by 12:10 PM IST
         </p>
 
-        {/* Illustration */}
-        <div className="mt-14 flex justify-center">
-          <img
-            src={cityAsset.url}
-            alt=""
-            aria-hidden
-            draggable={false}
-            className="w-full max-w-2xl h-auto object-contain select-none rounded-xl"
-          />
-        </div>
-
-
         <div className="mt-12 text-center">
           <a
             href="mailto:itsvivekthapa@gmail.com"
@@ -130,9 +118,21 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
           </a>
         </div>
       </div>
+
+      {/* Full-width footer banner */}
+      <div className="mt-4 w-full">
+        <img
+          src={cityAsset.url}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="w-full h-auto object-cover object-center select-none block"
+        />
+      </div>
     </div>
   );
 }
+
 
 function TimeBlock({
   value,
