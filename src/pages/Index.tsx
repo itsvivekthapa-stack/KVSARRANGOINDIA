@@ -107,7 +107,7 @@ function RoleCard({
           aria-hidden
           className="absolute inset-0 h-full w-full object-contain object-center transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
           draggable={false}
-          fetchpriority="high"
+          decoding="async"
           decoding="async"
         />
         <div className={`pointer-events-none absolute inset-0 bg-gradient-to-tr ${accent} opacity-0 group-hover:opacity-[0.08] transition-opacity duration-500`} />
