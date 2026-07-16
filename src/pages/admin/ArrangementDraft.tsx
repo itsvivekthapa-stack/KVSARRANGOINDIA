@@ -139,15 +139,22 @@ export default function ArrangementDraft() {
     return out;
   }, [baseline, result]);
 
-  const teacherOpts = useMemo<ComboOption[]>(() => {
+  const optionsForCell = (rowId: string, period: number, currentSubId: string | null): ComboOption[] => {
     if (!result) return [];
-    return TEACHERS.map((t) => ({
+    const avail = availableSubstitutes(result, rowId, period);
+    const ids = new Set(avail.map((t) => t.id));
+    // Include the currently-assigned teacher so the combobox can display their name.
+    if (currentSubId && !ids.has(currentSubId)) {
+      const cur = TEACHERS.find((t) => t.id === currentSubId);
+      if (cur) avail.unshift(cur);
+    }
+    return avail.map((t) => ({
       value: t.id,
       label: t.displayName,
       hint: `${teacherCategory(t)}${teacherSubject(t) ? " · " + teacherSubject(t) : ""}`,
       keywords: `${t.formalName} ${teacherCategory(t)}`,
     }));
-  }, [result]);
+  };
 
   const applyChange = (rowId: string, period: number, subId: string | null) => {
     if (!result) return;
@@ -412,7 +419,7 @@ export default function ArrangementDraft() {
                                 <div className="text-[10px] text-muted-foreground truncate">{c.classLabel}</div>
                                 <SearchableCombobox
                                   value={c.substituteId ?? ""}
-                                  options={teacherOpts}
+                                  options={optionsForCell(row.teacherId, p, c.substituteId ?? null)}
                                   onChange={(v) => applyChange(row.teacherId, p, v || null)}
                                   placeholder={c.substituteName ?? "VACANT"}
                                   triggerClassName="h-7 text-[11px] px-1.5"
