@@ -15,31 +15,10 @@ const Index = () => {
       <SiteHeader />
       <main className="flex-1 dotted-bg flex items-center">
         <section className="container py-10 sm:py-16 w-full">
-          <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
-            <img
-              src={combinedLogo}
-              alt="Kendriya Vidyalaya Sangathan · PM SHRI"
-              className="w-[226px] sm:w-[286px] lg:w-[346px] h-auto object-contain mb-6 animate-scale-in select-none no-save"
-              draggable={false}
-              fetchPriority="high"
-              decoding="async"
-            />
-            <h1
-              className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-foreground mb-3 animate-fade-up"
-              style={{ animationDelay: "80ms" }}
-            >
-              PM SHRI Kendriya Vidyalaya No. 2
-            </h1>
-            <p
-              className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-primary font-semibold animate-fade-up"
-              style={{ animationDelay: "120ms" }}
-            >
-              Delhi Cantt · Shift II
-            </p>
-          </div>
+          <h1 className="sr-only">PM SHRI Kendriya Vidyalaya No. 2 — Delhi Cantt, Shift II</h1>
 
-          <div className="grid sm:grid-cols-2 gap-5 sm:gap-6 lg:gap-7 max-w-5xl xl:max-w-6xl mx-auto mt-10 sm:mt-14">
-            <div className="animate-fade-up" style={{ animationDelay: "240ms" }}>
+          <div className="grid sm:grid-cols-2 gap-5 sm:gap-6 lg:gap-7 max-w-5xl xl:max-w-6xl mx-auto">
+            <div className="animate-fade-up" style={{ animationDelay: "80ms" }}>
               <RoleCard
                 to="/student"
                 title="STUDENT"
@@ -49,7 +28,7 @@ const Index = () => {
                 ring="ring-[#3b5bdb]/25"
               />
             </div>
-            <div className="animate-fade-up" style={{ animationDelay: "300ms" }}>
+            <div className="animate-fade-up" style={{ animationDelay: "160ms" }}>
               <RoleCard
                 to="/auth"
                 title="ADMIN"
@@ -61,7 +40,7 @@ const Index = () => {
             </div>
           </div>
 
-          {/* SEO content — kept in DOM for crawlers, visually hidden to preserve the clean homepage layout */}
+          {/* SEO content — kept in DOM for crawlers, visually hidden */}
           <section aria-label="About KVS Arrango" className="sr-only">
             <h2>KVS Arrango — Official Arrangement Portal</h2>
             <p>
