@@ -256,20 +256,8 @@ function ArrangementRow({ item, isSuperAdmin, onEdit, onActive, onArchive, onDel
       <div className="min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <a href={item.file_url} target="_blank" rel="noopener noreferrer" className="block truncate font-serif text-[15px] font-semibold text-[hsl(var(--upload-ink))] hover:underline sm:text-base">{item.title}</a>
-          {item.edit_count > 0 && (
-            <TooltipProvider delayDuration={120}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-700">Edited {item.edit_count}×</span>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="text-[11px]">
-                  Last edited by {item.last_edited_by_name ?? "—"}
-                  {item.last_edited_at && ` · ${format(new Date(item.last_edited_at), "d MMM, HH:mm")}`}
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
         </div>
+
         <span className="mt-1 block truncate text-[11px] capitalize text-[hsl(var(--upload-muted))]">
           {item.status}{item.uploaded_by_name && ` · Uploaded by ${item.uploaded_by_name}`}
         </span>
