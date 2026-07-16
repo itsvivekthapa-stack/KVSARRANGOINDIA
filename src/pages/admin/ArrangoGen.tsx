@@ -211,7 +211,7 @@ export default function ArrangoGen() {
     if (sunday) { toast({ title: "School closed", description: "Sundays are non-working.", variant: "destructive" }); return; }
     setBusy(true);
     const startedAt = performance.now();
-    const MIN_MS = 1600; // graceful minimum so the animation completes a cycle
+    const MIN_MS = 6000; // full generation-canvas cycle before revealing the result
     try {
       // yield so the overlay mounts + paints before heavy synchronous work
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
