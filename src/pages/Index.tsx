@@ -116,15 +116,7 @@ function RoleCard({
       </div>
 
       {/* Footer bar */}
-      <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 sm:py-5">
-        <div className="min-w-0">
-          <h2 className="font-sans text-lg sm:text-xl lg:text-2xl font-extrabold tracking-[0.16em] text-foreground leading-none">
-            {title}
-          </h2>
-          <p className="text-[11px] sm:text-xs text-muted-foreground mt-1.5 truncate">
-            {subtitle}
-          </p>
-        </div>
+      <div className="flex items-center justify-end px-5 sm:px-6 py-4 sm:py-5">
         <span className="shrink-0 inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-muted text-foreground/70 transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
           <ArrowUpRight className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
         </span>
