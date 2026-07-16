@@ -152,8 +152,7 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
 
         {/* Glass footer bar */}
         <div className="border-t-2 border-slate-900 bg-white/60 backdrop-blur-xl supports-[backdrop-filter]:bg-white/50">
-          <div className="max-w-5xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span className="text-xs uppercase tracking-[0.35em] font-bold text-slate-900" style={body}>KVS ARRANGO</span>
+          <div className="max-w-5xl mx-auto px-6 py-5 flex items-center justify-center">
             <a
               href="mailto:itsvivekthapa@gmail.com"
               className="text-sm font-semibold text-slate-700 hover:text-slate-900 transition-colors border-b border-slate-400 hover:border-slate-900 pb-0.5"
@@ -161,8 +160,8 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
             >
               itsvivekthapa@gmail.com
             </a>
-            <span className="text-xs uppercase tracking-[0.35em] font-bold text-slate-500" style={body}>v1.1.23</span>
           </div>
+
         </div>
 
       </footer>
