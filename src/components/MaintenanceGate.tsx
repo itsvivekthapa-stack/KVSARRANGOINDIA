@@ -3,23 +3,17 @@ import bannerAsset from "@/assets/maintenance/banner-v2.png.asset.json";
 import cityAsset from "@/assets/maintenance/city-v2.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 
-const STORAGE_KEY = "kvs_maintenance_end_ts";
+const STORAGE_KEY = "kvs_maintenance_end_ts_v3";
 
 function getEndTs(): number {
+  // Fixed target: Friday, 17 July 2026, 12:10 PM IST = 06:40 UTC
+  const endUtc = Date.UTC(2026, 6, 17, 6, 40, 0, 0);
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const n = Number(stored);
-      if (Number.isFinite(n)) return n;
-    }
+    // Clean up any older stored values from previous versions
+    localStorage.removeItem("kvs_maintenance_end_ts");
+    localStorage.removeItem("kvs_maintenance_end_ts_v2");
+    localStorage.setItem(STORAGE_KEY, String(endUtc));
   } catch { /* ignore */ }
-  const nowUtc = new Date();
-  const istNow = new Date(nowUtc.getTime() + (5 * 60 + 30) * 60_000);
-  const y = istNow.getUTCFullYear();
-  const m = istNow.getUTCMonth();
-  const d = istNow.getUTCDate();
-  const endUtc = Date.UTC(y, m, d + 1, 6, 40, 0, 0);
-  try { localStorage.setItem(STORAGE_KEY, String(endUtc)); } catch { /* ignore */ }
   return endUtc;
 }
 
