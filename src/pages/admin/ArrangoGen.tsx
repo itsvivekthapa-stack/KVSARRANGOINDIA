@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { ArrangementSheet } from "@/components/ArrangementSheet";
-import { GenerationOverlay } from "@/components/GenerationOverlay";
+import { PreviewGenerating } from "@/components/PreviewGenerating";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -211,7 +211,7 @@ export default function ArrangoGen() {
     if (sunday) { toast({ title: "School closed", description: "Sundays are non-working.", variant: "destructive" }); return; }
     setBusy(true);
     const startedAt = performance.now();
-    const MIN_MS = 1600; // graceful minimum so the animation completes a cycle
+    const MIN_MS = 6000; // full generation-canvas cycle before revealing the result
     try {
       // yield so the overlay mounts + paints before heavy synchronous work
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -381,7 +381,7 @@ export default function ArrangoGen() {
 
   return (
     <AdminLayout>
-      <GenerationOverlay open={busy} />
+      {/* No overlay — the Preview panel itself becomes the generation canvas. */}
       <div className="space-y-5 sm:space-y-6 animate-fade-in pb-24">
 
         <div className="flex items-end justify-between gap-3 flex-wrap">
@@ -570,12 +570,20 @@ export default function ArrangoGen() {
 
         {/* Big Generate button (initial) */}
         {!result && (
-          <div>
+          <div className="space-y-4">
             <Button size="lg" onClick={handleGenerate} disabled={busy || sunday}
               className="gap-2 w-full sm:w-auto h-12 text-base shadow-md hover:shadow-lg transition-shadow">
               {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-              Generate arrangement
+              {busy ? "Building arrangement…" : "Generate arrangement"}
             </Button>
+            {busy && (
+              <Card className="p-3 sm:p-5">
+                <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
+                <div className="rounded-md border bg-white overflow-hidden">
+                  <PreviewGenerating rows={8} periods={periodCount} />
+                </div>
+              </Card>
+            )}
           </div>
         )}
 
@@ -726,11 +734,17 @@ export default function ArrangoGen() {
             {/* Preview */}
             <Card className="p-3 sm:p-5">
               <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
-              <div className="overflow-x-auto border rounded-md bg-white">
-                <div style={{ zoom: 0.72 as any, width: "1123px" }}>
-                  <ArrangementSheet ref={sheetRef} result={result} />
+              {busy ? (
+                <div className="rounded-md border bg-white overflow-hidden">
+                  <PreviewGenerating rows={Math.max(6, Math.min(result.rows.length || 8, 10))} periods={result.periodCount} />
                 </div>
-              </div>
+              ) : (
+                <div className="overflow-x-auto border rounded-md bg-white">
+                  <div style={{ zoom: 0.72 as any, width: "1123px" }}>
+                    <ArrangementSheet ref={sheetRef} result={result} />
+                  </div>
+                </div>
+              )}
             </Card>
 
             {/* Review & Edit */}
