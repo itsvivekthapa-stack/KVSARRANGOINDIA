@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { ArrangementSheet } from "@/components/ArrangementSheet";
+import { GenerationOverlay } from "@/components/GenerationOverlay";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -206,9 +207,14 @@ export default function ArrangoGen() {
   const markDirty = () => setDirty(true);
 
   const handleGenerate = async () => {
+    if (busy) return; // prevent duplicate requests
     if (sunday) { toast({ title: "School closed", description: "Sundays are non-working.", variant: "destructive" }); return; }
     setBusy(true);
+    const startedAt = performance.now();
+    const MIN_MS = 1600; // graceful minimum so the animation completes a cycle
     try {
+      // yield so the overlay mounts + paints before heavy synchronous work
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
       let r = generateArrangement(iso, day as Day, periodCount, attendance, {
@@ -216,6 +222,8 @@ export default function ArrangoGen() {
         weeklyCounts, overCapOverride, autoMerge: true, // silent
       });
       if (mtEnabledUI) r = setMonthlyTestEnabled(r, true);
+      const elapsed = performance.now() - startedAt;
+      if (elapsed < MIN_MS) await new Promise((res) => setTimeout(res, MIN_MS - elapsed));
       setResult(r);
       setDirty(true);
       setSavedOnce(false);
@@ -228,6 +236,7 @@ export default function ArrangoGen() {
       toast({ title: "Generation failed", description: e?.message ?? "Unknown error", variant: "destructive" });
     } finally { setBusy(false); }
   };
+
 
   const handleExport = async (kind: "pdf" | "png" | "print") => {
     if (!result || !sheetRef.current) { toast({ title: "Generate first", variant: "destructive" }); return; }
@@ -372,7 +381,9 @@ export default function ArrangoGen() {
 
   return (
     <AdminLayout>
+      <GenerationOverlay open={busy} />
       <div className="space-y-5 sm:space-y-6 animate-fade-in pb-24">
+
         <div className="flex items-end justify-between gap-3 flex-wrap">
           <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">Arrango Gen</h1>
           <Badge variant="outline" className="text-[10px] tracking-wider">v1.1.18</Badge>
