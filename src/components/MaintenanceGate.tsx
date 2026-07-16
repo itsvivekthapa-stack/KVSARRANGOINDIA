@@ -108,27 +108,17 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
           Back by 12:10 PM IST
         </p>
 
-        {/* Two illustrations */}
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-end">
-          <div className="flex items-end justify-center">
-            <img
-              src={workersAsset.url}
-              alt=""
-              aria-hidden
-              draggable={false}
-              className="w-full max-w-sm h-auto object-contain select-none"
-            />
-          </div>
-          <div className="flex items-end justify-center">
-            <img
-              src={cityAsset.url}
-              alt=""
-              aria-hidden
-              draggable={false}
-              className="w-full max-w-md h-auto object-contain select-none rounded-xl"
-            />
-          </div>
+        {/* Illustration */}
+        <div className="mt-14 flex justify-center">
+          <img
+            src={cityAsset.url}
+            alt=""
+            aria-hidden
+            draggable={false}
+            className="w-full max-w-2xl h-auto object-contain select-none rounded-xl"
+          />
         </div>
+
 
         <div className="mt-12 text-center">
           <a
