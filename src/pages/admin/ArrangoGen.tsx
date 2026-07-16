@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { ArrangementSheet } from "@/components/ArrangementSheet";
-import { GenerationOverlay } from "@/components/GenerationOverlay";
+import { PreviewGenerating } from "@/components/PreviewGenerating";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
