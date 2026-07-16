@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import bannerAsset from "@/assets/maintenance/banner-v2.png.asset.json";
-import workersAsset from "@/assets/maintenance/workers-v2.png.asset.json";
 import cityAsset from "@/assets/maintenance/city-v2.png.asset.json";
+import { assetUrl } from "@/lib/assetUrl";
 
 const STORAGE_KEY = "kvs_maintenance_end_ts";
 
@@ -59,7 +59,7 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
       {/* Full-width banner with headline */}
       <div className="relative w-full">
         <img
-          src={bannerAsset.url}
+          src={assetUrl(bannerAsset)}
           alt=""
           aria-hidden
           draggable={false}
@@ -131,7 +131,7 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
         {/* Illustration on warm gradient */}
         <div className="relative w-full bg-gradient-to-b from-[#fdfaf3] via-[#fce9c9] to-[#f59e0b]">
           <img
-            src={cityAsset.url}
+            src={assetUrl(cityAsset)}
             alt=""
             aria-hidden
             draggable={false}
