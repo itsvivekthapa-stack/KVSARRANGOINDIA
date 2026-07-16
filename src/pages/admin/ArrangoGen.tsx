@@ -206,9 +206,14 @@ export default function ArrangoGen() {
   const markDirty = () => setDirty(true);
 
   const handleGenerate = async () => {
+    if (busy) return; // prevent duplicate requests
     if (sunday) { toast({ title: "School closed", description: "Sundays are non-working.", variant: "destructive" }); return; }
     setBusy(true);
+    const startedAt = performance.now();
+    const MIN_MS = 1600; // graceful minimum so the animation completes a cycle
     try {
+      // yield so the overlay mounts + paints before heavy synchronous work
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const attendance: AttendanceEntry[] = Object.values(att);
       const iso = format(date, "yyyy-MM-dd");
       let r = generateArrangement(iso, day as Day, periodCount, attendance, {
@@ -216,6 +221,8 @@ export default function ArrangoGen() {
         weeklyCounts, overCapOverride, autoMerge: true, // silent
       });
       if (mtEnabledUI) r = setMonthlyTestEnabled(r, true);
+      const elapsed = performance.now() - startedAt;
+      if (elapsed < MIN_MS) await new Promise((res) => setTimeout(res, MIN_MS - elapsed));
       setResult(r);
       setDirty(true);
       setSavedOnce(false);
@@ -228,6 +235,7 @@ export default function ArrangoGen() {
       toast({ title: "Generation failed", description: e?.message ?? "Unknown error", variant: "destructive" });
     } finally { setBusy(false); }
   };
+
 
   const handleExport = async (kind: "pdf" | "png" | "print") => {
     if (!result || !sheetRef.current) { toast({ title: "Generate first", variant: "destructive" }); return; }
