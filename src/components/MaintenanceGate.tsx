@@ -119,16 +119,47 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Full-width footer banner */}
-      <div className="mt-4 w-full">
-        <img
-          src={cityAsset.url}
-          alt=""
-          aria-hidden
-          draggable={false}
-          className="w-full h-auto object-cover object-center select-none block"
-        />
-      </div>
+      {/* Editorial footer with city illustration */}
+      <footer className="relative mt-4 w-full">
+        {/* Marquee status strip */}
+        <div className="border-y-2 border-slate-900 bg-[#f59e0b] overflow-hidden">
+          <div className="flex whitespace-nowrap py-3 gap-10 animate-[marquee_40s_linear_infinite]">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-10 shrink-0" style={body}>
+                <span className="text-sm font-bold uppercase tracking-[0.3em] text-slate-900">Building something better</span>
+                <span className="w-2 h-2 rounded-full bg-slate-900" />
+                <span className="text-sm font-bold uppercase tracking-[0.3em] text-slate-900">Back by 12:10 PM IST</span>
+                <span className="w-2 h-2 rounded-full bg-slate-900" />
+                <span className="text-sm font-bold uppercase tracking-[0.3em] text-slate-900">KVS Arrango · Under maintenance</span>
+                <span className="w-2 h-2 rounded-full bg-slate-900" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Illustration on warm gradient */}
+        <div className="relative w-full bg-gradient-to-b from-[#fdfaf3] via-[#fce9c9] to-[#f59e0b]">
+          <img
+            src={cityAsset.url}
+            alt=""
+            aria-hidden
+            draggable={false}
+            className="w-full h-auto object-cover object-bottom select-none block mix-blend-multiply"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#f59e0b]/50 via-transparent to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#fdfaf3] to-transparent" />
+        </div>
+
+        {/* Bottom stamp */}
+        <div className="border-t-2 border-slate-900 bg-[#0f172a] text-[#fdfaf3]">
+          <div className="max-w-5xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span className="text-xs uppercase tracking-[0.35em] font-bold" style={body}>KVS ARRANGO</span>
+            <span className="text-xs uppercase tracking-[0.35em] font-bold text-[#f59e0b]" style={body}>Be right back</span>
+            <span className="text-xs uppercase tracking-[0.35em] font-bold text-slate-400" style={body}>v1.1.23</span>
+          </div>
+        </div>
+      </footer>
+
     </div>
   );
 }
