@@ -94,6 +94,10 @@ export default {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
+        "marquee": {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -103,6 +107,8 @@ export default {
         "fade-up-sm": "fade-up-sm 0.35s cubic-bezier(0.22, 1, 0.36, 1) both",
         "scale-in": "scale-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both",
         "shimmer": "shimmer 2.4s linear infinite",
+        "marquee": "marquee 40s linear infinite",
+
       },
     },
   },
