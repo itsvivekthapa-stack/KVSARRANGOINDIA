@@ -726,11 +726,17 @@ export default function ArrangoGen() {
             {/* Preview */}
             <Card className="p-3 sm:p-5">
               <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
-              <div className="overflow-x-auto border rounded-md bg-white">
-                <div style={{ zoom: 0.72 as any, width: "1123px" }}>
-                  <ArrangementSheet ref={sheetRef} result={result} />
+              {busy ? (
+                <div className="rounded-md border bg-white overflow-hidden">
+                  <PreviewGenerating rows={Math.max(6, Math.min(result.rows.length || 8, 10))} periods={result.periodCount} />
                 </div>
-              </div>
+              ) : (
+                <div className="overflow-x-auto border rounded-md bg-white">
+                  <div style={{ zoom: 0.72 as any, width: "1123px" }}>
+                    <ArrangementSheet ref={sheetRef} result={result} />
+                  </div>
+                </div>
+              )}
             </Card>
 
             {/* Review & Edit */}
