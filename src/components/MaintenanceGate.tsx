@@ -63,7 +63,7 @@ export function MaintenanceGate({ children }: { children: React.ReactNode }) {
           alt=""
           aria-hidden
           draggable={false}
-          className="w-full h-[38vh] sm:h-[44vh] md:h-[52vh] object-cover object-center select-none"
+          className="w-full h-[22vh] sm:h-[26vh] md:h-[32vh] object-cover object-center select-none"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#fdfaf3]/10 to-[#fdfaf3]" />
         <div className="absolute inset-x-0 bottom-0 px-6 pb-6 sm:pb-10 text-center">
