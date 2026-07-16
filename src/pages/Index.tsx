@@ -30,7 +30,7 @@ const Index = () => {
             />
             <span className="h-12 sm:h-16 lg:h-20 w-px bg-[#0b1e4a]/20" aria-hidden />
             <img
-              src={pmshriAsset.url}
+              src={assetUrl(pmshriAsset)}
               alt="PM SHRI — Creating holistic and well-rounded individuals equipped for the future"
               className="h-14 sm:h-20 lg:h-[92px] w-auto object-contain select-none"
               draggable={false}
@@ -63,7 +63,7 @@ const Index = () => {
           <div className="mt-10 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7 lg:gap-9 max-w-[1040px] mx-auto">
             <RoleCard
               to="/student"
-              image={studentCardAsset.url}
+              image={assetUrl(studentCardAsset)}
               alt="Student portal illustration"
               label="Continue as Student"
               tone="student"
@@ -71,7 +71,7 @@ const Index = () => {
             />
             <RoleCard
               to="/auth"
-              image={adminCardAsset.url}
+              image={assetUrl(adminCardAsset)}
               alt="Administration portal illustration"
               label="Continue as Admin"
               tone="admin"
