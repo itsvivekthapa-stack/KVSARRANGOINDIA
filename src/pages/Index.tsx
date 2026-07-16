@@ -6,6 +6,7 @@ import pmshriAsset from "@/assets/pmshri-logo.png.asset.json";
 import studentCardAsset from "@/assets/home-student-card.png.asset.json";
 import adminCardAsset from "@/assets/home-admin-card.png.asset.json";
 import { CreditLine } from "@/components/CreditLine";
+import { assetUrl } from "@/lib/assetUrl";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const Index = () => {
