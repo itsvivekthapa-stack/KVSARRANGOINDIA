@@ -381,7 +381,7 @@ export default function ArrangoGen() {
 
   return (
     <AdminLayout>
-      <GenerationOverlay open={busy} />
+      {/* No overlay — the Preview panel itself becomes the generation canvas. */}
       <div className="space-y-5 sm:space-y-6 animate-fade-in pb-24">
 
         <div className="flex items-end justify-between gap-3 flex-wrap">
