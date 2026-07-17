@@ -83,16 +83,23 @@ const Index = () => {
               decoding="async"
               loading="lazy"
             />
-            <div aria-label="Powered by" className="border-t border-[color:var(--mint-line)]/60 px-5 py-4 sm:px-8 sm:py-5">
-              <div className="mx-auto flex max-w-[900px] flex-col items-center gap-3 sm:flex-row sm:justify-between sm:gap-6">
-                <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--mint-ink)]/45">
-                  Powered by
-                </span>
-                <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 sm:gap-x-9">
-                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
-                  <img src="/logos/firebase.svg" alt="Google Firebase" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
-                  <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
-                  <img src="/logos/meta.svg" alt="Meta" className="h-3.5 sm:h-4 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
+            <div aria-label="Powered by" className="relative border-t border-[color:var(--mint-line)]/50 bg-gradient-to-b from-transparent via-white/40 to-[color:var(--mint-blob)]/60 px-5 py-5 sm:px-8 sm:py-6">
+              <div className="mx-auto flex max-w-[900px] flex-col items-center gap-4 sm:gap-5">
+                <div className="flex items-center gap-3 sm:gap-4" aria-hidden>
+                  <span className="h-px w-8 sm:w-12 bg-gradient-to-r from-transparent to-[color:var(--mint-ink)]/25" />
+                  <span className="font-serif text-[10px] sm:text-[11px] italic tracking-[0.32em] uppercase text-[color:var(--mint-ink)]/50">
+                    Powered by
+                  </span>
+                  <span className="h-px w-8 sm:w-12 bg-gradient-to-l from-transparent to-[color:var(--mint-ink)]/25" />
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-12">
+                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-4 sm:h-[18px] w-auto object-contain opacity-75 [filter:grayscale(1)_brightness(0.5)] transition-all duration-500 hover:opacity-100 hover:[filter:none] hover:scale-105" draggable={false} decoding="async" loading="lazy" />
+                  <span className="h-3 w-px bg-[color:var(--mint-ink)]/15" aria-hidden />
+                  <img src="/logos/firebase.svg" alt="Google Firebase" className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.5)] transition-all duration-500 hover:opacity-100 hover:[filter:none] hover:scale-105" draggable={false} decoding="async" loading="lazy" />
+                  <span className="h-3 w-px bg-[color:var(--mint-ink)]/15" aria-hidden />
+                  <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.5)] transition-all duration-500 hover:opacity-100 hover:[filter:none] hover:scale-105" draggable={false} decoding="async" loading="lazy" />
+                  <span className="h-3 w-px bg-[color:var(--mint-ink)]/15" aria-hidden />
+                  <img src="/logos/meta.svg" alt="Meta" className="h-3.5 sm:h-4 w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.5)] transition-all duration-500 hover:opacity-100 hover:[filter:none] hover:scale-105" draggable={false} decoding="async" loading="lazy" />
                 </div>
               </div>
             </div>
