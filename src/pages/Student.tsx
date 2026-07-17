@@ -99,12 +99,11 @@ export default function Student() {
       </header>
 
       <main className="flex-1 container py-6 sm:py-10 lg:py-14 animate-fade-in">
-        <div className="mb-6 sm:mb-10">
-          <p className="mint-eyebrow mb-2">Today's arrangement</p>
-          <h1 className="mint-display text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-[color:var(--mint-ink)]">
-            {active ? format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy") : "Nothing published yet"}
+        {active && (
+          <h1 className="mint-display text-xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-[color:var(--mint-ink)] mb-5 sm:mb-8">
+            {format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy")}
           </h1>
-        </div>
+        )}
 
 
         {loading ? (
@@ -293,7 +292,7 @@ function UpcomingCard({ a, now }: { a: Arrangement; now: number }) {
 function EmptyState() {
   return (
     <div className="mint-card p-8 sm:p-14 text-center flex flex-col items-center">
-      <div className="relative w-full max-w-[320px] mb-6">
+      <div className="relative w-full max-w-[300px] mb-5">
         <img
           src={assetUrl(studyDesk)}
           alt=""
@@ -303,12 +302,9 @@ function EmptyState() {
           decoding="async"
         />
       </div>
-      <h3 className="mint-display text-xl sm:text-2xl font-semibold text-[color:var(--mint-ink)] mb-2">
-        No arrangement is out yet
+      <h3 className="mint-display text-lg sm:text-xl font-semibold text-[color:var(--mint-ink)]">
+        Nothing published yet
       </h3>
-      <p className="text-sm text-[color:var(--mint-ink-soft)] max-w-md">
-        Today's sheet hasn't been published. Check back a little later — it will appear here the moment administration releases it.
-      </p>
     </div>
   );
 }
