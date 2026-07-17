@@ -72,7 +72,7 @@ const Index = () => {
             />
           </div>
 
-          {/* Footer banner strip — full scene with integrated tech stack */}
+          {/* Footer banner strip — full scene */}
           <section className="mt-4 overflow-hidden rounded-lg sm:mt-6 bg-[color:var(--mint-blob)]">
             <img
               src={assetUrl(footerTeam)}
@@ -83,45 +83,45 @@ const Index = () => {
               decoding="async"
               loading="lazy"
             />
-            <div aria-label="Powered by" className="relative overflow-hidden border-t border-[color:var(--mint-line)]/40 px-5 py-7 sm:px-10 sm:py-9">
-              {/* cinematic backdrop */}
-              <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(255,255,255,0.65),transparent_60%),radial-gradient(80%_120%_at_50%_120%,color-mix(in_srgb,var(--mint-accent)_18%,transparent),transparent_65%)]" />
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[color:var(--mint-ink)]/20 to-transparent" />
+          </section>
 
-              <div className="relative mx-auto flex max-w-[920px] flex-col items-center gap-5 sm:gap-6">
-                {/* Ornament + label */}
-                <div className="flex items-center gap-4 sm:gap-5" aria-hidden>
-                  <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-[color:var(--mint-ink)]/30" />
-                  <span className="flex items-center gap-2">
-                    <span className="h-1 w-1 rounded-full bg-[color:var(--mint-accent)]/70" />
-                    <span className="font-serif text-[10px] sm:text-[11px] italic tracking-[0.42em] uppercase text-[color:var(--mint-ink)]/60">
-                      Powered by
-                    </span>
-                    <span className="h-1 w-1 rounded-full bg-[color:var(--mint-accent)]/70" />
-                  </span>
-                  <span className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-[color:var(--mint-ink)]/30" />
-                </div>
+          {/* Powered By — dark partner-grid style */}
+          <section aria-label="Powered by" className="mt-4 sm:mt-6 rounded-lg overflow-hidden bg-[#0b0b0d] text-white px-5 sm:px-10 py-10 sm:py-14">
+            <div className="mx-auto max-w-[1100px] text-center">
+              <h2 className="font-serif text-[28px] sm:text-[36px] leading-tight tracking-tight">Powered By</h2>
+              <p className="mt-4 mx-auto max-w-[560px] text-[13px] sm:text-[14px] leading-relaxed text-white/70">
+                KVS Arrango is built on globally trusted infrastructure and platforms — combining reliable hosting, secure delivery, and modern engineering to keep every arrangement fast, safe, and always available.
+              </p>
 
-                {/* Logo row — refined spacing, hairline dividers */}
-                <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5 sm:gap-x-14">
-                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-[18px] sm:h-[22px] w-auto object-contain opacity-80 [filter:grayscale(1)_brightness(0.35)_contrast(1.1)] transition-all duration-700 hover:opacity-100 hover:[filter:none] hover:scale-[1.06]" draggable={false} decoding="async" loading="lazy" />
-                  <span className="h-4 w-px bg-gradient-to-b from-transparent via-[color:var(--mint-ink)]/25 to-transparent" aria-hidden />
-                  <img src="/logos/firebase.svg" alt="Google Firebase" className="h-[18px] sm:h-[22px] w-auto object-contain opacity-75 [filter:grayscale(1)_brightness(0.4)_contrast(1.1)] transition-all duration-700 hover:opacity-100 hover:[filter:none] hover:scale-[1.06]" draggable={false} decoding="async" loading="lazy" />
-                  <span className="h-4 w-px bg-gradient-to-b from-transparent via-[color:var(--mint-ink)]/25 to-transparent" aria-hidden />
-                  <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-[18px] sm:h-[22px] w-auto object-contain opacity-75 [filter:grayscale(1)_brightness(0.4)_contrast(1.1)] transition-all duration-700 hover:opacity-100 hover:[filter:none] hover:scale-[1.06]" draggable={false} decoding="async" loading="lazy" />
-                  <span className="h-4 w-px bg-gradient-to-b from-transparent via-[color:var(--mint-ink)]/25 to-transparent" aria-hidden />
-                  <img src="/logos/meta.svg" alt="Meta" className="h-[16px] sm:h-[20px] w-auto object-contain opacity-75 [filter:grayscale(1)_brightness(0.4)_contrast(1.1)] transition-all duration-700 hover:opacity-100 hover:[filter:none] hover:scale-[1.06]" draggable={false} decoding="async" loading="lazy" />
-                </div>
-
-                {/* Bottom whisper line */}
-                <div aria-hidden className="mt-1 flex items-center gap-3 opacity-60">
-                  <span className="h-px w-6 bg-[color:var(--mint-ink)]/20" />
-                  <span className="text-[9px] tracking-[0.5em] uppercase text-[color:var(--mint-ink)]/40">est · 2026</span>
-                  <span className="h-px w-6 bg-[color:var(--mint-ink)]/20" />
-                </div>
+              <div className="mt-8 sm:mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                {[
+                  { src: arrangoWordmark, alt: "KVS Arrango", h: "h-6 sm:h-7", invert: true },
+                  { src: "/logos/firebase.svg", alt: "Google Firebase", h: "h-6 sm:h-7", invert: false },
+                  { src: "/logos/cloudflare.svg", alt: "Cloudflare", h: "h-6 sm:h-7", invert: false },
+                  { src: "/logos/meta.svg", alt: "Meta", h: "h-5 sm:h-6", invert: false },
+                  { src: "/logos/meta.svg", alt: "Meta", h: "h-5 sm:h-6", invert: false },
+                  { src: "/logos/cloudflare.svg", alt: "Cloudflare", h: "h-6 sm:h-7", invert: false },
+                  { src: "/logos/firebase.svg", alt: "Google Firebase", h: "h-6 sm:h-7", invert: false },
+                  { src: arrangoWordmark, alt: "KVS Arrango", h: "h-6 sm:h-7", invert: true },
+                ].map((l, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] transition-colors h-[72px] sm:h-[88px] px-4"
+                  >
+                    <img
+                      src={l.src}
+                      alt={l.alt}
+                      className={`${l.h} w-auto object-contain ${l.invert ? "[filter:invert(1)_brightness(2)]" : "[filter:grayscale(1)_brightness(0)_invert(1)]"} opacity-90`}
+                      draggable={false}
+                      decoding="async"
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
               </div>
             </div>
           </section>
+
 
         </div>
       </main>
