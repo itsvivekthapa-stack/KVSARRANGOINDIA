@@ -957,7 +957,8 @@
   display: flex;
   width: 200%;
   will-change: transform;
-  animation: homeTechMarquee 16s linear infinite;
+  animation: homeTechMarquee 10s linear infinite;
+  animation-play-state: running;
 }
 
 .theme-mint .home-tech-marquee-group {
@@ -976,5 +977,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* This is functional content movement, not decorative entrance motion. */
+  .theme-mint .home-tech-marquee {
+    animation: homeTechMarquee 14s linear infinite !important;
+    animation-play-state: running !important;
   }
 }
