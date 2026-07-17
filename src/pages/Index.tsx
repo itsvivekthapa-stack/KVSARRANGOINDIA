@@ -4,10 +4,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import kvsLogo from "@/assets/kvs-logo.png";
 import arrangoWordmark from "@/assets/arrango-wordmark.png";
 import pmshriLogo from "@/assets/home2/pmshri-logo.png.asset.json";
-import heroCollab from "@/assets/home3/hero-collab.png.asset.json";
-import footerTeam from "@/assets/home3/footer-team.png.asset.json";
-import tileStudent from "@/assets/home3/tile-student.png.asset.json";
-import tileAdmin from "@/assets/home3/tile-admin.png.asset.json";
+import heroCollab from "@/assets/home4/hero-collab.png.asset.json";
+import footerTeam from "@/assets/home4/footer-team.png.asset.json";
+import tileStudent from "@/assets/home4/tile-student.png.asset.json";
+import tileAdmin from "@/assets/home4/tile-admin.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -48,7 +48,6 @@ const Index = () => {
               className="absolute inset-y-0 right-0 h-full w-auto max-w-[62%] sm:max-w-[55%] object-contain object-right"
               draggable={false}
               decoding="async"
-              fetchPriority="high"
             />
             <div className="home-hero-shade absolute inset-0" aria-hidden />
             <div className="relative z-10 flex h-full items-end p-5 sm:p-8 lg:p-10">
