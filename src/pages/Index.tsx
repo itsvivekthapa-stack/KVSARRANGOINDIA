@@ -75,20 +75,19 @@ const Index = () => {
             />
           </div>
 
-          {/* Footer banner strip — image only, no filler copy */}
-          <section className="mt-4 overflow-hidden rounded-lg sm:mt-6">
-            <div className="relative bg-[color:var(--mint-blob)]">
-              <img
-                src={assetUrl(footerTeam)}
-                alt=""
-                aria-hidden
-                className="w-full h-[140px] sm:h-[180px] lg:h-[210px] object-cover object-center select-none"
-                draggable={false}
-                decoding="async"
-                loading="lazy"
-              />
-            </div>
+          {/* Footer banner strip — full scene, mint blob background */}
+          <section className="mt-4 overflow-hidden rounded-lg sm:mt-6 bg-[color:var(--mint-blob)]">
+            <img
+              src={assetUrl(footerTeam)}
+              alt=""
+              aria-hidden
+              className="mx-auto w-auto max-h-[180px] sm:max-h-[220px] lg:max-h-[260px] object-contain select-none"
+              draggable={false}
+              decoding="async"
+              loading="lazy"
+            />
           </section>
+
         </div>
       </main>
 
