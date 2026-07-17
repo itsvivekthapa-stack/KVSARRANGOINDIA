@@ -48,7 +48,6 @@ const Index = () => {
               className="absolute inset-y-0 right-0 h-full w-auto max-w-[62%] sm:max-w-[55%] object-contain object-right"
               draggable={false}
               decoding="async"
-              fetchPriority="high"
             />
             <div className="home-hero-shade absolute inset-0" aria-hidden />
             <div className="relative z-10 flex h-full items-end p-5 sm:p-8 lg:p-10">
