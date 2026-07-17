@@ -4,10 +4,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import kvsLogo from "@/assets/kvs-logo.png";
 import arrangoWordmark from "@/assets/arrango-wordmark.png";
 import pmshriLogo from "@/assets/home2/pmshri-logo.png.asset.json";
-import heroCollab from "@/assets/home3/hero-collab.png.asset.json";
-import footerTeam from "@/assets/home3/footer-team.png.asset.json";
-import tileStudent from "@/assets/home3/tile-student.png.asset.json";
-import tileAdmin from "@/assets/home3/tile-admin.png.asset.json";
+import heroCollab from "@/assets/home4/hero-collab.png.asset.json";
+import footerTeam from "@/assets/home4/footer-team.png.asset.json";
+import tileStudent from "@/assets/home4/tile-student.png.asset.json";
+import tileAdmin from "@/assets/home4/tile-admin.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
