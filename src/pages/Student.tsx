@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, Inbox, Clock, Minus, Expand, Shrink, RotateCw } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Calendar, Clock, Minus, Expand, Shrink, RotateCw } from "lucide-react";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
-import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import kvsLogo from "@/assets/kvs-logo.png";
+import arrangoWordmark from "@/assets/arrango-wordmark.png";
+import studyDesk from "@/assets/home/study-desk.png.asset.json";
+import { assetUrl } from "@/lib/assetUrl";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
 import { parseDateOnly, cn } from "@/lib/utils";
