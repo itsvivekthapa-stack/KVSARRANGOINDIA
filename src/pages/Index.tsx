@@ -45,7 +45,7 @@ const Index = () => {
               src={assetUrl(heroCollab)}
               alt=""
               aria-hidden
-              className="absolute inset-0 h-full w-full object-cover object-[70%_50%] sm:object-[65%_50%]"
+              className="absolute inset-y-0 right-0 h-full w-auto max-w-[62%] sm:max-w-[55%] object-contain object-right"
               draggable={false}
               decoding="async"
               fetchPriority="high"
@@ -57,6 +57,7 @@ const Index = () => {
               </h1>
             </div>
           </section>
+
 
           {/* Two role panels — same silhouette as Upload aside */}
           <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 md:grid-cols-2">
