@@ -99,12 +99,11 @@ export default function Student() {
       </header>
 
       <main className="flex-1 container py-6 sm:py-10 lg:py-14 animate-fade-in">
-        <div className="mb-6 sm:mb-10">
-          <p className="mint-eyebrow mb-2">Today's arrangement</p>
-          <h1 className="mint-display text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-[color:var(--mint-ink)]">
-            {active ? format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy") : "Nothing published yet"}
+        {active && (
+          <h1 className="mint-display text-xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-[color:var(--mint-ink)] mb-5 sm:mb-8">
+            {format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy")}
           </h1>
-        </div>
+        )}
 
 
         {loading ? (
