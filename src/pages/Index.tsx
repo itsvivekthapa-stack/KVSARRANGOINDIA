@@ -17,8 +17,8 @@ const Index = () => {
       <header className="mint-header sticky top-0 z-30 w-full" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <div className="container flex h-16 items-center justify-between gap-2">
           <Link to="/" aria-label="KVS Arrango — Home" className="flex items-center gap-2.5 min-w-0">
-            <img src={kvsLogo} alt="" aria-hidden className="h-9 w-9 object-contain" draggable={false} decoding="async" fetchPriority="high" />
-            <img src={arrangoWordmark} alt="KVS Arrango" className="h-6 sm:h-7 object-contain" draggable={false} decoding="async" fetchPriority="high" />
+            <img src={kvsLogo} alt="" aria-hidden className="h-9 w-9 object-contain" draggable={false} decoding="async" />
+            <img src={arrangoWordmark} alt="KVS Arrango" className="h-6 sm:h-7 object-contain" draggable={false} decoding="async" />
           </Link>
         </div>
       </header>
@@ -36,7 +36,7 @@ const Index = () => {
               className="relative z-10 w-full max-w-[420px] sm:max-w-[520px] lg:max-w-[600px] h-auto object-contain mint-float select-none"
               draggable={false}
               decoding="async"
-              fetchPriority="high"
+             
             />
           </div>
 
