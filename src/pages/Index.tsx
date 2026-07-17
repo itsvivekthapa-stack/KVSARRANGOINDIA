@@ -95,13 +95,15 @@ const Index = () => {
                     WebkitMaskImage: "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)",
                   }}
                 >
-                  <div className="flex w-max animate-marquee items-center gap-x-10 sm:gap-x-14 group-hover:[animation-play-state:paused]">
+                  <div
+                    className="flex w-max items-center gap-x-10 sm:gap-x-14 hover:[animation-play-state:paused]"
+                    style={{ animation: "marquee 28s linear infinite" }}
+                  >
                     {[0, 1].map((k) => (
                       <div key={k} aria-hidden={k === 1} className="flex shrink-0 items-center gap-x-10 sm:gap-x-14 pr-10 sm:pr-14">
                         <img src={arrangoWordmark} alt={k === 0 ? "KVS Arrango" : ""} className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
                         <img src="/logos/firebase.svg" alt={k === 0 ? "Google Firebase" : ""} className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
                         <img src="/logos/cloudflare.svg" alt={k === 0 ? "Cloudflare" : ""} className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
-                        <img src="/logos/mongodb.svg" alt={k === 0 ? "MongoDB" : ""} className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
                         <img src="/logos/meta.svg" alt={k === 0 ? "Meta" : ""} className="h-3.5 sm:h-4 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
                       </div>
                     ))}
