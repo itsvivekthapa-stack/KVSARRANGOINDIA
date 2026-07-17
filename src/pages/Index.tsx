@@ -80,7 +80,7 @@ const Index = () => {
               src={assetUrl(footerTeam)}
               alt=""
               aria-hidden
-              className="mx-auto w-auto max-h-[180px] sm:max-h-[220px] lg:max-h-[260px] object-contain select-none"
+              className="mx-auto w-full max-w-[900px] h-auto max-h-[320px] sm:max-h-[380px] lg:max-h-[420px] object-contain select-none"
               draggable={false}
               decoding="async"
               loading="lazy"
