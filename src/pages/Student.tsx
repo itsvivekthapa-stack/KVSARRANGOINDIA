@@ -292,7 +292,7 @@ function UpcomingCard({ a, now }: { a: Arrangement; now: number }) {
 function EmptyState() {
   return (
     <div className="mint-card p-8 sm:p-14 text-center flex flex-col items-center">
-      <div className="relative w-full max-w-[320px] mb-6">
+      <div className="relative w-full max-w-[300px] mb-5">
         <img
           src={assetUrl(studyDesk)}
           alt=""
@@ -302,12 +302,9 @@ function EmptyState() {
           decoding="async"
         />
       </div>
-      <h3 className="mint-display text-xl sm:text-2xl font-semibold text-[color:var(--mint-ink)] mb-2">
-        No arrangement is out yet
+      <h3 className="mint-display text-lg sm:text-xl font-semibold text-[color:var(--mint-ink)]">
+        Nothing published yet
       </h3>
-      <p className="text-sm text-[color:var(--mint-ink-soft)] max-w-md">
-        Today's sheet hasn't been published. Check back a little later — it will appear here the moment administration releases it.
-      </p>
     </div>
   );
 }
