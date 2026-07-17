@@ -84,15 +84,28 @@ const Index = () => {
               loading="lazy"
             />
             <div aria-label="Powered by" className="border-t border-[color:var(--mint-line)]/60 px-5 py-4 sm:px-8 sm:py-5">
-              <div className="mx-auto flex max-w-[900px] flex-col items-center gap-3 sm:flex-row sm:justify-between sm:gap-6">
+              <div className="mx-auto flex max-w-[900px] flex-col items-center gap-3">
                 <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--mint-ink)]/45">
                   Powered by
                 </span>
-                <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 sm:gap-x-9">
-                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
-                  <img src="/logos/firebase.svg" alt="Google Firebase" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
-                  <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
-                  <img src="/logos/meta.svg" alt="Meta" className="h-3.5 sm:h-4 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
+                <div
+                  className="group relative w-full overflow-hidden"
+                  style={{
+                    maskImage: "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)",
+                    WebkitMaskImage: "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)",
+                  }}
+                >
+                  <div className="flex w-max animate-marquee items-center gap-x-10 sm:gap-x-14 group-hover:[animation-play-state:paused]">
+                    {[0, 1].map((k) => (
+                      <div key={k} aria-hidden={k === 1} className="flex shrink-0 items-center gap-x-10 sm:gap-x-14 pr-10 sm:pr-14">
+                        <img src={arrangoWordmark} alt={k === 0 ? "KVS Arrango" : ""} className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
+                        <img src="/logos/firebase.svg" alt={k === 0 ? "Google Firebase" : ""} className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
+                        <img src="/logos/cloudflare.svg" alt={k === 0 ? "Cloudflare" : ""} className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
+                        <img src="/logos/mongodb.svg" alt={k === 0 ? "MongoDB" : ""} className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
+                        <img src="/logos/meta.svg" alt={k === 0 ? "Meta" : ""} className="h-3.5 sm:h-4 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
