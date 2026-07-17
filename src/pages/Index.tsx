@@ -92,7 +92,7 @@ const Index = () => {
                   <span
                     role="img"
                     aria-label="KVS Arrango"
-                    className="block h-4 sm:h-[18px] w-[110px] sm:w-[124px] bg-[color:var(--mint-ink)]/55 hover:bg-[color:var(--mint-accent)] transition-colors"
+                    className="block h-4 sm:h-[18px] w-[110px] sm:w-[124px] bg-[color:var(--mint-ink)]/55 hover:bg-[#1E62D0] transition-colors"
                     style={{
                       WebkitMaskImage: `url(${arrangoWordmark})`,
                       maskImage: `url(${arrangoWordmark})`,
