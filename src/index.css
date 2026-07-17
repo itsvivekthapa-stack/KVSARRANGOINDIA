@@ -948,6 +948,27 @@
   box-shadow: 0 1px 2px rgba(31,41,55,0.04), 0 24px 60px -34px rgba(31,92,67,0.28);
 }
 
+@keyframes homeTechMarquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.theme-mint .home-tech-marquee {
+  display: flex;
+  width: 200%;
+  will-change: transform;
+  animation: homeTechMarquee 16s linear infinite;
+}
+
+.theme-mint .home-tech-marquee-group {
+  display: flex;
+  flex: 0 0 50%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-around;
+  padding-inline: 0.75rem;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
