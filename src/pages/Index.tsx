@@ -64,13 +64,11 @@ const Index = () => {
               to="/student"
               label="Student"
               image={assetUrl(tileStudent)}
-              tone="light"
             />
             <RoleTile
               to="/auth"
               label="Administration"
               image={assetUrl(tileAdmin)}
-              tone="dark"
             />
           </div>
 
