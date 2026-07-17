@@ -89,7 +89,21 @@ const Index = () => {
                   Powered by
                 </span>
                 <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 sm:gap-x-9">
-                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
+                  <span
+                    role="img"
+                    aria-label="KVS Arrango"
+                    className="block h-4 sm:h-[18px] w-[110px] sm:w-[124px] bg-[color:var(--mint-ink)]/55 hover:bg-[color:var(--mint-accent)] transition-colors"
+                    style={{
+                      WebkitMaskImage: `url(${arrangoWordmark})`,
+                      maskImage: `url(${arrangoWordmark})`,
+                      WebkitMaskRepeat: "no-repeat",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
+                    }}
+                  />
                   <img src="/logos/firebase.svg" alt="Google Firebase" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
                   <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
                   <img src="/logos/meta.svg" alt="Meta" className="h-3.5 sm:h-4 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
