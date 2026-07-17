@@ -72,27 +72,27 @@ const Index = () => {
             />
           </div>
 
-          {/* Footer banner strip — full scene with integrated tech stack */}
+          {/* Compact footer banner — illustration left, tech stack right */}
           <section className="mt-4 overflow-hidden rounded-lg sm:mt-6 bg-[color:var(--mint-blob)]">
-            <img
-              src={assetUrl(footerTeam)}
-              alt=""
-              aria-hidden
-              className="mx-auto w-full max-w-[680px] h-auto max-h-[200px] sm:max-h-[240px] lg:max-h-[260px] object-contain select-none"
-              draggable={false}
-              decoding="async"
-              loading="lazy"
-            />
-            <div aria-label="Powered by" className="border-t border-[color:var(--mint-line)]/60 px-5 py-4 sm:px-8 sm:py-5">
-              <div className="mx-auto flex max-w-[900px] flex-col items-center gap-3 sm:flex-row sm:justify-between sm:gap-6">
-                <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--mint-ink)]/45">
+            <div className="mx-auto flex max-w-[900px] items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
+              <img
+                src={assetUrl(footerTeam)}
+                alt=""
+                aria-hidden
+                className="h-16 sm:h-20 lg:h-24 w-auto object-contain object-left select-none shrink-0"
+                draggable={false}
+                decoding="async"
+                loading="lazy"
+              />
+              <div aria-label="Powered by" className="flex-1 min-w-0 flex flex-col gap-2 sm:gap-2.5">
+                <span className="text-[9px] sm:text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--mint-ink)]/45">
                   Powered by
                 </span>
-                <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 sm:gap-x-9">
-                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
-                  <img src="/logos/firebase.svg" alt="Google Firebase" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
-                  <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
-                  <img src="/logos/meta.svg" alt="Meta" className="h-3.5 sm:h-4 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-x-7">
+                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-3.5 sm:h-4 w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
+                  <img src="/logos/firebase.svg" alt="Google Firebase" className="h-3.5 sm:h-4 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
+                  <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-3.5 sm:h-4 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
+                  <img src="/logos/meta.svg" alt="Meta" className="h-3 sm:h-3.5 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
                 </div>
               </div>
             </div>
