@@ -72,7 +72,7 @@ const Index = () => {
             />
           </div>
 
-          {/* Footer banner strip — full scene */}
+          {/* Footer banner strip — full scene with integrated tech stack */}
           <section className="mt-4 overflow-hidden rounded-lg sm:mt-6 bg-[color:var(--mint-blob)]">
             <img
               src={assetUrl(footerTeam)}
@@ -83,45 +83,20 @@ const Index = () => {
               decoding="async"
               loading="lazy"
             />
-          </section>
-
-          {/* Powered By — dark partner-grid style */}
-          <section aria-label="Powered by" className="mt-4 sm:mt-6 rounded-lg overflow-hidden bg-[#0b0b0d] text-white px-5 sm:px-10 py-10 sm:py-14">
-            <div className="mx-auto max-w-[1100px] text-center">
-              <h2 className="font-serif text-[28px] sm:text-[36px] leading-tight tracking-tight">Powered By</h2>
-              <p className="mt-4 mx-auto max-w-[560px] text-[13px] sm:text-[14px] leading-relaxed text-white/70">
-                KVS Arrango is built on globally trusted infrastructure and platforms — combining reliable hosting, secure delivery, and modern engineering to keep every arrangement fast, safe, and always available.
-              </p>
-
-              <div className="mt-8 sm:mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                {[
-                  { src: arrangoWordmark, alt: "KVS Arrango", h: "h-6 sm:h-7", invert: true },
-                  { src: "/logos/firebase.svg", alt: "Google Firebase", h: "h-6 sm:h-7", invert: false },
-                  { src: "/logos/cloudflare.svg", alt: "Cloudflare", h: "h-6 sm:h-7", invert: false },
-                  { src: "/logos/meta.svg", alt: "Meta", h: "h-5 sm:h-6", invert: false },
-                  { src: "/logos/meta.svg", alt: "Meta", h: "h-5 sm:h-6", invert: false },
-                  { src: "/logos/cloudflare.svg", alt: "Cloudflare", h: "h-6 sm:h-7", invert: false },
-                  { src: "/logos/firebase.svg", alt: "Google Firebase", h: "h-6 sm:h-7", invert: false },
-                  { src: arrangoWordmark, alt: "KVS Arrango", h: "h-6 sm:h-7", invert: true },
-                ].map((l, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] transition-colors h-[72px] sm:h-[88px] px-4"
-                  >
-                    <img
-                      src={l.src}
-                      alt={l.alt}
-                      className={`${l.h} w-auto object-contain ${l.invert ? "[filter:invert(1)_brightness(2)]" : "[filter:grayscale(1)_brightness(0)_invert(1)]"} opacity-90`}
-                      draggable={false}
-                      decoding="async"
-                      loading="lazy"
-                    />
-                  </div>
-                ))}
+            <div aria-label="Powered by" className="border-t border-[color:var(--mint-line)]/60 px-5 py-4 sm:px-8 sm:py-5">
+              <div className="mx-auto flex max-w-[900px] flex-col items-center gap-3 sm:flex-row sm:justify-between sm:gap-6">
+                <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--mint-ink)]/45">
+                  Powered by
+                </span>
+                <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 sm:gap-x-9">
+                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.55)]" draggable={false} decoding="async" loading="lazy" />
+                  <img src="/logos/firebase.svg" alt="Google Firebase" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
+                  <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-4 sm:h-[18px] w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
+                  <img src="/logos/meta.svg" alt="Meta" className="h-3.5 sm:h-4 w-auto object-contain opacity-60 [filter:grayscale(1)_brightness(0.55)] hover:opacity-90 hover:[filter:none] transition-all" draggable={false} decoding="async" loading="lazy" />
+                </div>
               </div>
             </div>
           </section>
-
 
         </div>
       </main>
