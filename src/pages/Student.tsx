@@ -84,15 +84,28 @@ export default function Student() {
   }, [all, now]);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-background overflow-x-hidden">
-      <SiteHeader variant="student" />
+    <div className="theme-mint min-h-dvh flex flex-col overflow-x-hidden">
+      <header className="sticky top-0 z-30 w-full mint-header">
+        <div className="container flex h-16 items-center justify-between gap-2">
+          <Link to="/" aria-label="KVS Arrango — Home" className="flex items-center gap-2.5 min-w-0">
+            <img src={kvsLogo} alt="" aria-hidden className="h-8 w-8 object-contain" draggable={false} />
+            <img src={arrangoWordmark} alt="KVS Arrango" className="h-6 sm:h-7 object-contain" draggable={false} />
+          </Link>
+          <nav className="flex items-center gap-1">
+            <Link to="/student" className="mint-link mint-link-active">Student</Link>
+            <Link to="/auth" className="mint-link">Administration</Link>
+          </nav>
+        </div>
+      </header>
 
-      <main className="flex-1 container py-5 sm:py-8 lg:py-10 animate-fade-in">
-        <div className="mb-5 sm:mb-8">
-          <h1 className="font-serif text-xl sm:text-3xl lg:text-4xl font-semibold leading-tight">
-            {active ? format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy") : "No arrangement today"}
+      <main className="flex-1 container py-6 sm:py-10 lg:py-14 animate-fade-in">
+        <div className="mb-6 sm:mb-10">
+          <p className="mint-eyebrow mb-2">Today's arrangement</p>
+          <h1 className="mint-display text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-[color:var(--mint-ink)]">
+            {active ? format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy") : "Nothing published yet"}
           </h1>
         </div>
+
 
         {loading ? (
           <Skeleton className="h-[60vh] w-full rounded-md" />
@@ -279,12 +292,24 @@ function UpcomingCard({ a, now }: { a: Arrangement; now: number }) {
 
 function EmptyState() {
   return (
-    <div className="institutional-card p-10 sm:p-16 text-center">
-      <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-5">
-        <Inbox className="h-7 w-7 text-muted-foreground" />
+    <div className="mint-card p-8 sm:p-14 text-center flex flex-col items-center">
+      <div className="relative w-full max-w-[320px] mb-6">
+        <img
+          src={assetUrl(studyDesk)}
+          alt=""
+          aria-hidden
+          className="w-full h-auto object-contain mint-float-slow"
+          draggable={false}
+          decoding="async"
+        />
       </div>
-      <h3 className="font-serif text-xl font-semibold mb-2">Nothing published yet</h3>
-      <p className="text-muted-foreground text-sm">Today's arrangement hasn't been published yet.</p>
+      <h3 className="mint-display text-xl sm:text-2xl font-semibold text-[color:var(--mint-ink)] mb-2">
+        No arrangement is out yet
+      </h3>
+      <p className="text-sm text-[color:var(--mint-ink-soft)] max-w-md">
+        Today's sheet hasn't been published. Check back a little later — it will appear here the moment administration releases it.
+      </p>
     </div>
   );
 }
+
