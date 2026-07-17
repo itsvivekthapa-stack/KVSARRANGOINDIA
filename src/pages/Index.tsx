@@ -85,6 +85,24 @@ const Index = () => {
             />
           </section>
 
+          {/* Powered by — tech stack attribution */}
+          <section aria-label="Powered by" className="mt-6 sm:mt-8">
+            <div className="flex flex-col items-center gap-3 sm:gap-4">
+              <span className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-[color:var(--mint-ink)]/50">
+                Powered by
+              </span>
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 sm:gap-x-10">
+                <img src={arrangoWordmark} alt="KVS Arrango" className="h-5 sm:h-6 w-auto object-contain opacity-90" draggable={false} decoding="async" loading="lazy" />
+                <span className="hidden sm:inline-block h-4 w-px bg-[color:var(--mint-line)]" aria-hidden />
+                <img src="/logos/firebase.svg" alt="Google Firebase" className="h-5 sm:h-6 w-auto object-contain opacity-80 hover:opacity-100 transition-opacity" draggable={false} decoding="async" loading="lazy" />
+                <span className="hidden sm:inline-block h-4 w-px bg-[color:var(--mint-line)]" aria-hidden />
+                <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-5 sm:h-6 w-auto object-contain opacity-80 hover:opacity-100 transition-opacity" draggable={false} decoding="async" loading="lazy" />
+                <span className="hidden sm:inline-block h-4 w-px bg-[color:var(--mint-line)]" aria-hidden />
+                <img src="/logos/meta.svg" alt="Meta" className="h-4 sm:h-5 w-auto object-contain opacity-80 hover:opacity-100 transition-opacity" draggable={false} decoding="async" loading="lazy" />
+              </div>
+            </div>
+          </section>
+
         </div>
       </main>
 
