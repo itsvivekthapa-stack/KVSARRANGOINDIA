@@ -80,7 +80,7 @@ const Index = () => {
               src={assetUrl(footerTeam)}
               alt=""
               aria-hidden
-              className="mx-auto w-auto max-h-[180px] sm:max-h-[220px] lg:max-h-[260px] object-contain select-none"
+              className="mx-auto w-full max-w-[900px] h-auto max-h-[320px] sm:max-h-[380px] lg:max-h-[420px] object-contain select-none"
               draggable={false}
               decoding="async"
               loading="lazy"
@@ -109,12 +109,12 @@ function RoleTile({
           : "bg-white border border-[color:var(--mint-line)] text-[color:var(--mint-ink)]"
       }`}
     >
-      <div className={`relative h-[220px] sm:h-[300px] lg:h-[340px] overflow-hidden ${dark ? "bg-[#243B32]" : "bg-[color:var(--mint-blob)]"}`}>
+      <div className={`relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden ${dark ? "bg-[#243B32]" : "bg-[color:var(--mint-blob)]"}`}>
         <img
           src={image}
           alt=""
           aria-hidden
-          className="absolute inset-0 h-full w-full object-contain p-6 sm:p-8 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          className="absolute inset-x-0 bottom-0 mx-auto h-[95%] w-auto max-w-[95%] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           draggable={false}
           decoding="async"
           loading="lazy"
