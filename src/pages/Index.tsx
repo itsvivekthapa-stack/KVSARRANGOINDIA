@@ -83,23 +83,41 @@ const Index = () => {
               decoding="async"
               loading="lazy"
             />
-            <div aria-label="Powered by" className="relative border-t border-[color:var(--mint-line)]/50 bg-gradient-to-b from-transparent via-white/40 to-[color:var(--mint-blob)]/60 px-5 py-5 sm:px-8 sm:py-6">
-              <div className="mx-auto flex max-w-[900px] flex-col items-center gap-4 sm:gap-5">
-                <div className="flex items-center gap-3 sm:gap-4" aria-hidden>
-                  <span className="h-px w-8 sm:w-12 bg-gradient-to-r from-transparent to-[color:var(--mint-ink)]/25" />
-                  <span className="font-serif text-[10px] sm:text-[11px] italic tracking-[0.32em] uppercase text-[color:var(--mint-ink)]/50">
-                    Powered by
+            <div aria-label="Powered by" className="relative overflow-hidden border-t border-[color:var(--mint-line)]/40 px-5 py-7 sm:px-10 sm:py-9">
+              {/* cinematic backdrop */}
+              <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(255,255,255,0.65),transparent_60%),radial-gradient(80%_120%_at_50%_120%,color-mix(in_srgb,var(--mint-accent)_18%,transparent),transparent_65%)]" />
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[color:var(--mint-ink)]/20 to-transparent" />
+
+              <div className="relative mx-auto flex max-w-[920px] flex-col items-center gap-5 sm:gap-6">
+                {/* Ornament + label */}
+                <div className="flex items-center gap-4 sm:gap-5" aria-hidden>
+                  <span className="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-[color:var(--mint-ink)]/30" />
+                  <span className="flex items-center gap-2">
+                    <span className="h-1 w-1 rounded-full bg-[color:var(--mint-accent)]/70" />
+                    <span className="font-serif text-[10px] sm:text-[11px] italic tracking-[0.42em] uppercase text-[color:var(--mint-ink)]/60">
+                      Powered by
+                    </span>
+                    <span className="h-1 w-1 rounded-full bg-[color:var(--mint-accent)]/70" />
                   </span>
-                  <span className="h-px w-8 sm:w-12 bg-gradient-to-l from-transparent to-[color:var(--mint-ink)]/25" />
+                  <span className="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-[color:var(--mint-ink)]/30" />
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-12">
-                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-4 sm:h-[18px] w-auto object-contain opacity-75 [filter:grayscale(1)_brightness(0.5)] transition-all duration-500 hover:opacity-100 hover:[filter:none] hover:scale-105" draggable={false} decoding="async" loading="lazy" />
-                  <span className="h-3 w-px bg-[color:var(--mint-ink)]/15" aria-hidden />
-                  <img src="/logos/firebase.svg" alt="Google Firebase" className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.5)] transition-all duration-500 hover:opacity-100 hover:[filter:none] hover:scale-105" draggable={false} decoding="async" loading="lazy" />
-                  <span className="h-3 w-px bg-[color:var(--mint-ink)]/15" aria-hidden />
-                  <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-4 sm:h-[18px] w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.5)] transition-all duration-500 hover:opacity-100 hover:[filter:none] hover:scale-105" draggable={false} decoding="async" loading="lazy" />
-                  <span className="h-3 w-px bg-[color:var(--mint-ink)]/15" aria-hidden />
-                  <img src="/logos/meta.svg" alt="Meta" className="h-3.5 sm:h-4 w-auto object-contain opacity-70 [filter:grayscale(1)_brightness(0.5)] transition-all duration-500 hover:opacity-100 hover:[filter:none] hover:scale-105" draggable={false} decoding="async" loading="lazy" />
+
+                {/* Logo row — refined spacing, hairline dividers */}
+                <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5 sm:gap-x-14">
+                  <img src={arrangoWordmark} alt="KVS Arrango" className="h-[18px] sm:h-[22px] w-auto object-contain opacity-80 [filter:grayscale(1)_brightness(0.35)_contrast(1.1)] transition-all duration-700 hover:opacity-100 hover:[filter:none] hover:scale-[1.06]" draggable={false} decoding="async" loading="lazy" />
+                  <span className="h-4 w-px bg-gradient-to-b from-transparent via-[color:var(--mint-ink)]/25 to-transparent" aria-hidden />
+                  <img src="/logos/firebase.svg" alt="Google Firebase" className="h-[18px] sm:h-[22px] w-auto object-contain opacity-75 [filter:grayscale(1)_brightness(0.4)_contrast(1.1)] transition-all duration-700 hover:opacity-100 hover:[filter:none] hover:scale-[1.06]" draggable={false} decoding="async" loading="lazy" />
+                  <span className="h-4 w-px bg-gradient-to-b from-transparent via-[color:var(--mint-ink)]/25 to-transparent" aria-hidden />
+                  <img src="/logos/cloudflare.svg" alt="Cloudflare" className="h-[18px] sm:h-[22px] w-auto object-contain opacity-75 [filter:grayscale(1)_brightness(0.4)_contrast(1.1)] transition-all duration-700 hover:opacity-100 hover:[filter:none] hover:scale-[1.06]" draggable={false} decoding="async" loading="lazy" />
+                  <span className="h-4 w-px bg-gradient-to-b from-transparent via-[color:var(--mint-ink)]/25 to-transparent" aria-hidden />
+                  <img src="/logos/meta.svg" alt="Meta" className="h-[16px] sm:h-[20px] w-auto object-contain opacity-75 [filter:grayscale(1)_brightness(0.4)_contrast(1.1)] transition-all duration-700 hover:opacity-100 hover:[filter:none] hover:scale-[1.06]" draggable={false} decoding="async" loading="lazy" />
+                </div>
+
+                {/* Bottom whisper line */}
+                <div aria-hidden className="mt-1 flex items-center gap-3 opacity-60">
+                  <span className="h-px w-6 bg-[color:var(--mint-ink)]/20" />
+                  <span className="text-[9px] tracking-[0.5em] uppercase text-[color:var(--mint-ink)]/40">est · 2026</span>
+                  <span className="h-px w-6 bg-[color:var(--mint-ink)]/20" />
                 </div>
               </div>
             </div>
