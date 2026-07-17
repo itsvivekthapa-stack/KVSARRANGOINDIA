@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -816,6 +816,114 @@
     50%      { transform: translateY(-6px); }
   }
 }
+
+/* ============================================================
+   Mint & Sage — scoped theme for public Homepage + Student page
+   Isolated from admin (maroon) via `.theme-mint` wrapper class.
+   No global token overrides.
+   ============================================================ */
+.theme-mint {
+  --mint-bg: #F5FBF7;
+  --mint-surface: #FFFFFF;
+  --mint-surface-2: #EEF7F1;
+  --mint-blob: #DFF1E5;
+  --mint-line: #D6E7DB;
+  --mint-ink: #1F2937;
+  --mint-ink-soft: #4B5563;
+  --mint-ink-muted: #6B7280;
+  --mint-accent: #2E7D5B;
+  --mint-accent-deep: #1F5C43;
+  --mint-accent-glow: #7DD3A8;
+
+  background: var(--mint-bg);
+  color: var(--mint-ink);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+}
+.theme-mint .mint-display { font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.015em; }
+.theme-mint .mint-eyebrow { font-family: 'Space Grotesk', system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.22em; font-weight: 600; font-size: 0.66rem; color: var(--mint-accent); }
+.theme-mint .mint-card {
+  background: var(--mint-surface);
+  border: 1px solid var(--mint-line);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(31,41,55,0.03), 0 20px 48px -32px rgba(31,92,67,0.18);
+}
+.theme-mint .mint-card-alt {
+  background: var(--mint-surface-2);
+  border: 1px solid var(--mint-line);
+  border-radius: 24px;
+}
+.theme-mint .mint-btn-primary {
+  background: var(--mint-accent);
+  color: #F5FBF7;
+  border-radius: 999px;
+  padding: 0.85rem 1.6rem;
+  font-weight: 600;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.005em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  box-shadow: 0 8px 20px -8px rgba(46,125,91,0.5);
+}
+.theme-mint .mint-btn-primary:hover { background: var(--mint-accent-deep); transform: translateY(-1px); box-shadow: 0 14px 28px -10px rgba(46,125,91,0.55); }
+.theme-mint .mint-btn-ghost {
+  background: var(--mint-surface);
+  color: var(--mint-ink);
+  border: 1px solid var(--mint-line);
+  border-radius: 999px;
+  padding: 0.85rem 1.6rem;
+  font-weight: 600;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.theme-mint .mint-btn-ghost:hover { border-color: var(--mint-accent); color: var(--mint-accent); transform: translateY(-1px); }
+.theme-mint .mint-hero-blob {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 55% at 55% 45%, var(--mint-blob) 0%, rgba(223,241,229,0) 70%);
+  z-index: 0;
+  pointer-events: none;
+}
+.theme-mint .mint-grid-fade {
+  background-image:
+    radial-gradient(1200px 300px at 50% -100px, rgba(46,125,91,0.06), transparent 70%),
+    linear-gradient(to bottom, rgba(46,125,91,0.03) 0%, transparent 40%);
+}
+.theme-mint .mint-header {
+  background: rgba(245,251,247,0.75);
+  backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid rgba(46,125,91,0.08);
+}
+.theme-mint .mint-link {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  color: var(--mint-ink);
+  transition: all 200ms ease;
+}
+.theme-mint .mint-link:hover { background: var(--mint-surface-2); color: var(--mint-accent); }
+.theme-mint .mint-link-active { background: var(--mint-ink); color: #F5FBF7; }
+.theme-mint .mint-link-active:hover { background: var(--mint-ink); color: #F5FBF7; }
+
+@keyframes mintFloat {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-10px) }
+}
+.theme-mint .mint-float { animation: mintFloat 6s ease-in-out infinite; }
+.theme-mint .mint-float-slow { animation: mintFloat 9s ease-in-out infinite; }
+
+@keyframes mintRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.theme-mint .mint-rise { animation: mintRise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 
 @media (prefers-reduced-motion: reduce) {
