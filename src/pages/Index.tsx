@@ -107,7 +107,7 @@ function RoleTile({
           src={image}
           alt=""
           aria-hidden
-          className="absolute inset-0 h-full w-full object-cover object-center scale-[1.15] transition-transform duration-500 ease-out group-hover:scale-[1.22]"
+          className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-auto max-w-[80%] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           draggable={false}
           decoding="async"
           loading="lazy"
