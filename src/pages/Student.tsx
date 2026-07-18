@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import kvsLogo from "@/assets/kvs-logo.png";
 import arrangoWordmark from "@/assets/arrango-wordmark.png";
+import pmshriLogo from "@/assets/home2/pmshri-logo.png.asset.json";
 import studyDesk from "@/assets/home/study-desk.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 import { publishDueArrangements } from "@/lib/publishScheduled";
@@ -85,20 +86,30 @@ export default function Student() {
 
   return (
     <div className="theme-mint min-h-dvh flex flex-col overflow-x-hidden">
-      <header className="sticky top-0 z-30 w-full mint-header">
-        <div className="container flex h-16 items-center justify-between gap-2">
-          <Link to="/" aria-label="KVS Arrango — Home" className="flex items-center gap-2.5 min-w-0">
-            <img src={kvsLogo} alt="" aria-hidden className="h-8 w-8 object-contain" draggable={false} />
-            <img src={arrangoWordmark} alt="KVS Arrango" className="h-6 sm:h-7 object-contain" draggable={false} />
+      <header
+        className="sticky top-0 z-30 w-full mint-header"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
+      >
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-2 px-3 py-2.5 sm:h-20 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-0">
+          <Link
+            to="/"
+            aria-label="PM SHRI Kendriya Vidyalaya · KVS Arrango — Home"
+            className="flex min-w-0 items-center justify-center gap-1.5 sm:justify-start sm:gap-2.5"
+          >
+            <img src={assetUrl(pmshriLogo)} alt="PM SHRI" className="h-8 w-auto shrink-0 object-contain sm:h-10" draggable={false} decoding="async" />
+            <span className="h-5 w-px shrink-0 bg-[color:var(--mint-line)] sm:h-7" aria-hidden />
+            <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-8 w-auto shrink-0 object-contain sm:h-10" draggable={false} decoding="async" />
+            <span className="h-5 w-px shrink-0 bg-[color:var(--mint-line)] sm:h-7" aria-hidden />
+            <img src={arrangoWordmark} alt="KVS Arrango" className="h-[18px] min-w-0 max-w-[112px] object-contain sm:h-6 sm:max-w-[150px]" draggable={false} decoding="async" />
           </Link>
-          <nav className="flex items-center gap-1">
-            <Link to="/student" className="mint-link mint-link-active">Student</Link>
-            <Link to="/auth" className="mint-link">Administration</Link>
+          <nav aria-label="Primary navigation" className="grid w-full grid-cols-2 items-center gap-1 rounded-full bg-[color:var(--mint-surface-2)] p-1 sm:flex sm:w-auto sm:bg-transparent sm:p-0">
+            <Link to="/student" aria-current="page" className="mint-link mint-link-active text-center">Student</Link>
+            <Link to="/auth" className="mint-link text-center">Administration</Link>
           </nav>
         </div>
       </header>
 
-      <main className="flex-1 container py-6 sm:py-10 lg:py-14 animate-fade-in">
+      <main className="flex-1 container px-3 py-5 sm:px-6 sm:py-10 lg:py-14 animate-fade-in">
         {active && (
           <h1 className="mint-display text-xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-[color:var(--mint-ink)] mb-5 sm:mb-8">
             {format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy")}
