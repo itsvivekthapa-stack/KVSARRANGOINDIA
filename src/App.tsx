@@ -21,6 +21,7 @@ import ArrangementDraft from "./pages/admin/ArrangementDraft";
 import Timetable from "./pages/admin/Timetable";
 import Teachers from "./pages/admin/Teachers";
 import Tutorial from "./pages/admin/Tutorial";
+import { useAppBadgeWatcher } from "@/hooks/useAppBadgeWatcher";
 import TutorialUpload from "./pages/admin/TutorialUpload";
 import NotFound from "./pages/NotFound";
 
