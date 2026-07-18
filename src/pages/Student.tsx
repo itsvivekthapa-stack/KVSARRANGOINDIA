@@ -85,6 +85,13 @@ export default function Student() {
     return { active, upcoming };
   }, [all, now]);
 
+  // Viewing the latest active arrangement clears the app-icon badge.
+  useEffect(() => {
+    if (active && active.status === "active") {
+      markLatestArrangementSeen(active.id, active.uploaded_at);
+    }
+  }, [active?.id, active?.status, active?.uploaded_at]);
+
   return (
     <div className="theme-mint min-h-dvh flex flex-col overflow-x-hidden">
       <header
