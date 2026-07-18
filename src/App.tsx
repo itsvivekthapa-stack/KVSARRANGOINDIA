@@ -61,6 +61,7 @@ const App = () => (
               <Route path="/admin/tutorial/upload" element={<TutorialUpload />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </AppShell>
           </MaintenanceGate>
         </AuthProvider>
       </BrowserRouter>
