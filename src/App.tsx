@@ -21,10 +21,16 @@ import ArrangementDraft from "./pages/admin/ArrangementDraft";
 import Timetable from "./pages/admin/Timetable";
 import Teachers from "./pages/admin/Teachers";
 import Tutorial from "./pages/admin/Tutorial";
+import { useAppBadgeWatcher } from "@/hooks/useAppBadgeWatcher";
 import TutorialUpload from "./pages/admin/TutorialUpload";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
+
+const AppShell = ({ children }: { children: React.ReactNode }) => {
+  useAppBadgeWatcher();
+  return <>{children}</>;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -34,6 +40,7 @@ const App = () => (
           <Toaster />
           <Sonner duration={500} />
           <MaintenanceGate>
+            <AppShell>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/student" element={<Student />} />
@@ -54,6 +61,7 @@ const App = () => (
               <Route path="/admin/tutorial/upload" element={<TutorialUpload />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </AppShell>
           </MaintenanceGate>
         </AuthProvider>
       </BrowserRouter>

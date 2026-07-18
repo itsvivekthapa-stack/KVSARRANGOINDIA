@@ -13,6 +13,7 @@ import studyDesk from "@/assets/home/study-desk.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
+import { markLatestArrangementSeen } from "@/hooks/useAppBadgeWatcher";
 import { parseDateOnly, cn } from "@/lib/utils";
 
 interface Arrangement {
@@ -83,6 +84,13 @@ export default function Student() {
       ?? null;
     return { active, upcoming };
   }, [all, now]);
+
+  // Viewing the latest active arrangement clears the app-icon badge.
+  useEffect(() => {
+    if (active && active.status === "active") {
+      markLatestArrangementSeen(active.id, active.uploaded_at);
+    }
+  }, [active?.id, active?.status, active?.uploaded_at]);
 
   return (
     <div className="theme-mint min-h-dvh flex flex-col overflow-x-hidden">
