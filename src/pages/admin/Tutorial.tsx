@@ -7,7 +7,8 @@ import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import PremiumVideoPlayer from "@/components/PremiumVideoPlayer";
-import tutorialPoster from "@/assets/tutorial-poster.png";
+import tutorialPosterAsset from "@/assets/tutorial-poster.png.asset.json";
+const tutorialPoster = tutorialPosterAsset.url;
 
 export default function Tutorial() {
   useDocumentTitle("Tutorial");
