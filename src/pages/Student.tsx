@@ -13,6 +13,7 @@ import studyDesk from "@/assets/home/study-desk.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 import { publishDueArrangements } from "@/lib/publishScheduled";
 import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
+import { markLatestArrangementSeen } from "@/hooks/useAppBadgeWatcher";
 import { parseDateOnly, cn } from "@/lib/utils";
 
 interface Arrangement {
