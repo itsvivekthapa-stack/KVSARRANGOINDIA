@@ -41,7 +41,7 @@ Alternatives considered: what we rejected and why
 | [ADR-012](./ADR-012-tenant-isolation-contract.md) | Tenant isolation contract and RLS discipline | Accepted |
 | [ADR-013](./ADR-013-ingestion-contract.md) | Ingestion contract between AI and the deterministic core | Accepted |
 | [ADR-014](./ADR-014-academic-session-lifecycle.md) | AcademicSession lifecycle and rollover | Accepted |
-| [ADR-015](./ADR-015-shadow-mode-and-cutover-verification.md) | Shadow-mode definition and cutover verification criteria | Proposed |
+| [ADR-015](./ADR-015-shadow-mode-and-cutover-verification.md) | Shadow-mode definition and cutover verification criteria | Accepted |
 
 ## When to write a new ADR
 

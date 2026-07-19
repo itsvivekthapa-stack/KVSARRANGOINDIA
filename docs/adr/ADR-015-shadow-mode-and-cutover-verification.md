@@ -1,6 +1,6 @@
 ---
-Status: Proposed
-Version: 0.1
+Status: Accepted
+Version: 1.0
 Last Updated: 2026-07-19
 Owner: KVS ARRANGO Engineering
 ---
@@ -9,7 +9,7 @@ Owner: KVS ARRANGO Engineering
 
 **Date:** 2026-07
 **Deciders:** Vivek Bahadur Thapa (owner), Nikunj Kumar (product)
-**Status:** Proposed — pending explicit approval before it becomes authoritative.
+**Status:** Accepted (with amendments incorporated 2026-07-19).
 
 ## Problem Statement
 
@@ -29,6 +29,15 @@ Define **shadow mode** and its verification criteria as follows:
    - **Administrator sign-off:** The school administrator has personally reviewed at least one full week of v2 output and signed off in writing.
 5. **Fail behaviour.** If any criterion fails, the school stays in shadow mode and v1 remains the source of truth. Failing shadow mode is a normal outcome, not an incident.
 6. **Cutover as the exit.** Cutover is the single, logged operation that flips the school from "v2 in shadow" to "v2 as source of truth" and freezes v1 read-only for that school (per ADR-005). There is no partial cutover. There is no rollback path other than restoring from the frozen v1 snapshot, which is treated as a Sev-1 recovery, not a routine option.
+
+## Amendments (2026-07-19)
+
+7. **Operational readiness validation.** In addition to the four technical pass criteria, cutover requires an operational readiness checklist per school: administrator training completed, support documentation available and linked, recovery procedures documented, monitoring and alerting operational, and responsible on-call and escalation contacts confirmed. A technically correct system is not necessarily operationally ready; both gates must pass.
+8. **Monitoring during shadow mode.** Shadow mode continuously collects operational telemetry alongside functional parity: ingestion latency, arrangement-generation time, validation failure counts, human correction rates, system error rates, and performance metrics. Shadow mode validates operational behaviour, not just functional correctness.
+9. **Exception handling and evidence-driven duration.** The two-week minimum is a floor, not a ceiling. If the shadow window coincides with holidays, examinations, emergency timetable changes, or other exceptional situations that prevent meaningful operational evidence from being collected, the window is extended until representative evidence exists. Duration is evidence-driven, not calendar-driven; the six-week escalation threshold triggers review, not automatic cutover or failure.
+10. **Cutover Verification Record.** Every successful cutover generates a permanent, immutable Cutover Verification Record containing: school (OrgUnit), AcademicSession, shadow-period start and end, validation metrics (ingestion accuracy, parity divergence taxonomy counts, isolation-test results, operational telemetry summary), administrator sign-off reference, system version, cutover timestamp, and responsible operator identity. This record is the permanent audit artifact proving the migration satisfied the required criteria and is retained for the life of the tenant.
+11. **Post-cutover observation window.** For a defined period immediately after cutover (default: two school weeks), monitoring is elevated and any critical issue is treated with raised priority and faster response SLOs. This is explicitly not a rollback phase — it is an operational verification phase confirming successful production adoption. Exit from the observation window is logged.
+12. **Future reusability as a platform capability.** Shadow mode is defined as a reusable deployment strategy, not a one-time v1 → v2 tool. The same framework — parallel operation, telemetry, pass criteria, operational readiness, Verification Record, observation window — applies to future high-risk migrations, major AI-model or prompt changes, engine rewrites, and other architectural transitions. Shadow mode is a platform capability.
 
 ## Alternatives Considered
 
