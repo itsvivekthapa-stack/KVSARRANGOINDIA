@@ -91,3 +91,9 @@ I will not touch any production code during doc generation. If I find a bug or d
 1. Approve the phase structure? (yes / edit list)
 2. Start with **Phase 1 only today**?
 3. Approve the two proposed memory additions above?
+---
+
+## Phase 3 pre-seeded rules (from transcript triage, approved 2026-07-19)
+
+- **Never expose the native browser media spinner.** All media loading states use a blurred poster + `.kvs-shimmer` fade-in (see `PremiumVideoPlayer.tsx`). Fold into `UI_UX_GUIDELINES.md` as a house rule when Phase 3 lands.
+
