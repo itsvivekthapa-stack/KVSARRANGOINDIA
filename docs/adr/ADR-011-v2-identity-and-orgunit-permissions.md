@@ -64,7 +64,16 @@ Pending-approval (`pending_school_administrator`) remains a first-class role typ
 
 Every table in v2 that holds tenant data will have an RLS policy that names the resolver defined here. Without a fixed identity model, we cannot write the `user_roles` equivalent, cannot write any RLS policy, and cannot write the `has_role` resolver — meaning we cannot design a single tenant-bearing table correctly.
 
+## Amendments (2026-07-19, on approval)
+
+1. **Identity-provider independence.** Clause 1 rewritten to state Principals are application identities and remain stable across attach/replace of any authentication provider.
+2. **Permission-based extension.** Clause 3 added: roles stay closed; capabilities grow via **permissions**, not new role types.
+3. **Temporary assignments.** Clause 4 adds `effective_from` / `effective_until` (plus `granted_by`, `reason`) as first-class fields on every role assignment.
+4. **Auditable authorization.** Clause 5 requires the resolver to produce an explainable authorization decision record (who, which role assignment, which OrgUnit, which permission, why) for permission-sensitive actions.
+5. **Future federation.** Clause 1 explicitly forbids assuming KVS is the only tenant; the Principal model must accommodate additional organisations without redesign.
+
 ## References
 
 - ADR-005 (school-scoped cutover), ADR-008 (OrgUnit tree), ADR-010 (shared-schema RLS).
 - Validation Report §3 G1, §2 A9.
+
