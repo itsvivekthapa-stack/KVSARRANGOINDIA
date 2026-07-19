@@ -1,11 +1,12 @@
 ---
-Status: Draft — pending explicit approval before proceeding to physical schema
-Version: 0.1
+Status: Approved (with minor amendments, 2026-07-19) — physical schema work may proceed
+Version: 1.0
 Last Updated: 2026-07-19
 Owner: KVS ARRANGO Engineering
 Phase: 2 — Database Design (Logical)
 Supersedes: none (net-new for v2)
 ---
+
 
 # KVS ARRANGO Version 2 — Logical Database Design
 
