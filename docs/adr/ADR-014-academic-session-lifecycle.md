@@ -1,6 +1,6 @@
 ---
-Status: Proposed
-Version: 0.1
+Status: Accepted
+Version: 1.0
 Last Updated: 2026-07-19
 Owner: KVS ARRANGO Engineering
 ---
@@ -9,7 +9,7 @@ Owner: KVS ARRANGO Engineering
 
 **Date:** 2026-07
 **Deciders:** Vivek Bahadur Thapa (owner), Nikunj Kumar (product)
-**Status:** Proposed — pending explicit approval before it becomes authoritative.
+**Status:** Accepted with amendments (see §"Amendments" below).
 
 ## Problem Statement
 
