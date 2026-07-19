@@ -79,8 +79,17 @@ export function PremiumVideoPlayer({ src, poster, className, title }: Props) {
   }, []);
   const toggleMute = useCallback(() => {
     const el = videoRef.current; if (!el) return;
-    el.muted = !el.muted; setMuted(el.muted);
-  }, []);
+    if (el.muted || el.volume === 0) {
+      el.muted = false;
+      const restore = volume > 0.05 ? volume : 1;
+      el.volume = restore;
+      setVolume(restore);
+      setMuted(false);
+    } else {
+      el.muted = true;
+      setMuted(true);
+    }
+  }, [volume]);
   const toggleFs = useCallback(async () => {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await wrapRef.current?.requestFullscreen();
