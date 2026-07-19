@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
 Rules to enforce:
 - TGT teachers may only cover classes VI–X. PGT teachers can cover VI–XII.
 - No teacher may exceed ${cap ?? 36} substitution periods in a Mon–Sat week.
-- Periods 4 and 5 are lunch and should not have substitutes assigned.
+- Lunch break falls BETWEEN periods 4 and 5 (P4 and P5 are normal teaching periods and MUST be staffed when a teacher is absent).
 - Prefer subject-matched substitutes for senior classes (XI/XII).
 - Spread the daily and weekly load fairly.
 Return concise, actionable JSON only — no prose outside the object.`;
