@@ -1,6 +1,6 @@
 # Version 2 — Physical Database Schema & SQL Migration Design
 
-**Status:** Draft v0.1 — Phase 3 (Physical Design)
+**Status:** v1.0 — Approved & Frozen (Phase 3 complete)
 **Author role:** Lead Database Engineer
 **Predecessors (frozen, authoritative):**
 - ADR-005 → ADR-015 (Accepted)
