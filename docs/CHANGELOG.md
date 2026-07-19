@@ -26,8 +26,11 @@ Reference ADRs where a decision was recorded.
 
 ## Unreleased
 
-- **Docs:** Phase 4 knowledge base — PERFORMANCE_GUIDE, SECURITY, QA_STANDARDS, TESTING_GUIDE, DEPLOYMENT, CI_CD, GITHUB_WORKFLOW, CHANGELOG (this file). All findings escalated to TECH_DEBT_REGISTER (Phase 5).
-- **Fixed (prompt, not behaviour):** `arrango-ai-assist` system prompt corrected — lunch falls between P4 and P5, not on them (P4/P5 are regular teaching periods). Redeploy pending.
+- **Docs:** Phase 5 knowledge base — PRODUCT_ROADMAP, KNOWN_LIMITATIONS, TECH_DEBT_REGISTER, CONNECTOR_RECOMMENDATIONS, ENGINEERING_REVIEW_V1. Engineering knowledge base initiative complete.
+- **Security:** Standard production headers added to Firebase Hosting — HSTS (1 year, includeSubDomains, preload), conservative CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy. Closes finding S5. Monitor CSP violations for one release before tightening.
+- **CI/CD:** Test suite (`npm test -- --run`) now runs between type-check and build in the deploy workflow. Closes finding Q1 / D-05.
+- **Docs:** Phase 4 knowledge base — PERFORMANCE_GUIDE, SECURITY, QA_STANDARDS, TESTING_GUIDE, DEPLOYMENT, CI_CD, GITHUB_WORKFLOW, CHANGELOG (this file).
+- **Fixed (prompt, not behaviour):** `arrango-ai-assist` system prompt corrected — lunch falls between P4 and P5, not on them. Redeploy deliberately deferred, batched by owner.
 
 ## 2026-07-19 — Documentation base (Phase 1 → 3)
 
