@@ -1,6 +1,6 @@
 ---
 Status: Active
-Version: 1.1
+Version: 1.2
 Last Updated: 2026-07-19
 Owner: KVS ARRANGO Engineering
 ---
