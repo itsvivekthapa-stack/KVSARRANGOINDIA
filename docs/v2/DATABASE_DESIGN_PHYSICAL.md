@@ -98,9 +98,12 @@ Schemas are used to reflect bounded contexts from the LDM. RLS is enabled per-ta
 | `audit` | AuditEvent, BreakGlassEvent, sequences | Append-only |
 | `metrics` | DataQualityMetric, IngestionAccuracyMetric, etc. | Append-only, analytics-only |
 | `migration_v1` | Frozen v1 snapshot pointers & mapping tables (ADR-005) | Read-only after cutover |
-| `internal` | Resolver, helpers, private security-definer functions | Not exposed to Data API |
+| `platform` | Resolver, cross-context guards, private security-definer functions, migration ledger | Not exposed to Data API |
 
-All PostgREST-exposed schemas are declared explicitly in Supabase config. `internal`, `audit`, `metrics`, `migration_v1` are **not** exposed to the Data API by default; access is via SECURITY DEFINER functions only.
+All PostgREST-exposed schemas are declared explicitly in Supabase config. `platform`, `audit`, `metrics`, `migration_v1` are **not** exposed to the Data API by default; access is via SECURITY DEFINER functions only.
+
+> **Implementation note (M1–M5):** the physical design originally named this schema `internal`. During Milestone 1 it was materialized as `platform` (which also owns the migration ledger, shared trigger helpers such as `set_updated_at`, `tg_prevent_update`, `tg_prevent_delete`, and — from Milestone 5 — the cross-context archived-session guard `platform.tg_block_when_session_archived`). All subsequent references to `internal.*` in this document should be read as `platform.*`. Behavior, privilege model, and Data API exposure are unchanged.
+
 
 ---
 
