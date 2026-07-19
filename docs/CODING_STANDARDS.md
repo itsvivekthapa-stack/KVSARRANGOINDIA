@@ -1,3 +1,10 @@
+---
+Status: Active
+Version: 1.0
+Last Updated: 2026-07-19
+Owner: KVS ARRANGO Engineering
+---
+
 # CODING STANDARDS
 
 > How code in this repo is written, named, and organized. Reflects what is already in `src/`, not what a generic style guide would prescribe.

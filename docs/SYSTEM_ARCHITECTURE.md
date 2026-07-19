@@ -1,4 +1,13 @@
+---
+Status: Active
+Version: 1.0
+Last Updated: 2026-07-19
+Owner: KVS ARRANGO Engineering
+---
+
 # SYSTEM ARCHITECTURE
+
+> Visual diagram: [`/mnt/documents/kvs-arrango-architecture.mmd`](../mnt/documents/kvs-arrango-architecture.mmd) (also embedded in this chat as an artifact).
 
 > How KVS ARRANGO is actually put together, end to end. Every box in the diagram maps to a real file, table, bucket, or hosted service in the current codebase.
 

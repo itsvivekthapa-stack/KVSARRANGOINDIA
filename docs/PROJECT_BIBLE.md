@@ -1,3 +1,10 @@
+---
+Status: Active
+Version: 1.0
+Last Updated: 2026-07-19
+Owner: KVS ARRANGO Engineering
+---
+
 # PROJECT BIBLE — KVS ARRANGO
 
 > The single answer to "what is this thing, who is it for, and what must never break."
