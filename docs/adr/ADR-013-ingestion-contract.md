@@ -63,3 +63,19 @@ The contract determines: (a) whether `IngestionCandidate` and its per-field conf
 
 - ADR-006 (domain-first), ADR-007 (deterministic core, AI at edges), ADR-009 (pilot).
 - Validation Report §3 G4, §7 R3.
+
+## Amendments (load-bearing; incorporated on acceptance)
+
+These amendments are part of the accepted decision and bind future work.
+
+1. **Canonical Internal Model.** `IngestionCandidate` is explicitly a **temporary interchange model**, not part of the permanent domain model. The deterministic core is responsible for transforming an accepted candidate into the canonical domain entities (School, AcademicSession, Teacher, Timetable, Room, ClassSection). The canonical domain model remains the single source of truth; candidates are ephemeral inputs to it and must not be referenced by domain aggregates once materialised.
+
+2. **Confidence Is Informational Only.** Confidence scores are advisory. They exist to assist human reviewers, prioritise review effort, and generate quality metrics. It is **architecturally prohibited** for any business workflow — ingestion, validation, materialisation, review defaults, or otherwise — to automatically accept, reject, or modify data solely on the basis of a confidence value. Confidence never gates a write.
+
+3. **Validation Before Human Review.** A **deterministic validation stage sits between AI output and human confirmation**. It rejects candidates for: missing required fields, invalid references, duplicate teachers, impossible schedules, invalid room assignments, schema violations, and business-rule violations. Only structurally valid candidates proceed to human review, so reviewers spend attention on semantic corrections rather than obvious system errors. Validation failures are surfaced to the uploader with structured diagnostics, not silently discarded.
+
+4. **Provider Independence (strengthened).** The boundary contract is **stable across providers**. Changing AI providers (OpenAI, Anthropic, Gemini, local/self-hosted, or providers that do not yet exist) must never require changes to the deterministic core or the database schema. Provider-specific code lives strictly on the AI side of the boundary function.
+
+5. **Continuous Learning Without Runtime Learning.** Reviewer corrections are feedback into an **engineering process** — prompt tuning, parser improvements, future model selection — never a production runtime behaviour. The production system must not retrain models, mutate prompts, or alter parsing logic automatically from live user corrections. Learning is a deliberate, reviewed change; it is not an emergent property of the running system.
+
+6. **Version Compatibility.** Candidate schema versions carry **explicit compatibility rules**. The boundary layer rejects unsupported versions explicitly with a structured error rather than attempting implicit conversion or best-effort coercion. Version handling is deterministic, observable (logged with candidate id and version), and testable.
