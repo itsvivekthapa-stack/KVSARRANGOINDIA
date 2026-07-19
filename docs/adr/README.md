@@ -31,6 +31,12 @@ Alternatives considered: what we rejected and why
 | [ADR-002](./ADR-002-lovable-cloud-backend.md) | Lovable Cloud as the sole backend | Accepted |
 | [ADR-003](./ADR-003-draft-arrangement-workflow.md) | Draft-then-publish workflow for edits | Accepted |
 | [ADR-004](./ADR-004-weekly-substitution-caps.md) | Weekly substitution caps and ledger | Accepted |
+| [ADR-005](./ADR-005-v2-side-by-side-school-scoped-cutover.md) | v2 side-by-side, school-scoped cutover; v1 frozen read-only | Accepted |
+| [ADR-006](./ADR-006-v2-domain-first-before-tenancy.md) | v2 fixes the domain model before tenancy | Accepted |
+| [ADR-007](./ADR-007-deterministic-core-ai-at-edges.md) | Deterministic arrangement core; AI only at the edges | Accepted |
+| [ADR-008](./ADR-008-flexible-org-tree-without-hardcoded-encoding.md) | Flexible OrgUnit tree; encoding deferred to evidence | Accepted |
+| [ADR-009](./ADR-009-phased-pilot-before-national-rollout.md) | Phased 3–5 school pilot before national rollout | Accepted |
+| [ADR-010](./ADR-010-boring-infrastructure-for-v2.md) | Keep infrastructure boring for v2 | Accepted |
 
 ## When to write a new ADR
 
