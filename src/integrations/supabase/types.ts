@@ -502,6 +502,9 @@ export type Database = {
         }
         Returns: undefined
       }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
+      text2ltree: { Args: { "": string }; Returns: unknown }
     }
     Enums: {
       app_role: "super_admin" | "admin" | "pending_admin"
