@@ -45,6 +45,9 @@ jobs:
         run: npx tsc -p tsconfig.app.json --noEmit
         continue-on-error: false
 
+      - name: Run test suite
+        run: npm test -- --run
+
       - name: Production build
         run: npm run build
 

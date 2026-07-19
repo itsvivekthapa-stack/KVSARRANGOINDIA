@@ -1,6 +1,6 @@
 ---
 Status: Active
-Version: 1.4
+Version: 1.5
 Last Updated: 2026-07-19
 Owner: KVS ARRANGO Engineering
 ---
@@ -29,7 +29,7 @@ The knowledge base is being written in reviewed phases so it stays accurate and 
 | 2 | Data & Domain — DATABASE_ARCHITECTURE, ARRANGEMENT_ENGINE, AUTHENTICATION, AUTHORIZATION_AND_PERMISSIONS, STORAGE, API_DOCUMENTATION | ✅ Complete |
 | 3 | Experience Layer — DESIGN_SYSTEM, UI_UX_GUIDELINES, COMPONENT_LIBRARY, ACCESSIBILITY | ✅ Complete |
 | 4 | Ops & Quality — PERFORMANCE_GUIDE, SECURITY, QA_STANDARDS, TESTING_GUIDE, DEPLOYMENT, CI_CD, GITHUB_WORKFLOW, CHANGELOG | ✅ Complete |
-| 5 | Forward-looking — PRODUCT_ROADMAP, KNOWN_LIMITATIONS, CONNECTOR_RECOMMENDATIONS, TECH_DEBT_REGISTER | ⏳ |
+| 5 | Forward-looking — PRODUCT_ROADMAP, KNOWN_LIMITATIONS, CONNECTOR_RECOMMENDATIONS, TECH_DEBT_REGISTER, ENGINEERING_REVIEW_V1 | ✅ Complete |
 
 ## Phase 1 index
 
@@ -65,6 +65,14 @@ The knowledge base is being written in reviewed phases so it stays accurate and 
 - [CI_CD.md](./CI_CD.md) — the GitHub Actions workflow, secrets, cache-buster mechanics
 - [GITHUB_WORKFLOW.md](./GITHUB_WORKFLOW.md) — Lovable ↔ GitHub sync, branching, hygiene
 - [CHANGELOG.md](./CHANGELOG.md) — human-readable release history, seeded from git + chat
+
+## Phase 5 index
+
+- [PRODUCT_ROADMAP.md](./PRODUCT_ROADMAP.md) — v1 near-term, v2 national platform themes, non-goals
+- [KNOWN_LIMITATIONS.md](./KNOWN_LIMITATIONS.md) — what the shipped system explicitly cannot do
+- [TECH_DEBT_REGISTER.md](./TECH_DEBT_REGISTER.md) — prioritized ledger (D-01 … D-17), gating v1 launch and v2 start
+- [CONNECTOR_RECOMMENDATIONS.md](./CONNECTOR_RECOMMENDATIONS.md) — external services evaluated, with adopt/defer/avoid rationale
+- [ENGINEERING_REVIEW_V1.md](./ENGINEERING_REVIEW_V1.md) — final review, readiness assessment, next-milestone recommendations
 
 ## Document conventions
 
