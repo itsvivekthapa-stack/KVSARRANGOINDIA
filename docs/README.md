@@ -1,6 +1,6 @@
 ---
 Status: Active
-Version: 1.3
+Version: 1.4
 Last Updated: 2026-07-19
 Owner: KVS ARRANGO Engineering
 ---
@@ -28,7 +28,7 @@ The knowledge base is being written in reviewed phases so it stays accurate and 
 | 1 | Foundation — PROJECT_BIBLE, ENGINEERING_CONSTITUTION, SYSTEM_ARCHITECTURE, CODING_STANDARDS | ✅ Complete |
 | 2 | Data & Domain — DATABASE_ARCHITECTURE, ARRANGEMENT_ENGINE, AUTHENTICATION, AUTHORIZATION_AND_PERMISSIONS, STORAGE, API_DOCUMENTATION | ✅ Complete |
 | 3 | Experience Layer — DESIGN_SYSTEM, UI_UX_GUIDELINES, COMPONENT_LIBRARY, ACCESSIBILITY | ✅ Complete |
-| 4 | Ops & Quality — PERFORMANCE_GUIDE, SECURITY, QA_STANDARDS, TESTING_GUIDE, DEPLOYMENT, CI_CD, GITHUB_WORKFLOW, CHANGELOG | ⏳ |
+| 4 | Ops & Quality — PERFORMANCE_GUIDE, SECURITY, QA_STANDARDS, TESTING_GUIDE, DEPLOYMENT, CI_CD, GITHUB_WORKFLOW, CHANGELOG | ✅ Complete |
 | 5 | Forward-looking — PRODUCT_ROADMAP, KNOWN_LIMITATIONS, CONNECTOR_RECOMMENDATIONS, TECH_DEBT_REGISTER | ⏳ |
 
 ## Phase 1 index
@@ -54,6 +54,17 @@ The knowledge base is being written in reviewed phases so it stays accurate and 
 - [UI_UX_GUIDELINES.md](./UI_UX_GUIDELINES.md) — page shells, mobile rules, loading/empty/error states, copy voice
 - [COMPONENT_LIBRARY.md](./COMPONENT_LIBRARY.md) — every application-owned component under `src/components/**`
 - [ACCESSIBILITY.md](./ACCESSIBILITY.md) — WCAG posture, keyboard contracts, contrast audit, findings A1–A7
+
+## Phase 4 index
+
+- [PERFORMANCE_GUIDE.md](./PERFORMANCE_GUIDE.md) — budgets, caching, cache-buster, media/player patterns, measurement plan
+- [SECURITY.md](./SECURITY.md) — threat model, RLS/RPC/storage review, findings S1–S6
+- [QA_STANDARDS.md](./QA_STANDARDS.md) — definition of done, QA report contract, migration checklist
+- [TESTING_GUIDE.md](./TESTING_GUIDE.md) — vitest setup, engine test patterns, RPC/component test playbooks
+- [DEPLOYMENT.md](./DEPLOYMENT.md) — environments, deploy sequencing, rollback, custom domain path
+- [CI_CD.md](./CI_CD.md) — the GitHub Actions workflow, secrets, cache-buster mechanics
+- [GITHUB_WORKFLOW.md](./GITHUB_WORKFLOW.md) — Lovable ↔ GitHub sync, branching, hygiene
+- [CHANGELOG.md](./CHANGELOG.md) — human-readable release history, seeded from git + chat
 
 ## Document conventions
 
