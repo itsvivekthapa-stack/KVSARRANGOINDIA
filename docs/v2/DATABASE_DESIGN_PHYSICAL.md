@@ -1,6 +1,6 @@
 # Version 2 — Physical Database Schema & SQL Migration Design
 
-**Status:** Draft v0.1 — Phase 3 (Physical Design)
+**Status:** v1.0 — Approved & Frozen (Phase 3 complete)
 **Author role:** Lead Database Engineer
 **Predecessors (frozen, authoritative):**
 - ADR-005 → ADR-015 (Accepted)
@@ -770,4 +770,130 @@ Test suites live in `tests/v2/db/` and are required to pass before any migration
 
 ---
 
-**End of Physical Database Schema & SQL Migration Design v0.1 — awaiting milestone review.**
+---
+
+## 28. Extension Compatibility & Fallbacks (Amendment A1)
+
+Every PostgreSQL extension used by the physical design has a documented fallback so a hosting environment without the extension can still run v2 with graceful degradation.
+
+| Extension | Primary use | Fallback if unavailable |
+|---|---|---|
+| `pgcrypto` | `gen_random_uuid()` for opaque PKs; digest for audit hashes | Use `uuid-ossp` (`uuid_generate_v4()`); if neither is available, generate UUIDv4 in the application layer and pass as parameter. Audit hashes fall back to SHA-256 computed in edge functions. |
+| `ltree` | OrgUnit tree path, subtree containment (`@>`), governance grant resolution | Fallback to `path text[]` with a GIN index and recursive-CTE ancestor/descendant queries. Resolver contract remains identical; only the operator changes (`array_contains` in lieu of `<@`). |
+| `pg_trgm` | Fuzzy search over teacher / room / subject names in admin UI | Fallback to `LOWER(...) LIKE '%q%'` with a functional B-tree index. Search remains correct; only ranking quality degrades. Not used inside RLS or the resolver, so isolation is unaffected. |
+| `btree_gist` (optional) | Exclusion constraints for overlapping schedule slots | Fallback to trigger-based validation performing the same overlap check inside a `SERIALIZABLE` transaction. |
+| `pg_stat_statements` (observability) | Slow-query surface for perf monitoring | Fallback to Supabase built-in logs plus application-side timing. Not load-bearing for correctness. |
+
+**Rule:** no extension may appear in an RLS policy, a `SECURITY DEFINER` function, or a constraint without an entry in this table. Adding a new extension requires updating this section in the same migration.
+
+---
+
+## 29. Schema Evolution Policy (Amendment A2)
+
+Long-term evolution rules for the physical schema:
+
+1. **Backward compatibility window.** Any column, table, function, or RPC read by shipped clients must remain readable for at least one full release after deprecation is announced. Removals happen in a later migration, never in the same one that introduces the replacement.
+2. **Column deprecation.** Deprecated columns are marked with a `COMMENT ON COLUMN … IS 'DEPRECATED <date>: use <replacement>'`, kept nullable, and excluded from new writes at the application layer. Physical removal is a separate migration after the compatibility window.
+3. **Table replacement.** Replace-in-place is forbidden for tenant-bearing tables. Introduce the new table alongside the old; dual-write during the transition; cut reads over via feature flag; drop the old table in a later migration. Historical data is preserved via a one-shot backfill migration.
+4. **Migration versioning.** Migrations are strictly ordered (`NNN_slug.sql`), never renumbered, never edited after merge. Fixes to a shipped migration are new migrations, not amendments. Every migration records itself in `platform.schema_migration_log` (id, checksum, applied_at, applied_by).
+5. **Feature-flagged schema rollout.** Schema changes that alter behaviour visible to end users ship behind a `platform.feature_flags` row keyed by `(flag, orgunit_id)`. The migration creates the flag `OFF` by default; enablement is an operational action, not a code deploy. This aligns with ADR-005 (per-school cutover) and ADR-015 (shadow mode).
+6. **Breaking changes.** Any change that cannot preserve backward compatibility requires its own ADR before the migration is written.
+
+---
+
+## 30. Operational Limits & Engineering Assumptions (Amendment A3)
+
+Not hard limits; these are the operating assumptions the physical design is sized against. Exceeding them is not a failure but a signal to revisit indexes, partitioning, and resolver perf.
+
+| Dimension | Assumption |
+|---|---|
+| Teachers per school | ≤ 200 (typical 40–120) |
+| Sections per school | ≤ 80 |
+| Rooms per school | ≤ 150 |
+| Timetable cells per active session per school | ≤ 60,000 (≈ 200 teachers × 6 days × 8 periods × 6 weeks steady-state) |
+| Arrangements per school per academic day | ≤ 60 |
+| Ingestion candidates per import batch | ≤ 20,000 rows |
+| Concurrent administrators per school | ≤ 10 |
+| Concurrent administrators platform-wide (pilot) | ≤ 500 |
+| Schools per tenant (national rollout target) | ≤ 1,500 |
+| OrgUnit tree depth | ≤ 8 levels |
+| Governance grants per principal | ≤ 50 |
+| Audit events per school per day | ≤ 25,000 |
+| Break-glass events per operator per day (alert threshold) | > 20 |
+| RLS resolver p95 target | ≤ 3 ms |
+| Arrangement generation p95 target | ≤ 4 s per school-day |
+
+Partitioning strategy (§16) and index plan (§10) are sized to these numbers with 3× headroom. Revisit this table when any dimension is projected to exceed 2× the stated assumption.
+
+---
+
+## 31. Backup, PITR & Disaster Recovery Integration (Amendment A4)
+
+Migrations and recovery are treated as one system.
+
+**Pre-migration:**
+- Every migration deploy must be preceded by a confirmed successful base backup within the last 24 h. The deploy pipeline reads Supabase backup status and fails closed if none is available.
+- The migration's SQL is captured verbatim in `platform.schema_migration_log` before execution, so a PITR restore to just before the migration can be replayed deterministically.
+- For destructive migrations (drops, non-additive alters, backfills over > 100k rows), a logical export of affected tables is written to the `platform-backups` storage bucket, scoped by tenant, retained 30 days.
+
+**During migration:**
+- All migrations run inside a single transaction unless explicitly annotated `-- NON-TRANSACTIONAL` with reason (e.g. `CREATE INDEX CONCURRENTLY`, extension install). Non-transactional migrations declare their own idempotency and recovery steps in a header comment.
+- `SET LOCAL statement_timeout` and `SET LOCAL lock_timeout` are required on every migration to bound the blast radius.
+
+**Post-migration:**
+- A verification migration (`NNN_verify_<slug>.sql`) runs immediately after, asserting row counts, constraint existence, index presence, RLS status, and resolver latency budget. Failure blocks release.
+- The backup schedule is re-armed and a fresh base backup is triggered so PITR anchor points bracket every schema change.
+
+**Disaster recovery:**
+- RPO target: ≤ 5 minutes (WAL-based PITR).
+- RTO target: ≤ 60 minutes for a single-tenant restore into a scratch schema; ≤ 4 hours for a full-project restore.
+- Tenant-scoped restores use logical exports from the `platform-backups` bucket replayed into a quarantine schema, then merged under operator authority with a break-glass event per §5.6.
+- Shadow-mode cutover (ADR-015) treats the frozen v1 archive as an additional recovery source: a botched v2 cutover restores by re-pointing the school to its v1 archive per ADR-005.
+
+**Verification:**
+- Quarterly game-day: restore a random production school into a scratch project and re-run the isolation test battery (§26) against it. A failed game-day blocks the next feature release.
+
+---
+
+## 32. Appendix — SQL Coding Standards (Amendment A5)
+
+Consistency rules enforced by review and, where possible, by CI lint (`sqlfluff` + a small in-repo checker).
+
+1. **Naming.** Tables `snake_case`, singular for aggregates (`arrangement`) or plural where it improves readability at call sites (`arrangements`), consistent within a schema. Columns `snake_case`. Primary keys always `id`. Foreign keys `<referenced_table>_id`. Indexes `ix_<table>_<cols>`; unique indexes `ux_<table>_<cols>`; check constraints `ck_<table>_<rule>`; foreign keys `fk_<table>_<ref>`.
+2. **Idempotent migrations.** Prefer `CREATE ... IF NOT EXISTS` and `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` for additive changes. Destructive statements are explicit and never guarded by `IF EXISTS` unless deliberately re-runnable.
+3. **Transactions.** Every migration wraps in an explicit transaction unless it uses a statement that forbids one (see §31). No migration mixes DDL and long-running DML without a comment justifying it.
+4. **Deterministic functions.** Functions used in indexes, generated columns, or RLS policies are marked `IMMUTABLE` or `STABLE` as appropriate. Anything using `now()`, `random()`, or `auth.uid()` is `STABLE` at best and must never be used in an index expression.
+5. **`SECURITY DEFINER`.** Used only when the caller cannot have direct table privileges (e.g. the resolver, break-glass RPCs, cross-tenant admin functions). Every `SECURITY DEFINER` function must (a) set `search_path = public, pg_temp` explicitly, (b) validate inputs, (c) revoke `EXECUTE` from `PUBLIC` and grant only to intended roles, (d) log to `audit.event` when it performs cross-tenant work.
+6. **`search_path`.** Every function sets `SET search_path = ...` explicitly. No function relies on the caller's search path.
+7. **RLS policies.** Every policy names the ADR-011 resolver by function name; no policy inlines tenancy logic. Policies are separated per action (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) rather than combined into `FOR ALL` unless the rule is genuinely identical.
+8. **Timestamps.** All timestamp columns are `timestamptz`, stored in UTC. `created_at` and `updated_at` are mandatory on mutable tables; `updated_at` is maintained by a shared trigger, never by the application.
+9. **Booleans and nullability.** Booleans are `NOT NULL DEFAULT false` unless a tri-state is genuinely required. New columns on existing tables ship with a default so backfills are unnecessary or bounded.
+10. **Comments.** Every table, non-obvious column, and every function carries a `COMMENT ON ...` describing its purpose and any invariants. Comments are treated as part of the schema and reviewed accordingly.
+11. **Grants.** Every `CREATE TABLE` in a public-facing schema is followed in the same migration by explicit `GRANT` statements to `authenticated` and `service_role` (and `anon` only when a policy allows anon reads). Missing grants fail the verification migration.
+12. **Formatting.** Keywords uppercase; identifiers lowercase; one column per line in `CREATE TABLE`; trailing commas allowed; `sqlfluff` config in the repo is authoritative.
+
+---
+
+## 33. Implementation Readiness Checklist (Amendment A6)
+
+Final engineering gate before Phase 4 (production SQL) begins. Every item must be checked, with a link to the artifact that proves it.
+
+- [x] **Architecture approved.** ADR-005 → ADR-015 all `Accepted`; ARCHITECTURE-COMPLETION-REPORT filed.
+- [x] **Logical design frozen.** `DATABASE_DESIGN_LOGICAL.md` v1.0 approved and frozen per owner directive.
+- [x] **Physical design approved.** This document, v1.0, incorporating amendments A1–A6.
+- [x] **Migration ordering defined.** §15 (migration file layout) and §25 (deployment sequencing).
+- [x] **Security model defined.** §11 (RLS), §12 (policies), §13 (resolver), §18 (break-glass), §32 (SECURITY DEFINER rules).
+- [x] **Testing strategy defined.** §26 (contract, isolation, resolver, migration, and game-day tests).
+- [x] **Performance plan defined.** §10 (indexes), §16 (partitioning), §23 (NFRs), §30 (operational limits), plus resolver p95 budget.
+- [x] **Backup & recovery integration defined.** §31 (PITR, RPO/RTO, verification migrations, quarterly game-day).
+- [x] **Extension fallbacks documented.** §28.
+- [x] **Schema evolution policy documented.** §29.
+- [x] **SQL coding standards documented.** §32.
+- [x] **Traceability matrix complete.** Every physical construct maps back to an ADR or LDM section.
+
+**Gate decision:** all items ✅ — cleared to begin Phase 4 (production SQL implementation and migration creation).
+
+---
+
+**End of Physical Database Schema & SQL Migration Design v1.0 — Approved and Frozen.**
+
