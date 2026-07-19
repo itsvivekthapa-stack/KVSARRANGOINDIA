@@ -608,7 +608,142 @@ Beyond the constraints in §8, the design commits to the following invariants, e
 
 ---
 
-## Appendix A — What this document does not decide
+## 21. Soft Delete and Immutability Policy (amendment 1)
+
+Every entity in §4 is classified into exactly one deletion mode. The mode is a property of the logical design and does not change without an ADR.
+
+**Logical deletion (soft delete)** — the row remains, an `is_active` (or equivalent lifecycle state) flag is set to false, and the row is excluded from operational queries but retained for referential integrity and historical reporting. No physical delete. Applies to:
+
+- `Person`, `Identity`
+- `Room`, `Subject`, `Section`, `ClassGroup`
+- `OrgUnit` (deactivation only; tree structure preserved)
+- `RoleAssignment` (revocation = end-dating, never physical delete)
+- `TeacherProfile`, `TeacherConstraint`
+- `TimetableVersion` when superseded (marked inactive, never deleted)
+
+**Immutable (append-only, no delete, no update after finalisation)** — the row is a historical fact and cannot be logically or physically removed:
+
+- `AuditEvent`, `OperatorAccessAudit`
+- `Arrangement` and `ArrangementLine` once published
+- `SubstitutionLedger` entries
+- `AcademicSession` once archived (§10, ADR-014 amendment 3)
+- `TimetablePeriod` rows belonging to a published `TimetableVersion`
+- `IngestionCandidate` (accepted, rejected, or superseded — retained per ADR-013)
+- `ShadowTelemetry`, `CutoverVerificationRecord`, `OperationalReadinessItem`
+- `V1Snapshot`
+
+**Hard delete (physical removal) permitted** — only for transient, pre-commit working state that has never been operationally relied upon:
+
+- `ArrangementDraft` in `discarded` state (after a retention window)
+- `IngestionCandidate` in `draft` state that never reached validation
+- Session/temporary artefacts explicitly marked as such in §13
+
+Rule: **no operational or historical record ever loses referential integrity to a soft-deleted parent.** Foreign-key targets must remain resolvable; child rows continue to reference the deactivated parent for the full retention window. Uniqueness constraints on soft-deletable entities (e.g. `Room.code` within an OrgUnit) apply to active rows only; reuse of a code after deactivation is a physical-phase decision, not a logical one.
+
+---
+
+## 22. Master Data Versioning (amendment 2)
+
+Relatively static master data — `Subject`, `Room`, `Section`, `ClassGroup`, and mutable `OrgUnit` attributes (name, address, contact metadata) — must support **point-in-time reproducibility**. A report generated for AcademicSession 2026–27 must always render the master-data values as they were during that session, regardless of later edits.
+
+Two logical mechanisms, applied per entity:
+
+1. **Session-scoped snapshotting.** Entities that are naturally session-bound (`Section`, `ClassGroup`, `TimetableVersion`) already carry `session_id` and are effectively versioned by session. Edits within an active session are in-place; once the session archives, the rows are frozen (§21).
+2. **Effective-dated attributes.** Entities that are cross-session (`Subject`, `Room`, `OrgUnit` attributes) carry an effective-from / effective-to interval on the *attributes that participate in historical reporting*. The identifier is stable; the descriptive attributes are versioned. Operational queries read the currently-effective row; historical queries read the row effective at the report's reference date.
+
+The logical model does not prescribe the physical representation (temporal table, history table, SCD-2, or attribute-level history). The requirement is only that:
+
+- Every session's data is reproducible against the master data as it stood during that session.
+- Corrections to master data (typo in a room name, subject code cleanup) do not silently rewrite historical reports.
+- Master-data edits that would change historical meaning (renaming a subject to refer to a different discipline) are modelled as a new entity + deactivation of the old, not as an in-place update.
+
+Catalog entities (§24) follow the same rule with stricter change control.
+
+---
+
+## 23. Identifier Strategy (amendment 3)
+
+All identifiers in the logical model are **opaque and implementation-independent**. Clients, integrations, ingestion candidates, audit consumers, and future APIs must never infer meaning from an identifier's shape, encoding, ordering, or value.
+
+Rules:
+
+- Identifiers are surrogates. They carry no domain semantics (no school code embedded, no session year prefix, no role hint, no ordering signal).
+- Ordering by identifier is not a valid substitute for ordering by a domain timestamp or sequence.
+- Identifier format may change in future physical revisions (e.g. UUID → ULID, or opaque token) without affecting the logical contract.
+- Human-facing identifiers (school code, room code, subject code) are **separate attributes** on the entity — never the primary identifier. They may be edited (subject to §22) without cascading identifier changes.
+- External systems referencing our data must persist the opaque identifier, not the human-facing code.
+
+This preserves the freedom to change physical identifier strategy, partitioning, or replication topology later without breaking clients.
+
+---
+
+## 24. Catalog Governance (amendment 4)
+
+Catalog entities are the small, enumerated, mostly-static reference sets that other entities depend on for correctness. In this design they are: `Role`, `OrgUnitType`, `ReasonCode`, `RuleAppliedCode`, and the enumerations backing `SessionState`, `IngestionCandidateStatus`, `ArrangementStatus`, and `TimetableVersionState`.
+
+Governance rules apply uniformly:
+
+- **Ownership.** Every catalog entity has a single named owner (engineering role, not an individual). The owner is recorded in the physical-phase documentation. No ad-hoc additions.
+- **Lifecycle.** Catalog entries have three states: `active`, `deprecated`, `retired`. Deprecated entries are still accepted on read but rejected on new writes. Retired entries are read-only and appear only in historical rows.
+- **Change control.** Adding, deprecating, or retiring a catalog entry is a versioned migration reviewed against the ADR set. Renaming an entry's semantic meaning is forbidden — introduce a new entry and deprecate the old one (mirrors §22).
+- **Referential integrity.** Historical rows referencing a retired catalog entry remain valid and continue to resolve; the entry's row is not deleted.
+- **Localisation and labels.** Display labels are separate from the stable code. Label edits do not require deprecation; code changes are forbidden.
+- **Scope.** Catalog entities are platform-scoped, not tenant-scoped. Tenants do not extend or override catalog contents; per-tenant customisation, if ever required, is a new ADR.
+
+This applies the same discipline to catalogs that §22 applies to master data, with tighter change control because catalogs shape enforcement rules across every tenant.
+
+---
+
+## 25. Event Ordering (amendment 5)
+
+`AuditEvent`, `OperatorAccessAudit`, lifecycle events on `AcademicSession`, and every event-like record in the model carry a timestamp **and** a correlation identifier. The logical design states explicitly:
+
+- **Timestamps alone are not sufficient** for deterministic reconstruction of concurrent operations. Two events sharing a millisecond timestamp (or written under clock skew across nodes) cannot be ordered by timestamp alone.
+- **Every event record carries a monotonic per-stream sequence** in addition to its wall-clock timestamp. The stream is defined per event category (e.g. per-tenant audit stream, per-session lifecycle stream). Within a stream, sequence number is the authoritative order; timestamp is informational.
+- **Correlation identifiers** group events belonging to the same logical request or operation. Reconstruction of a single operation uses correlation id; reconstruction of a stream's history uses sequence.
+- **Cross-stream ordering is not guaranteed** by the logical model. If a use case requires it (e.g. reconciling a tenant audit event with a platform operator audit event), the reconciliation is performed by correlation id, not by timestamp comparison.
+
+The physical phase chooses the sequence mechanism (monotonic column, logical clock, or database-provided ordering primitive) but must satisfy this contract.
+
+---
+
+## 26. Data Quality Metrics (amendment 6)
+
+The logical model reserves a conceptual surface for long-term data-quality reporting, without adding it to the transactional path. The intent is that operational analytics (ingestion accuracy trends, validation failure rates, reviewer workload, correction rates over time) can be built from data the transactional model already produces, plus a small, deliberately-separate set of metric records.
+
+Conceptual entities (physical realisation deferred to Phase 3, or to a separate analytics store if warranted):
+
+- **IngestionQualityMetric** — periodic aggregation over `IngestionCandidate` outcomes: per school, per session, per candidate schema version — counts by status (`validated`, `accepted`, `rejected`, `superseded`), average confidence, field-level acceptance rate.
+- **ValidationFailureMetric** — periodic aggregation over deterministic validation outcomes (§ADR-013 amendment 3): failure category, count, first-seen / last-seen.
+- **ReviewWorkloadMetric** — reviewer effort per session: candidates reviewed, average review latency, edits per candidate.
+- **CorrectionRateMetric** — post-acceptance corrections against accepted candidates: measures true accuracy vs first-pass accuracy.
+- **ShadowParityMetric** — periodic aggregation over `ShadowTelemetry`: engine parity rate, ingestion accuracy rate, isolation-test pass rate, feeding directly into ADR-015 cutover criteria.
+
+Rules:
+
+- Metric entities are **derived and append-only**. They do not participate in transactional writes and never feed back into operational decisions (which would violate ADR-013 amendment 2, confidence-is-informational).
+- Metric entities are tenant-scoped (§9) with an explicit platform-scoped aggregate view accessible only under operator authority (ADR-012 amendment 2, audited).
+- Metric records are immutable; corrections are additive (a later record supersedes an earlier one but does not overwrite it).
+- The logical model does not fix aggregation window (hourly, daily, per-session). That is a Phase-3 or analytics-layer decision.
+
+This gives operational analytics a defined home without polluting the transactional design.
+
+---
+
+## 27. Non-Functional Requirements (amendment 7)
+
+The logical design records the following non-functional expectations. No implementation details are prescribed; these are goals the physical schema and operational runbooks must satisfy.
+
+- **Scalability.** The model must accommodate the ADR-009 rollout arc: pilot cohort of a small number of schools, growing to a national deployment measured in hundreds to low thousands of tenants. Per-tenant volumes: hundreds of teachers, thousands of periods per session, tens of thousands of arrangement lines per session, low-millions of audit events per year at national scale. Design assumes tenant count grows, not tenant size (§20 assumption 1).
+- **Availability.** The transactional surface (identity, arrangements, ingestion review, session lifecycle) is expected to be highly available during school-day operating hours per tenant timezone. Analytics and metric surfaces (§26) may be eventually consistent. Archived sessions (§21) are read-only and may be served from lower-tier storage.
+- **Recoverability.** The model must support point-in-time recovery of tenant data to any point within the retention window. `V1Snapshot` (§4) is the recovery source for cutover-era incidents (ADR-015). Recovery of a single tenant must be possible without affecting others — the tenant-isolation contract (ADR-012) is a recovery boundary as well as an access boundary.
+- **Observability.** Every tenant-affecting operation is observable via `AuditEvent` (§25 ordering rules apply). Resolver performance (ADR-012 amendment 5), ingestion throughput, and shadow-mode parity (ADR-015) are continuously measurable from the model's data. Operational lifecycle state (ADR-014 amendment 6) is directly queryable, not inferred.
+
+These are goals for Phase 3 and Phase 4 to satisfy; the logical design commits only to not obstructing them.
+
+---
+
+
 
 To keep the boundary with Phase 3 crisp:
 
