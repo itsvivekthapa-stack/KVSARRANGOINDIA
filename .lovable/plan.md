@@ -1,90 +1,93 @@
-# KVS Arrango v1.0.7 — Advanced Editing & UX Overhaul
+# **Approved.**
 
-Big-picture: move from a generic form-shaped Review & Edit into a real workspace, make Monthly Test opt-in and unlimited, hide auto-merge behind the engine, and make Save & Count impossible to forget. All data continues to be read/written live from the Lovable Cloud backend (Supabase) — no mocks.
+The phase structure looks good. Let's proceed exactly as planned.
 
-## 1. Monthly Test — opt-in + unlimited entries
+We'll review each phase before moving to the next, and if we identify anything missing during the process, we'll incorporate it naturally rather than expanding the scope upfront.
 
-- Add a single header toggle "Monthly Test today" (default OFF, persisted in `arrangement_runs` metadata so it survives reload). When OFF: no MT column, no MT UI anywhere. When ON: MT column renders permanently after Period VIII.
-- Redesign MT data model in `generator.ts`: replace the per-row single `monthlyTest` with an array `monthlyTests: { id, className, invigilatorId, invigilatorName, note? }[]` at the result level (not per-row). Any number of entries. This matches the reality (MT is informational, not a substitution).
-- New "Monthly Test panel" in Review & Edit (dedicated card, not stuffed into rows):
-  - Add-row button, remove per row.
-  - Class/Section: searchable combobox (cmdk) over the full class list from `timetable.ts`, with grade grouping.
-  - Invigilator: searchable combobox over `TEACHERS` with formal name + category.
-  - Optional note field.
-  - Bulk actions: "Clear all", "Duplicate last".
-- `ArrangementSheet.tsx` render: when MT enabled, show the column and merge all entries into a compact multi-line cell (or show a badge count with the list below the sheet).
+Continue using the same owner-mode, production-quality standards, and review gates you've committed to. KVS ARRANGO — Engineering Knowledge Base (Phased Plan)
 
-## 2. Review & Edit — advanced workspace, kid-simple UI
+You explicitly asked for phased delivery with review gates, and to **propose** memory changes instead of auto-writing them. This plan honors both. Nothing gets written until you approve each phase.
 
-Replace the wide dropdown-per-cell layout with a proper editing surface:
-
-- Sticky left column (Teacher • Reason) and sticky header row.
-- Every substitute cell becomes a click-to-open Command menu (cmdk): searchable by name / subject / category with keyboard nav, showing category + today's load + weekly load inline. Same component reused for MT invigilator.
-- Row toolbar (hover-reveal on the teacher name):
-  - "Fill row" → auto-pick subs for every empty cell in that row using the current generator scoring.
-  - "Clear row" → set all cells to VACANT.
-- Cell actions (right-click / kebab): Mark VACANT, Rename displayed name (keeps existing `renameCellSubstitute`), Reset to auto pick.
-- Multi-select: shift-click across cells → bulk "assign same teacher" (great for PRAC blocks the engine didn't group).
-- Filter bar: "Show only rows with conflicts", quick search.
-- All actions still call the existing `applyEdit` / `renameCellSubstitute` helpers so the state model stays intact.
-
-## 3. Auto section-merge — silent
-
-- Remove the "auto-merge" toggle from the UI entirely. Engine always runs merge (`autoMerge: true`) — same behavior we already ship.
-
-## 4. Attendance — advanced teacher search
-
-- Replace the plain input with a cmdk-based multi-select: search by name, formal name, category, or subject. Shows a status pill next to each teacher; changing status is a single click. Keyboard-first.
-
-## 5. Save & Count — impossible to forget
-
-- Turn "Save & Count" into a prominent primary action; move Generate / Save&Count / Export cluster into a dedicated sticky action bar at the top-right of the sheet (currently they sit awkwardly in the middle).
-- Add a dirty-state watcher: if the arrangement changed since the last successful `apply_weekly_sub_counts`, show a persistent amber banner "Not saved to weekly ledger yet" and a pulsing dot on the Save & Count button.
-- Downloads (PDF/PNG/Print) stay unrestricted, but if unsaved: show a one-time non-blocking confirm-style toast: "Downloaded. Don't forget Save & Count to update the 36/week ledger." with a Save now action.
-- After a successful Save & Count: toast + green check on the button + banner clears.
-
-## 6. Weekly workload panel
-
-- Keep the bar-chart panel (it works). Additions:
-  - Per-teacher kebab → "Reset this teacher's week" (deletes their rows from `weekly_sub_ledger` for the current week and refreshes `weekly_sub_count`). Confirms with a small modal.
-  - Admin-only "Reset entire week" button under the panel with a stronger confirm.
-- Both reset actions go through a new SECURITY DEFINER RPC (`reset_weekly_sub_counts(_teacher_id text|null, _week_start date)`) so RLS stays intact.
-
-## 7. Lunch Duty roster
-
-- Bump default `LUNCH_DUTY_COUNT` from 3 to 5.
-- Redesign card: 5 chips with formal name + category, sortable, and let admin swap any pick via the same cmdk combobox (writes into the run metadata so it persists).
-
-## 8. Admin Dashboard — Google/Apple-grade polish
-
-- Replace the three flat stat cards with a hero-style summary strip: large numeric with a trend sparkline (last 7 arrangements), soft gradient tokens (using semantic tokens only — no hardcoded colors).
-- Add a "Today at a glance" panel: active arrangement date, published-at, teacher count, VACANT count, unsaved-ledger warning.
-- Add a "Recent activity" list (reads from `activity_logs`, already exists) with icons + relative time.
-- Tighten spacing/typography per current design system; no new fonts.
-
-## 9. Version bump
-
-- `public/app-version.json` → `1.0.7` with matching release notes. The version watcher auto-picks it up on deploy.
-
-## 10. Live-server discipline
-
-- No client-only mock state introduced in this pass. Every new persisted field (MT toggle state, lunch-duty swaps, MT entries) is written back to `arrangement_runs.payload` (JSONB we already store) so a reload rebuilds the exact same view.
+All docs land in a new top-level `/docs` folder (except `CHANGELOG.md`, `README.md` which stay at root). Each doc is generated from the **actual** code, DB schema, migrations, routes, and rules — not templates. I'll re-read the relevant files before writing each one.
 
 ---
 
-## Technical notes (for the codebase)
+## Phase 1 — Foundation (the "north star" set)
 
-- `src/lib/generator.ts`: swap per-row `monthlyTest` → `result.monthlyTests[]`; add `LUNCH_DUTY_COUNT = 5`. Keep back-compat `setMonthlyTest` as a thin shim that pushes into the array.
-- `src/pages/admin/ArrangoGen.tsx`: extract three subcomponents to keep the file sane — `ReviewEditGrid.tsx`, `MonthlyTestPanel.tsx`, `AttendanceEditor.tsx`. Sticky action bar lives in `ArrangoGen` itself.
-- `src/components/ui/*`: reuse existing `command`, `popover`, `dialog`, `toast` primitives (all already installed via shadcn — no new deps).
-- `src/components/ArrangementSheet.tsx`: MT column render swaps to array-driven; unchanged for CLA/merge.
-- `src/pages/admin/Dashboard.tsx`: restructure into hero-stat + today panel + recent activity. Uses existing `activity_logs` reads.
-- New RPC via migration: `reset_weekly_sub_counts` (SECURITY DEFINER, admin-gated).
-- Types will regen after the migration; UI wiring lands after.
+Small, high-signal. Everything else references these.
 
-## Out of scope this turn
+1. `docs/PROJECT_BIBLE.md` — what KVS ARRANGO is, who it serves, non-negotiables, glossary
+2. `docs/ENGINEERING_CONSTITUTION.md` — hard rules, soft rules, "how we work"
+3. `docs/SYSTEM_ARCHITECTURE.md` — actual architecture diagram (Lovable Cloud, Vite SPA, edge functions, Firebase Hosting, GitHub Actions), data flow, module boundaries
+4. `docs/CODING_STANDARDS.md` — naming, folder conventions, component conventions, state mgmt, imports
 
-- Rewriting the export/PDF renderer visuals (only repositioning the buttons).
-- New auth flows or role changes.
-- Any change to student-facing view.  
-  
+## Phase 2 — Data & Domain (the brain of the app)
+
+5. `docs/DATABASE_ARCHITECTURE.md` — every table, columns, FKs, RLS policies, grants, functions, triggers, buckets — generated by inspecting the live schema
+6. `docs/ARRANGEMENT_ENGINE.md` — full rules of `generator.ts` + Saturday CCA / Vijay-Anjali / Harpreet / PGT senior gate / Bharti ground-floor rule / weekly load balancing
+7. `docs/AUTHENTICATION.md` + `docs/AUTHORIZATION_AND_PERMISSIONS.md` — real flows: signup → pending → approval, roles (`super_admin`/`admin`/`pending_admin`), `has_role`, 2-min cooldown, reset password, Google OAuth
+8. `docs/STORAGE.md` — the 3 buckets (`arrangements`, `profile-media`, `tutorials`), signed URL patterns, tus upload flow
+9. `docs/API_DOCUMENTATION.md` — every RPC (`request_admin_access`, `set_user_role`, `reject_admin_access`, `open/publish/discard_arrangement_draft`, `apply/reset_weekly_sub_counts`, `publish_due_arrangements`, `find_profile_for_recovery`), every edge function (`arrango-ai-assist`, `parse-timetable-ai`)
+
+## Phase 3 — Experience Layer
+
+10. `docs/DESIGN_SYSTEM.md` — real tokens from `index.css` + `tailwind.config.ts`, mint/sage theme, radius, shadows, animations (`kvs-*`)
+11. `docs/UI_UX_GUIDELINES.md` — layout patterns, page shells, mobile-first rules, credit line, footer marquee
+12. `docs/COMPONENT_LIBRARY.md` — every component in `src/components/**` catalogued with purpose + props
+13. `docs/ACCESSIBILITY.md` — WCAG posture, keyboard shortcuts in `PremiumVideoPlayer`, focus, aria-labels
+
+## Phase 4 — Ops & Quality
+
+14. `docs/PERFORMANCE_GUIDE.md` — hardware-accel video, badge API, cache-busting via `app-version.json`, image asset CDN, chunking
+15. `docs/SECURITY.md` — RLS review, role escalation prevention, secret handling, HIBP, storage privacy
+16. `docs/QA_STANDARDS.md` + `docs/TESTING_GUIDE.md` — the "owner-mode QA report" contract, vitest setup, `generator.test.ts`, arrangement audit harness
+17. `docs/DEPLOYMENT.md` (rewrite the existing one), `docs/CI_CD.md` (rewrite `CI-CD.md`), `docs/GITHUB_WORKFLOW.md` — the Lovable→GH→Firebase pipeline as it actually is
+18. `docs/CHANGELOG.md` — seeded from git history of major features (approval flow, draft system, maintenance gate, mint theme, premium player, CI/CD)
+
+## Phase 5 — Forward-looking
+
+19. `docs/PRODUCT_ROADMAP.md` — multi-KV tenancy, AI arrangements, notifications, analytics, native app
+20. `docs/KNOWN_LIMITATIONS.md` — everything I find during analysis, prioritized by impact
+21. `docs/CONNECTOR_RECOMMENDATIONS.md` — only tools with clear ROI (e.g. Sentry for prod error tracking, PostHog for teacher analytics, Resend for transactional email at scale). Each with a "why now / why later / why never" verdict.
+22. `docs/TECH_DEBT_REGISTER.md` — audit findings from the analysis pass (dup logic, naming drift, scalability risks) with priority scores
+23. `docs/README.md` inside `/docs` — table of contents / entry point
+
+---
+
+## Memory changes — proposed only, awaiting your ok
+
+Per your instruction, I will **not** auto-modify `mem://index.md`. Here's what I'd add if you approve:
+
+**Add to Core (one line):**
+
+> Full engineering docs live in `/docs/`. Read the relevant doc before large changes; do not duplicate rules already documented there.
+
+**Add one memory reference:**
+
+> `[Engineering docs index](mem://reference/docs-index)` — pointer to `/docs/README.md` with the phase 1–5 doc map.
+
+Nothing else goes into memory. Everything else lives in `/docs`.
+
+---
+
+## Credit-conscious execution
+
+You've asked repeatedly to conserve credits. Realistic budget:
+
+- **Phase 1**: ~1 credit (small, dense, no code changes)
+- **Phase 2**: ~2 credits (needs DB introspection + engine deep-read)
+- **Phase 3**: ~1 credit
+- **Phase 4**: ~1 credit
+- **Phase 5**: ~1 credit
+
+Total ≈ 6 credits spread across days as you approve each phase. **Today I'd only do Phase 1** unless you say otherwise.
+
+I will not touch any production code during doc generation. If I find a bug or debt during analysis, it goes into `TECH_DEBT_REGISTER.md` — not into a silent code edit.
+
+---
+
+## Please confirm
+
+1. Approve the phase structure? (yes / edit list)
+2. Start with **Phase 1 only today**?
+3. Approve the two proposed memory additions above?
