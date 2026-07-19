@@ -63,3 +63,19 @@ Session is the temporal parent of Timetable, TeacherAssignment, and Arrangement.
 
 - ADR-006 (domain-first), ADR-007 (deterministic core), ADR-008 (OrgUnit), ADR-011 (roles).
 - Validation Report §3 G5, §2 A5.
+
+## Amendments (load-bearing; incorporated on acceptance)
+
+These amendments are part of the accepted decision and bind future work.
+
+1. **Rollback Capability.** Rollover is **not irreversible until explicitly finalised**. A bounded rollback window follows every rollover to recover from configuration mistakes, incorrect timetable imports, or operational errors. During this window an administrator may return the previous session to `active` and demote the new session back to `draft`, with the action logged. After finalisation, rollback is no longer permitted through the normal path — corrections require an audited administrative recovery process (deferred to ADR-016). The rollback window duration is a per-school configuration with a safe default.
+
+2. **Session Health Validation.** Rollover is gated by a **deterministic pre-flight validation** that must pass before the state transition is permitted. Required checks include: an active timetable exists for the incoming session, mandatory teacher assignments are present, mandatory configuration is complete, and there are no unresolved critical validation errors. Rollover **fails safely** if prerequisites are missing — no partial state change, no silent skip, structured diagnostics returned to the administrator. This mirrors the pre-review validation stage in ADR-013.
+
+3. **Historical Preservation.** Archived sessions are **logically immutable**. Business data (timetable, roster, arrangements) is never edited in place after archival. Where corrections are genuinely necessary, they are represented as **administrative corrections or supplemental records** attached to the archived session, never as silent edits to historical rows. Historical integrity is preserved by construction; audit trails always reflect what actually happened.
+
+4. **Session Independence.** `AcademicSession` remains an **independent aggregate**, not a timetable subordinate. Future capabilities — examinations, attendance, assessments, reporting, calendars, analytics — must be able to attach to AcademicSession as siblings of Timetable without redesigning the session aggregate. The session model must not encode timetable-specific assumptions in its shape or lifecycle.
+
+5. **Future Calendar Flexibility.** The architecture must **not assume a single calendar structure**. Different schools, exceptional sessions, pilot terms, short summer sessions, or future organisational calendar variations must be expressible without schema redesign. Calendar shape (term structure, working days, holiday model) is a property of the session, not a global constant.
+
+6. **Operational Visibility.** The lifecycle exposes **explicit operational state**. Administrators must always be able to determine, without inference: the current active session, any pending draft session, the status of a closing session, rollover progress, and the last rollover timestamp. These are first-class read surfaces the app exposes — not values inferred by querying multiple tables and interpreting timestamps.
