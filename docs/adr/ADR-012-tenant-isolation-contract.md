@@ -1,6 +1,6 @@
 ---
-Status: Proposed
-Version: 0.1
+Status: Accepted
+Version: 1.0
 Last Updated: 2026-07-19
 Owner: KVS ARRANGO Engineering
 ---
@@ -9,7 +9,7 @@ Owner: KVS ARRANGO Engineering
 
 **Date:** 2026-07
 **Deciders:** Vivek Bahadur Thapa (owner), Nikunj Kumar (product)
-**Status:** Proposed — pending explicit approval before it becomes authoritative.
+**Status:** Accepted (2026-07-19) with the six amendments in §"Amendments" below folded into the contract.
 
 ## Problem Statement
 
@@ -24,7 +24,23 @@ Adopt a written **Tenant Isolation Contract** with four clauses. Every tenant-be
 3. **Platform operators are the only cross-tenant readers, and every cross-tenant read is logged.** `platform_operator` access is not silent: it produces an audit event with principal, table, orgunit, and reason. Operator access is a break-glass surface, not a daily workflow.
 4. **Isolation is a test artifact, not a review artifact.** A tenant-isolation test suite runs in CI and asserts, for every tenant-bearing table, that (a) a principal with a role only at OrgUnit A cannot read/write rows anchored to OrgUnit B, (b) a principal with no role cannot read anything, (c) a governor at a parent node can read the subtree and nothing outside it. Adding a new tenant-bearing table without adding its isolation tests fails CI.
 
-An **isolation failure** is defined as: any query, from any surface (client, edge function, RPC), that returns or mutates a row anchored to an OrgUnit the caller does not have a resolved role at or above. On detection, the operational response is: freeze writes to the affected table, snapshot logs, notify the owner, and treat as a Sev-1 until scope is bounded.
+An **isolation failure** is defined as: any query, from any surface (client, edge function, RPC, scheduled job, webhook, future integration), that returns or mutates a row anchored to an OrgUnit the caller does not have a resolved role at or above. On detection, the operational response is: freeze writes to the affected table, snapshot logs, notify the owner, and treat as a Sev-1 until scope is bounded.
+
+## Amendments (2026-07-19, owner review)
+
+The following six amendments are load-bearing and part of the contract. A table or code path that satisfies clauses 1–4 above but violates any amendment below is **not** compliant.
+
+**A1. Defense in depth.** RLS is the primary enforcement mechanism, not the only one. Service-layer code (edge functions, RPCs, server actions, admin tooling) must also perform an authorization check using the ADR-011 resolver before acting on tenant data. Service-layer checks are not a substitute for RLS — they are a second gate against programming mistakes, privileged operations, and future maintenance regressions. A tenant-affecting code path that skips the service-layer check because "RLS will catch it" is non-compliant.
+
+**A2. Break-glass operator access.** `platform_operator` cross-tenant access is a break-glass surface, never a routine workflow. Every cross-tenant operation performed under operator authority must record, in an append-only audit log: operator principal identity, timestamp (UTC), target OrgUnit(s), reason (free-text, required), operation performed (read / write / schema), and a correlation/request identifier that ties the audit row to the originating request. The schema must not preclude a future approval-workflow layer (e.g. two-operator sign-off, time-boxed grants); this is not required at v2.0 but must not be architecturally blocked.
+
+**A3. Tenant context propagation.** Tenant context is a first-class architectural concept. Every request, background job, scheduled task, RPC, webhook handler, and future integration must carry an explicit tenant context (OrgUnit id or an explicit "platform-scope, no tenant" marker). No component may infer tenant identity from unrelated data (e.g. "the first row of the result set", "the user's most recent school"). Ambiguous or missing tenant context is a hard failure, not a fallback to a default.
+
+**A4. Security testing surface.** The CI isolation suite must exercise **security behaviour**, not only normal access. For every tenant-bearing table it must assert: unauthorized reads are denied, unauthorized writes are denied, unauthorized updates are denied, unauthorized deletes are denied, cross-tenant foreign-key attempts are rejected, privilege-escalation attempts (assigning oneself a role, widening one's own OrgUnit scope) are denied, resolver failures fail closed (deny, not allow), and anonymous / unauthenticated access is denied by default. Adding a tenant-bearing table without this full battery fails CI.
+
+**A5. Resolver as critical infrastructure.** The ADR-011 resolver called by every RLS policy is treated as critical infrastructure. It must be deterministic (same inputs → same output, no time-of-day drift), small (bounded SQL, no recursive expansion beyond the OrgUnit tree walk), heavily tested (positive, negative, and boundary cases in CI), backed by appropriate indexes on `role_assignments` and the OrgUnit tree, and continuously performance-monitored (p50/p95 latency tracked, regressions alertable). Future architectural changes must not materially increase resolver complexity; if they need to, that is its own ADR.
+
+**A6. No privileged integration bypass.** Future APIs, webhooks, external integrations, scheduled jobs, ingestion pipelines, and internal automation services follow this contract **exactly**. There is no "internal service" or "trusted integration" path that skips tenant isolation because it is inside the platform. Any component that needs cross-tenant reach uses operator authority under A2 (audited, reasoned, correlated) — there is no fourth door.
 
 ## Alternatives Considered
 
