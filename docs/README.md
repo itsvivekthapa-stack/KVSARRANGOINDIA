@@ -36,6 +36,11 @@ The knowledge base is being written in reviewed phases so it stays accurate and 
 - [ENGINEERING_CONSTITUTION.md](./ENGINEERING_CONSTITUTION.md) — hard rules, soft rules, how we work
 - [SYSTEM_ARCHITECTURE.md](./SYSTEM_ARCHITECTURE.md) — actual system diagram and data flow
 - [CODING_STANDARDS.md](./CODING_STANDARDS.md) — naming, folders, components, state, imports
+- [adr/](./adr/README.md) — Architecture Decision Records (ADR-001 … ADR-004)
+
+## Document conventions
+
+Every doc starts with a YAML metadata block: `Status`, `Version`, `Last Updated`, `Owner`. Bump `Version` on material changes and update `Last Updated`. Long-term design decisions get an ADR under `docs/adr/` rather than being buried in prose.
 
 ---
 
