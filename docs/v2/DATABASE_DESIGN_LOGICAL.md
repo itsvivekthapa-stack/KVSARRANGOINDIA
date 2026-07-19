@@ -775,4 +775,5 @@ Any future change that would require reopening a foundational ADR is evaluated a
 
 ## Approval Gate
 
-This document is a **draft**. It becomes authoritative only after explicit review and approval. No physical schema work, no SQL, no migration scripts should proceed until then.
+**Approved with minor amendments — 2026-07-19.** The seven review amendments are incorporated as §21–§27 and referenced from the Conformance Matrix (§0). No further logical redesign is scheduled. Phase 3 — Physical Database Schema and SQL Migration Design — may proceed against this document as the authoritative logical baseline.
+
