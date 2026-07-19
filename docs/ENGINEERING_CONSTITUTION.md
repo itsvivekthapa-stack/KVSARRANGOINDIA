@@ -1,3 +1,10 @@
+---
+Status: Active
+Version: 1.0
+Last Updated: 2026-07-19
+Owner: KVS ARRANGO Engineering
+---
+
 # ENGINEERING CONSTITUTION
 
 > The rules of the road. Hard rules are non-negotiable. Soft rules are the default and require a written reason to break.

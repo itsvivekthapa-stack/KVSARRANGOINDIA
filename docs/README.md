@@ -1,3 +1,10 @@
+---
+Status: Active
+Version: 1.1
+Last Updated: 2026-07-19
+Owner: KVS ARRANGO Engineering
+---
+
 # KVS ARRANGO — Engineering Knowledge Base
 
 This folder is the source of truth for how KVS ARRANGO is designed, built, and operated. It is generated from the actual codebase, not from templates. Every claim here should be verifiable by opening the file it references.
