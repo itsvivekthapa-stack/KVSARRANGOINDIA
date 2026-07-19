@@ -318,7 +318,7 @@ export function PremiumVideoPlayer({ src, poster, className, title }: Props) {
           {/* Timeline */}
           <div
             ref={timelineRef}
-            className="kvs-timeline relative h-6 flex items-center cursor-pointer touch-none"
+            className="kvs-timeline group/tl relative h-7 flex items-center cursor-pointer touch-none"
             onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); setDragging(true); seekFromEvent(e.clientX); }}
             onMouseMove={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
@@ -326,42 +326,59 @@ export function PremiumVideoPlayer({ src, poster, className, title }: Props) {
             }}
             onMouseLeave={() => setHoverPct(null)}
           >
-            <div className="relative h-1.5 w-full rounded-full bg-white/20 overflow-hidden transition-[height] duration-150 group-hover:h-2">
+            <div
+              className={`kvs-track relative w-full rounded-full overflow-hidden transition-[height,box-shadow] duration-200 ${
+                dragging ? "h-[7px] shadow-[0_0_20px_rgba(160,140,255,0.45)]" : "h-[4px] group-hover/tl:h-[7px]"
+              }`}
+            >
+              {/* Base rail with subtle noise */}
+              <div className="absolute inset-0 bg-white/15 backdrop-blur-[1px]" />
+              {/* Buffered */}
               <div
-                className="absolute inset-y-0 left-0 bg-white/25"
-                style={{ width: `${bufferedPct}%`, transform: "translateZ(0)" }}
+                className="absolute inset-y-0 left-0 bg-white/30 transition-[width] duration-300 ease-out"
+                style={{ width: `${bufferedPct}%` }}
               />
-              <div
-                className="absolute inset-y-0 left-0 rounded-full"
-                style={{
-                  width: `${progressPct}%`,
-                  background: "linear-gradient(90deg, #7aa8ff 0%, #a58bff 60%, #c9a6ff 100%)",
-                  boxShadow: "0 0 12px rgba(140, 130, 255, 0.55)",
-                  transform: "translateZ(0)",
-                }}
-              />
+              {/* Hover preview fill */}
               {hoverPct != null && (
                 <div
-                  className="absolute inset-y-0 w-px bg-white/60"
-                  style={{ left: `${hoverPct * 100}%` }}
+                  className="absolute inset-y-0 left-0 bg-white/20 transition-[width] duration-75"
+                  style={{ width: `${hoverPct * 100}%` }}
                 />
               )}
+              {/* Played gradient */}
+              <div
+                className="kvs-played absolute inset-y-0 left-0 rounded-full"
+                style={{ width: `${progressPct}%` }}
+              >
+                {/* Traveling sheen */}
+                <div className="kvs-sheen absolute inset-0 rounded-full" />
+                {/* Leading edge glow */}
+                <div className="kvs-edge absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/2" />
+              </div>
             </div>
-            {/* Scrub knob */}
+
+            {/* Scrub knob — always visible on touch, pulses on drag */}
             <div
-              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-3.5 w-3.5 rounded-full bg-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+              className={`kvs-knob absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full bg-white transition-[transform,opacity,width,height] duration-150 ${
+                dragging
+                  ? "opacity-100 h-4 w-4"
+                  : "opacity-0 group-hover/tl:opacity-100 h-3.5 w-3.5"
+              }`}
               style={{ left: `${progressPct}%` }}
             />
+
             {/* Hover time bubble */}
             {hoverTime != null && (
               <div
-                className="pointer-events-none absolute -top-8 -translate-x-1/2 rounded-md bg-black/80 px-2 py-1 text-[11px] font-medium tabular-nums text-white backdrop-blur-sm ring-1 ring-white/10"
+                className="kvs-bubble pointer-events-none absolute -top-9 -translate-x-1/2 rounded-lg bg-black/85 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white backdrop-blur-md ring-1 ring-white/15 shadow-xl"
                 style={{ left: `${(hoverPct ?? 0) * 100}%` }}
               >
                 {fmt(hoverTime)}
+                <span className="absolute left-1/2 -bottom-1 -translate-x-1/2 h-2 w-2 rotate-45 bg-black/85 ring-1 ring-white/15" />
               </div>
             )}
           </div>
+
 
           {/* Buttons row */}
           <div className="mt-2 flex items-center gap-1 sm:gap-2 text-white">
