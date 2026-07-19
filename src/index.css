@@ -1047,8 +1047,58 @@
 /* Timeline hover expand handled via group-hover in JSX */
 .kvs-timeline { -webkit-tap-highlight-color: transparent; }
 
+/* Played gradient — brand-tinted, animated */
+.kvs-player .kvs-played {
+  background: linear-gradient(90deg, #7aa8ff 0%, #a58bff 55%, #ff8fb8 100%);
+  background-size: 200% 100%;
+  animation: kvsHueDrift 8s ease-in-out infinite alternate;
+  box-shadow: 0 0 14px rgba(160, 140, 255, 0.55), inset 0 0 0 1px rgba(255,255,255,0.15);
+}
+@keyframes kvsHueDrift {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
+/* Traveling sheen across played portion */
+.kvs-player .kvs-sheen {
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: kvsSheen 2.8s linear infinite;
+  mix-blend-mode: overlay;
+  opacity: .55;
+}
+@keyframes kvsSheen {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* Leading-edge glow dot */
+.kvs-player .kvs-edge {
+  width: 10px; height: 10px; border-radius: 999px;
+  background: radial-gradient(circle, #ffffff 0%, #dcd0ff 60%, rgba(220,200,255,0) 72%);
+  box-shadow: 0 0 12px rgba(200, 180, 255, 0.9), 0 0 24px rgba(160, 140, 255, 0.7);
+  animation: kvsPulse 1.8s ease-in-out infinite;
+}
+@keyframes kvsPulse {
+  0%, 100% { transform: translate(50%, -50%) scale(1);   opacity: .95; }
+  50%      { transform: translate(50%, -50%) scale(1.35); opacity: .7; }
+}
+
+/* Knob glow */
+.kvs-player .kvs-knob {
+  box-shadow: 0 0 0 4px rgba(255,255,255,0.12), 0 4px 14px rgba(0,0,0,0.5), 0 0 18px rgba(180,160,255,0.55);
+}
+
+/* Touch devices: no hover — keep controls discoverable */
+@media (hover: none) {
+  .kvs-player .kvs-track { height: 6px !important; }
+  .kvs-player .kvs-knob  { opacity: 1 !important; }
+}
+
 /* Reduced motion: keep functional visibility, quiet decorative motion */
 @media (prefers-reduced-motion: reduce) {
-  .kvs-shimmer, .kvs-skip, .kvs-bigplay { animation: none !important; }
+  .kvs-shimmer, .kvs-skip, .kvs-bigplay,
+  .kvs-player .kvs-sheen, .kvs-player .kvs-edge, .kvs-player .kvs-played { animation: none !important; }
 }
+
 
