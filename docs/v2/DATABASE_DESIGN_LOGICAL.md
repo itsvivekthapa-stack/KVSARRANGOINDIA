@@ -31,8 +31,10 @@ Every design decision below is traced to the ADRs it implements. This section is
 | ADR-013 (ingestion contract) | §3 IngestionCandidate as interchange aggregate, §16 data integrity, §14 versioning |
 | ADR-014 (session lifecycle) | §10 Session strategy; session_id as mandatory join key in §7 |
 | ADR-015 (shadow mode + cutover verification) | §17 CutoverVerificationRecord, shadow telemetry tables |
+| Review amendments (2026-07-19) | §21 Soft delete, §22 Master data versioning, §23 Identifier strategy, §24 Catalog governance, §25 Event ordering, §26 Data quality metrics, §27 Non-functional requirements |
 
 If a later decision conflicts with any row above, that decision is wrong until the corresponding ADR is superseded.
+
 
 ---
 
