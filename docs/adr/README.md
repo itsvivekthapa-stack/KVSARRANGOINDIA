@@ -37,6 +37,11 @@ Alternatives considered: what we rejected and why
 | [ADR-008](./ADR-008-flexible-org-tree-without-hardcoded-encoding.md) | Flexible OrgUnit tree; encoding deferred to evidence | Accepted |
 | [ADR-009](./ADR-009-phased-pilot-before-national-rollout.md) | Phased 3–5 school pilot before national rollout | Accepted |
 | [ADR-010](./ADR-010-boring-infrastructure-for-v2.md) | Keep infrastructure boring for v2 | Accepted |
+| [ADR-011](./ADR-011-v2-identity-and-orgunit-permissions.md) | v2 identity, roles, and OrgUnit-scoped permissions | Proposed |
+| [ADR-012](./ADR-012-tenant-isolation-contract.md) | Tenant isolation contract and RLS discipline | Proposed |
+| [ADR-013](./ADR-013-ingestion-contract.md) | Ingestion contract between AI and the deterministic core | Proposed |
+| [ADR-014](./ADR-014-academic-session-lifecycle.md) | AcademicSession lifecycle and rollover | Proposed |
+| [ADR-015](./ADR-015-shadow-mode-and-cutover-verification.md) | Shadow-mode definition and cutover verification criteria | Proposed |
 
 ## When to write a new ADR
 
