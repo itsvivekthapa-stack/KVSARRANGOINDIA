@@ -1,6 +1,6 @@
 ---
 Status: Active
-Version: 1.1
+Version: 1.2
 Last Updated: 2026-07-19
 Owner: KVS ARRANGO Engineering
 ---
@@ -25,8 +25,8 @@ The knowledge base is being written in reviewed phases so it stays accurate and 
 | Phase | Scope | Status |
 |-------|-------|--------|
 | 1 | Foundation — PROJECT_BIBLE, ENGINEERING_CONSTITUTION, SYSTEM_ARCHITECTURE, CODING_STANDARDS | ✅ Complete |
-| 2 | Data & Domain — DATABASE_ARCHITECTURE, ARRANGEMENT_ENGINE, AUTHENTICATION, AUTHORIZATION_AND_PERMISSIONS, STORAGE, API_DOCUMENTATION | ⏳ Pending review of Phase 1 |
-| 3 | Experience Layer — DESIGN_SYSTEM, UI_UX_GUIDELINES, COMPONENT_LIBRARY, ACCESSIBILITY | ⏳ |
+| 2 | Data & Domain — DATABASE_ARCHITECTURE, ARRANGEMENT_ENGINE, AUTHENTICATION, AUTHORIZATION_AND_PERMISSIONS, STORAGE, API_DOCUMENTATION | ✅ Complete |
+| 3 | Experience Layer — DESIGN_SYSTEM, UI_UX_GUIDELINES, COMPONENT_LIBRARY, ACCESSIBILITY | ⏳ Pending review of Phase 2 |
 | 4 | Ops & Quality — PERFORMANCE_GUIDE, SECURITY, QA_STANDARDS, TESTING_GUIDE, DEPLOYMENT, CI_CD, GITHUB_WORKFLOW, CHANGELOG | ⏳ |
 | 5 | Forward-looking — PRODUCT_ROADMAP, KNOWN_LIMITATIONS, CONNECTOR_RECOMMENDATIONS, TECH_DEBT_REGISTER | ⏳ |
 
@@ -37,6 +37,15 @@ The knowledge base is being written in reviewed phases so it stays accurate and 
 - [SYSTEM_ARCHITECTURE.md](./SYSTEM_ARCHITECTURE.md) — actual system diagram and data flow
 - [CODING_STANDARDS.md](./CODING_STANDARDS.md) — naming, folders, components, state, imports
 - [adr/](./adr/README.md) — Architecture Decision Records (ADR-001 … ADR-004)
+
+## Phase 2 index
+
+- [DATABASE_ARCHITECTURE.md](./DATABASE_ARCHITECTURE.md) — every table, column, RLS policy, grant, enum, verified against the live schema
+- [ARRANGEMENT_ENGINE.md](./ARRANGEMENT_ENGINE.md) — hard rules, scoring, Saturday CCA, XI C pair, accessibility, auto-merge, lunch duty
+- [AUTHENTICATION.md](./AUTHENTICATION.md) — sign-up/sign-in flows, access-status state machine, password reset
+- [AUTHORIZATION_AND_PERMISSIONS.md](./AUTHORIZATION_AND_PERMISSIONS.md) — role capability matrix, RLS + RPC enforcement layers
+- [STORAGE.md](./STORAGE.md) — the three buckets, policies, signed URLs, upload flows
+- [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) — every RPC, both edge functions, error contracts
 
 ## Document conventions
 
