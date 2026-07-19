@@ -1,9 +1,10 @@
 ---
 Status: Active
-Version: 1.2
+Version: 1.3
 Last Updated: 2026-07-19
 Owner: KVS ARRANGO Engineering
 ---
+
 
 # KVS ARRANGO — Engineering Knowledge Base
 
@@ -26,7 +27,7 @@ The knowledge base is being written in reviewed phases so it stays accurate and 
 |-------|-------|--------|
 | 1 | Foundation — PROJECT_BIBLE, ENGINEERING_CONSTITUTION, SYSTEM_ARCHITECTURE, CODING_STANDARDS | ✅ Complete |
 | 2 | Data & Domain — DATABASE_ARCHITECTURE, ARRANGEMENT_ENGINE, AUTHENTICATION, AUTHORIZATION_AND_PERMISSIONS, STORAGE, API_DOCUMENTATION | ✅ Complete |
-| 3 | Experience Layer — DESIGN_SYSTEM, UI_UX_GUIDELINES, COMPONENT_LIBRARY, ACCESSIBILITY | ⏳ Pending review of Phase 2 |
+| 3 | Experience Layer — DESIGN_SYSTEM, UI_UX_GUIDELINES, COMPONENT_LIBRARY, ACCESSIBILITY | ✅ Complete |
 | 4 | Ops & Quality — PERFORMANCE_GUIDE, SECURITY, QA_STANDARDS, TESTING_GUIDE, DEPLOYMENT, CI_CD, GITHUB_WORKFLOW, CHANGELOG | ⏳ |
 | 5 | Forward-looking — PRODUCT_ROADMAP, KNOWN_LIMITATIONS, CONNECTOR_RECOMMENDATIONS, TECH_DEBT_REGISTER | ⏳ |
 
@@ -46,6 +47,13 @@ The knowledge base is being written in reviewed phases so it stays accurate and 
 - [AUTHORIZATION_AND_PERMISSIONS.md](./AUTHORIZATION_AND_PERMISSIONS.md) — role capability matrix, RLS + RPC enforcement layers
 - [STORAGE.md](./STORAGE.md) — the three buckets, policies, signed URLs, upload flows
 - [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) — every RPC, both edge functions, error contracts
+
+## Phase 3 index
+
+- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) — colour, typography, radius, shadow, motion, documented exceptions
+- [UI_UX_GUIDELINES.md](./UI_UX_GUIDELINES.md) — page shells, mobile rules, loading/empty/error states, copy voice
+- [COMPONENT_LIBRARY.md](./COMPONENT_LIBRARY.md) — every application-owned component under `src/components/**`
+- [ACCESSIBILITY.md](./ACCESSIBILITY.md) — WCAG posture, keyboard contracts, contrast audit, findings A1–A7
 
 ## Document conventions
 
