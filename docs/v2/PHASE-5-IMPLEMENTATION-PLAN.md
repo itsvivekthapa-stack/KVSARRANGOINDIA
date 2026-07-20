@@ -1,10 +1,11 @@
 ---
-Status: Draft — Awaiting Review
-Version: 0.1
+Status: Approved (2026-07-20)
+Version: 1.0
 Phase: 5 — Backend / API Implementation
 Owner: KVS ARRANGO Engineering
-Date: 2026-07-19
+Date: 2026-07-20
 Depends on: DATABASE_IMPLEMENTATION_COMPLETION_REPORT.md (Phase 4 closed), ADR-005 → ADR-015 (frozen)
+Approval note: Approved with three documentation additions (see §21). No architectural changes.
 ---
 
 # Phase 5 — Backend / API Implementation Plan
@@ -284,4 +285,16 @@ Phase 5 is complete when:
 
 ---
 
-**Status:** Awaiting review. No Phase-5 code will be written until this plan is approved (or amended and re-approved).
+## 21. Required Documentation Additions (per approval, 2026-07-20)
+
+Three canonical documents must be produced as part of M1's documentation deliverable (or earlier). They are documentation-only — no architectural change:
+
+1. **API Ownership Matrix** — `docs/v2/api/API_OWNERSHIP_MATRIX.md`. Every externally callable endpoint classified as *PostgREST Read API*, *Edge Function Command API*, *PostgREST RPC*, or *Internal-only Service*. For each: purpose, authentication required, authorization model, RLS dependency, expected caller. This becomes the canonical API contract.
+2. **Canonical Request Lifecycle** — `docs/v2/api/REQUEST_LIFECYCLE.md`. Sequence diagram + narrative for: Browser → Lovable Cloud Auth → Edge Function → `ContextService` → Authorization (RLS + defense-in-depth) → Database → Audit → Response. Reference architecture for all future backend work.
+3. **Observability Model** — `docs/v2/OBSERVABILITY.md`. Structured logging schema, correlation/request IDs, audit correlation, metrics collection, health endpoints, operational dashboards.
+
+Each document is a hard prerequisite for closing M1's delivery report.
+
+---
+
+**Status:** Approved. Milestone 1 (Context & Auth Middleware) will open with a design note for review before any implementation.
