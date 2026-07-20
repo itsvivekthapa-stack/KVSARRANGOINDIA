@@ -39,11 +39,15 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
   const badgeClass = inverted
     ? "border-primary-foreground/40 text-primary-foreground/90"
     : "border-foreground/25 text-foreground/75";
+  const isHome = variant === "home";
+  const version = isHome ? "1.2.27" : "1.1.23";
   return (
     <TooltipProvider delayDuration={120}>
       <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-center leading-relaxed ${baseClass} ${className}`}>
         <p>
-          {variant === "home" || variant === "public" ? (
+          {isHome ? (
+            <>Frontend &amp; Backend by Arrango Crew</>
+          ) : variant === "public" ? (
             <>Frontend of Homepage &amp; Student Page by {nikunj}</>
           ) : variant === "backend" ? (
             <>Arrango Gen developed by {vivek}</>
@@ -57,12 +61,12 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
           <TooltipTrigger asChild>
             <span
               className={`inline-flex items-center rounded-sm border px-2 py-[3px] text-[10px] font-medium uppercase tracking-wider tabular-nums ${badgeClass}`}
-              aria-label="KVS Arrango version 1.1.23"
+              aria-label={`KVS Arrango version ${version}`}
             >
-              KVS Arrango · v1.1.23
+              KVS Arrango · v{version}
             </span>
           </TooltipTrigger>
-          <TooltipContent side="top">Build 1.1.23 — Production Release</TooltipContent>
+          <TooltipContent side="top">Build {version} — Production Release</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>
