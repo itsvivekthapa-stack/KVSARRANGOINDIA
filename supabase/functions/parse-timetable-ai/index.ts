@@ -186,13 +186,19 @@ function compact(grid: string[][]): string[][] {
   return trimmed.map((r) => r.slice(0, maxCol));
 }
 
+// Lovable AI Gateway — uses the platform-managed LOVABLE_API_KEY. No user
+// key required. Default model is a Gemini flash preview; can be overridden
+// via the TIMETABLE_AI_MODEL env var without redeploying the client.
+const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const DEFAULT_MODEL = Deno.env.get("TIMETABLE_AI_MODEL") ?? "google/gemini-3-flash-preview";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const apiKey = Deno.env.get("OPENAI_API_KEY");
+    const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) {
-      return new Response(JSON.stringify({ error: "OPENAI_API_KEY not configured" }), {
+      return new Response(JSON.stringify({ error: "LOVABLE_API_KEY not configured" }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -205,39 +211,48 @@ Deno.serve(async (req) => {
     }
 
     const grid = compact(body.grid);
-    const userPrompt = `Sheet name: ${body.sheetName}\nKind: ${body.kind}\nGrid (JSON 2D array, ${grid.length} rows):\n${JSON.stringify(grid)}`;
+    const userPrompt = `Sheet name: ${body.sheetName}\nKind: ${body.kind}\nGrid (JSON 2D array, ${grid.length} rows):\n${JSON.stringify(grid)}\n\nRespond with ONLY the JSON object described by the schema — no prose, no markdown fences.`;
 
-    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+    const resp = await fetch(GATEWAY_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        "Lovable-API-Key": apiKey,
+        "X-Lovable-AIG-SDK": "raw-fetch",
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: DEFAULT_MODEL,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPrompt },
         ],
-        response_format: {
-          type: "json_schema",
-          json_schema: { name: `tt_${body.kind}`, schema: SCHEMAS[body.kind], strict: true },
-        },
+        // json_object is universally supported across gateway models; the
+        // schema is enforced by the prompt + post-parse validation.
+        response_format: { type: "json_object" },
         temperature: 0,
       }),
     });
 
     if (!resp.ok) {
       const text = await resp.text();
-      return new Response(JSON.stringify({ error: `OpenAI ${resp.status}: ${text}` }), {
-        status: resp.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      const status = resp.status === 429 || resp.status === 402 ? resp.status : 502;
+      const hint = resp.status === 429
+        ? "Rate limited by AI gateway — please retry in a moment."
+        : resp.status === 402
+        ? "AI credits exhausted for this workspace."
+        : `AI gateway ${resp.status}: ${text}`;
+      return new Response(JSON.stringify({ error: hint, raw: text }), {
+        status, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const json = await resp.json();
-    const content = json?.choices?.[0]?.message?.content;
+    const content: string = json?.choices?.[0]?.message?.content ?? "";
+    // Some models wrap JSON in ```json fences even when asked not to. Strip
+    // them defensively before parsing so we never crash on well-formed output.
+    const cleaned = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
     let parsed: any = {};
-    try { parsed = JSON.parse(content); } catch {
+    try { parsed = JSON.parse(cleaned); } catch {
       return new Response(JSON.stringify({ error: "AI returned non-JSON content", raw: content }), {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
