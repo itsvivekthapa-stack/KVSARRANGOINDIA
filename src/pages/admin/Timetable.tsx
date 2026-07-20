@@ -269,6 +269,8 @@ export default function Timetable() {
             </div>
           )}
 
+          <ArrangoAiStatus active={aiChecking} label="Arrango AI (Gemini 2.5 Pro)" />
+
           {parsed && (
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2">
