@@ -157,8 +157,15 @@ function parseDesignation(raw: string): { honorific: string; name: string; desig
     if (HONORIFIC.test(outside) && !HONORIFIC.test(inside)) { designation = inside; person = outside; }
     else { designation = outside; person = inside; }
   } else {
-    // No designation token anywhere — best effort.
-    person = outside || inside;
+    // No PGT/TGT/PRT anywhere — check for a specialist role name (ART TEACHER, SPORTS COACH, etc.).
+    const roleMatch = ROLE_DESIGNATION_RE.exec(outside) || (inside ? ROLE_DESIGNATION_RE.exec(inside) : null);
+    if (roleMatch) {
+      designation = roleMatch[0].toUpperCase().replace(/\s+/g, " ").trim();
+      // The role IS the identity — keep the full text as name so the row is preserved.
+      person = outside || inside;
+    } else {
+      person = outside || inside;
+    }
   }
 
   // 3. If person merged via "/", pick the one with an honorific.
