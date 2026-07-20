@@ -74,3 +74,17 @@ Future milestones (M6+) will extend this table with `arrangement.*`, `admin.*`, 
 | `GET /rest/v1/v_arrangement_run` | PostgREST Read API | Reproducibility view: hashes, seed, engine_version, diagnostics. | Required (Bearer JWT) | `security_invoker`; RLS on `ops.arrangement_runs`. | Yes. | Admin / debug. | M6 |
 | `ops.begin_arrangement_run(...)` | Internal-only Service | Open a run row; re-checks session state. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Tenant derived from session. | Arrangement service only. | M6 |
 | `ops.record_arrangement_draft(...)` | Internal-only Service | Persist cells/assignments/hash/diagnostics and draft `ops.arrangements` rows atomically. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Bypasses RLS for write. | Arrangement service only. | M6 |
+
+## M7 additions (Arrangement Publish & Ledger)
+
+| Endpoint / Function | Kind | Purpose | Auth | AuthZ | Tenant-scoped | Consumers | Milestone |
+|---|---|---|---|---|---|---|---|
+| `POST /functions/v1/arrangement-publish` | Edge Function Command API | Publish draft rows; enforce weekly cap; write ledger; supersede prior. | Required (Bearer JWT) | Capability `arrangement.publish`; RPC re-checks session & snapshot hash. | Yes. | Admin arrangement UI. | M7 |
+| `POST /functions/v1/arrangement-schedule` | Edge Function Command API | Set `scheduled_publish_at` (draft→scheduled). | Required (Bearer JWT) | Capability `arrangement.schedule`. | Yes. | Admin. | M7 |
+| `POST /functions/v1/arrangement-unschedule` | Edge Function Command API | Cancel scheduled publish (scheduled→draft). | Required (Bearer JWT) | Capability `arrangement.schedule`. | Yes. | Admin. | M7 |
+| `POST /functions/v1/arrangement-cap-preview` | Edge Function Command API | Dry-run weekly-cap check. | Required (Bearer JWT) | Capability `arrangement.draft.read`. | Yes. | Admin. | M7 |
+| `GET /rest/v1/v_weekly_sub_count` | PostgREST Read API | Weekly per-teacher substitution counts (live vs total). | Required (Bearer JWT) | `security_invoker`; RLS on ledger + arrangements. | Yes. | Admin dashboards. | M7 |
+| `ops.publish_arrangement_run(...)` | Internal-only Service | Guards session & snapshot, enforces cap, supersedes, writes ledger. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Tenant derived from run. | Publish service only. | M7 |
+| `ops.schedule_arrangement_run(...)` | Internal-only Service | Transitions run's arrangements to `scheduled`. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | Publish service only. | M7 |
+| `ops.unschedule_arrangement_run(...)` | Internal-only Service | Reverts `scheduled`→`draft`. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | Publish service only. | M7 |
+| `ops.preview_arrangement_cap(...)` | Internal-only Service | Read-only cap-impact projection. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | Publish service only. | M7 |
