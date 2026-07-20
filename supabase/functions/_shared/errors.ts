@@ -1,7 +1,8 @@
-// M1 — Shared error shape and code enum for all Phase-5 Edge Functions.
+// Shared error shape and code enum for all Phase-5 Edge Functions.
 // Stable across API versions. See docs/v2/api/errors.md.
 
 export const ERROR_CODES = {
+  // M1
   AUTH_MISSING: { http: 401, message: "Authentication required" },
   AUTH_EXPIRED: { http: 401, message: "Authentication expired" },
   AUTH_INVALID: { http: 401, message: "Authentication invalid" },
@@ -12,12 +13,23 @@ export const ERROR_CODES = {
   CAPABILITY_DENIED: { http: 403, message: "Capability denied" },
   METHOD_NOT_ALLOWED: { http: 405, message: "Method not allowed" },
   INVALID_INPUT: { http: 400, message: "Invalid input" },
+  INTERNAL: { http: 500, message: "Internal error" },
+  // M3
   SESSION_NOT_FOUND: { http: 404, message: "Session not found" },
   SESSION_STATE_INVALID: { http: 409, message: "Session state does not permit this transition" },
   SESSION_HEALTH_FAILED: { http: 409, message: "Session health check failed" },
-  INTERNAL: { http: 500, message: "Internal error" },
+  // M4
+  INGESTION_REQUEST_INVALID: { http: 400, message: "Ingestion request invalid" },
+  INGESTION_ARTIFACT_MISSING: { http: 400, message: "Artifact reference missing or unreadable" },
+  INGESTION_DUPLICATE_IN_FLIGHT: { http: 202, message: "Ingestion request already in flight" },
+  INGESTION_PROVIDER_TIMEOUT: { http: 504, message: "AI provider timed out" },
+  INGESTION_PROVIDER_UNAVAILABLE: { http: 502, message: "AI provider unavailable" },
+  INGESTION_PROVIDER_RATE_LIMITED: { http: 429, message: "AI provider rate limited" },
+  INGESTION_PROVIDER_MALFORMED: { http: 502, message: "AI provider returned malformed response" },
+  INGESTION_CANDIDATE_NOT_FOUND: { http: 404, message: "Candidate not found" },
+  INGESTION_BATCH_NOT_CANCELLABLE: { http: 409, message: "Batch is not in a cancellable state" },
+  INGESTION_CONFIG_INVALID: { http: 500, message: "Ingestion provider configuration invalid" },
 } as const;
-
 
 export type ErrorCode = keyof typeof ERROR_CODES;
 

@@ -1,6 +1,6 @@
 ---
-Status: Updated (M3)
-Version: 1.2
+Status: Updated (M4)
+Version: 1.3
 Owner: KVS ARRANGO Engineering
 Date: 2026-07-20
 ---
@@ -37,8 +37,16 @@ Canonical registry of every externally callable endpoint in the KVS ARRANGO v2 b
 | `POST /functions/v1/session-rollover-finalize` | Edge Function Command API | Activate draft successor, archive source. Irreversible. | Required (Bearer JWT) | Capability `session.rollover.execute`. RPC re-checks admin role. | Yes. | Rollover wizard. | M3 |
 | `POST /functions/v1/session-rollover-rollback` | Edge Function Command API | Rollback draft successor while not yet finalized (ADR-014 A1). | Required (Bearer JWT) | Capability `session.rollover.rollback` (narrower audience). RPC re-checks admin role. | Yes. | Rollover wizard. | M3 |
 | `audit.record_event(...)` | Internal-only Service | Append-only audit write path used by Edge Functions. Assigns monotonic per-tenant/month sequence. | N/A (invoked from Edge Function context) | SECURITY DEFINER; EXECUTE granted to `authenticated`, `service_role`. | Bypasses table RLS by design (append-only). | `AuditService` only. | M3 |
+| `POST /functions/v1/ingestion-upload-init` | Edge Function Command API | Mint signed upload target + immutable `ingestion_request_id`. Audited `create`. | Required (Bearer JWT) | Capability `ingestion.artifact.upload`. | Signed URL scoped to `ingestion` bucket. | Admin upload UI. | M4 |
+| `POST /functions/v1/ingestion-submit` | Edge Function Command API | Dispatch artifact through `IngestionProvider` adapter, persist candidates, record outcome. Idempotent on `ingestion_request_id`. | Required (Bearer JWT) | Capability `ingestion.artifact.submit`. | `ingestion.begin_batch`, `record_candidate`, `mark_batch_outcome` SECURITY DEFINER. | Admin upload UI. | M4 |
+| `GET /functions/v1/ingestion-candidate-get` | Edge Function Command API | Tenant-scoped single-candidate read. | Required (Bearer JWT) | Capability `ingestion.candidate.read`; user-client read enforces RLS. | RLS on `ingestion.candidates`. | Review UI. | M4 |
+| `POST /functions/v1/ingestion-cancel` | Edge Function Command API | Cancel a pending batch (pending → rejected). Audited. | Required (Bearer JWT) | Capability `ingestion.artifact.submit`. | `ingestion.cancel_batch` SECURITY DEFINER. | Admin upload UI. | M4 |
+| `ingestion.begin_batch(...)` | Internal-only Service | Idempotent batch intake. Returns `(batch_id, duplicate)`. | N/A | SECURITY DEFINER; EXECUTE `authenticated`, `service_role`. | Bypasses table RLS for write; caller tenant supplied. | Ingestion service only. | M4 |
+| `ingestion.record_candidate(...)` | Internal-only Service | Insert candidate into a pending batch, inheriting tenant/orgunit/session/version from the batch. | N/A | SECURITY DEFINER; EXECUTE `authenticated`, `service_role`. | Bypasses table RLS for write. | Ingestion service only. | M4 |
+| `ingestion.mark_batch_outcome(...)` | Internal-only Service | Record adapter outcome, raw response ref, latency. | N/A | SECURITY DEFINER; EXECUTE `authenticated`, `service_role`. | Bypasses table RLS for write. | Ingestion service only. | M4 |
+| `ingestion.cancel_batch(...)` | Internal-only Service | Cancel a pending batch (pending → rejected, outcome='cancelled'). Tenant-scoped. | N/A | SECURITY DEFINER; EXECUTE `authenticated`, `service_role`. | Tenant match enforced inside function. | Ingestion service only. | M4 |
 
-Future milestones (M4+) will extend this table with `ingestion.*`, `arrangement.*`, `admin.*`, `notify.*` families.
+Future milestones (M5+) will extend this table with `ingestion.review.*`, `arrangement.*`, `admin.*`, `notify.*` families.
 
 
 ## Contribution Rules
