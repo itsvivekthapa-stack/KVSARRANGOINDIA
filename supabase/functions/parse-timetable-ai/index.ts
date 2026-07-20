@@ -190,7 +190,10 @@ function compact(grid: string[][]): string[][] {
 // key required. Default model is a Gemini flash preview; can be overridden
 // via the TIMETABLE_AI_MODEL env var without redeploying the client.
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const DEFAULT_MODEL = Deno.env.get("TIMETABLE_AI_MODEL") ?? "google/gemini-3-flash-preview";
+// Default to Gemini 2.5 Flash Lite — the fastest general model on Lovable AI.
+// Big timetable grids on the "pro" tiers can take minutes; the lite model
+// handles the same JSON in seconds. Override via TIMETABLE_AI_MODEL if needed.
+const DEFAULT_MODEL = Deno.env.get("TIMETABLE_AI_MODEL") ?? "google/gemini-2.5-flash-lite";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
