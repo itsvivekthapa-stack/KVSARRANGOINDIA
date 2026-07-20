@@ -52,6 +52,12 @@ export const ERROR_CODES = {
   ARRANGEMENT_CAP_EXCEEDED: { http: 409, message: "Weekly substitution cap exceeded" },
   ARRANGEMENT_SCHEDULE_IN_PAST: { http: 400, message: "Scheduled publish time must be in the future" },
   ARRANGEMENT_NOT_SCHEDULABLE: { http: 409, message: "Arrangement cannot be scheduled" },
+  // M9
+  EXPORT_RUN_NOT_PUBLISHED: { http: 409, message: "Run must be published before export" },
+  EXPORT_RENDER_FAILURE: { http: 500, message: "PDF renderer failed" },
+  EXPORT_STORAGE_FAILURE: { http: 502, message: "Export storage upload failed" },
+  EXPORT_NOT_FOUND: { http: 404, message: "Export not found" },
+  NOTIFICATION_NOT_FOUND: { http: 404, message: "Notification not found" },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
