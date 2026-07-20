@@ -90,3 +90,13 @@ Later milestones append their own codes (e.g. `ARRANGEMENT_CAP_EXCEEDED`). Every
 | `ARRANGEMENT_NO_CANDIDATE_TEACHERS` | 409 | Engine produced zero assignments; diagnostics attached. | Review absentees / suspensions. |
 | `ARRANGEMENT_ENGINE_FAILURE` | 500 | Engine threw or persistence RPC failed. | Retry; if persists, cite `correlation_id`. |
 | `ARRANGEMENT_RUN_NOT_FOUND` | 404 | Run not visible under caller RLS. | Verify `run_id` and tenant scope. |
+
+## Codes added in M7 (Arrangement Publish & Ledger)
+
+| Code | HTTP | Meaning | Client action |
+|---|---|---|---|
+| `ARRANGEMENT_RUN_NOT_PUBLISHABLE` | 409 | Run has no draft/scheduled rows. | Regenerate draft. |
+| `ARRANGEMENT_STALE_INPUT` | 409 | Canonical inputs changed since generation. | Regenerate draft and retry. |
+| `ARRANGEMENT_CAP_EXCEEDED` | 409 | Weekly substitution cap exceeded; `details.violations` lists teachers. | Rebalance absentees or raise cap. |
+| `ARRANGEMENT_SCHEDULE_IN_PAST` | 400 | `publish_at` ≤ now(). | Pick a future time. |
+| `ARRANGEMENT_NOT_SCHEDULABLE` | 409 | Arrangement already published or superseded. | Refresh state. |
