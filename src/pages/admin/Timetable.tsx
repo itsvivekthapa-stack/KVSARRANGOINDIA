@@ -177,13 +177,19 @@ export default function Timetable() {
       if (d.subjectTeachers)   calls.push({ kind: "subjectTeachers",   sheet: d.subjectTeachers });
 
       const aiAgg: any = { warnings: [], errors: [] };
-      for (const c of calls) {
+      // Run all sheet reads in parallel — was sequential, which is why users saw
+      // "Arrango AI is reading…" spin for a long time on multi-sheet workbooks.
+      const results = await Promise.all(calls.map(async (c) => {
         const grid = base.rawSheets[c.sheet];
-        if (!grid) continue;
+        if (!grid) return { c, data: null, error: null };
         const { data, error } = await supabase.functions.invoke("parse-timetable-ai", {
           body: { sheetName: c.sheet, grid, kind: c.kind },
         });
+        return { c, data, error };
+      }));
+      for (const { c, data, error } of results) {
         if (error) { aiAgg.errors.push(`${c.sheet}: ${error.message}`); continue; }
+        if (data?.error)             { aiAgg.errors.push(`${c.sheet}: ${data.error}`); continue; }
         if (data?.teachers)          aiAgg.teachers = data.teachers.map((t: any) => ({ ...t, schedule: t.schedule ?? {} }));
         if (data?.classBlocks)       aiAgg.classBlocks = data.classBlocks;
         if (data?.labBlocks)         aiAgg.labBlocks = data.labBlocks;
