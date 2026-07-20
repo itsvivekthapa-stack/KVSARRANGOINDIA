@@ -1,6 +1,6 @@
 ---
-Status: Updated (M4)
-Version: 1.3
+Status: Updated (M5)
+Version: 1.4
 Owner: KVS ARRANGO Engineering
 Date: 2026-07-20
 ---
@@ -45,8 +45,16 @@ Canonical registry of every externally callable endpoint in the KVS ARRANGO v2 b
 | `ingestion.record_candidate(...)` | Internal-only Service | Insert candidate into a pending batch, inheriting tenant/orgunit/session/version from the batch. | N/A | SECURITY DEFINER; EXECUTE `authenticated`, `service_role`. | Bypasses table RLS for write. | Ingestion service only. | M4 |
 | `ingestion.mark_batch_outcome(...)` | Internal-only Service | Record adapter outcome, raw response ref, latency. | N/A | SECURITY DEFINER; EXECUTE `authenticated`, `service_role`. | Bypasses table RLS for write. | Ingestion service only. | M4 |
 | `ingestion.cancel_batch(...)` | Internal-only Service | Cancel a pending batch (pending → rejected, outcome='cancelled'). Tenant-scoped. | N/A | SECURITY DEFINER; EXECUTE `authenticated`, `service_role`. | Tenant match enforced inside function. | Ingestion service only. | M4 |
+| `POST /functions/v1/ingestion-validate-batch` | Edge Function Command API | Run deterministic validation gate over a batch; insert findings; transition candidates to validated/invalid. Idempotent. | Required (Bearer JWT) | Capability `ingestion.batch.validate`. | `ingestion.record_findings_batch` SECURITY DEFINER. | Review UI. | M5 |
+| `POST /functions/v1/ingestion-review-decide` | Edge Function Command API | Record immutable per-candidate decision (accepted/rejected/corrected). One decision per candidate. | Required (Bearer JWT) | Capability `ingestion.candidate.review`. | Insert on `ingestion.review_actions`; DB triggers enforce ADR-013 preconditions. | Review UI. | M5 |
+| `POST /functions/v1/ingestion-candidate-promote` | Edge Function Command API | Promote an accepted candidate to canonical via type-dispatched promoter. Idempotent on candidate id. | Required (Bearer JWT) | Capability `ingestion.candidate.promote`. | `ingestion.promote_candidate` SECURITY DEFINER. | Review UI. | M5 |
+| `GET /functions/v1/ingestion-batch-summary` | Edge Function Command API | Per-batch state + finding aggregates. | Required (Bearer JWT) | Capability `ingestion.candidate.read`. | `api_read.v_ingestion_batch_summary` (RLS). | Review UI header. | M5 |
+| `GET /rest/v1/v_ingestion_findings` | PostgREST Read API | Per-candidate validation findings (RLS-scoped). | Required (Bearer JWT) | `security_invoker` view; RLS on `ingestion.validation_findings`. | Yes. | Review UI. | M5 |
+| `GET /rest/v1/v_ingestion_batch_summary` | PostgREST Read API | Per-batch state and finding aggregates (RLS-scoped). | Required (Bearer JWT) | `security_invoker` view; RLS on `ingestion.*`. | Yes. | Review UI. | M5 |
+| `ingestion.record_findings_batch(uuid, jsonb)` | Internal-only Service | Insert validation findings idempotently; transition candidates to validated/invalid. | N/A | SECURITY DEFINER; EXECUTE `authenticated`, `service_role`. | Bypasses table RLS for write. | Review service only. | M5 |
+| `ingestion.promote_candidate(uuid, uuid)` | Internal-only Service | Dispatcher to per-type canonical promoters; records `ingestion.promotions`; marks candidate superseded. Idempotent. | N/A | SECURITY DEFINER; EXECUTE `authenticated`, `service_role`. | Bypasses RLS for write; session lifecycle enforced inside. | Review service only. | M5 |
 
-Future milestones (M5+) will extend this table with `ingestion.review.*`, `arrangement.*`, `admin.*`, `notify.*` families.
+Future milestones (M6+) will extend this table with `arrangement.*`, `admin.*`, `notify.*` families.
 
 
 ## Contribution Rules
