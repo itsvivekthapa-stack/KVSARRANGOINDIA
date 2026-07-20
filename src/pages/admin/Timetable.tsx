@@ -159,13 +159,16 @@ export default function Timetable() {
     loadVersions();
   };
 
-  // Run the AI-fallback edge function across all detected sheets and merge results.
-  const runAiCheck = async () => {
-    if (!parsed) return;
+  // Run Arrango AI across all detected sheets and merge results. Accepts an
+  // optional freshly-parsed result so callers can invoke this from onPick
+  // without racing React state.
+  const runAiCheck = async (source?: ImportResult) => {
+    const base = source ?? parsed;
+    if (!base) return;
     setAiChecking(true);
     try {
       const calls: Array<{ kind: string; sheet: string }> = [];
-      const d = parsed.detected;
+      const d = base.detected;
       if (d.teacherwise)       calls.push({ kind: "teacherwise",       sheet: d.teacherwise });
       if (d.classwise)         calls.push({ kind: "classwise",         sheet: d.classwise });
       if (d.labTT)             calls.push({ kind: "labtt",             sheet: d.labTT });
@@ -175,7 +178,7 @@ export default function Timetable() {
 
       const aiAgg: any = { warnings: [], errors: [] };
       for (const c of calls) {
-        const grid = parsed.rawSheets[c.sheet];
+        const grid = base.rawSheets[c.sheet];
         if (!grid) continue;
         const { data, error } = await supabase.functions.invoke("parse-timetable-ai", {
           body: { sheetName: c.sheet, grid, kind: c.kind },
@@ -191,11 +194,11 @@ export default function Timetable() {
         if (Array.isArray(data?.errors))   aiAgg.errors.push(...data.errors.map((e: string) => `${c.sheet}: ${e}`));
       }
 
-      const merged = mergeAiResult(parsed, aiAgg);
+      const merged = mergeAiResult(base, aiAgg);
       setParsed(merged);
-      toast({ title: "AI check complete", description: `${merged.teachers.length} teachers · ${aiAgg.warnings.length} AI warning(s)` });
+      toast({ title: "Arrango AI ready", description: `${merged.teachers.length} teachers understood · ${aiAgg.warnings.length} note(s)` });
     } catch (e: any) {
-      toast({ title: "AI check failed", description: e?.message ?? String(e), variant: "destructive" });
+      toast({ title: "Arrango AI unavailable", description: e?.message ?? String(e), variant: "destructive" });
     } finally {
       setAiChecking(false);
     }
