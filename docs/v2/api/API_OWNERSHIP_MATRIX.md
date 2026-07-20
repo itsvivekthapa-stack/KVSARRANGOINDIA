@@ -1,9 +1,10 @@
 ---
-Status: Updated (M2)
-Version: 1.1
+Status: Updated (M3)
+Version: 1.2
 Owner: KVS ARRANGO Engineering
 Date: 2026-07-20
 ---
+
 
 # API Ownership Matrix
 
@@ -31,8 +32,14 @@ Canonical registry of every externally callable endpoint in the KVS ARRANGO v2 b
 | `GET /rest/v1/v_weekly_ledger` | PostgREST Read API | Per-teacher weekly substitution ledger. | Required (Bearer JWT) | `security_invoker` view; RLS on `ops.weekly_sub_ledger`. | Yes. | Load balancing, reports. | M2 |
 | `GET /rest/v1/v_ingestion_candidates_open` | PostgREST Read API | Ingestion candidates awaiting review (list projection; payload omitted). | Required (Bearer JWT) | `security_invoker` view; RLS on `ingestion.candidates`. | Yes. | Review queue UI (M4+). | M2 |
 | `GET /rest/v1/v_session_health` | PostgREST Read API | Health check snapshot for caller's active session. | Required (Bearer JWT) | Function-backed via `academic.validate_session_health(session_id)` with session id from resolver. | Resolver + function policies. | Admin dashboards, rollover pre-flight. | M2 |
+| `GET\|POST /functions/v1/session-health` | Edge Function Command API | Pre-flight health check for a given session. Audited `read_sensitive`. | Required (Bearer JWT) | `withContext`; no capability required; server-side tenant-scoped session lookup. | RLS on `academic.sessions`; `validate_session_health` invoked via user client. | Admin UI, rollover wizard, ops. | M3 |
+| `POST /functions/v1/session-rollover-begin` | Edge Function Command API | Create draft successor session for a source session (ADR-014 A2). Idempotent. | Required (Bearer JWT) | Capability `session.rollover.execute` (Primary Administrator / Platform Operator). RPC re-checks admin role. | Yes — source session must be visible under caller RLS. | Rollover wizard. | M3 |
+| `POST /functions/v1/session-rollover-finalize` | Edge Function Command API | Activate draft successor, archive source. Irreversible. | Required (Bearer JWT) | Capability `session.rollover.execute`. RPC re-checks admin role. | Yes. | Rollover wizard. | M3 |
+| `POST /functions/v1/session-rollover-rollback` | Edge Function Command API | Rollback draft successor while not yet finalized (ADR-014 A1). | Required (Bearer JWT) | Capability `session.rollover.rollback` (narrower audience). RPC re-checks admin role. | Yes. | Rollover wizard. | M3 |
+| `audit.record_event(...)` | Internal-only Service | Append-only audit write path used by Edge Functions. Assigns monotonic per-tenant/month sequence. | N/A (invoked from Edge Function context) | SECURITY DEFINER; EXECUTE granted to `authenticated`, `service_role`. | Bypasses table RLS by design (append-only). | `AuditService` only. | M3 |
 
-Future milestones (M3+) will extend this table with `session.*`, `ingestion.*`, `arrangement.*`, `admin.*`, `notify.*` families.
+Future milestones (M4+) will extend this table with `ingestion.*`, `arrangement.*`, `admin.*`, `notify.*` families.
+
 
 ## Contribution Rules
 
