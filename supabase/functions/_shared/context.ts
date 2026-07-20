@@ -179,12 +179,12 @@ export function withContext(opts: WithContextOptions, handler: Handler) {
       }
 
       if (opts.requireCapabilities?.length) {
-        // Defense in depth: consult platform.role_mode_grants for role→capability mapping.
+        // Defense in depth: consult platform.role_capabilities for role→capability mapping.
         const { data: grants, error } = await ctx.admin.schema("platform")
-          .from("role_mode_grants")
+          .from("role_capabilities")
           .select("capability_key")
           .in("role_key", ctx.roleKeys);
-        if (error) throw new ContextError("INTERNAL", { where: "role_mode_grants", hint: error.message });
+        if (error) throw new ContextError("INTERNAL", { where: "role_capabilities", hint: error.message });
         const held = new Set((grants ?? []).map((g: { capability_key: string }) => g.capability_key));
         const missing = opts.requireCapabilities.filter((c) => !held.has(c));
         if (missing.length > 0) {
@@ -192,6 +192,7 @@ export function withContext(opts: WithContextOptions, handler: Handler) {
           throw new ContextError("CAPABILITY_DENIED", { missing });
         }
       }
+
 
       ctx.log("request_start", {
         method: req.method,
