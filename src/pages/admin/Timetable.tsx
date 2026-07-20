@@ -159,26 +159,35 @@ export default function Timetable() {
     loadVersions();
   };
 
-  // Run Arrango AI across all detected sheets and merge results. Accepts an
-  // optional freshly-parsed result so callers can invoke this from onPick
-  // without racing React state.
-  const runAiCheck = async (source?: ImportResult) => {
+  // Run Arrango AI ONLY on sheets the deterministic parser could not handle.
+  // The deterministic parser is instant and produces perfect results when the
+  // sheet structure matches the KV template; AI is the safety net for exotic
+  // layouts. Sending 500-row grids to any model takes minutes and often times
+  // out, so we skip AI whenever there's nothing for it to fix.
+  const runAiCheck = async (source?: ImportResult, opts?: { force?: boolean }) => {
     const base = source ?? parsed;
     if (!base) return;
     setAiChecking(true);
     try {
+      const force = opts?.force ?? false;
       const calls: Array<{ kind: string; sheet: string }> = [];
       const d = base.detected;
-      if (d.teacherwise)       calls.push({ kind: "teacherwise",       sheet: d.teacherwise });
-      if (d.classwise)         calls.push({ kind: "classwise",         sheet: d.classwise });
-      if (d.labTT)             calls.push({ kind: "labtt",             sheet: d.labTT });
-      if (d.classTeachers)     calls.push({ kind: "classTeachers",     sheet: d.classTeachers });
-      if (d.classDistribution) calls.push({ kind: "classDistribution", sheet: d.classDistribution });
-      if (d.subjectTeachers)   calls.push({ kind: "subjectTeachers",   sheet: d.subjectTeachers });
+      // TEACHERWISE: only if deterministic parse yielded no teachers.
+      if (d.teacherwise       && (force || base.teachers.length === 0))          calls.push({ kind: "teacherwise",       sheet: d.teacherwise });
+      // CLASSWISE: only if deterministic parse yielded no class blocks.
+      if (d.classwise         && (force || base.classBlocks.length === 0))       calls.push({ kind: "classwise",         sheet: d.classwise });
+      if (d.labTT             && (force || base.labBlocks.length === 0))         calls.push({ kind: "labtt",             sheet: d.labTT });
+      if (d.classTeachers     && (force || base.classTeachers.length === 0))     calls.push({ kind: "classTeachers",     sheet: d.classTeachers });
+      if (d.classDistribution && (force || base.classDistribution.length === 0)) calls.push({ kind: "classDistribution", sheet: d.classDistribution });
+      if (d.subjectTeachers   && (force || base.subjectTeachers.length === 0))   calls.push({ kind: "subjectTeachers",   sheet: d.subjectTeachers });
+
+      if (calls.length === 0) {
+        toast({ title: "Arrango AI: nothing to review", description: "Every sheet was understood directly. No AI pass needed." });
+        return;
+      }
 
       const aiAgg: any = { warnings: [], errors: [] };
-      // Run all sheet reads in parallel — was sequential, which is why users saw
-      // "Arrango AI is reading…" spin for a long time on multi-sheet workbooks.
+      // Parallel — the previous sequential loop was the source of the multi-minute waits.
       const results = await Promise.all(calls.map(async (c) => {
         const grid = base.rawSheets[c.sheet];
         if (!grid) return { c, data: null, error: null };
@@ -202,7 +211,7 @@ export default function Timetable() {
 
       const merged = mergeAiResult(base, aiAgg);
       setParsed(merged);
-      toast({ title: "Arrango AI ready", description: `${merged.teachers.length} teachers understood · ${aiAgg.warnings.length} note(s)` });
+      toast({ title: "Arrango AI ready", description: `${merged.teachers.length} teachers · reviewed ${calls.length} sheet(s)` });
     } catch (e: any) {
       toast({ title: "Arrango AI unavailable", description: e?.message ?? String(e), variant: "destructive" });
     } finally {
