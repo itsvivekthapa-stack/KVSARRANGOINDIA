@@ -1,9 +1,10 @@
 ---
-Status: Updated (M2)
-Version: 1.1
+Status: Updated (M3)
+Version: 1.2
 Owner: KVS ARRANGO Engineering
 Date: 2026-07-20
 ---
+
 
 # API Ownership Matrix
 
