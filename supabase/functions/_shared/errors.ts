@@ -11,8 +11,13 @@ export const ERROR_CODES = {
   CONTEXT_AMBIGUOUS: { http: 409, message: "Caller context is ambiguous" },
   CAPABILITY_DENIED: { http: 403, message: "Capability denied" },
   METHOD_NOT_ALLOWED: { http: 405, message: "Method not allowed" },
+  INVALID_INPUT: { http: 400, message: "Invalid input" },
+  SESSION_NOT_FOUND: { http: 404, message: "Session not found" },
+  SESSION_STATE_INVALID: { http: 409, message: "Session state does not permit this transition" },
+  SESSION_HEALTH_FAILED: { http: 409, message: "Session health check failed" },
   INTERNAL: { http: 500, message: "Internal error" },
 } as const;
+
 
 export type ErrorCode = keyof typeof ERROR_CODES;
 
