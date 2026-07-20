@@ -319,17 +319,17 @@ export default function Timetable() {
                   {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   Publish & activate
                 </Button>
-                <Button variant="secondary" onClick={runAiCheck} disabled={aiChecking || !parsed} className="gap-2">
+                <Button variant="secondary" onClick={() => runAiCheck()} disabled={aiChecking || !parsed} className="gap-2">
                   {aiChecking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                  AI second opinion
+                  Re-run Arrango AI
                 </Button>
                 <Button variant="outline" onClick={() => { setFile(null); setParsed(null); if (fileInput.current) fileInput.current.value = ""; }}>
                   Cancel
                 </Button>
               </div>
-              {!parseLooksClean(parsed) && (
-                <p className="text-xs text-muted-foreground">
-                  Parser is unsure about this file — click <span className="font-medium">AI second opinion</span> to have the AI re-check it.
+              {aiChecking && (
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <Sparkles className="h-3 w-3" /> Arrango AI is reading your workbook…
                 </p>
               )}
             </div>
