@@ -48,3 +48,4 @@ Reference architecture for every backend request in KVS ARRANGO v2. All Phase-5 
 - No error path may return a stack trace or SQL string to the client.
 - Every 5xx and every capability denial writes an audit event with the correlation id.
 - Context never leaks between requests: `ctx.db` is per-request; there is no module-scoped mutable state.
+- **Context is propagated by identity, not by connection state.** `SET` / `SET LOCAL` / session GUCs must not be used from Edge Function code to carry request context across statements — pooled connections do not preserve them. Privileged multi-statement work belongs inside a single SECURITY DEFINER RPC. See `docs/v2/api/CONTEXT_PROPAGATION_MODEL.md` (normative).

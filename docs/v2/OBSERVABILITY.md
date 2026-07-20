@@ -56,7 +56,11 @@ Deliverable in M8, backed by the metrics tables above. Baseline panels:
 5. Break-glass event count (should be near zero).
 6. Audit sequence continuity check (gaps = incident).
 
-## 7. Follow-ups (not in M1)
+## 7. Related architecture notes
+
+- `docs/v2/api/CONTEXT_PROPAGATION_MODEL.md` — normative. Explains why request context is carried by JWT + resolver rather than connection-local GUCs, and where SECURITY DEFINER RPCs are the correct escape hatch. Read before designing any new observed operation.
+
+## 8. Follow-ups (not in M1)
 
 - Rate limiting (per-tenant + per-endpoint) — schedule for M11 hardening.
 - Distributed tracing (OpenTelemetry) — deferred; correlation id is sufficient at current scale.
