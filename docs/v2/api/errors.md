@@ -46,5 +46,21 @@ Stable, enumerated error codes returned by every Phase-5 Edge Function. Codes ar
 | `SESSION_STATE_INVALID` | 409 | The session's current state does not permit this transition. | Refresh state; do not retry blindly. |
 | `SESSION_HEALTH_FAILED` | 409 | `validate_session_health` reported failing checks. | Address failing checks and retry. |
 
+## Codes added in M4 (Ingestion API)
+
+| Code | HTTP | Meaning | Client action |
+|---|---|---|---|
+| `INGESTION_REQUEST_INVALID` | 400 | Body/params failed shape or tenant-scope validation. | Fix caller. |
+| `INGESTION_ARTIFACT_MISSING` | 400 | The referenced artifact is not present in storage. | Re-upload the file. |
+| `INGESTION_DUPLICATE_IN_FLIGHT` | 202 | The same `ingestion_request_id` is currently processing. | Poll for the original result. |
+| `INGESTION_PROVIDER_TIMEOUT` | 504 | AI provider exceeded the configured timeout budget. | Retry later; do not resubmit immediately. |
+| `INGESTION_PROVIDER_UNAVAILABLE` | 502 | Provider returned 5xx or network error after retry. | Retry with backoff. |
+| `INGESTION_PROVIDER_RATE_LIMITED` | 429 | Provider rate limit. | Respect retry-after; do not auto-retry. |
+| `INGESTION_PROVIDER_MALFORMED` | 502 | Provider returned unparseable output; raw response retained. | Contact support with `correlation_id`. |
+| `INGESTION_CANDIDATE_NOT_FOUND` | 404 | Candidate not visible in caller tenant. | Verify id / tenant context. |
+| `INGESTION_BATCH_NOT_CANCELLABLE` | 409 | Batch is not in `pending` state. | Refresh batch state. |
+| `INGESTION_CONFIG_INVALID` | 500 | Ingestion provider configuration missing or invalid. | Ops: check `LOVABLE_API_KEY` / `INGESTION_*` env. |
+
 Later milestones append their own codes (e.g. `ARRANGEMENT_CAP_EXCEEDED`, `INGESTION_CANDIDATE_FROZEN`). Every addition must land here in the same PR.
+
 
