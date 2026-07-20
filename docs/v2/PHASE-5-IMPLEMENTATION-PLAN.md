@@ -46,6 +46,7 @@ The plan is deliberately conservative: it favours "boring infrastructure" (ADR-0
 **Principles.**
 
 - The **database is the source of truth for authorization** (RLS + resolvers). The service layer *propagates* context; it never *decides* isolation.
+- **Context propagation is identity-based, not connection-based.** JWT + `platform.resolve_request_context` + RLS is the mandatory path. Connection-local state (`SET` / `SET LOCAL` / GUCs) is unsafe across pooled Edge Function connections and is only permitted inside a single SECURITY DEFINER RPC transaction. See the normative note in `docs/v2/api/CONTEXT_PROPAGATION_MODEL.md`.
 - The **deterministic core lives in the database and in pure TypeScript modules**. AI code sits at the edge and only writes to `ingestion.*`.
 - **Every write path is auditable** via `audit.events`; no service may bypass this.
 - **No privileged bypass** for internal services (ADR-012). Service role usage is limited to scheduled jobs and explicitly-audited maintenance RPCs.
