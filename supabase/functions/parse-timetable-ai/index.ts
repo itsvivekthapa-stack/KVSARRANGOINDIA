@@ -223,7 +223,7 @@ Deno.serve(async (req) => {
     // Guard against runaway upstream latency — abort after 50s so the client
     // gets a clean error instead of a hung "Arrango AI is reading…" spinner.
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 50_000);
+    const timeout = setTimeout(() => controller.abort(), 120_000);
     let resp: Response;
     try {
       resp = await fetch(GATEWAY_URL, {
