@@ -13,6 +13,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import { logActivity } from "@/lib/activity";
 import { parseTimetableFile, parseLooksClean, mergeAiResult, ImportResult } from "@/lib/timetableImport";
+import { ArrangoAiStatus } from "@/components/ArrangoAiStatus";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
