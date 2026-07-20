@@ -299,7 +299,11 @@ function parseTeacherwise(grid: any[][], warnings: string[]): {
       warnings.push(`Could not parse teacher name from "${b.identity}".`);
       return;
     }
-    if (!designation) {
+    // Only warn about missing designation when the identity looks like a named academic
+    // teacher (has an honorific). Specialist/support roles (ART TEACHER, SPORTS COACH,
+    // COUNSELLOR, LIBRARIAN, YOGA TEACHER, AI TEACHER…) don't carry PGT/TGT/PRT and
+    // should never be flagged — the role name itself is the designation.
+    if (!designation && honorific) {
       warnings.push(`Teacher "${name}" is missing a recognised designation (PGT/TGT/PRT).`);
     }
     teachers.push({ honorific, name, designation, schedule: b.schedule, stats: b.stats });
