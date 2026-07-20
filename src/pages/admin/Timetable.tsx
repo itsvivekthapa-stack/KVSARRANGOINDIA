@@ -67,13 +67,17 @@ export default function Timetable() {
     try {
       const result = await parseTimetableFile(f, label || f.name.replace(/\.[^.]+$/, ""));
       setParsed(result);
-      if (result.errors.length > 0) {
-        toast({ title: "File has issues", description: `${result.errors.length} error(s), ${result.warnings.length} warning(s).`, variant: "destructive" });
-      } else {
-        toast({ title: "Parsed", description: `${result.teachers.length} teachers · ${result.periodCount} periods · ${result.days.length} days.` });
+      toast({ title: "File read", description: `${result.teachers.length} teachers detected — Arrango AI is now reviewing…` });
+      // Vision: user uploads, Arrango AI understands everything automatically.
+      // Auto-run AI whenever the deterministic parse isn't clean OR there are warnings/errors.
+      const shouldRunAi = result.errors.length > 0 || result.warnings.length > 0 || !parseLooksClean(result);
+      if (shouldRunAi) {
+        // Fire and forget — runAiCheck reads `parsed` from state closure via ref;
+        // pass the freshly-parsed result directly so we don't race React state.
+        void runAiCheck(result);
       }
     } catch (e: any) {
-      toast({ title: "Parse failed", description: e?.message ?? String(e), variant: "destructive" });
+      toast({ title: "Could not read file", description: e?.message ?? String(e), variant: "destructive" });
     } finally {
       setParsing(false);
     }
@@ -155,13 +159,16 @@ export default function Timetable() {
     loadVersions();
   };
 
-  // Run the AI-fallback edge function across all detected sheets and merge results.
-  const runAiCheck = async () => {
-    if (!parsed) return;
+  // Run Arrango AI across all detected sheets and merge results. Accepts an
+  // optional freshly-parsed result so callers can invoke this from onPick
+  // without racing React state.
+  const runAiCheck = async (source?: ImportResult) => {
+    const base = source ?? parsed;
+    if (!base) return;
     setAiChecking(true);
     try {
       const calls: Array<{ kind: string; sheet: string }> = [];
-      const d = parsed.detected;
+      const d = base.detected;
       if (d.teacherwise)       calls.push({ kind: "teacherwise",       sheet: d.teacherwise });
       if (d.classwise)         calls.push({ kind: "classwise",         sheet: d.classwise });
       if (d.labTT)             calls.push({ kind: "labtt",             sheet: d.labTT });
@@ -171,7 +178,7 @@ export default function Timetable() {
 
       const aiAgg: any = { warnings: [], errors: [] };
       for (const c of calls) {
-        const grid = parsed.rawSheets[c.sheet];
+        const grid = base.rawSheets[c.sheet];
         if (!grid) continue;
         const { data, error } = await supabase.functions.invoke("parse-timetable-ai", {
           body: { sheetName: c.sheet, grid, kind: c.kind },
@@ -187,11 +194,11 @@ export default function Timetable() {
         if (Array.isArray(data?.errors))   aiAgg.errors.push(...data.errors.map((e: string) => `${c.sheet}: ${e}`));
       }
 
-      const merged = mergeAiResult(parsed, aiAgg);
+      const merged = mergeAiResult(base, aiAgg);
       setParsed(merged);
-      toast({ title: "AI check complete", description: `${merged.teachers.length} teachers · ${aiAgg.warnings.length} AI warning(s)` });
+      toast({ title: "Arrango AI ready", description: `${merged.teachers.length} teachers understood · ${aiAgg.warnings.length} note(s)` });
     } catch (e: any) {
-      toast({ title: "AI check failed", description: e?.message ?? String(e), variant: "destructive" });
+      toast({ title: "Arrango AI unavailable", description: e?.message ?? String(e), variant: "destructive" });
     } finally {
       setAiChecking(false);
     }
@@ -235,7 +242,7 @@ export default function Timetable() {
               <div className="space-y-1">
                 <UploadIcon className="h-6 w-6 mx-auto text-muted-foreground" />
                 <div className="text-sm">Click or drop an Excel file (.xlsx/.xls, max 10 MB)</div>
-                <div className="text-xs text-muted-foreground">Required sheets: TEACHERWISE, CLASSWISE, CLASS DISTRIBUTION, CLASS TEACHERS AND CO-CLASS TEACHERS, SUBJECT TEACHERS, LAB TT</div>
+                <div className="text-xs text-muted-foreground">Any Kendriya Vidyalaya timetable workbook — Arrango AI reads it automatically.</div>
               </div>
             )}
           </div>
@@ -312,17 +319,17 @@ export default function Timetable() {
                   {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   Publish & activate
                 </Button>
-                <Button variant="secondary" onClick={runAiCheck} disabled={aiChecking || !parsed} className="gap-2">
+                <Button variant="secondary" onClick={() => runAiCheck()} disabled={aiChecking || !parsed} className="gap-2">
                   {aiChecking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                  AI second opinion
+                  Re-run Arrango AI
                 </Button>
                 <Button variant="outline" onClick={() => { setFile(null); setParsed(null); if (fileInput.current) fileInput.current.value = ""; }}>
                   Cancel
                 </Button>
               </div>
-              {!parseLooksClean(parsed) && (
-                <p className="text-xs text-muted-foreground">
-                  Parser is unsure about this file — click <span className="font-medium">AI second opinion</span> to have the AI re-check it.
+              {aiChecking && (
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <Sparkles className="h-3 w-3" /> Arrango AI is reading your workbook…
                 </p>
               )}
             </div>

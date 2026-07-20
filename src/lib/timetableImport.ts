@@ -78,6 +78,12 @@ const REQUIRED = {
 
 const HONORIFIC = /^(MR|MRS|MS|DR|SHRI|SMT)\.?\s+/i;
 const DESIGNATION_RE = /\b(PGT|TGT|PRT|NTT)\b[\s.-]*([A-Z][A-Z &/]*)?/i;
+// Non-teaching / specialist roles are LEGITIMATE designations too. If the identity
+// row itself IS the role (e.g. "ART TEACHER", "SPORTS COACH 1", "COUNSELLOR",
+// "LIBRARIAN", "YOGA TEACHER", "AI TEACHER 2"), we treat that as both name and
+// designation. These staff appear in the arrangement pool and must never be flagged
+// as "missing designation" — they don't have PGT/TGT/PRT because they're not academic.
+const ROLE_DESIGNATION_RE = /\b(ART\s+TEACHER|SPORTS\s+COACH|YOGA\s+TEACHER|AI\s+TEACHER|COUNSELLOR|COUNSELOR|LIBRARIAN|MUSIC\s+TEACHER|DANCE\s+TEACHER|COMPUTER\s+TEACHER|SPECIAL\s+EDUCATOR|LAB\s+ATTENDANT|LAB\s+ASSISTANT)(?:\s*\d+)?\b/i;
 const DAY_TOKENS: Record<string, Day> = {
   MON: "MON", MONDAY: "MON",
   TUE: "TUE", TUES: "TUE", TUESDAY: "TUE",
@@ -151,8 +157,15 @@ function parseDesignation(raw: string): { honorific: string; name: string; desig
     if (HONORIFIC.test(outside) && !HONORIFIC.test(inside)) { designation = inside; person = outside; }
     else { designation = outside; person = inside; }
   } else {
-    // No designation token anywhere — best effort.
-    person = outside || inside;
+    // No PGT/TGT/PRT anywhere — check for a specialist role name (ART TEACHER, SPORTS COACH, etc.).
+    const roleMatch = ROLE_DESIGNATION_RE.exec(outside) || (inside ? ROLE_DESIGNATION_RE.exec(inside) : null);
+    if (roleMatch) {
+      designation = roleMatch[0].toUpperCase().replace(/\s+/g, " ").trim();
+      // The role IS the identity — keep the full text as name so the row is preserved.
+      person = outside || inside;
+    } else {
+      person = outside || inside;
+    }
   }
 
   // 3. If person merged via "/", pick the one with an honorific.
@@ -286,7 +299,11 @@ function parseTeacherwise(grid: any[][], warnings: string[]): {
       warnings.push(`Could not parse teacher name from "${b.identity}".`);
       return;
     }
-    if (!designation) {
+    // Only warn about missing designation when the identity looks like a named academic
+    // teacher (has an honorific). Specialist/support roles (ART TEACHER, SPORTS COACH,
+    // COUNSELLOR, LIBRARIAN, YOGA TEACHER, AI TEACHER…) don't carry PGT/TGT/PRT and
+    // should never be flagged — the role name itself is the designation.
+    if (!designation && honorific) {
       warnings.push(`Teacher "${name}" is missing a recognised designation (PGT/TGT/PRT).`);
     }
     teachers.push({ honorific, name, designation, schedule: b.schedule, stats: b.stats });
