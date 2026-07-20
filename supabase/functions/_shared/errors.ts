@@ -46,6 +46,12 @@ export const ERROR_CODES = {
   ARRANGEMENT_NO_CANDIDATE_TEACHERS: { http: 409, message: "Engine produced zero assignments" },
   ARRANGEMENT_ENGINE_FAILURE: { http: 500, message: "Arrangement engine failure" },
   ARRANGEMENT_RUN_NOT_FOUND: { http: 404, message: "Arrangement run not found" },
+  // M7
+  ARRANGEMENT_RUN_NOT_PUBLISHABLE: { http: 409, message: "Run has no draft rows to publish" },
+  ARRANGEMENT_STALE_INPUT: { http: 409, message: "Canonical inputs changed since generation" },
+  ARRANGEMENT_CAP_EXCEEDED: { http: 409, message: "Weekly substitution cap exceeded" },
+  ARRANGEMENT_SCHEDULE_IN_PAST: { http: 400, message: "Scheduled publish time must be in the future" },
+  ARRANGEMENT_NOT_SCHEDULABLE: { http: 409, message: "Arrangement cannot be scheduled" },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
