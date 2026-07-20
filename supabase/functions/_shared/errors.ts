@@ -29,6 +29,17 @@ export const ERROR_CODES = {
   INGESTION_CANDIDATE_NOT_FOUND: { http: 404, message: "Candidate not found" },
   INGESTION_BATCH_NOT_CANCELLABLE: { http: 409, message: "Batch is not in a cancellable state" },
   INGESTION_CONFIG_INVALID: { http: 500, message: "Ingestion provider configuration invalid" },
+  // M5
+  INGESTION_BATCH_NOT_FOUND: { http: 404, message: "Ingestion batch not found" },
+  INGESTION_BATCH_NOT_VALIDATABLE: { http: 409, message: "Batch has no candidates awaiting validation" },
+  INGESTION_CANDIDATE_NOT_REVIEWABLE: { http: 409, message: "Candidate is not in a reviewable state" },
+  INGESTION_CANDIDATE_HAS_ERRORS: { http: 409, message: "Candidate has unresolved error findings" },
+  INGESTION_ALREADY_REVIEWED: { http: 409, message: "Candidate already has a review action" },
+  INGESTION_ALREADY_PROMOTED: { http: 200, message: "Candidate already promoted" },
+  INGESTION_PROMOTION_UNSUPPORTED: { http: 400, message: "Promotion not supported for this candidate type" },
+  INGESTION_SESSION_NOT_MUTABLE: { http: 409, message: "Session is not in a mutable state" },
+  INGESTION_CORRECTION_REQUIRED: { http: 400, message: "Correction payload required for corrected action" },
+  INGESTION_CANDIDATE_NOT_ACCEPTED: { http: 409, message: "Candidate has not been accepted" },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
