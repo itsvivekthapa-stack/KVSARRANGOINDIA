@@ -78,6 +78,12 @@ const REQUIRED = {
 
 const HONORIFIC = /^(MR|MRS|MS|DR|SHRI|SMT)\.?\s+/i;
 const DESIGNATION_RE = /\b(PGT|TGT|PRT|NTT)\b[\s.-]*([A-Z][A-Z &/]*)?/i;
+// Non-teaching / specialist roles are LEGITIMATE designations too. If the identity
+// row itself IS the role (e.g. "ART TEACHER", "SPORTS COACH 1", "COUNSELLOR",
+// "LIBRARIAN", "YOGA TEACHER", "AI TEACHER 2"), we treat that as both name and
+// designation. These staff appear in the arrangement pool and must never be flagged
+// as "missing designation" — they don't have PGT/TGT/PRT because they're not academic.
+const ROLE_DESIGNATION_RE = /\b(ART\s+TEACHER|SPORTS\s+COACH|YOGA\s+TEACHER|AI\s+TEACHER|COUNSELLOR|COUNSELOR|LIBRARIAN|MUSIC\s+TEACHER|DANCE\s+TEACHER|COMPUTER\s+TEACHER|SPECIAL\s+EDUCATOR|LAB\s+ATTENDANT|LAB\s+ASSISTANT)(?:\s*\d+)?\b/i;
 const DAY_TOKENS: Record<string, Day> = {
   MON: "MON", MONDAY: "MON",
   TUE: "TUE", TUES: "TUE", TUESDAY: "TUE",
