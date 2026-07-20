@@ -1,6 +1,6 @@
 ---
-Status: Baseline (M1)
-Version: 1.0
+Status: Updated (M2)
+Version: 1.1
 Owner: KVS ARRANGO Engineering
 Date: 2026-07-20
 ---
@@ -11,7 +11,7 @@ Canonical registry of every externally callable endpoint in the KVS ARRANGO v2 b
 
 ## Classification
 
-- **PostgREST Read API** — auto-generated REST over `api_read.*` SECURITY DEFINER views. Read-only. RLS enforced via the underlying view logic.
+- **PostgREST Read API** — auto-generated REST over `api_read.*` views. Read-only. Views are `security_invoker=true` (non-SECURITY-DEFINER) so base-table RLS applies to the caller. Function-backed views wrap SECURITY DEFINER resolvers where required.
 - **Edge Function Command API** — state-changing HTTP endpoint under `/functions/v1/*`. Wrapped by `withContext` (M1) and audited.
 - **PostgREST RPC** — direct RPC over a whitelisted SECURITY DEFINER function.
 - **Internal-only Service** — invoked by scheduled jobs or other Edge Functions; never reachable from the client.
@@ -22,8 +22,17 @@ Canonical registry of every externally callable endpoint in the KVS ARRANGO v2 b
 |---|---|---|---|---|---|---|---|
 | `GET /functions/v1/system-version` | Edge Function Command API | Return API/schema version + minimal caller context; reference endpoint proving the auth pipeline. | Required (Bearer JWT) | `withContext` resolves canonical identity; no capability required. | Uses `platform.resolve_request_context` (SECURITY DEFINER, tenant-pinned). | Admin UI, health probes, ops tooling. | M1 |
 | `platform.resolve_request_context(uuid)` | Internal-only Service | Resolve caller's canonical context. | N/A (invoked with service role) | Tenant-pinned by `identity.identities.auth_user_id` lookup; input is caller's auth UID only. | SECURITY DEFINER read-only; EXECUTE granted to `authenticated`, `service_role`. | `ContextService` only. | M1 |
+| `GET /rest/v1/v_me` | PostgREST Read API | Caller identity, tenant, active session, roles, orgunit scope. Single-row. | Required (Bearer JWT) | Function-backed view over `platform.resolve_request_context(auth.uid())`. | Resolver is tenant-pinned. | Admin UI bootstrap, student view bootstrap. | M2 |
+| `GET /rest/v1/v_sessions_current` | PostgREST Read API | Active + closing academic sessions in caller's tenant. | Required (Bearer JWT) | `security_invoker` view; RLS on `academic.sessions`. | Yes. | Session picker, dashboards. | M2 |
+| `GET /rest/v1/v_orgunits_scoped` | PostgREST Read API | Orgunit subtree visible to caller (ltree as text). | Required (Bearer JWT) | `security_invoker` view; RLS on `tenancy.orgunits`. | Yes. | Org navigators, filters. | M2 |
+| `GET /rest/v1/v_persons_directory` | PostgREST Read API | Active persons in caller's orgunit scope (display fields only). | Required (Bearer JWT) | `security_invoker` view; RLS on `identity.persons`. | Yes. | Directory, pickers. | M2 |
+| `GET /rest/v1/v_arrangements_current` | PostgREST Read API | Currently-effective published arrangements. | Required (Bearer JWT) | `security_invoker` view; RLS on `ops.arrangements`. | Yes. | Teacher/student views, dashboards. | M2 |
+| `GET /rest/v1/v_arrangements_own_drafts` | PostgREST Read API | Draft arrangements authored by the caller. | Required (Bearer JWT) | View filters on `uploaded_by = caller.person_id`; RLS also applies. | Yes. | Admin drafting UI. | M2 |
+| `GET /rest/v1/v_weekly_ledger` | PostgREST Read API | Per-teacher weekly substitution ledger. | Required (Bearer JWT) | `security_invoker` view; RLS on `ops.weekly_sub_ledger`. | Yes. | Load balancing, reports. | M2 |
+| `GET /rest/v1/v_ingestion_candidates_open` | PostgREST Read API | Ingestion candidates awaiting review (list projection; payload omitted). | Required (Bearer JWT) | `security_invoker` view; RLS on `ingestion.candidates`. | Yes. | Review queue UI (M4+). | M2 |
+| `GET /rest/v1/v_session_health` | PostgREST Read API | Health check snapshot for caller's active session. | Required (Bearer JWT) | Function-backed via `academic.validate_session_health(session_id)` with session id from resolver. | Resolver + function policies. | Admin dashboards, rollover pre-flight. | M2 |
 
-Future milestones (M2+) will extend this table with `session.*`, `ingestion.*`, `arrangement.*`, `admin.*`, `notify.*` families.
+Future milestones (M3+) will extend this table with `session.*`, `ingestion.*`, `arrangement.*`, `admin.*`, `notify.*` families.
 
 ## Contribution Rules
 
