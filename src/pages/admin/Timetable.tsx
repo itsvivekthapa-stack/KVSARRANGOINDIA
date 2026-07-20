@@ -345,11 +345,6 @@ export default function Timetable() {
                   Cancel
                 </Button>
               </div>
-              {aiChecking && (
-                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Sparkles className="h-3 w-3" /> Arrango AI is reading your workbook…
-                </p>
-              )}
             </div>
           )}
         </Card>
