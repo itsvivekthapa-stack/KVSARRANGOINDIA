@@ -334,7 +334,7 @@ export default function Timetable() {
                   {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   Publish & activate
                 </Button>
-                <Button variant="secondary" onClick={() => runAiCheck()} disabled={aiChecking || !parsed} className="gap-2">
+                <Button variant="secondary" onClick={() => runAiCheck(undefined, { force: true })} disabled={aiChecking || !parsed} className="gap-2">
                   {aiChecking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                   Re-run Arrango AI
                 </Button>
