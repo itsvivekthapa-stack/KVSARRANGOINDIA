@@ -13,6 +13,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import { logActivity } from "@/lib/activity";
 import { parseTimetableFile, parseLooksClean, mergeAiResult, ImportResult } from "@/lib/timetableImport";
+import { ArrangoAiStatus } from "@/components/ArrangoAiStatus";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -268,6 +269,8 @@ export default function Timetable() {
             </div>
           )}
 
+          <ArrangoAiStatus active={aiChecking} label="Arrango AI (Gemini 2.5 Pro)" />
+
           {parsed && (
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2">
@@ -342,11 +345,6 @@ export default function Timetable() {
                   Cancel
                 </Button>
               </div>
-              {aiChecking && (
-                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Sparkles className="h-3 w-3" /> Arrango AI is reading your workbook…
-                </p>
-              )}
             </div>
           )}
         </Card>

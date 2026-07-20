@@ -193,7 +193,11 @@ const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 // Default to Gemini 2.5 Flash Lite — the fastest general model on Lovable AI.
 // Big timetable grids on the "pro" tiers can take minutes; the lite model
 // handles the same JSON in seconds. Override via TIMETABLE_AI_MODEL if needed.
-const DEFAULT_MODEL = Deno.env.get("TIMETABLE_AI_MODEL") ?? "google/gemini-2.5-flash-lite";
+// Best-quality deep reader on Lovable AI Gateway. Gemini 2.5 Pro handles
+// long, messy multi-block timetable grids far more reliably than the lite
+// models. Slower per call, but paired with client-side parallelism and a
+// generous timeout it stays comfortably within a single request window.
+const DEFAULT_MODEL = Deno.env.get("TIMETABLE_AI_MODEL") ?? "google/gemini-2.5-pro";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -219,7 +223,7 @@ Deno.serve(async (req) => {
     // Guard against runaway upstream latency — abort after 50s so the client
     // gets a clean error instead of a hung "Arrango AI is reading…" spinner.
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 50_000);
+    const timeout = setTimeout(() => controller.abort(), 120_000);
     let resp: Response;
     try {
       resp = await fetch(GATEWAY_URL, {
