@@ -63,3 +63,14 @@ Future milestones (M6+) will extend this table with `arrangement.*`, `admin.*`, 
 2. Every deprecation flips the row to a `Deprecated` sub-table (kept for one release cycle).
 3. Any endpoint whose caller is `service_role` must additionally document the audit event type written.
 4. Any endpoint that bypasses `withContext` requires an explicit ADR — none are permitted at M1.
+
+## M6 additions (Arrangement Engine)
+
+| Endpoint / Function | Kind | Purpose | Auth | AuthZ | Tenant-scoped | Consumers | Milestone |
+|---|---|---|---|---|---|---|---|
+| `POST /functions/v1/arrangement-draft-generate` | Edge Function Command API | Snapshot inputs, invoke deterministic engine, persist run + draft. | Required (Bearer JWT) | Capability `arrangement.draft.generate`; RPC re-checks session mutability. | Yes. | Admin arrangement UI. | M6 |
+| `GET /functions/v1/arrangement-run-get` | Edge Function Command API | Return a single run with hashes and diagnostics (audited read). | Required (Bearer JWT) | Capability `arrangement.draft.read`. | Yes (RLS). | Admin / debug. | M6 |
+| `GET /functions/v1/arrangement-run-list` | Edge Function Command API | Paginated list of runs (audited read). | Required (Bearer JWT) | Capability `arrangement.draft.read`. | Yes (RLS). | Admin. | M6 |
+| `GET /rest/v1/v_arrangement_run` | PostgREST Read API | Reproducibility view: hashes, seed, engine_version, diagnostics. | Required (Bearer JWT) | `security_invoker`; RLS on `ops.arrangement_runs`. | Yes. | Admin / debug. | M6 |
+| `ops.begin_arrangement_run(...)` | Internal-only Service | Open a run row; re-checks session state. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Tenant derived from session. | Arrangement service only. | M6 |
+| `ops.record_arrangement_draft(...)` | Internal-only Service | Persist cells/assignments/hash/diagnostics and draft `ops.arrangements` rows atomically. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Bypasses RLS for write. | Arrangement service only. | M6 |
