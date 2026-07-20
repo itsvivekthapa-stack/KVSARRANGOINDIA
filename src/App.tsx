@@ -25,6 +25,14 @@ import { useAppBadgeWatcher } from "@/hooks/useAppBadgeWatcher";
 import TutorialUpload from "./pages/admin/TutorialUpload";
 import NotFound from "./pages/NotFound";
 import V2AdminDashboard from "./v2/pages/Dashboard";
+import V2Ingestion from "./v2/pages/Ingestion";
+import V2Review from "./v2/pages/Review";
+import V2Arrangements from "./v2/pages/Arrangements";
+import V2Publish from "./v2/pages/Publish";
+import V2Notifications from "./v2/pages/Notifications";
+import V2Exports from "./v2/pages/Exports";
+import V2Administration from "./v2/pages/Administration";
+import V2Operations from "./v2/pages/Operations";
 
 const queryClient = new QueryClient();
 
