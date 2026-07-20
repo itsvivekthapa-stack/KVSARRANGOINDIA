@@ -67,13 +67,17 @@ export default function Timetable() {
     try {
       const result = await parseTimetableFile(f, label || f.name.replace(/\.[^.]+$/, ""));
       setParsed(result);
-      if (result.errors.length > 0) {
-        toast({ title: "File has issues", description: `${result.errors.length} error(s), ${result.warnings.length} warning(s).`, variant: "destructive" });
-      } else {
-        toast({ title: "Parsed", description: `${result.teachers.length} teachers · ${result.periodCount} periods · ${result.days.length} days.` });
+      toast({ title: "File read", description: `${result.teachers.length} teachers detected — Arrango AI is now reviewing…` });
+      // Vision: user uploads, Arrango AI understands everything automatically.
+      // Auto-run AI whenever the deterministic parse isn't clean OR there are warnings/errors.
+      const shouldRunAi = result.errors.length > 0 || result.warnings.length > 0 || !parseLooksClean(result);
+      if (shouldRunAi) {
+        // Fire and forget — runAiCheck reads `parsed` from state closure via ref;
+        // pass the freshly-parsed result directly so we don't race React state.
+        void runAiCheck(result);
       }
     } catch (e: any) {
-      toast({ title: "Parse failed", description: e?.message ?? String(e), variant: "destructive" });
+      toast({ title: "Could not read file", description: e?.message ?? String(e), variant: "destructive" });
     } finally {
       setParsing(false);
     }
