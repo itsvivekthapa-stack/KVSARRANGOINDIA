@@ -299,13 +299,10 @@ function parseTeacherwise(grid: any[][], warnings: string[]): {
       warnings.push(`Could not parse teacher name from "${b.identity}".`);
       return;
     }
-    // Only warn about missing designation when the identity looks like a named academic
-    // teacher (has an honorific). Specialist/support roles (ART TEACHER, SPORTS COACH,
-    // COUNSELLOR, LIBRARIAN, YOGA TEACHER, AI TEACHER…) don't carry PGT/TGT/PRT and
-    // should never be flagged — the role name itself is the designation.
-    if (!designation && honorific) {
-      warnings.push(`Teacher "${name}" is missing a recognised designation (PGT/TGT/PRT).`);
-    }
+    // Per product vision: Arrango AI is the source of truth for identity fields.
+    // If designation is missing here, the AI pass fills it in; we do NOT surface
+    // a warning that would make administrators feel the upload is broken.
+
     teachers.push({ honorific, name, designation, schedule: b.schedule, stats: b.stats });
     Object.keys(b.periodCols).forEach((p) => { periodCount = Math.max(periodCount, Number(p)); });
     (Object.keys(b.schedule) as Day[]).forEach((d) => daysSeen.add(d));

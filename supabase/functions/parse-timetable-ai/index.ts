@@ -213,34 +213,52 @@ Deno.serve(async (req) => {
     const grid = compact(body.grid);
     const userPrompt = `Sheet name: ${body.sheetName}\nKind: ${body.kind}\nGrid (JSON 2D array, ${grid.length} rows):\n${JSON.stringify(grid)}\n\nRespond with ONLY the JSON object described by the schema — no prose, no markdown fences.`;
 
-    const resp = await fetch(GATEWAY_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Lovable-API-Key": apiKey,
-        "X-Lovable-AIG-SDK": "raw-fetch",
-      },
-      body: JSON.stringify({
-        model: DEFAULT_MODEL,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: userPrompt },
-        ],
-        // json_object is universally supported across gateway models; the
-        // schema is enforced by the prompt + post-parse validation.
-        response_format: { type: "json_object" },
-        temperature: 0,
-      }),
-    });
+    // Guard against runaway upstream latency — abort after 50s so the client
+    // gets a clean error instead of a hung "Arrango AI is reading…" spinner.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 50_000);
+    let resp: Response;
+    try {
+      resp = await fetch(GATEWAY_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`,
+          "X-Lovable-AIG-SDK": "raw-fetch",
+        },
+        body: JSON.stringify({
+          model: DEFAULT_MODEL,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: userPrompt },
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0,
+        }),
+        signal: controller.signal,
+      });
+    } catch (e) {
+      clearTimeout(timeout);
+      const msg = (e as Error).name === "AbortError"
+        ? "Arrango AI took too long to respond. Please try again."
+        : `Network error contacting Arrango AI: ${(e as Error).message}`;
+      return new Response(JSON.stringify({ error: msg }), {
+        status: 504, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    clearTimeout(timeout);
 
     if (!resp.ok) {
       const text = await resp.text();
+      console.error(`[parse-timetable-ai] gateway ${resp.status}: ${text}`);
       const status = resp.status === 429 || resp.status === 402 ? resp.status : 502;
       const hint = resp.status === 429
-        ? "Rate limited by AI gateway — please retry in a moment."
+        ? "Arrango AI is rate limited right now — please retry in a moment."
         : resp.status === 402
-        ? "AI credits exhausted for this workspace."
-        : `AI gateway ${resp.status}: ${text}`;
+        ? "Arrango AI credits are exhausted for this workspace."
+        : resp.status === 401 || resp.status === 403
+        ? "Arrango AI credentials are misconfigured. Please contact support."
+        : `Arrango AI error (${resp.status}). Please try again.`;
       return new Response(JSON.stringify({ error: hint, raw: text }), {
         status, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
