@@ -88,3 +88,16 @@ Future milestones (M6+) will extend this table with `arrangement.*`, `admin.*`, 
 | `ops.schedule_arrangement_run(...)` | Internal-only Service | Transitions run's arrangements to `scheduled`. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | Publish service only. | M7 |
 | `ops.unschedule_arrangement_run(...)` | Internal-only Service | Reverts `scheduled`→`draft`. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | Publish service only. | M7 |
 | `ops.preview_arrangement_cap(...)` | Internal-only Service | Read-only cap-impact projection. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | Publish service only. | M7 |
+
+## M8 additions (Scheduling & Background Jobs)
+
+| Endpoint / Function | Kind | Purpose | Auth | AuthZ | Tenant-scoped | Consumers | Milestone |
+|---|---|---|---|---|---|---|---|
+| `POST /functions/v1/system-jobs-run` | Edge Function Command API | On-demand execution of a named background job. | Required (Bearer JWT) | Capability `platform.jobs.run` (platform operator only). | No (platform-wide). | Operators. | M8 |
+| `GET /functions/v1/system-jobs-list` | Edge Function Command API | Recent job-run history from `cron.job_run_details`. | Required (Bearer JWT) | Capability `platform.jobs.read`. | No. | Operators. | M8 |
+| `GET /rest/v1/v_job_runs` | PostgREST Read API | Same projection, direct. | Required (Bearer JWT) | `security_invoker` view over cron catalog. | No. | Operators. | M8 |
+| `ops.job_publish_due_arrangements()` | Internal-only Service (cron) | Every minute: publish scheduled arrangements now due. | N/A (cron `postgres` or `service_role`) | SECURITY DEFINER; EXECUTE `service_role` only. | Multi-tenant iteration. | pg_cron `m8-publish-due-arrangements`. | M8 |
+| `ingestion.job_sweep_stale_batches()` | Internal-only Service (cron) | Every 15 min: cancel pending batches >1h old. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Multi-tenant. | pg_cron `m8-ingestion-sweep-stale`. | M8 |
+| `academic.job_recheck_session_health()` | Internal-only Service (cron) | Daily: re-run `validate_session_health` on active/closing sessions. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Multi-tenant. | pg_cron `m8-session-health-recheck`. | M8 |
+| `ops.job_ledger_integrity_scan()` | Internal-only Service (cron) | Daily: report orphan/over-cap ledger rows. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Multi-tenant. | pg_cron `m8-ledger-integrity-scan`. | M8 |
+| `audit.job_ensure_next_partition()` | Internal-only Service (cron) | Monthly: pre-create next 3 months of audit partitions. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Platform-wide. | pg_cron `m8-audit-partition-ensure`. | M8 |
