@@ -40,6 +40,12 @@ export const ERROR_CODES = {
   INGESTION_SESSION_NOT_MUTABLE: { http: 409, message: "Session is not in a mutable state" },
   INGESTION_CORRECTION_REQUIRED: { http: 400, message: "Correction payload required for corrected action" },
   INGESTION_CANDIDATE_NOT_ACCEPTED: { http: 409, message: "Candidate has not been accepted" },
+  // M6
+  ARRANGEMENT_SESSION_NOT_MUTABLE: { http: 409, message: "Session is not in a mutable state for arrangement generation" },
+  ARRANGEMENT_INPUT_INVALID: { http: 400, message: "Arrangement input invalid" },
+  ARRANGEMENT_NO_CANDIDATE_TEACHERS: { http: 409, message: "Engine produced zero assignments" },
+  ARRANGEMENT_ENGINE_FAILURE: { http: 500, message: "Arrangement engine failure" },
+  ARRANGEMENT_RUN_NOT_FOUND: { http: 404, message: "Arrangement run not found" },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

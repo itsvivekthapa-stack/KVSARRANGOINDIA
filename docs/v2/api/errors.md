@@ -80,3 +80,13 @@ Later milestones append their own codes (e.g. `ARRANGEMENT_CAP_EXCEEDED`). Every
 
 
 
+
+## Codes added in M6 (Arrangement Engine)
+
+| Code | HTTP | Meaning | Client action |
+|---|---|---|---|
+| `ARRANGEMENT_SESSION_NOT_MUTABLE` | 409 | Target session state ∉ {active, closing}. | Wait for session activation or use another session. |
+| `ARRANGEMENT_INPUT_INVALID` | 400 | Missing core fields or absentees not an array. | Fix payload and retry. |
+| `ARRANGEMENT_NO_CANDIDATE_TEACHERS` | 409 | Engine produced zero assignments; diagnostics attached. | Review absentees / suspensions. |
+| `ARRANGEMENT_ENGINE_FAILURE` | 500 | Engine threw or persistence RPC failed. | Retry; if persists, cite `correlation_id`. |
+| `ARRANGEMENT_RUN_NOT_FOUND` | 404 | Run not visible under caller RLS. | Verify `run_id` and tenant scope. |
