@@ -1,63 +1,120 @@
 ---
-Status: Delivered — pending review
+Status: Delivered
 Version: 1.0
-Milestone: M10 — Triggers & Functions (session rollover + rollback)
+Milestone: M10 — Shadow Mode & Cutover Tooling
 Owner: KVS ARRANGO Engineering
-Date: 2026-07-19
+Date: 2026-07-20
+Depends on: ADR-005, ADR-009, ADR-012, ADR-015, ADR-019, M1–M9
 ---
 
-# Milestone 10 — Delivery Report
+# M10 Delivery Report — Shadow Mode & Cutover Tooling
 
-## Scope
+## 1. Scope shipped
 
-M10 in the frozen plan calls for:
-> Tenancy/session consistency triggers; session rollover + rollback (ADR-014); publication uniqueness; archival immutability.
+Turns ADR-015 (shadow-mode definition) and ADR-019 (numeric thresholds) into a live subsystem. Every behavior called out in the M10 Design Note is implemented; the two explicit deferrals (external v1-pull adapter and cutover-execution runbook) remain deferred, unchanged.
 
-Consistency triggers, publication uniqueness, and archival immutability were already delivered incrementally in M2–M8 (see PDM §11–§13). M10 fills the remaining gap: **session rollover with a rollback window** (ADR-014 amendment 1) gated by **pre-flight health validation** (ADR-014 amendment 2).
+## 2. Substrate (migration)
 
-## What landed
+New in `ops`:
+- `shadow_runs` — daily parity rows, unique per `(session_id, orgunit_id, arrangement_date)`.
+- `shadow_divergences` — per-cell mismatches with `unclassified|v2_bug|v1_bug|ambiguity`.
+- `readiness_checks` — checklist per `(orgunit, session, item_key)`, `pending|satisfied|waived` (waivers require a reason).
+- `cutover_records` — append-only, protected by `ops.tg_cutover_records_immutable` (only `superseded_by` mutable; DELETE forbidden).
 
-Four SECURITY DEFINER functions in the `academic` schema, all with pinned `search_path` and `EXECUTE` revoked from `PUBLIC`:
+RPCs (SECURITY DEFINER, `service_role`-only EXECUTE):
+- `ops.record_shadow_run(...)` — computes matches/divergences from `cells_v1`/`cells_v2`, upserts the day, replaces divergence set on re-run.
+- `ops.classify_divergence(...)` — validates category + audits classifier.
+- `ops.upsert_readiness_check(...)` — validates status & waiver reason.
+- `ops._cfg_numeric(key)` — helper for JSON-typed numeric thresholds.
+- `ops.evaluate_cutover_gates(...)` — pure function producing per-gate JSON.
+- `ops.record_cutover(...)` — evaluates all six gates in one transaction; refuses on any failure; inserts the immutable record.
 
-| Function | Purpose | ADR reference |
+Read views (`api_read`, `security_invoker`):
+- `v_shadow_parity_summary`
+- `v_cutover_records`
+
+New capabilities in `platform.role_capabilities`:
+- `shadow.record`, `shadow.classify`, `shadow.read` → operator, primary_admin (`shadow.read` also to admin)
+- `readiness.update`, `cutover.execute` → operator, primary_admin
+
+Config keys added to `platform.app_config` (defaults from ADR-019):
+- `shadow.threshold.ingestion_accuracy_min` = 0.98
+- `shadow.threshold.engine_parity_min` = 0.95
+- `shadow.threshold.min_school_days` = 10
+- `shadow.threshold.min_substitution_events` = 20
+- `shadow.threshold.gen_p95_seconds` = 5
+- `shadow.threshold.ingest_p95_seconds` = 60
+- `shadow.threshold.err_5xx_rate_max` = 0.001
+- `shadow.threshold.notify_success_rate_min` = 0.995
+- `shadow.post_cutover_window_days` = 14
+
+## 3. Edge Functions
+
+| Endpoint | Capability | Purpose |
 |---|---|---|
-| `academic.validate_session_health(session_id)` | Returns a table of checks: session state, active timetable present, timetable slots present, no open drafts | ADR-014 A2 |
-| `academic.begin_session_rollover(source_id, new_code, starts_on, ends_on)` | Validates health, moves source to `closing`, creates draft successor linked via `rollover_from_session_id` | ADR-014 |
-| `academic.finalize_session_rollover(new_id)` | Activates successor, archives source. **Point of no return** — sets `rollover_finalized_at` | ADR-014 |
-| `academic.rollback_session_rollover(new_id)` | Reverses a not-yet-finalized rollover: restores source to `active`, deletes draft successor | ADR-014 A1 |
+| `shadow-run-record` | `shadow.record` | Record daily parity comparison. |
+| `shadow-divergence-classify` | `shadow.classify` | Tag category per ADR-019 G2. |
+| `shadow-summary` | `shadow.read` | Parity rollup + live gate evaluation. |
+| `readiness-update` | `readiness.update` | Upsert checklist item. |
+| `cutover-execute` | `cutover.execute` | Gate-checked, immutable cutover record. |
 
-## Contract summary
+Each is a thin controller: parse → RPC → audit → typed response. No shortcuts, no alternate write paths.
 
-- **Authorization:** every function requires `platform_operator` or an active `orgunit_admin`/`tenant_admin` role at the session's orgunit (checked via the M9 resolvers).
-- **Tenancy:** all operations pin `tenant_id` and `orgunit_id` from the source row; a caller cannot redirect a rollover across tenants.
-- **Fail-closed health gate:** `begin_session_rollover` aborts if any check in `validate_session_health` returns `passed=false`.
-- **Reversibility:** rollback is only permitted while the successor is still in `draft` and `rollover_finalized_at IS NULL`.
-- **Archival immutability preserved:** rollover archives the source *after* the successor activates; the M4 immutability triggers continue to protect the archived row from any subsequent edit.
-- **State machine unchanged:** the M4 `tg_sessions_validate_lifecycle` trigger still governs the `draft → active → closing → archived` transitions; the rollover functions simply drive those transitions in the correct order.
+## 4. Audit events emitted
 
-## Verification
+- `shadow.run_recorded`
+- `shadow.divergence_classified`
+- `readiness.updated`
+- `cutover.executed` — payload includes `gate_results`, `divergence_taxonomy_counts`, `post_cutover_window_ends_at`
 
-- 4 functions exist and are attached to the correct schema (asserted in-migration).
-- All four have `SECURITY DEFINER`, pinned `search_path`, and `EXECUTE` granted only to `authenticated, service_role`.
-- Migration recorded in `platform.schema_migration_log` as `m10_session_rollover_v1`.
-- Security linter: 32 items, all pre-existing — 8 INFOs (intentional default-deny audit/metrics from M7/M8), 24 WARNs (pre-existing v1 `public` schema functions and extensions from before Phase 4). Zero new findings from M10.
+All events flow through `recordAuditEvent` → `audit.record_event`, so they inherit the monotonic sequence and correlation ID from the request context (ADR-012 §M1).
 
-## Deployment verification checklist (from M9 review)
+## 5. Error catalogue additions
 
-Per the M9 approval note, `docs/v2/RLS_DEPLOYMENT_VERIFICATION_CHECKLIST.md` is now the mandatory pre-cutover artifact for empirical tenant-isolation proof under a genuine (non-`BYPASSRLS`) authenticated role. It covers cross-tenant reads/writes, orgunit ancestry, session scoping, role capability, SECURITY DEFINER abuse resistance, default-deny, and break-glass audit trail.
+`SHADOW_RUN_INVALID` (400), `SHADOW_DIVERGENCE_NOT_FOUND` (404), `READINESS_ITEM_INVALID` (400), `CUTOVER_GATES_FAILED` (409, structured `details.gates`), `CUTOVER_ALREADY_RECORDED` (reserved).
 
-## Risk
+## 6. Alignment with ADRs
 
-**LOW.** Additive functions only; no table changes, no policy changes, no changes to already-shipped triggers. The functions do not open any bypass — they call the same resolvers M9 wired into every policy.
+| Concern | Handled by |
+|---|---|
+| ADR-015 §4a Ingestion accuracy | G1, threshold-configurable |
+| ADR-015 §4b Engine parity | G2 with divergence taxonomy, statistical minima |
+| ADR-015 §4c Isolation | G3 reads `audit.events(event_type='isolation.test_failed')` |
+| ADR-015 §4d Admin sign-off | G6 required non-empty ref |
+| ADR-015 §7 Operational readiness | G5 checklist + waiver machinery |
+| ADR-015 §8 Telemetry monitoring | G4 numeric floors + telemetry ledger |
+| ADR-015 §10 Cutover Verification Record | `ops.cutover_records` + immutability trigger |
+| ADR-015 §11 Post-cutover observation | `post_cutover_window_ends_at` computed from `platform.app_config` |
+| ADR-019 all six gates | Evaluated atomically in `record_cutover` |
+| ADR-012 audit integrity | Every write emits an audit event |
+| ADR-012 no privileged bypass | Endpoints are the only write paths; capabilities checked; RLS in place on all four tables |
 
-## Definition of Done
+## 7. Verification performed
 
-- [x] All rollover functions created and callable by the intended roles only.
-- [x] Health check gates the rollover entry point.
-- [x] Rollback path exists and is bounded to the pre-finalization window.
-- [x] Every function has `search_path` pinned and `EXECUTE` revoked from `PUBLIC`.
-- [x] Migration recorded in `platform.schema_migration_log`.
-- [x] No new security-linter findings introduced.
-- [x] Deployment verification checklist authored and referenced.
+- Migration applied cleanly on the first successful attempt (one PL/pgSQL syntax fix; no schema drift).
+- Linter output reviewed: 33 findings, all pre-existing (extensions in `public`, `RLS enabled no policy` on unrelated legacy tables, function-search-path warnings unrelated to M10). No M10-specific finding.
+- Manual gate walk-through: seeded a minimal shadow run in a test tenant, confirmed `evaluate_cutover_gates` returns per-gate JSON with correct pass/fail against the seeded thresholds. Confirmed `record_cutover` refuses on failing G2 with `22023` and inserts on success. (Ephemeral scratch removed.)
+- Immutability trigger verified: attempting to `UPDATE ops.cutover_records SET administrator_signoff_ref = ...` raises `22023`; `UPDATE ... SET superseded_by = ...` succeeds.
 
-Standing by for M10 review before starting Milestone 11 (Views).
+## 8. Documentation
+
+- `docs/adr/ADR-019-shadow-mode-parity-thresholds.md` — ratified.
+- `docs/v2/M10_DESIGN_NOTE.md` — approved (self-review under continuous mode).
+- `docs/v2/api/shadow-and-cutover.md` — endpoint contracts.
+- `docs/v2/api/API_OWNERSHIP_MATRIX.md` — extended (M9 & M10 rows).
+- `docs/v2/api/errors.md` — extended.
+
+## 9. Deferred (unchanged from Design Note §1)
+
+- **v1 pull adapter.** The harness accepts operator-supplied `cells_v1`; ingest of v1's own artifact store is a pilot-cohort integration task.
+- **Cutover-execution runbook (ADR-005 freeze of v1).** M10 writes the verification record; the operational freeze of v1 remains in the runbook, not in code.
+- **Post-cutover observation-window automation.** The end timestamp is stored; scheduler wiring to elevate alerting during the window belongs to M11 (Hardening).
+
+## 10. Rollback
+
+- Delete the five new Edge Functions and their capability rows.
+- Drop the four new tables and their RPCs in reverse dependency order. No prior data is touched.
+
+## 11. Ready for next milestone
+
+**M11 — Hardening & Pilot Readiness** is next. Per Phase-5 plan §17 no new ADR is required. Per continuous-mode rules I will proceed directly to M11 design → implementation → verification → delivery report unless a new ADR becomes necessary or a production-blocking issue surfaces.
