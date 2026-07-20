@@ -1,6 +1,6 @@
 ---
-Status: Updated (M5)
-Version: 1.4
+Status: Updated (M10)
+Version: 1.6
 Owner: KVS ARRANGO Engineering
 Date: 2026-07-20
 ---
@@ -101,3 +101,32 @@ Future milestones (M6+) will extend this table with `arrangement.*`, `admin.*`, 
 | `academic.job_recheck_session_health()` | Internal-only Service (cron) | Daily: re-run `validate_session_health` on active/closing sessions. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Multi-tenant. | pg_cron `m8-session-health-recheck`. | M8 |
 | `ops.job_ledger_integrity_scan()` | Internal-only Service (cron) | Daily: report orphan/over-cap ledger rows. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Multi-tenant. | pg_cron `m8-ledger-integrity-scan`. | M8 |
 | `audit.job_ensure_next_partition()` | Internal-only Service (cron) | Monthly: pre-create next 3 months of audit partitions. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Platform-wide. | pg_cron `m8-audit-partition-ensure`. | M8 |
+
+## M9 additions (Export & Notifications)
+
+| Endpoint / Function | Kind | Purpose | Auth | AuthZ | Tenant-scoped | Consumers | Milestone |
+|---|---|---|---|---|---|---|---|
+| `POST /functions/v1/arrangement-export` | Edge Function Command API | Deterministic PDF render + dedupe of a published run. | Required | Capability `arrangement.export`. | Yes. | Admin, notification pipeline. | M9 |
+| `POST /functions/v1/arrangement-export-get` | Edge Function Command API | Reissue signed URL for an existing export. | Required | Capability `arrangement.export`. | Yes. | Admin. | M9 |
+| `POST /functions/v1/notifications-list` | Edge Function Command API | Caller's in-app inbox. | Required | Capability `notification.read.self`. | Yes. | All authenticated users. | M9 |
+| `POST /functions/v1/notifications-mark` | Edge Function Command API | Mark a notification read/unread/dismissed. | Required | Capability `notification.read.self`; RLS enforces ownership. | Yes. | All users. | M9 |
+| `ops.record_export(...)` | Internal-only Service | Insert into append-only `arrangement_exports`. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | Export service only. | M9 |
+| `ops.enqueue_notification(...)` | Internal-only Service | Insert into `notifications`. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | Publish/export service only. | M9 |
+
+## M10 additions (Shadow Mode & Cutover)
+
+| Endpoint / Function | Kind | Purpose | Auth | AuthZ | Tenant-scoped | Consumers | Milestone |
+|---|---|---|---|---|---|---|---|
+| `POST /functions/v1/shadow-run-record` | Edge Function Command API | Record daily v1↔v2 parity comparison. | Required | Capability `shadow.record`. | Yes. | Pilot harness. | M10 |
+| `POST /functions/v1/shadow-divergence-classify` | Edge Function Command API | Tag a divergence as v2_bug / v1_bug / ambiguity. | Required | Capability `shadow.classify`. | Yes. | Pilot engineers. | M10 |
+| `POST /functions/v1/shadow-summary` | Edge Function Command API | Parity rollup + live gate evaluation. | Required | Capability `shadow.read`. | Yes. | Dashboards. | M10 |
+| `POST /functions/v1/readiness-update` | Edge Function Command API | Upsert an operational readiness checklist item. | Required | Capability `readiness.update`. | Yes. | Operators, Primary Administrator. | M10 |
+| `POST /functions/v1/cutover-execute` | Edge Function Command API | Evaluate all six ADR-019 gates and write the immutable cutover record. | Required | Capability `cutover.execute`. | Yes. | Operators, Primary Administrator. | M10 |
+| `GET /rest/v1/v_shadow_parity_summary` | PostgREST Read API | Per (session, orgunit) parity rollup. | Required | `security_invoker`; RLS on `shadow_runs`. | Yes. | Dashboards. | M10 |
+| `GET /rest/v1/v_cutover_records` | PostgREST Read API | Flat immutable cutover records. | Required | `security_invoker`; RLS on `cutover_records`. | Yes. | Dashboards, auditors. | M10 |
+| `ops.record_shadow_run(...)` | Internal-only Service | Compute matches/divergences, upsert shadow_runs. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | shadow-run-record only. | M10 |
+| `ops.classify_divergence(...)` | Internal-only Service | Set taxonomy category. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | shadow-divergence-classify only. | M10 |
+| `ops.upsert_readiness_check(...)` | Internal-only Service | Upsert checklist state. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | readiness-update only. | M10 |
+| `ops.evaluate_cutover_gates(...)` | Internal-only Service | Compute all six gate results from live state. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | shadow-summary, record_cutover. | M10 |
+| `ops.record_cutover(...)` | Internal-only Service | Evaluate gates, refuse on failure, write immutable record. | N/A | SECURITY DEFINER; EXECUTE `service_role` only. | Yes. | cutover-execute only. | M10 |
+
