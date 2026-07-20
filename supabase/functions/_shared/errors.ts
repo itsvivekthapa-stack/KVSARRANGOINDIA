@@ -58,6 +58,12 @@ export const ERROR_CODES = {
   EXPORT_STORAGE_FAILURE: { http: 502, message: "Export storage upload failed" },
   EXPORT_NOT_FOUND: { http: 404, message: "Export not found" },
   NOTIFICATION_NOT_FOUND: { http: 404, message: "Notification not found" },
+  // M10
+  SHADOW_RUN_INVALID: { http: 400, message: "Shadow run input invalid" },
+  SHADOW_DIVERGENCE_NOT_FOUND: { http: 404, message: "Shadow divergence not found" },
+  READINESS_ITEM_INVALID: { http: 400, message: "Readiness item invalid" },
+  CUTOVER_GATES_FAILED: { http: 409, message: "Cutover gates failed" },
+  CUTOVER_ALREADY_RECORDED: { http: 409, message: "Cutover already recorded for this session" },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
