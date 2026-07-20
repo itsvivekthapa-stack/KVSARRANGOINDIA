@@ -61,6 +61,22 @@ Stable, enumerated error codes returned by every Phase-5 Edge Function. Codes ar
 | `INGESTION_BATCH_NOT_CANCELLABLE` | 409 | Batch is not in `pending` state. | Refresh batch state. |
 | `INGESTION_CONFIG_INVALID` | 500 | Ingestion provider configuration missing or invalid. | Ops: check `LOVABLE_API_KEY` / `INGESTION_*` env. |
 
-Later milestones append their own codes (e.g. `ARRANGEMENT_CAP_EXCEEDED`, `INGESTION_CANDIDATE_FROZEN`). Every addition must land here in the same PR.
+## Codes added in M5 (Ingestion Review & Confirmation)
+
+| Code | HTTP | Meaning | Client action |
+|---|---|---|---|
+| `INGESTION_BATCH_NOT_FOUND` | 404 | Batch not visible under caller tenant. | Verify id / tenant context. |
+| `INGESTION_BATCH_NOT_VALIDATABLE` | 409 | Batch has no candidates in `new` state. | Nothing to do; refresh batch state. |
+| `INGESTION_CANDIDATE_NOT_REVIEWABLE` | 409 | Candidate state ∉ {validated, invalid}. | Run validation first. |
+| `INGESTION_CANDIDATE_HAS_ERRORS` | 409 | Attempted `accepted` on a candidate with `error` findings. | Fix upstream or `reject`. |
+| `INGESTION_ALREADY_REVIEWED` | 409 | A review action already exists for this candidate. | Reviews are immutable; use a new candidate. |
+| `INGESTION_ALREADY_PROMOTED` | 200 | Promotion is idempotent; returned canonical id from original call. | Treat as success. |
+| `INGESTION_PROMOTION_UNSUPPORTED` | 400 | No promoter registered for this `candidate_type` (currently `timetable_slot`, `other`). | Do not retry; feature will land in a later milestone. |
+| `INGESTION_SESSION_NOT_MUTABLE` | 409 | Parent session is `draft` or `archived`. | Cannot promote into a locked session. |
+| `INGESTION_CORRECTION_REQUIRED` | 400 | `action='corrected'` submitted without `correction_payload`. | Include the corrected payload. |
+| `INGESTION_CANDIDATE_NOT_ACCEPTED` | 409 | Promotion attempted before an `accepted`/`corrected` review. | Record review first. |
+
+Later milestones append their own codes (e.g. `ARRANGEMENT_CAP_EXCEEDED`). Every addition must land here in the same PR.
+
 
 
