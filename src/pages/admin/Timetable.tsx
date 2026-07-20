@@ -242,7 +242,7 @@ export default function Timetable() {
               <div className="space-y-1">
                 <UploadIcon className="h-6 w-6 mx-auto text-muted-foreground" />
                 <div className="text-sm">Click or drop an Excel file (.xlsx/.xls, max 10 MB)</div>
-                <div className="text-xs text-muted-foreground">Required sheets: TEACHERWISE, CLASSWISE, CLASS DISTRIBUTION, CLASS TEACHERS AND CO-CLASS TEACHERS, SUBJECT TEACHERS, LAB TT</div>
+                <div className="text-xs text-muted-foreground">Any Kendriya Vidyalaya timetable workbook — Arrango AI reads it automatically.</div>
               </div>
             )}
           </div>
