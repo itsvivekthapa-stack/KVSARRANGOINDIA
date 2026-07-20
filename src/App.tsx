@@ -24,15 +24,6 @@ import Tutorial from "./pages/admin/Tutorial";
 import { useAppBadgeWatcher } from "@/hooks/useAppBadgeWatcher";
 import TutorialUpload from "./pages/admin/TutorialUpload";
 import NotFound from "./pages/NotFound";
-import V2AdminDashboard from "./v2/pages/Dashboard";
-import V2Ingestion from "./v2/pages/Ingestion";
-import V2Review from "./v2/pages/Review";
-import V2Arrangements from "./v2/pages/Arrangements";
-import V2Publish from "./v2/pages/Publish";
-import V2Notifications from "./v2/pages/Notifications";
-import V2Exports from "./v2/pages/Exports";
-import V2Administration from "./v2/pages/Administration";
-import V2Operations from "./v2/pages/Operations";
 
 const queryClient = new QueryClient();
 
@@ -68,18 +59,6 @@ const App = () => (
               <Route path="/admin/teachers" element={<Teachers />} />
               <Route path="/admin/tutorial" element={<Tutorial />} />
               <Route path="/admin/tutorial/upload" element={<TutorialUpload />} />
-              {/* Phase 6 · parallel v2 routes — do not touch v1 above */}
-              <Route path="/v2/admin" element={<V2AdminDashboard />} />
-              <Route path="/v2/admin/ingestion" element={<V2Ingestion />} />
-              <Route path="/v2/admin/review" element={<V2Review />} />
-              <Route path="/v2/admin/review/:batchId" element={<V2Review />} />
-              <Route path="/v2/admin/arrangements" element={<V2Arrangements />} />
-              <Route path="/v2/admin/arrangements/:runId" element={<V2Arrangements />} />
-              <Route path="/v2/admin/publish" element={<V2Publish />} />
-              <Route path="/v2/admin/notifications" element={<V2Notifications />} />
-              <Route path="/v2/admin/exports" element={<V2Exports />} />
-              <Route path="/v2/admin/administration" element={<V2Administration />} />
-              <Route path="/v2/admin/operations" element={<V2Operations />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             </AppShell>
