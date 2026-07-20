@@ -24,6 +24,7 @@ import Tutorial from "./pages/admin/Tutorial";
 import { useAppBadgeWatcher } from "@/hooks/useAppBadgeWatcher";
 import TutorialUpload from "./pages/admin/TutorialUpload";
 import NotFound from "./pages/NotFound";
+import V2AdminDashboard from "./v2/pages/Dashboard";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +60,8 @@ const App = () => (
               <Route path="/admin/teachers" element={<Teachers />} />
               <Route path="/admin/tutorial" element={<Tutorial />} />
               <Route path="/admin/tutorial/upload" element={<TutorialUpload />} />
+              {/* Phase 6 · parallel v2 routes — do not touch v1 above */}
+              <Route path="/v2/admin" element={<V2AdminDashboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             </AppShell>
