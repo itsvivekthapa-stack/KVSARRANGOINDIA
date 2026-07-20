@@ -100,3 +100,24 @@ Later milestones append their own codes (e.g. `ARRANGEMENT_CAP_EXCEEDED`). Every
 | `ARRANGEMENT_CAP_EXCEEDED` | 409 | Weekly substitution cap exceeded; `details.violations` lists teachers. | Rebalance absentees or raise cap. |
 | `ARRANGEMENT_SCHEDULE_IN_PAST` | 400 | `publish_at` ≤ now(). | Pick a future time. |
 | `ARRANGEMENT_NOT_SCHEDULABLE` | 409 | Arrangement already published or superseded. | Refresh state. |
+
+## Codes added in M9 (Export & Notifications)
+
+| Code | HTTP | Meaning | Client action |
+|---|---|---|---|
+| `EXPORT_RUN_NOT_PUBLISHED` | 409 | Export requested for an unpublished run. | Publish first. |
+| `EXPORT_RENDER_FAILURE` | 500 | Deterministic renderer failed. | Retry; cite `correlation_id`. |
+| `EXPORT_STORAGE_FAILURE` | 502 | Signed URL upload failed. | Retry. |
+| `EXPORT_NOT_FOUND` | 404 | Export not visible under caller RLS. | Verify id/tenant. |
+| `NOTIFICATION_NOT_FOUND` | 404 | Notification not visible or not owned. | Refresh inbox. |
+
+## Codes added in M10 (Shadow Mode & Cutover)
+
+| Code | HTTP | Meaning | Client action |
+|---|---|---|---|
+| `SHADOW_RUN_INVALID` | 400 | Parity input missing/malformed (dates, cells, refs). | Fix payload and retry. |
+| `SHADOW_DIVERGENCE_NOT_FOUND` | 404 | Divergence not visible under caller RLS. | Refresh list. |
+| `READINESS_ITEM_INVALID` | 400 | Missing key/status, or `waived` without reason. | Provide the missing field. |
+| `CUTOVER_GATES_FAILED` | 409 | One or more ADR-019 gates failed; `details.gates` contains per-gate JSON. | Address the failing gate(s), do not retry blindly. |
+| `CUTOVER_ALREADY_RECORDED` | 409 | Reserved for future dedupe path; not raised by M10 (record allows multiple, chained via `superseded_by`). | — |
+
