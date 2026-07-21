@@ -9,6 +9,9 @@ import { MaintenanceGate } from "@/components/MaintenanceGate";
 import Index from "./pages/Index";
 import { useAppBadgeWatcher } from "@/hooks/useAppBadgeWatcher";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { OfflineBanner } from "@/components/OfflineBanner";
+import { ScrollRestoration } from "@/components/ScrollRestoration";
+import { PageSkeleton } from "@/components/Skeletons";
 
 // Route-level code-splitting. Only the landing page (Index) is loaded eagerly
 // so the first paint stays fast on low-bandwidth networks. Every other route
@@ -35,12 +38,23 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Cut network chatter on flaky school Wi-Fi: keep fetched data fresh
-      // for 30s and reuse cached data for 5 min before garbage-collecting.
+      // Stale-while-revalidate: paint cached data immediately, refresh in
+      // background. On flaky school Wi-Fi this eliminates the "blank while
+      // fetching" flicker between admin pages.
       staleTime: 30_000,
       gcTime: 5 * 60_000,
       refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      // Smart retry with exponential backoff, capped at 8s. School internet
+      // often hiccups for 2–5s; we recover instead of failing the teacher.
+      retry: 2,
+      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
+      networkMode: "offlineFirst",
+    },
+    mutations: {
       retry: 1,
+      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 4000),
+      networkMode: "offlineFirst",
     },
   },
 });
@@ -50,14 +64,6 @@ const AppShell = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
-// Minimal, style-free fallback — no layout shift, no extra CSS to download.
-const RouteFallback = () => (
-  <div
-    aria-hidden="true"
-    style={{ minHeight: "100vh", background: "hsl(var(--background))" }}
-  />
-);
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -65,9 +71,11 @@ const App = () => (
         <AuthProvider>
           <Toaster />
           <Sonner duration={500} />
+          <OfflineBanner />
           <MaintenanceGate>
             <AppShell>
-              <Suspense fallback={<RouteFallback />}>
+              <ScrollRestoration />
+              <Suspense fallback={<PageSkeleton />}>
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/student" element={<Student />} />
@@ -99,3 +107,4 @@ const App = () => (
 );
 
 export default App;
+
