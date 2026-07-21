@@ -8,6 +8,18 @@
     <link rel="preconnect" href="https://kvsarrango.lovable.app" crossorigin />
     <link rel="dns-prefetch" href="https://kvsarrango.lovable.app" />
 
+    <!-- LCP image on the homepage. Preloaded at the top of <head> so the
+         browser starts fetching the hero before React even parses. The
+         image is full-quality PNG on the CDN — no downscaling, no format
+         swap — we simply ask the browser to begin the request earlier. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/__l5e/assets-v1/39c9599a-67dc-4412-bfe5-d9fc097dd520/hero-collab.png"
+      fetchpriority="high"
+    />
+
+
     <!-- Google Fonts — single consolidated stylesheet, non-blocking load with swap.
          All families the app actually uses (Fraunces, Inter, Space Grotesk,
          Plus Jakarta Sans, Archivo Black) fetched in ONE request so slow
