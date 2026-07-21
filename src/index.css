@@ -1104,4 +1104,33 @@
   .kvs-player .kvs-sheen, .kvs-player .kvs-edge, .kvs-player .kvs-played { animation: none !important; }
 }
 
+/* -----------------------------------------------------------------
+   Batch A: Skeleton shimmer + View Transitions choreography
+   ----------------------------------------------------------------- */
+@keyframes arrango-shimmer {
+  100% { transform: translateX(100%); }
+}
+.animate-arrango-shimmer {
+  animation: arrango-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Native-app-style crossfade between routes via View Transitions API.
+   Falls back silently in browsers without support (Firefox). */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  ::view-transition-old(root) { animation-name: arrango-vt-fade-out; }
+  ::view-transition-new(root) { animation-name: arrango-vt-fade-in; }
+}
+@keyframes arrango-vt-fade-out {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes arrango-vt-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+
 
