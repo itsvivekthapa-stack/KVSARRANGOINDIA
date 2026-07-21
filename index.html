@@ -315,7 +315,50 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Instant-paint boot screen. Inline HTML+CSS so it renders on the
+         very first byte, even on 500MB-RAM phones or ancient browsers
+         before any JS parses. React removes this by mounting into #root. -->
+    <div id="root">
+      <div id="kvs-boot" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8f1e4;color:#1a1a1a;font-family:Georgia,'Times New Roman',serif;padding:24px;text-align:center;">
+        <div style="font-size:34px;font-weight:700;letter-spacing:.5px;margin-bottom:8px;">KVS Arrango</div>
+        <div style="font-size:14px;opacity:.7;margin-bottom:20px;">Loading the arrangement portal…</div>
+        <div style="width:44px;height:44px;border:3px solid #e8dcc3;border-top-color:#c9481f;border-radius:50%;animation:kvsspin 1s linear infinite;"></div>
+        <noscript>
+          <div style="margin-top:24px;max-width:420px;font-size:14px;line-height:1.5;">
+            KVS Arrango needs JavaScript. Please enable it in your browser
+            settings, or open this site in Chrome, Firefox, Edge, or Safari.
+          </div>
+        </noscript>
+      </div>
+      <style>@keyframes kvsspin{to{transform:rotate(360deg)}}</style>
+    </div>
+
+    <!-- Modern browsers download and run this module bundle. -->
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Legacy fallback: shown for old browsers (Android 4/5, old Chromium
+         on smart-board PCs, etc.) that don't understand type="module".
+         The Vite legacy plugin injects the ES5 bundle at build time; this
+         placeholder ensures a graceful "upgrade" nudge if even that fails. -->
+    <script nomodule>
+      (function () {
+        // Give the legacy bundle 15s to boot. If it can't, show a friendly
+        // message rather than leaving the user staring at a spinner forever.
+        setTimeout(function () {
+          var boot = document.getElementById("kvs-boot");
+          if (boot && document.querySelector("#root > *:not(#kvs-boot)") == null) {
+            boot.innerHTML =
+              '<div style="max-width:440px;font-family:Georgia,serif;color:#1a1a1a;">' +
+              '<div style="font-size:28px;font-weight:700;margin-bottom:10px;">KVS Arrango</div>' +
+              '<p style="font-size:15px;line-height:1.55;">Your browser looks a little old for the full app. ' +
+              'Everything still works if you open KVS Arrango in a recent version of Chrome, Firefox, Edge or Safari. ' +
+              'On a school smart-board, ask the admin to update the browser.</p>' +
+              '<p style="font-size:13px;opacity:.7;margin-top:14px;">You can still reach the daily student sheet at ' +
+              '<a href="/student" style="color:#c9481f;">/student</a>.</p>' +
+              '</div>';
+          }
+        }, 15000);
+      })();
+    </script>
   </body>
 </html>
