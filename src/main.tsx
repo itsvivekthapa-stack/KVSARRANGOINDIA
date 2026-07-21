@@ -3,6 +3,7 @@ import App from "./App.tsx";
 import "./index.css";
 import { initAppVersionWatcher } from "./lib/appVersion";
 import { loadActiveTimetable } from "./lib/timetableStore";
+import { initPWA } from "./pwa/registerSW";
 
 // Deter right-click / drag / long-press save on images app-wide.
 // (Note: cannot fully prevent saving — DevTools/screenshots still work.)
@@ -14,6 +15,9 @@ if (typeof window !== "undefined") {
 
 // Auto-detect new deploys and reload once so users never see a stale version.
 initAppVersionWatcher();
+
+// Register the offline-capable service worker (guarded: skipped in dev/preview).
+initPWA();
 
 // Kick off active-timetable load so TEACHERS is populated before admin pages render.
 void loadActiveTimetable();
