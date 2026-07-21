@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+/* Fonts are loaded via <link rel="preload" as="style"> in index.html.
+   Removing the @import here means the CSS bundle parses immediately
+   instead of blocking on a second Google Fonts round-trip. */
+
 
 @tailwind base;
 @tailwind components;
