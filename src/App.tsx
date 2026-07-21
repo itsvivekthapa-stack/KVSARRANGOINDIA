@@ -8,6 +8,7 @@ import { AuthProvider } from "@/lib/auth";
 import { MaintenanceGate } from "@/components/MaintenanceGate";
 import Index from "./pages/Index";
 import { useAppBadgeWatcher } from "@/hooks/useAppBadgeWatcher";
+import { InstallPrompt } from "@/components/InstallPrompt";
 
 // Route-level code-splitting. Only the landing page (Index) is loaded eagerly
 // so the first paint stays fast on low-bandwidth networks. Every other route
@@ -88,6 +89,7 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
+              <InstallPrompt />
             </AppShell>
           </MaintenanceGate>
         </AuthProvider>

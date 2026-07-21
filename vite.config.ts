@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import legacy from "@vitejs/plugin-legacy";
+import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 
@@ -24,7 +25,7 @@ export default defineConfig(({ mode }) => ({
     legacy({
       targets: [
         "defaults",
-        "not IE 11", // full IE11 is unusable with React 18 runtime
+        "not IE 11",
         "Chrome >= 49",
         "Firefox >= 52",
         "Safari >= 10",
@@ -52,6 +53,82 @@ export default defineConfig(({ mode }) => ({
         "web.url-search-params",
       ],
     }),
+    // Offline-capable PWA. Registration is guarded by src/pwa/registerSW.ts —
+    // this plugin only emits the SW file. Dev SW is disabled to keep Lovable
+    // preview safe; injectRegister:null means our wrapper is the only registrar.
+    VitePWA({
+      strategies: "generateSW",
+      registerType: "autoUpdate",
+      injectRegister: null,
+      filename: "sw.js",
+      manifest: false, // we ship public/manifest.webmanifest by hand
+      devOptions: { enabled: false },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [
+          /^\/~oauth/,
+          /^\/api\//,
+          /^\/functions\//,
+        ],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: false,
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        runtimeCaching: [
+          {
+            // HTML navigations — always try network first so new deploys are
+            // seen immediately; fall back to cache when offline / slow.
+            urlPattern: ({ request }) => request.mode === "navigate",
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "html-navigations",
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 7 },
+            },
+          },
+          {
+            // Google Fonts stylesheets
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "google-fonts-stylesheets" },
+          },
+          {
+            // Google Fonts webfont files
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "google-fonts-webfonts",
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // CDN images (Lovable asset host + published origin)
+            urlPattern: ({ url }) =>
+              /\/(assets-v1|assets|arrango-|apple-touch-|favicon)/.test(url.pathname) &&
+              /\.(png|jpe?g|webp|svg|gif|ico)$/i.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "images",
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // Supabase / Lovable Cloud read APIs — network first, short fallback
+            urlPattern: /\/(rest|functions|storage)\/v1\/.*/i,
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "api",
+              networkTimeoutSeconds: 5,
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 5 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
+      },
+    }),
   ].filter(Boolean),
   resolve: {
     alias: {
@@ -60,9 +137,6 @@ export default defineConfig(({ mode }) => ({
     dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query", "@tanstack/query-core"],
   },
   build: {
-    // Smaller, safer minification that works cleanly with the legacy
-    // plugin's Babel output and doesn't inline modern syntax that would
-    // then need re-transpiling.
     target: "es2018",
     cssTarget: ["chrome61", "firefox60", "safari11"],
     minify: "terser",
