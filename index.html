@@ -8,10 +8,27 @@
     <link rel="preconnect" href="https://kvsarrango.lovable.app" crossorigin />
     <link rel="dns-prefetch" href="https://kvsarrango.lovable.app" />
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts — single consolidated stylesheet, non-blocking load with swap.
+         All families the app actually uses (Fraunces, Inter, Space Grotesk,
+         Plus Jakarta Sans, Archivo Black) fetched in ONE request so slow
+         networks pay one round-trip instead of two, and first paint isn't
+         blocked while the font CSS downloads. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Archivo+Black&display=swap" rel="stylesheet" />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Archivo+Black&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Archivo+Black&display=swap"
+      />
+    </noscript>
+
+
 
 
     <!-- Primary SEO -->
