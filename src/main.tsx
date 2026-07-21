@@ -18,4 +18,18 @@ initAppVersionWatcher();
 // Kick off active-timetable load so TEACHERS is populated before admin pages render.
 void loadActiveTimetable();
 
+// Quietly prefetch the most-visited route chunks after the homepage is idle,
+// so the first click into /student or /auth feels instant on slow networks.
+// Uses requestIdleCallback so it never competes with the initial paint.
+if (typeof window !== "undefined") {
+  const prefetch = () => {
+    void import("./pages/Student");
+    void import("./pages/Auth");
+  };
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
+  if (ric) ric(prefetch, { timeout: 4000 });
+  else setTimeout(prefetch, 2500);
+}
+
 createRoot(document.getElementById("root")!).render(<App />);
+
