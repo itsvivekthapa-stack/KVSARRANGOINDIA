@@ -11,7 +11,7 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
       <div className="min-h-full flex flex-col">
         {/* Status bar */}
         <div className="border-b-2 border-slate-900 bg-[#0f172a] text-[#fdfaf3]">
-          <div class-placeholder="unused" className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
             <div className="inline-flex items-center bg-[#fdfaf3] rounded-full px-2.5 py-1.5">
               <img
                 src={assetUrl(logoAsset)}
