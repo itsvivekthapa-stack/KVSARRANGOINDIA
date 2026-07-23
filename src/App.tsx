@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import { MaintenanceGate } from "@/components/MaintenanceGate";
+import { UndeployedGate } from "@/components/UndeployedGate";
 import Index from "./pages/Index";
 import { useAppBadgeWatcher } from "@/hooks/useAppBadgeWatcher";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -67,6 +68,7 @@ const AppShell = ({ children }: { children: React.ReactNode }) => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
+      <UndeployedGate>{null}</UndeployedGate>
       <BrowserRouter>
         <AuthProvider>
           <Toaster />
