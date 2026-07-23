@@ -12,19 +12,13 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
         {/* Status bar */}
         <div className="border-b-2 border-slate-900 bg-[#0f172a] text-[#fdfaf3]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 bg-[#fdfaf3] rounded-full pl-1.5 pr-3 py-1">
+            <div className="inline-flex items-center bg-[#fdfaf3] rounded-full px-2.5 py-1.5">
               <img
                 src={assetUrl(logoAsset)}
-                alt="Arrango"
+                alt="KVS Arrango"
                 draggable={false}
-                className="h-5 sm:h-6 w-auto select-none"
+                className="h-7 sm:h-9 w-auto select-none"
               />
-              <span
-                className="text-[10px] sm:text-xs uppercase tracking-[0.25em] font-bold text-slate-900"
-                style={body}
-              >
-                KVS Arrango
-              </span>
             </div>
             <span
               className="inline-flex items-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.25em] font-bold"
@@ -37,6 +31,7 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
               Offline
             </span>
           </div>
+
         </div>
 
         {/* Banner */}
@@ -112,14 +107,14 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
 
             <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3">
               <a
-                href="mailto:itsvivekthapa@gmail.com?subject=Appeal%20to%20restore%20KVS%20Arrango&body=Dear%20Nikunj%20Kumar%2C%0A%0APlease%20redeploy%20KVS%20Arrango.%20Our%20school%20relies%20on%20it%20daily.%0A%0AThank%20you."
+                href="mailto:nikunjkumar9959@gmail.com?subject=Appeal%20to%20restore%20KVS%20Arrango&body=Dear%20Nikunj%20Kumar%2C%0A%0APlease%20redeploy%20KVS%20Arrango.%20Our%20school%20relies%20on%20it%20daily.%0A%0AThank%20you."
                 className="flex-1 inline-flex items-center justify-center bg-slate-900 text-[#fdfaf3] font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-800 active:scale-[0.98] transition"
                 style={body}
               >
                 Send appeal
               </a>
               <a
-                href="mailto:itsvivekthapa@gmail.com"
+                href="mailto:nikunjkumar9959@gmail.com"
                 className="flex-1 inline-flex items-center justify-center bg-white border-2 border-slate-900 text-slate-900 font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-100 active:scale-[0.98] transition"
                 style={body}
               >
@@ -157,11 +152,11 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
               Undeployed · Nikunj Kumar
             </span>
             <a
-              href="mailto:itsvivekthapa@gmail.com"
+              href="mailto:nikunjkumar9959@gmail.com"
               className="text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition-colors"
               style={body}
             >
-              itsvivekthapa@gmail.com
+              nikunjkumar9959@gmail.com
             </a>
           </div>
         </footer>
