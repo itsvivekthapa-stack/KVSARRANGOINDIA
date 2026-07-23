@@ -12,12 +12,20 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
         {/* Status bar */}
         <div className="border-b-2 border-slate-900 bg-[#0f172a] text-[#fdfaf3]">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-            <img
-              src={assetUrl(logoAsset)}
-              alt="Arrango"
-              draggable={false}
-              className="h-6 sm:h-7 w-auto select-none"
-            />
+            <div className="inline-flex items-center gap-2 bg-[#fdfaf3] rounded-full pl-1.5 pr-3 py-1">
+              <img
+                src={assetUrl(logoAsset)}
+                alt="Arrango"
+                draggable={false}
+                className="h-5 sm:h-6 w-auto select-none"
+              />
+              <span
+                className="text-[10px] sm:text-xs uppercase tracking-[0.25em] font-bold text-slate-900"
+                style={body}
+              >
+                KVS Arrango
+              </span>
+            </div>
             <span
               className="inline-flex items-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.25em] font-bold"
               style={body}
