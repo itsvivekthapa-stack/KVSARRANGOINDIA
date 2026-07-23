@@ -40,11 +40,41 @@ function gmailUrl(subject: string, body: string) {
 }
 
 function confirmEmailLaunch(contactOnly = false) {
-  toast.success("Opening Gmail compose…", {
+  toast.success("Opening Gmail in your browser…", {
     description: contactOnly
       ? `To: ${APPEAL_TO} · Prefilled subject`
       : `To: ${APPEAL_TO} · Prefilled subject & message`,
   });
+}
+
+function isInstalledApp(): boolean {
+  if (typeof window === "undefined") return false;
+
+  const standaloneNavigator = navigator as Navigator & { standalone?: boolean };
+  return (
+    window.matchMedia?.("(display-mode: standalone)").matches === true ||
+    window.matchMedia?.("(display-mode: fullscreen)").matches === true ||
+    window.matchMedia?.("(display-mode: minimal-ui)").matches === true ||
+    standaloneNavigator.standalone === true ||
+    document.referrer.startsWith("android-app://")
+  );
+}
+
+function openEmail(
+  event: React.MouseEvent<HTMLAnchorElement>,
+  destination: string,
+  contactOnly = false,
+) {
+  confirmEmailLaunch(contactOnly);
+
+  if (!isInstalledApp()) return;
+
+  // Installed PWAs can suppress target=_blank or try to render the destination
+  // inside their app window. A top-level, out-of-scope navigation is the
+  // standards-based handoff to Android/Windows/macOS' system browser and is not
+  // affected by popup blockers because it originates from this user click.
+  event.preventDefault();
+  window.location.assign(destination);
 }
 
 export function UndeployedGate({ children: _children }: { children: React.ReactNode }) {
@@ -155,7 +185,9 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
                 href={gmailUrl(APPEAL_SUBJECT, APPEAL_BODY)}
                 target="_blank"
                 rel="noopener noreferrer external"
-                onClick={() => confirmEmailLaunch()}
+                onClick={(event) =>
+                  openEmail(event, gmailUrl(APPEAL_SUBJECT, APPEAL_BODY))
+                }
                 className="flex-1 inline-flex items-center justify-center bg-slate-900 text-[#fdfaf3] font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-800 active:scale-[0.98] transition cursor-pointer"
                 style={body}
               >
@@ -165,7 +197,9 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
                 href={gmailUrl("KVS Arrango — Contact", "")}
                 target="_blank"
                 rel="noopener noreferrer external"
-                onClick={() => confirmEmailLaunch(true)}
+                onClick={(event) =>
+                  openEmail(event, gmailUrl("KVS Arrango — Contact", ""), true)
+                }
                 className="flex-1 inline-flex items-center justify-center bg-white border-2 border-slate-900 text-slate-900 font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-100 active:scale-[0.98] transition cursor-pointer"
                 style={body}
               >

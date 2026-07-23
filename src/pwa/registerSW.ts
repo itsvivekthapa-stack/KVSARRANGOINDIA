@@ -52,16 +52,9 @@ export function initPWA() {
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
-      toast("A new version is available", {
-        description: "Tap update to get the latest KVS Arrango.",
-        duration: 10000,
-        action: {
-          label: "Update",
-          onClick: () => {
-            void updateSW(true);
-          },
-        },
-      });
+      // Production uses autoUpdate + skipWaiting. Keep this callback as a
+      // defensive path for browsers that still report a waiting worker.
+      void updateSW(true);
     },
     onOfflineReady() {
       toast.success("Ready for slow networks", {

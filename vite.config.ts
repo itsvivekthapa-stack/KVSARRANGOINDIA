@@ -73,7 +73,9 @@ export default defineConfig(({ mode }) => ({
         ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        skipWaiting: false,
+        // Activate fixes immediately after download so installed Android and
+        // desktop PWAs do not remain pinned to an older cached app version.
+        skipWaiting: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
