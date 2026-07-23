@@ -2,6 +2,47 @@ import logoAsset from "@/assets/undeployed/arrango-logo.png.asset.json";
 import bannerAsset from "@/assets/undeployed/banner.jpg.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 
+const APPEAL_TO = "nikunjkumar9959@gmail.com";
+const APPEAL_SUBJECT = "Appeal to restore KVS Arrango";
+const APPEAL_BODY = `Dear Nikunj Kumar,
+
+Please redeploy KVS Arrango. Our school relies on it daily.
+
+Thank you.`;
+
+function openAppealEmail(contactOnly = false) {
+  const subject = contactOnly ? "KVS Arrango — Contact" : APPEAL_SUBJECT;
+  const body = contactOnly ? "" : APPEAL_BODY;
+  const mailto = `mailto:${APPEAL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(APPEAL_TO)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  // Try mailto in a hidden iframe; if no handler, fall back to Gmail web compose.
+  let handled = false;
+  try {
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+    document.body.appendChild(iframe);
+    const timer = window.setTimeout(() => {
+      if (!handled) {
+        window.open(gmail, "_blank", "noopener,noreferrer");
+      }
+      iframe.remove();
+    }, 500);
+    window.addEventListener(
+      "blur",
+      () => {
+        handled = true;
+        window.clearTimeout(timer);
+        iframe.remove();
+      },
+      { once: true }
+    );
+    iframe.src = mailto;
+  } catch {
+    window.open(gmail, "_blank", "noopener,noreferrer");
+  }
+}
+
 export function UndeployedGate({ children: _children }: { children: React.ReactNode }) {
   const display = { fontFamily: "'Space Grotesk', system-ui, sans-serif" };
   const body = { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" };
