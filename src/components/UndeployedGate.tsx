@@ -1,6 +1,7 @@
 import logoAsset from "@/assets/undeployed/arrango-logo.png.asset.json";
 import bannerAsset from "@/assets/undeployed/banner.jpg.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
+import { toast } from "sonner";
 
 const APPEAL_TO = "nikunjkumar9959@gmail.com";
 const APPEAL_SUBJECT = "Appeal to restore KVS Arrango";
@@ -10,36 +11,100 @@ Please redeploy KVS Arrango. Our school relies on it daily.
 
 Thank you.`;
 
+function isStandalonePWA(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (window.matchMedia?.("(display-mode: standalone)").matches) return true;
+    if (window.matchMedia?.("(display-mode: fullscreen)").matches) return true;
+    if (window.matchMedia?.("(display-mode: minimal-ui)").matches) return true;
+  } catch {
+    /* ignore */
+  }
+  // iOS Safari
+  const nav = navigator as Navigator & { standalone?: boolean };
+  if (nav.standalone === true) return true;
+  // Android TWA / referrer hint
+  if (document.referrer?.startsWith("android-app://")) return true;
+  return false;
+}
+
+function gmailUrl(subject: string, body: string) {
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    APPEAL_TO
+  )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function openInBrowser(url: string) {
+  // window.open with _blank on installed PWAs breaks out to the system browser.
+  const w = window.open(url, "_blank", "noopener,noreferrer");
+  if (w) return true;
+  // Popup blocked — anchor click fallback (still breaks out of PWA scope).
+  try {
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function openAppealEmail(contactOnly = false) {
   const subject = contactOnly ? "KVS Arrango — Contact" : APPEAL_SUBJECT;
   const body = contactOnly ? "" : APPEAL_BODY;
   const mailto = `mailto:${APPEAL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(APPEAL_TO)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const gmail = gmailUrl(subject, body);
 
-  // Try mailto in a hidden iframe; if no handler, fall back to Gmail web compose.
+  // Installed PWA / standalone: mailto rarely works reliably; go straight to
+  // Gmail web compose in the system browser so the prefilled email always opens.
+  if (isStandalonePWA()) {
+    const ok = openInBrowser(gmail);
+    toast.success(ok ? "Opening Gmail compose…" : "Couldn't open Gmail", {
+      description: ok
+        ? `To: ${APPEAL_TO} · Prefilled subject & message`
+        : "Please email nikunjkumar9959@gmail.com manually.",
+    });
+    return;
+  }
+
+  // Browser context: try mailto first via hidden iframe; fall back to Gmail
+  // web compose in a new tab if no mail handler responds.
   let handled = false;
+  const finish = (viaGmail: boolean) => {
+    toast.success(viaGmail ? "Opening Gmail compose…" : "Opening your email app…", {
+      description: `To: ${APPEAL_TO} · Prefilled subject & message`,
+    });
+  };
+
   try {
     const iframe = document.createElement("iframe");
     iframe.style.display = "none";
     document.body.appendChild(iframe);
     const timer = window.setTimeout(() => {
       if (!handled) {
-        window.open(gmail, "_blank", "noopener,noreferrer");
+        openInBrowser(gmail);
+        finish(true);
       }
       iframe.remove();
-    }, 500);
+    }, 600);
     window.addEventListener(
       "blur",
       () => {
         handled = true;
         window.clearTimeout(timer);
         iframe.remove();
+        finish(false);
       },
       { once: true }
     );
     iframe.src = mailto;
   } catch {
-    window.open(gmail, "_blank", "noopener,noreferrer");
+    openInBrowser(gmail);
+    finish(true);
   }
 }
 
