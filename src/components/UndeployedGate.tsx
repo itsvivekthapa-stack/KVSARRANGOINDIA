@@ -11,101 +11,18 @@ Please redeploy KVS Arrango. Our school relies on it daily.
 
 Thank you.`;
 
-function isStandalonePWA(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    if (window.matchMedia?.("(display-mode: standalone)").matches) return true;
-    if (window.matchMedia?.("(display-mode: fullscreen)").matches) return true;
-    if (window.matchMedia?.("(display-mode: minimal-ui)").matches) return true;
-  } catch {
-    /* ignore */
-  }
-  // iOS Safari
-  const nav = navigator as Navigator & { standalone?: boolean };
-  if (nav.standalone === true) return true;
-  // Android TWA / referrer hint
-  if (document.referrer?.startsWith("android-app://")) return true;
-  return false;
-}
-
 function gmailUrl(subject: string, body: string) {
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
     APPEAL_TO
   )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-function openInBrowser(url: string) {
-  // window.open with _blank on installed PWAs breaks out to the system browser.
-  const w = window.open(url, "_blank", "noopener,noreferrer");
-  if (w) return true;
-  // Popup blocked — anchor click fallback (still breaks out of PWA scope).
-  try {
-    const a = document.createElement("a");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function openAppealEmail(contactOnly = false) {
-  const subject = contactOnly ? "KVS Arrango — Contact" : APPEAL_SUBJECT;
-  const body = contactOnly ? "" : APPEAL_BODY;
-  const mailto = `mailto:${APPEAL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const gmail = gmailUrl(subject, body);
-
-  // Installed PWA / standalone: mailto rarely works reliably; go straight to
-  // Gmail web compose in the system browser so the prefilled email always opens.
-  if (isStandalonePWA()) {
-    const ok = openInBrowser(gmail);
-    toast.success(ok ? "Opening Gmail compose…" : "Couldn't open Gmail", {
-      description: ok
-        ? `To: ${APPEAL_TO} · Prefilled subject & message`
-        : "Please email nikunjkumar9959@gmail.com manually.",
-    });
-    return;
-  }
-
-  // Browser context: try mailto first via hidden iframe; fall back to Gmail
-  // web compose in a new tab if no mail handler responds.
-  let handled = false;
-  const finish = (viaGmail: boolean) => {
-    toast.success(viaGmail ? "Opening Gmail compose…" : "Opening your email app…", {
-      description: `To: ${APPEAL_TO} · Prefilled subject & message`,
-    });
-  };
-
-  try {
-    const iframe = document.createElement("iframe");
-    iframe.style.display = "none";
-    document.body.appendChild(iframe);
-    const timer = window.setTimeout(() => {
-      if (!handled) {
-        openInBrowser(gmail);
-        finish(true);
-      }
-      iframe.remove();
-    }, 600);
-    window.addEventListener(
-      "blur",
-      () => {
-        handled = true;
-        window.clearTimeout(timer);
-        iframe.remove();
-        finish(false);
-      },
-      { once: true }
-    );
-    iframe.src = mailto;
-  } catch {
-    openInBrowser(gmail);
-    finish(true);
-  }
+function confirmEmailLaunch(contactOnly = false) {
+  toast.success("Opening Gmail compose…", {
+    description: contactOnly
+      ? `To: ${APPEAL_TO} · Prefilled subject`
+      : `To: ${APPEAL_TO} · Prefilled subject & message`,
+  });
 }
 
 export function UndeployedGate({ children: _children }: { children: React.ReactNode }) {
@@ -212,22 +129,26 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
             </p>
 
             <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                onClick={() => openAppealEmail()}
+              <a
+                href={gmailUrl(APPEAL_SUBJECT, APPEAL_BODY)}
+                target="_blank"
+                rel="noopener noreferrer external"
+                onClick={() => confirmEmailLaunch()}
                 className="flex-1 inline-flex items-center justify-center bg-slate-900 text-[#fdfaf3] font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-800 active:scale-[0.98] transition cursor-pointer"
                 style={body}
               >
                 Send appeal
-              </button>
-              <button
-                type="button"
-                onClick={() => openAppealEmail(true)}
+              </a>
+              <a
+                href={gmailUrl("KVS Arrango — Contact", "")}
+                target="_blank"
+                rel="noopener noreferrer external"
+                onClick={() => confirmEmailLaunch(true)}
                 className="flex-1 inline-flex items-center justify-center bg-white border-2 border-slate-900 text-slate-900 font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-100 active:scale-[0.98] transition cursor-pointer"
                 style={body}
               >
                 Contact team
-              </button>
+              </a>
             </div>
           </div>
         </main>
