@@ -106,20 +106,22 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
             </p>
 
             <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3">
-              <a
-                href="mailto:nikunjkumar9959@gmail.com?subject=Appeal%20to%20restore%20KVS%20Arrango&body=Dear%20Nikunj%20Kumar%2C%0A%0APlease%20redeploy%20KVS%20Arrango.%20Our%20school%20relies%20on%20it%20daily.%0A%0AThank%20you."
-                className="flex-1 inline-flex items-center justify-center bg-slate-900 text-[#fdfaf3] font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-800 active:scale-[0.98] transition"
+              <button
+                type="button"
+                onClick={() => openAppealEmail()}
+                className="flex-1 inline-flex items-center justify-center bg-slate-900 text-[#fdfaf3] font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-800 active:scale-[0.98] transition cursor-pointer"
                 style={body}
               >
                 Send appeal
-              </a>
-              <a
-                href="mailto:nikunjkumar9959@gmail.com"
-                className="flex-1 inline-flex items-center justify-center bg-white border-2 border-slate-900 text-slate-900 font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-100 active:scale-[0.98] transition"
+              </button>
+              <button
+                type="button"
+                onClick={() => openAppealEmail(true)}
+                className="flex-1 inline-flex items-center justify-center bg-white border-2 border-slate-900 text-slate-900 font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-100 active:scale-[0.98] transition cursor-pointer"
                 style={body}
               >
                 Contact team
-              </a>
+              </button>
             </div>
           </div>
         </main>
