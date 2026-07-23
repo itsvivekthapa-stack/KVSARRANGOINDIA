@@ -4,12 +4,34 @@ import { assetUrl } from "@/lib/assetUrl";
 import { toast } from "sonner";
 
 const APPEAL_TO = "nikunjkumar9959@gmail.com";
-const APPEAL_SUBJECT = "Appeal to restore KVS Arrango";
-const APPEAL_BODY = `Dear Nikunj Kumar,
+const APPEAL_SUBJECT = "Formal Appeal — Please Restore KVS Arrango for Our School";
+const APPEAL_BODY = `Dear Mr. Nikunj Kumar,
 
-Please redeploy KVS Arrango. Our school relies on it daily.
+I hope this message finds you well. I am writing to you on behalf of the staff and students of our school, with a sincere and heartfelt request to please reconsider the current status of KVS Arrango and restore the service at the earliest opportunity.
 
-Thank you.`;
+KVS Arrango is not just a web application to us — it has quietly become a part of our daily school life. Every single working day, our teachers depend on it to manage period arrangements, cover for absent colleagues, prepare duty charts, and keep the academic timetable running without disruption. What used to take hours of manual coordination in the staff room is now handled in minutes, and that time is given back to the classroom, where it truly belongs.
+
+Since the platform has gone offline, we have felt its absence very deeply. Substitution arrangements are once again being written on paper and passed around during the morning assembly. Teachers who were finally free from repetitive clerical work are back to juggling registers, phone calls, and last-minute corrections. Students, in many cases, are the ones who suffer the most — classes start late, periods get merged, and the smooth rhythm of the school day is broken. This is the reality we are living every morning that KVS Arrango is unavailable.
+
+I want to be very honest with you: we understand that there may be valid reasons — technical, administrative, or personal — behind the current takedown, and we deeply respect your position and your work. We are not writing this appeal to complain or to place any blame. We are writing because we genuinely value what you have built, and we simply cannot imagine going back permanently to the old, exhausting way of doing things.
+
+On behalf of our principal, our teachers, and every staff member who has come to rely on this system, I humbly request you to:
+
+  1. Kindly restore access to KVS Arrango at https://kvsarrango.web.app so that our school can resume normal operations.
+  2. Share any conditions, concerns, or clarifications you may have — we are more than willing to cooperate, provide information, or make any reasonable adjustment required from our side.
+  3. If a permanent restoration is not possible immediately, please consider a temporary reactivation so that our ongoing academic session is not further disturbed.
+
+Nikunj ji, tools like this are rare. They are built with care, and they change how an entire institution functions. Please do not let this effort go to waste for our school. A single decision from you can bring back peace of mind to dozens of teachers and a smoother school day to hundreds of students.
+
+We are ready to speak with you at any time that is convenient — over email, phone, or a video call — to discuss this further and to answer any questions you may have.
+
+Thank you very much for taking the time to read this appeal. We are hopeful, and we trust that you will consider our request with the same kindness and dedication with which KVS Arrango was originally created.
+
+With sincere regards and gratitude,
+
+The Staff & Administration
+KVS Arrango User School
+https://kvsarrango.web.app`;
 
 function gmailUrl(subject: string, body: string) {
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
