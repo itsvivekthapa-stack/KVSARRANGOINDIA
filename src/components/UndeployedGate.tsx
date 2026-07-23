@@ -2,6 +2,47 @@ import logoAsset from "@/assets/undeployed/arrango-logo.png.asset.json";
 import bannerAsset from "@/assets/undeployed/banner.jpg.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 
+const APPEAL_TO = "nikunjkumar9959@gmail.com";
+const APPEAL_SUBJECT = "Appeal to restore KVS Arrango";
+const APPEAL_BODY = `Dear Nikunj Kumar,
+
+Please redeploy KVS Arrango. Our school relies on it daily.
+
+Thank you.`;
+
+function openAppealEmail(contactOnly = false) {
+  const subject = contactOnly ? "KVS Arrango — Contact" : APPEAL_SUBJECT;
+  const body = contactOnly ? "" : APPEAL_BODY;
+  const mailto = `mailto:${APPEAL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(APPEAL_TO)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  // Try mailto in a hidden iframe; if no handler, fall back to Gmail web compose.
+  let handled = false;
+  try {
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+    document.body.appendChild(iframe);
+    const timer = window.setTimeout(() => {
+      if (!handled) {
+        window.open(gmail, "_blank", "noopener,noreferrer");
+      }
+      iframe.remove();
+    }, 500);
+    window.addEventListener(
+      "blur",
+      () => {
+        handled = true;
+        window.clearTimeout(timer);
+        iframe.remove();
+      },
+      { once: true }
+    );
+    iframe.src = mailto;
+  } catch {
+    window.open(gmail, "_blank", "noopener,noreferrer");
+  }
+}
+
 export function UndeployedGate({ children: _children }: { children: React.ReactNode }) {
   const display = { fontFamily: "'Space Grotesk', system-ui, sans-serif" };
   const body = { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" };
@@ -106,20 +147,22 @@ export function UndeployedGate({ children: _children }: { children: React.ReactN
             </p>
 
             <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3">
-              <a
-                href="mailto:nikunjkumar9959@gmail.com?subject=Appeal%20to%20restore%20KVS%20Arrango&body=Dear%20Nikunj%20Kumar%2C%0A%0APlease%20redeploy%20KVS%20Arrango.%20Our%20school%20relies%20on%20it%20daily.%0A%0AThank%20you."
-                className="flex-1 inline-flex items-center justify-center bg-slate-900 text-[#fdfaf3] font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-800 active:scale-[0.98] transition"
+              <button
+                type="button"
+                onClick={() => openAppealEmail()}
+                className="flex-1 inline-flex items-center justify-center bg-slate-900 text-[#fdfaf3] font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-800 active:scale-[0.98] transition cursor-pointer"
                 style={body}
               >
                 Send appeal
-              </a>
-              <a
-                href="mailto:nikunjkumar9959@gmail.com"
-                className="flex-1 inline-flex items-center justify-center bg-white border-2 border-slate-900 text-slate-900 font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-100 active:scale-[0.98] transition"
+              </button>
+              <button
+                type="button"
+                onClick={() => openAppealEmail(true)}
+                className="flex-1 inline-flex items-center justify-center bg-white border-2 border-slate-900 text-slate-900 font-bold uppercase tracking-[0.2em] text-xs px-5 py-3.5 rounded-xl hover:bg-slate-100 active:scale-[0.98] transition cursor-pointer"
                 style={body}
               >
                 Contact team
-              </a>
+              </button>
             </div>
           </div>
         </main>
