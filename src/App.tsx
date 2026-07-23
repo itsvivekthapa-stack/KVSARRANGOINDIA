@@ -68,6 +68,7 @@ const AppShell = ({ children }: { children: React.ReactNode }) => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
+      <UndeployedGate>{null}</UndeployedGate>
       <BrowserRouter>
         <AuthProvider>
           <Toaster />
