@@ -44,11 +44,27 @@ export interface MonthlyTestEntry {
   note?: string;
 }
 
+/**
+ * Duty exemption — a teacher the Vice Principal does NOT want to receive any
+ * substitution duty. This is NOT attendance: the teacher is present and teaches
+ * their own classes as usual, they are simply excluded from being picked as a
+ * substitute (and from lunch duty) for the listed periods.
+ *
+ * `periods` empty  => exempt for the WHOLE day.
+ * `periods` [1,2,3] => exempt only in those periods.
+ */
+export interface SubstitutionExemption {
+  teacherId: string;
+  periods: number[];
+  note?: string;
+}
+
 export interface GeneratorOptions {
   suspendedClasses?: string[];
   weeklyCounts?: Map<string, number>;   // teacher_id -> periods this week (before today)
   overCapOverride?: boolean;            // when true, allow sub past 36
   autoMerge?: boolean;                  // section merging on/off
+  exemptions?: SubstitutionExemption[]; // teachers blocked from substitution duty
 }
 
 export function absentPeriods(e: AttendanceEntry, periodCount: number): number[] {
