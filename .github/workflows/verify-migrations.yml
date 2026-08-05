@@ -1,0 +1,94 @@
+name: Verify migrations rebuild from empty
+
+# Portability guarantee: proves that supabase/migrations/ alone can recreate
+# the entire database on a brand-new PostgreSQL instance. This is what makes
+# the backend takeover in docs/MIGRATION_CHECKLIST.md safe — a broken or
+# out-of-order migration is caught here, never during a real cutover.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/verify-migrations.yml"
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+  workflow_dispatch:
+
+jobs:
+  replay:
+    name: Replay all migrations on a throwaway Postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: supabase/postgres:15.8.1.060
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      PGPASSWORD: postgres
+      PSQL: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d postgres
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install psql client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Prepare roles and extensions the migrations expect
+        run: |
+          set -e
+          $PSQL -c "DO \$\$ BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticator') THEN CREATE ROLE authenticator NOINHERIT LOGIN PASSWORD 'postgres'; END IF;
+          END \$\$;"
+          $PSQL -c "CREATE SCHEMA IF NOT EXISTS auth;"
+          $PSQL -c "CREATE SCHEMA IF NOT EXISTS storage;"
+          $PSQL -c "CREATE SCHEMA IF NOT EXISTS extensions;"
+          for ext in ltree pg_trgm btree_gist pgcrypto "uuid-ossp"; do
+            $PSQL -c "CREATE EXTENSION IF NOT EXISTS \"$ext\";" || echo "::warning::extension $ext unavailable"
+          done
+          # Minimal auth surface the migrations reference (real projects get this
+          # from the platform's auth service).
+          $PSQL -c "CREATE TABLE IF NOT EXISTS auth.users (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            email text,
+            raw_user_meta_data jsonb DEFAULT '{}'::jsonb,
+            created_at timestamptz DEFAULT now()
+          );"
+          $PSQL -c "CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS \$\$ SELECT NULL::uuid \$\$;"
+          $PSQL -c "CREATE OR REPLACE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS \$\$ SELECT NULL::text \$\$;"
+          $PSQL -c "CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS \$\$ SELECT '{}'::jsonb \$\$;"
+
+      - name: Replay every migration in filename order
+        run: |
+          set -e
+          shopt -s nullglob
+          count=0
+          for f in $(ls supabase/migrations/*.sql | sort); do
+            echo "── applying $(basename "$f")"
+            $PSQL -f "$f"
+            count=$((count+1))
+          done
+          echo "✅ replayed $count migrations on an empty database"
+
+      - name: Sanity-check the rebuilt schema
+        run: |
+          set -e
+          $PSQL -c "SELECT count(*) AS tables FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema');"
+          $PSQL -c "SELECT count(*) AS policies FROM pg_policies;"
+          $PSQL -t -c "SELECT count(*) FROM pg_policies;" | grep -qv '^\s*0\s*$' \
+            && echo "✅ RLS policies present" \
+            || (echo "❌ no RLS policies after replay" && exit 1)

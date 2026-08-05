@@ -129,6 +129,7 @@ Do not add a deploy path that bypasses the test gate.
 | `docs/QA_STANDARDS.md` | What QA evidence is expected |
 | `docs/KNOWN_LIMITATIONS.md` | Accepted gaps — don't "fix" these blindly |
 | `docs/PORTABILITY_HANDOVER.md` | Moving the backend to a self-owned project |
+| `docs/MIGRATION_CHECKLIST.md` | A-to-Z backend takeover checklist (own the DB + keys) |
 | `docs/SECURITY.md` | Threat model and access control |
 
 ---

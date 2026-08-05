@@ -1,9 +1,12 @@
-// Arrango AI review: given a draft arrangement and the day's context, ask
-// Gemini via the Lovable AI Gateway to spot fairness, subject-match, and
-// workload issues and suggest concrete swaps. Read-only — the frontend decides
-// whether to apply any suggestion.
+// Arrango AI review: given a draft arrangement and the day's context, ask the
+// configured AI provider to spot fairness, subject-match, and workload issues
+// and suggest concrete swaps. Read-only — the frontend decides whether to apply
+// any suggestion. Provider is resolved from env (see _shared/ai-provider.ts),
+// so switching AI vendors needs no code change.
 
 // deno-lint-ignore-file no-explicit-any
+
+import { isAiProviderError, resolveAiProvider } from "../_shared/ai-provider.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -13,8 +16,9 @@ const CORS = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
-  const key = Deno.env.get("LOVABLE_API_KEY");
-  if (!key) return json({ error: "LOVABLE_API_KEY missing" }, 500);
+  const ai = resolveAiProvider("ARRANGO_AI_MODEL", "google/gemini-2.5-flash");
+  if (isAiProviderError(ai)) return json({ error: ai.error }, 500);
+
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
@@ -56,14 +60,11 @@ ${JSON.stringify(compact, null, 0)}
 Reply with JSON: {"summary": string, "warnings": [{"level":"info|warn|error","message":string}], "suggestions": [{"absent":string,"period":number,"action":"swap|assign|leave","proposedSubstitute":string,"reason":string}]}`;
 
   try {
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const res = await fetch(ai.chatUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Lovable-API-Key": key,
-      },
+      headers: ai.headers,
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: ai.model,
         messages: [
           { role: "system", content: system },
           { role: "user", content: user },
@@ -73,7 +74,8 @@ Reply with JSON: {"summary": string, "warnings": [{"level":"info|warn|error","me
     });
     if (!res.ok) {
       const t = await res.text();
-      return json({ error: `gateway ${res.status}`, detail: t }, 502);
+      return json({ error: `ai provider ${res.status}`, detail: t }, 502);
+
     }
     const data = await res.json();
     const raw = data?.choices?.[0]?.message?.content ?? "{}";
