@@ -2,6 +2,8 @@
 // time (raw grid as 2D array) and returns structured JSON matching our schema.
 // Uses OpenAI structured outputs with strict JSON schemas to guarantee shape.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { isAiProviderError, resolveAiProvider } from "../_shared/ai-provider.ts";
+
 
 type Kind =
   | "teacherwise"
