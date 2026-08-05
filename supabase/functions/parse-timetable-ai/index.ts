@@ -221,15 +221,12 @@ Deno.serve(async (req) => {
     const timeout = setTimeout(() => controller.abort(), 120_000);
     let resp: Response;
     try {
-      resp = await fetch(GATEWAY_URL, {
+      resp = await fetch(ai.chatUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`,
-          "X-Lovable-AIG-SDK": "raw-fetch",
-        },
+        headers: ai.headers,
         body: JSON.stringify({
-          model: DEFAULT_MODEL,
+          model: ai.model,
+
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user", content: userPrompt },
