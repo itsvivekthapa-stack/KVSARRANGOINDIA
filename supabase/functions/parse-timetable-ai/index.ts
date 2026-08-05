@@ -186,29 +186,24 @@ function compact(grid: string[][]): string[][] {
   return trimmed.map((r) => r.slice(0, maxCol));
 }
 
-// Lovable AI Gateway — uses the platform-managed LOVABLE_API_KEY. No user
-// key required. Default model is a Gemini flash preview; can be overridden
-// via the TIMETABLE_AI_MODEL env var without redeploying the client.
-const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-// Default to Gemini 2.5 Flash Lite — the fastest general model on Lovable AI.
-// Big timetable grids on the "pro" tiers can take minutes; the lite model
-// handles the same JSON in seconds. Override via TIMETABLE_AI_MODEL if needed.
-// Best-quality deep reader on Lovable AI Gateway. Gemini 2.5 Pro handles
-// long, messy multi-block timetable grids far more reliably than the lite
-// models. Slower per call, but paired with client-side parallelism and a
-// generous timeout it stays comfortably within a single request window.
-const DEFAULT_MODEL = Deno.env.get("TIMETABLE_AI_MODEL") ?? "google/gemini-2.5-pro";
+// AI provider is resolved from environment configuration — see
+// supabase/functions/_shared/ai-provider.ts. Set AI_BASE_URL + AI_API_KEY to
+// point at any OpenAI-compatible provider without touching this file.
+// Model override: TIMETABLE_AI_MODEL (a strong "deep reader" model handles long,
+// messy multi-block timetable grids far more reliably than lite models).
+const DEFAULT_MODEL = "google/gemini-2.5-pro";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: "LOVABLE_API_KEY not configured" }), {
+    const ai = resolveAiProvider("TIMETABLE_AI_MODEL", DEFAULT_MODEL);
+    if (isAiProviderError(ai)) {
+      return new Response(JSON.stringify({ error: ai.error }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
 
     const body: ReqBody = await req.json();
     if (!body?.grid || !body?.kind || !SCHEMAS[body.kind]) {
