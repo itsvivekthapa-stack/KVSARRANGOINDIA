@@ -9,6 +9,9 @@ This document explains exactly what you own, what is portable, and the two
 supported paths for continuing development in a different tool (Cursor,
 Windsurf, Claude Code, VS Code + Copilot, Bolt, Replit — any of them).
 
+> **Doing the takeover now?** Follow `docs/MIGRATION_CHECKLIST.md` — the same
+> content as Path B below, but as a tickable, command-by-command checklist.
+
 Nothing in this project is locked in. The database, backend logic, and
 frontend are all plain, standard, open technology.
 
