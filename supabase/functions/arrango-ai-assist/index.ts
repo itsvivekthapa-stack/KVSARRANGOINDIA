@@ -60,14 +60,11 @@ ${JSON.stringify(compact, null, 0)}
 Reply with JSON: {"summary": string, "warnings": [{"level":"info|warn|error","message":string}], "suggestions": [{"absent":string,"period":number,"action":"swap|assign|leave","proposedSubstitute":string,"reason":string}]}`;
 
   try {
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const res = await fetch(ai.chatUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Lovable-API-Key": key,
-      },
+      headers: ai.headers,
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: ai.model,
         messages: [
           { role: "system", content: system },
           { role: "user", content: user },
@@ -77,7 +74,8 @@ Reply with JSON: {"summary": string, "warnings": [{"level":"info|warn|error","me
     });
     if (!res.ok) {
       const t = await res.text();
-      return json({ error: `gateway ${res.status}`, detail: t }, 502);
+      return json({ error: `ai provider ${res.status}`, detail: t }, 502);
+
     }
     const data = await res.json();
     const raw = data?.choices?.[0]?.message?.content ?? "{}";
