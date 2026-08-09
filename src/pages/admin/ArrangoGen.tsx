@@ -35,7 +35,7 @@ import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit, renameCellSubstitute, WEEKLY_CAP,
   setMonthlyTestEnabled, addMonthlyTestEntry, updateMonthlyTestEntry,
-  removeMonthlyTestEntry, clearMonthlyTests, MonthlyTestEntry,
+  removeMonthlyTestEntry, clearMonthlyTests, MonthlyTestEntry, SubstitutionExemption,
 } from "@/lib/generator";
 import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
@@ -554,6 +554,7 @@ export default function ArrangoGen() {
             <div className="space-y-4 pt-2 border-t border-dashed">
               <div className="flex flex-wrap gap-2 items-center">
                 <SearchableCombobox
+                  value=""
                   options={teacherOpts}
                   placeholder="Select teacher to exempt…"
                   onChange={(id) => {
@@ -849,7 +850,7 @@ export default function ArrangoGen() {
               <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
               <div className="overflow-x-auto border rounded-md bg-white">
                 <div style={{ zoom: 0.72 as any, width: "1123px" }}>
-                  <ArrangementSheet ref={sheetRef} result={result} />
+                  <ArrangementSheet ref={sheetRef} result={result as any} />
                 </div>
               </div>
             </Card>
