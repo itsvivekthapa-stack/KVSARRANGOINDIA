@@ -611,13 +611,13 @@ export function generateArrangement(
       if (ctx.assignedPerPeriod.get(4)?.has(t.id)) return false;
       if (ctx.assignedPerPeriod.get(5)?.has(t.id)) return false;
 
-      // Check exemptions for lunch duty (P4/P5)
+      // Check strict exclusions for lunch duty (P4/P5)
       if (opts.exemptions) {
         const ex = opts.exemptions.find((e) => e.teacherId === t.id);
         if (ex) {
           // empty periods = whole day = no lunch duty
           if (ex.periods.length === 0) return false;
-          // if exempt in P4 OR P5, they can't do the full lunch duty between them
+          // if excluded in P4 OR P5, they can't do the full lunch duty between them
           if (ex.periods.includes(4) || ex.periods.includes(5)) return false;
         }
       }
