@@ -120,7 +120,7 @@ export default function ArrangoGen() {
   // Review & Edit filter
   const [conflictsOnly, setConflictsOnly] = useState(false);
   const [rowFilter, setRowFilter] = useState("");
-  const [showExemptions, setShowExemptions] = useState(false);
+  const [showStrictDutyExclusions, setShowStrictDutyExclusions] = useState(false);
 
   useEffect(() => {
     setAtt((cur) => {
