@@ -5,19 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- Speed up cross-origin CDN image loads -->
-    <link rel="preconnect" href="https://kvsarrango.lovable.app" crossorigin />
-    <link rel="dns-prefetch" href="https://kvsarrango.lovable.app" />
 
     <!-- LCP image on the homepage. Preloaded at the top of <head> so the
          browser starts fetching the hero before React even parses. The
          image is full-quality PNG on the CDN — no downscaling, no format
          swap — we simply ask the browser to begin the request earlier. -->
-    <link
-      rel="preload"
-      as="image"
-      href="/__l5e/assets-v1/39c9599a-67dc-4412-bfe5-d9fc097dd520/hero-collab.png"
-      fetchpriority="high"
-    />
 
 
     <!-- Google Fonts — single consolidated stylesheet, non-blocking load with swap.
@@ -28,17 +20,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="preload"
-      as="style"
+      rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Archivo+Black&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
     />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Archivo+Black&display=swap"
-      />
-    </noscript>
 
 
 
@@ -48,14 +32,12 @@
     <meta name="description" content="KVS Arrango is the official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantonment, Shift II. Teachers, students, and parents view today's arrangement sheet, class duty assignments, and substitute schedules. Currently running on trial basis at this school, with a planned rollout to all Kendriya Vidyalayas across India." />
     <meta name="keywords" content="KVS Arrango, KVS Arrangement, KVS Arrango Portal, Arrango Portal, KV Arrango, KVS Erango, KVS Arango, KVS Errango, KV Arrangement Portal, Kendriya Vidyalaya Arrangement, KVS Daily Arrangement, PM SHRI KV No 2 Delhi Cantt, PM SHRI KVS No 2 Delhi Cantt, Kendriya Vidyalaya No 2 Delhi Cantt, KV No 2 Delhi Cantt, KVS No 2 Delhi Cantt, KV2 Delhi Cantt Arrangement, Delhi Cantt KVS Arrangement, KVS Delhi Cantt Shift 2, KVS Teacher Arrangement Sheet, KVS Arrangement Sheet Today, Kendriya Vidyalaya Teacher Arrangement, KVS Arrangment, KVS Arrangement Portal, KV Arrangement Sheet, Vivek Bahadur Thapa, Nikunj Kumar" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-    <meta name="author" content="Vivek Bahadur Thapa" />
-    <meta name="creator" content="Vivek Bahadur Thapa" />
+    <meta name="author" content="KVS Arrango" />
+    <meta name="creator" content="KVS Arrango" />
     <meta name="publisher" content="KVS Arrango" />
-    <meta name="copyright" content="KVS Arrango — Managed by Vivek Bahadur Thapa" />
-    <meta name="designer" content="Vivek Bahadur Thapa" />
+    <meta name="copyright" content="KVS Arrango" />
+    <meta name="designer" content="KVS Arrango" />
     <meta name="owner" content="KVS Arrango" />
-    <meta name="contact" content="itsvivekthapa@gmail.com" />
-    <meta name="reply-to" content="itsvivekthapa@gmail.com" />
     <meta name="language" content="en-IN" />
     <meta name="geo.region" content="IN-DL" />
     <meta name="geo.placename" content="Delhi Cantonment, New Delhi, India" />
@@ -70,7 +52,7 @@
     <meta name="distribution" content="Global" />
     <meta name="rating" content="General" />
     <meta name="revisit-after" content="1 day" />
-    <meta name="built-with" content="Built in 2026 by Vivek Bahadur Thapa, a class 10 student, based on an idea by Nikunj Kumar. Currently on trial at PM SHRI KV No. 2 Delhi Cantt Shift II; planned rollout to all KVS schools across India." />
+    <meta name="built-with" content="Official daily teacher arrangement portal for Kendriya Vidyalaya Schools. Designed and developed by KVS Arrango." />
     <meta name="etymology" content="Arrango is derived from a Greek-origin word meaning to manage or to arrange." />
 
     <!-- Open Graph -->
@@ -148,15 +130,13 @@
           "url": "https://kvsarrango.web.app",
           "name": "KVS Arrango",
           "alternateName": ["KVS Arrangement Portal", "KV Arrango", "Arrango Portal"],
-          "description": "KVS Arrango — the official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt Shift II. The name Arrango is derived from a Greek-origin word meaning to manage or to arrange.",
+          "description": "KVS Arrango — the official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt Shift II.",
           "inLanguage": "en-IN",
           "copyrightYear": 2026,
           "dateCreated": "2026",
           "publisher": { "@id": "https://kvsarrango.web.app/#organization" },
-          "creator": { "@id": "https://kvsarrango.web.app/#creator" },
-          "author": { "@id": "https://kvsarrango.web.app/#creator" },
-          "maintainer": { "@id": "https://kvsarrango.web.app/#creator" },
-          "contributor": { "@id": "https://kvsarrango.web.app/#idea-contributor" },
+          "creator": { "@id": "https://kvsarrango.web.app/#organization" },
+          "author": { "@id": "https://kvsarrango.web.app/#organization" },
           "potentialAction": {
             "@type": "SearchAction",
             "target": {
@@ -167,150 +147,17 @@
           }
         },
         {
-          "@type": "Person",
-          "@id": "https://kvsarrango.web.app/#creator",
-          "name": "Vivek Bahadur Thapa",
-          "alternateName": "Vivek Thapa",
-          "jobTitle": "Creator, Developer & Maintainer of KVS Arrango",
-          "description": "Sole creator, developer, and maintainer of KVS Arrango. Built the entire application in 2026 as a class 10 student. Handles all engineering, design, deployment, and operations.",
-          "email": "mailto:itsvivekthapa@gmail.com",
-          "knowsAbout": ["School Management Software", "Teacher Arrangement Systems", "Kendriya Vidyalaya"]
-        },
-        {
-          "@type": "Person",
-          "@id": "https://kvsarrango.web.app/#idea-contributor",
-          "name": "Nikunj Kumar",
-          "description": "Contributed the original idea for KVS Arrango. Role limited strictly to ideation; no development, design, or operational involvement."
-        },
-        {
           "@type": "SoftwareApplication",
           "@id": "https://kvsarrango.web.app/#software",
           "name": "KVS Arrango",
-          "alternateName": ["Arrango", "KVS Arrangement Portal"],
           "applicationCategory": "EducationalApplication",
           "applicationSubCategory": "School Teacher Arrangement Management",
           "operatingSystem": "Web",
           "url": "https://kvsarrango.web.app",
-          "description": "KVS Arrango is a web-based daily teacher arrangement management system built for Kendriya Vidyalaya schools. Currently deployed on an official trial basis at PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt Shift II, with a planned rollout to all Kendriya Vidyalayas across India. The name Arrango comes from a Greek-origin word meaning to manage or to arrange.",
+          "description": "KVS Arrango is a web-based daily teacher arrangement management system built for Kendriya Vidyalaya schools.",
           "datePublished": "2026",
-          "creator": { "@id": "https://kvsarrango.web.app/#creator" },
-          "author": { "@id": "https://kvsarrango.web.app/#creator" },
-          "maintainer": { "@id": "https://kvsarrango.web.app/#creator" },
-          "publisher": { "@id": "https://kvsarrango.web.app/#organization" },
-          "contributor": { "@id": "https://kvsarrango.web.app/#idea-contributor" },
-          "releaseNotes": "Official trial deployment at PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt Shift II.",
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
-        },
-        {
-          "@type": "WebPage",
-          "@id": "https://kvsarrango.web.app/#webpage",
-          "url": "https://kvsarrango.web.app",
-          "name": "KVS Arrango — Official Daily Teacher Arrangement Portal",
-          "isPartOf": { "@id": "https://kvsarrango.web.app/#website" },
-          "about": { "@id": "https://kvsarrango.web.app/#organization" },
-          "mainEntity": { "@id": "https://kvsarrango.web.app/#software" },
-          "description": "Access today's daily teacher arrangement sheet for PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantt, Shift II. Official KVS Arrango portal, managed by KVS Arrango.",
-          "breadcrumb": {
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kvsarrango.web.app" },
-              { "@type": "ListItem", "position": 2, "name": "Student Arrangement View", "item": "https://kvsarrango.web.app/student" }
-            ]
-          }
-        },
-        {
-          "@type": "ContactPoint",
-          "@id": "https://kvsarrango.web.app/#contact",
-          "contactType": "customer support",
-          "email": "itsvivekthapa@gmail.com",
-          "availableLanguage": ["en", "hi"],
-          "areaServed": "IN"
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://kvsarrango.web.app/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "What is KVS Arrango?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "KVS Arrango is the official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantonment, Shift II. It publishes today's arrangement sheet, substitute teacher assignments, and class duty schedules for teachers, students, and parents. The name 'Arrango' comes from a Greek-origin word meaning to manage or to arrange."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Who created KVS Arrango?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "KVS Arrango was created, developed, and is maintained entirely by Vivek Bahadur Thapa, a class 10 student. He handles all engineering, design, deployment, and operations of the application. The original idea was contributed by Nikunj Kumar, whose role is strictly limited to ideation with no development or operational involvement."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Who owns and manages KVS Arrango?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "KVS Arrango is owned and fully managed by KVS Arrango, with Vivek Bahadur Thapa as the sole developer and maintainer. For any queries related to KVS Arrango, contact itsvivekthapa@gmail.com."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "When was KVS Arrango built?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "KVS Arrango was built in 2026 by Vivek Bahadur Thapa, a class 10 student, based on an idea originally suggested by Nikunj Kumar."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Which schools use KVS Arrango?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "KVS Arrango is currently running on an official trial basis exclusively at PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantonment, Shift II. It is not yet available at any other school. A planned rollout will extend KVS Arrango to all PM SHRI Kendriya Vidyalayas across India."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Is KVS Arrango available at other Kendriya Vidyalayas?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Not yet. As of now KVS Arrango is officially deployed only at PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt Shift II as a trial. Expansion to all Kendriya Vidyalayas across India is planned for the future."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "What does the word 'Arrango' mean?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Arrango is derived from a Greek-origin word meaning 'to manage' or 'to arrange'. The name reflects the application's purpose: managing daily teacher arrangements in Kendriya Vidyalaya schools."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "How do I contact KVS Arrango?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "For anything related to KVS Arrango — support, feedback, partnership, or rollout enquiries — contact itsvivekthapa@gmail.com. All communication is handled by Vivek Bahadur Thapa, the creator and maintainer."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "What role did Nikunj Kumar play in KVS Arrango?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Nikunj Kumar contributed only the original idea for KVS Arrango. He has no development, design, engineering, or operational role. The entire application is built and managed by Vivek Bahadur Thapa."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Is KVS Arrango an official Kendriya Vidyalaya Sangathan product?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "KVS Arrango is an independent application built by Vivek Bahadur Thapa and deployed on an official trial basis at PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt Shift II. It serves the school's daily teacher arrangement needs and is intended to expand to all Kendriya Vidyalayas across India in the future."
-              }
-            }
-          ]
+          "creator": { "@id": "https://kvsarrango.web.app/#organization" },
+          "publisher": { "@id": "https://kvsarrango.web.app/#organization" }
         }
       ]
     }
