@@ -35,7 +35,7 @@ import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit, renameCellSubstitute, WEEKLY_CAP,
   setMonthlyTestEnabled, addMonthlyTestEntry, updateMonthlyTestEntry,
-  removeMonthlyTestEntry, clearMonthlyTests, MonthlyTestEntry, SubstitutionExemption,
+  removeMonthlyTestEntry, clearMonthlyTests, MonthlyTestEntry, SubstitutionExemption as StrictDutyExclusion,
 } from "@/lib/generator";
 import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
@@ -106,7 +106,7 @@ export default function ArrangoGen() {
 
   const [overCapOverride, setOverCapOverride] = useState(false);
   const [mtEnabledUI, setMtEnabledUI] = useState(false);
-  const [exemptions, setExemptions] = useState<SubstitutionExemption[]>([]);
+  const [strictExclusions, setStrictExclusions] = useState<StrictDutyExclusion[]>([]);
 
   // Dirty state: has arrangement changed since last successful Save & Count?
   const [dirty, setDirty] = useState(false);
@@ -120,7 +120,7 @@ export default function ArrangoGen() {
   // Review & Edit filter
   const [conflictsOnly, setConflictsOnly] = useState(false);
   const [rowFilter, setRowFilter] = useState("");
-  const [showExemptions, setShowExemptions] = useState(false);
+  const [showStrictDutyExclusions, setShowStrictDutyExclusions] = useState(false);
 
   useEffect(() => {
     setAtt((cur) => {
@@ -216,7 +216,7 @@ export default function ArrangoGen() {
       let r = generateArrangement(iso, day as Day, periodCount, attendance, {
         suspendedClasses: Array.from(suspended),
         weeklyCounts, overCapOverride, autoMerge: true,
-        exemptions,
+        exemptions: strictExclusions,
       });
       if (mtEnabledUI) r = setMonthlyTestEnabled(r, true);
       setResult(r);
@@ -534,67 +534,105 @@ export default function ArrangoGen() {
           </div>
         </Card>
 
-        {/* Vice Principal Exemptions */}
-        <Card className="p-4 sm:p-6 space-y-4">
+        {/* Vice Principal Strict Duty Exclusions */}
+        <Card className="p-4 sm:p-6 space-y-4 border-primary/20 bg-primary/5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-primary" />
-              <h2 className="font-serif text-lg sm:text-xl font-semibold">Duty exemptions</h2>
-              <Badge variant="secondary" className="text-[11px]">{exemptions.length}</Badge>
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-full bg-primary/10">
+                <UtensilsCrossed className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <h2 className="font-serif text-lg sm:text-xl font-semibold">Strict duty exclusions</h2>
+                <p className="text-xs text-muted-foreground">Vice Principal's direct overrides for non-assignment</p>
+              </div>
+              {strictExclusions.length > 0 && (
+                <Badge variant="secondary" className="ml-2 px-2 py-0.5 rounded-full bg-primary text-primary-foreground">{strictExclusions.length}</Badge>
+              )}
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setShowExemptions(!showExemptions)}>
-              {showExemptions ? "Hide" : "Manage"}
+            <Button variant="outline" size="sm" className="bg-card" onClick={() => setShowStrictDutyExclusions(!showStrictDutyExclusions)}>
+              {showStrictDutyExclusions ? "Collapse" : "Manage Override"}
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Block specific teachers from substitution or lunch duty for specific periods or the whole day.
-          </p>
 
-          {showExemptions && (
-            <div className="space-y-4 pt-2 border-t border-dashed">
-              <div className="flex flex-wrap gap-2 items-center">
+          {showStrictDutyExclusions && (
+            <div className="space-y-4 pt-4 animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="flex flex-col sm:flex-row gap-3 items-center">
                 <SearchableCombobox
                   value=""
                   options={teacherOpts}
-                  placeholder="Select teacher to exempt…"
+                  placeholder="Find teacher to exclude from all duties..."
                   onChange={(id) => {
                     if (!id) return;
-                    if (exemptions.some((e) => e.teacherId === id)) return;
-                    setExemptions([...exemptions, { teacherId: id, periods: [] }]);
+                    if (strictExclusions.some((e) => e.teacherId === id)) {
+                      toast({ title: "Already excluded", description: "This teacher is already on the exclusion list." });
+                      return;
+                    }
+                    setStrictExclusions([...strictExclusions, { teacherId: id, periods: [] }]);
                   }}
-                  className="w-full sm:w-64"
+                  className="w-full sm:w-80"
                 />
+                <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
+                  Admin Overrides Only
+                </div>
               </div>
 
-              {exemptions.length === 0 ? (
-                <div className="text-sm text-muted-foreground italic py-2">No exemptions added.</div>
+              {strictExclusions.length === 0 ? (
+                <div className="text-sm text-muted-foreground italic py-8 text-center border-2 border-dashed rounded-lg bg-card/50">
+                  No active duty exclusions.
+                </div>
               ) : (
-                <div className="space-y-3">
-                  {exemptions.map((ex) => {
+                <div className="grid gap-3 sm:grid-cols-1 lg:grid-cols-2">
+                  {strictExclusions.map((ex) => {
                     const t = TEACHERS.find((x) => x.id === ex.teacherId);
+                    if (!t) return null;
                     return (
-                      <div key={ex.teacherId} className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-md border bg-muted/20">
-                        <div className="flex-1 min-w-0">
-                          <div className="font-medium text-sm truncate">{t?.formalName}</div>
-                          <div className="text-[10px] text-muted-foreground uppercase">{teacherCategory(t!)} · {teacherSubject(t!) ?? "No Subject"}</div>
+                      <div key={ex.teacherId} className="flex flex-col gap-3 p-4 rounded-xl border bg-card shadow-sm hover:shadow-md transition-all group">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="h-9 w-9 rounded-full bg-muted flex items-center justify-center text-sm font-bold shrink-0">
+                              {t.displayName.charAt(0)}
+                            </div>
+                            <div className="truncate">
+                              <div className="font-bold text-sm leading-none mb-1">{t.formalName}</div>
+                              <div className="text-[10px] text-muted-foreground uppercase font-medium">
+                                {teacherCategory(t)} • {teacherSubject(t) ?? "GEN"}
+                              </div>
+                            </div>
+                          </div>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => setStrictExclusions(strictExclusions.filter((e) => e.teacherId !== ex.teacherId))}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <div className="flex flex-wrap gap-1">
+
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-[10px] font-bold uppercase text-muted-foreground tracking-widest">
+                            <span>Exclusion Scope</span>
+                            <span>{ex.periods.length === 0 ? "Full Day" : `${ex.periods.length} Periods`}</span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => {
-                                const next = exemptions.map((e) =>
+                                const next = strictExclusions.map((e) =>
                                   e.teacherId === ex.teacherId ? { ...e, periods: [] } : e
                                 );
-                                setExemptions(next);
+                                setStrictExclusions(next);
                               }}
                               className={cn(
-                                "px-2 py-1 rounded text-[10px] font-semibold border transition-colors",
-                                ex.periods.length === 0 ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:border-primary/50"
+                                "px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-all shadow-sm",
+                                ex.periods.length === 0 
+                                  ? "bg-primary text-primary-foreground border-primary scale-105" 
+                                  : "bg-muted/50 border-border hover:border-primary/50 text-muted-foreground"
                               )}
                             >
                               ALL DAY
                             </button>
+                            <div className="h-4 w-[1px] bg-border mx-1" />
                             {Array.from({ length: periodCount }, (_, i) => i + 1).map((p) => {
                               const active = ex.periods.includes(p);
                               return (
@@ -602,23 +640,23 @@ export default function ArrangoGen() {
                                   key={p}
                                   type="button"
                                   onClick={() => {
-                                    const next = exemptions.map((e) => {
+                                    const next = strictExclusions.map((e) => {
                                       if (e.teacherId !== ex.teacherId) return e;
                                       const pSet = new Set(e.periods);
                                       if (pSet.has(p)) {
                                         pSet.delete(p);
-                                        // If we delete the last specific period, we stay in specific mode (empty periods usually means ALL DAY, but here we use a button for that)
-                                        // Actually, let's keep it simple: if periods is empty, it's ALL DAY.
                                       } else {
                                         pSet.add(p);
                                       }
                                       return { ...e, periods: Array.from(pSet).sort((a, b) => a - b) };
                                     });
-                                    setExemptions(next);
+                                    setStrictExclusions(next);
                                   }}
                                   className={cn(
-                                    "w-7 h-7 flex items-center justify-center rounded border text-[10px] font-medium transition-colors",
-                                    active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:border-primary/50"
+                                    "w-8 h-8 flex items-center justify-center rounded-lg border text-[10px] font-bold transition-all shadow-sm",
+                                    active 
+                                      ? "bg-primary text-primary-foreground border-primary scale-105" 
+                                      : "bg-muted/50 border-border hover:border-primary/50 text-muted-foreground"
                                   )}
                                 >
                                   {ROMAN[p - 1]}
@@ -626,14 +664,6 @@ export default function ArrangoGen() {
                               );
                             })}
                           </div>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
-                            onClick={() => setExemptions(exemptions.filter((e) => e.teacherId !== ex.teacherId))}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
                         </div>
                       </div>
                     );
