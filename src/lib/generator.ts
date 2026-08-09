@@ -638,6 +638,7 @@ export function generateArrangement(
     monthlyTests: [],
     lunchDuty,
     attendance,
+    exemptions: opts.exemptions ?? [],
     weeklyCountsBefore: weeklyBeforeSnapshot,
     weeklyCountsAfter: weeklyAfter,
     todayAssignments,
