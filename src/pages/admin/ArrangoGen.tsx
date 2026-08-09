@@ -35,7 +35,7 @@ import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit, renameCellSubstitute, WEEKLY_CAP,
   setMonthlyTestEnabled, addMonthlyTestEntry, updateMonthlyTestEntry,
-  removeMonthlyTestEntry, clearMonthlyTests, MonthlyTestEntry, SubstitutionExemption,
+  removeMonthlyTestEntry, clearMonthlyTests, MonthlyTestEntry, SubstitutionExemption as StrictDutyExclusion,
 } from "@/lib/generator";
 import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
