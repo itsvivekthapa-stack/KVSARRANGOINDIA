@@ -45,13 +45,13 @@ export interface MonthlyTestEntry {
 }
 
 /**
- * Duty exemption — a teacher the Vice Principal does NOT want to receive any
- * substitution duty. This is NOT attendance: the teacher is present and teaches
+ * Strict duty exclusion — a teacher the Vice Principal does NOT want to receive 
+ * any substitution duty. This is NOT attendance: the teacher is present and teaches
  * their own classes as usual, they are simply excluded from being picked as a
  * substitute (and from lunch duty) for the listed periods.
  *
- * `periods` empty  => exempt for the WHOLE day.
- * `periods` [1,2,3] => exempt only in those periods.
+ * `periods` empty  => excluded for the WHOLE day.
+ * `periods` [1,2,3] => excluded only in those periods.
  */
 export interface SubstitutionExemption {
   teacherId: string;
