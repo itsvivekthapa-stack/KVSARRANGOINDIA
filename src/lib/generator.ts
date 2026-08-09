@@ -251,11 +251,11 @@ function freeCandidates(
     if (rawClass && !canCoverCell(teacherCategory(t), rawClass)) return;
     if (overCap(ctx, t.id) && !ctx.opts.overCapOverride) return;
 
-    // Check for explicit vice-principal exemptions
+    // Check for explicit vice-principal strict duty exclusions
     if (exemptions) {
       const ex = exemptions.find((e) => e.teacherId === t.id);
       if (ex) {
-        // periods empty means whole day exemption
+        // periods empty means whole day exclusion
         if (ex.periods.length === 0 || ex.periods.includes(period)) return;
       }
     }
