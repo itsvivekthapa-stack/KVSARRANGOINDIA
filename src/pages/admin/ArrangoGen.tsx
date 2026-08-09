@@ -216,7 +216,7 @@ export default function ArrangoGen() {
       let r = generateArrangement(iso, day as Day, periodCount, attendance, {
         suspendedClasses: Array.from(suspended),
         weeklyCounts, overCapOverride, autoMerge: true,
-        exemptions,
+        exemptions: strictExclusions,
       });
       if (mtEnabledUI) r = setMonthlyTestEnabled(r, true);
       setResult(r);
