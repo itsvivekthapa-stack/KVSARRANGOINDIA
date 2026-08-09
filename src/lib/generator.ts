@@ -143,6 +143,7 @@ export interface ArrangementResult {
   monthlyTests: MonthlyTestEntry[];
   lunchDuty: LunchDutyPick[];
   attendance: AttendanceEntry[];
+  exemptions: SubstitutionExemption[];
   weeklyCountsBefore: Record<string, number>;
   weeklyCountsAfter: Record<string, number>;
   todayAssignments: Record<string, number>;
@@ -508,7 +509,7 @@ export function generateArrangement(
     // Candidates eligible for EVERY period in the group.
     let commonCands: Teacher[] | null = null;
     for (const s of group) {
-      const c = freeCandidates(ctx, s.teacherId, s.period, s.rawClass);
+      const c = freeCandidates(ctx, s.teacherId, s.period, s.rawClass, opts.exemptions);
       commonCands = commonCands === null ? c : commonCands.filter((t) => c.some((x) => x.id === t.id));
       if (!commonCands.length) break;
     }
@@ -516,7 +517,7 @@ export function generateArrangement(
     if (!commonCands || commonCands.length === 0) {
       // fall back to per-period assignment
       for (const s of group) {
-        const eligible = freeCandidates(ctx, s.teacherId, s.period, s.rawClass);
+        const eligible = freeCandidates(ctx, s.teacherId, s.period, s.rawClass, opts.exemptions);
         if (eligible.length === 0) {
           row.cells[s.period] = {
             classLabel: labelForSlot(s.rawClass, s.teacherId, ctx.day, s.period),
@@ -609,6 +610,18 @@ export function generateArrangement(
       if (!isOwnClassFree(ctx, t, 5)) return false;
       if (ctx.assignedPerPeriod.get(4)?.has(t.id)) return false;
       if (ctx.assignedPerPeriod.get(5)?.has(t.id)) return false;
+
+      // Check exemptions for lunch duty (P4/P5)
+      if (opts.exemptions) {
+        const ex = opts.exemptions.find((e) => e.teacherId === t.id);
+        if (ex) {
+          // empty periods = whole day = no lunch duty
+          if (ex.periods.length === 0) return false;
+          // if exempt in P4 OR P5, they can't do the full lunch duty between them
+          if (ex.periods.includes(4) || ex.periods.includes(5)) return false;
+        }
+      }
+
       return true;
     })
     .map((t) => ({ t, w: ctx.weekly.get(t.id) ?? 0 }))
@@ -698,7 +711,7 @@ export function availableSubstitutes(
   });
   const row = result.rows.find((r) => r.teacherId === rowTeacherId);
   const raw = row?.cells[period]?.rawClass ?? "";
-  return freeCandidates(ctx, rowTeacherId, period, raw);
+  return freeCandidates(ctx, rowTeacherId, period, raw, result.exemptions);
 }
 
 function recomputeConflicts(r: ArrangementResult): number {
