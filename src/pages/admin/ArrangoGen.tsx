@@ -546,7 +546,7 @@ export default function ArrangoGen() {
                 <p className="text-xs text-muted-foreground">Vice Principal's direct overrides for non-assignment</p>
               </div>
               {strictExclusions.length > 0 && (
-                <Badge variant="primary" className="ml-2 px-2 py-0.5 rounded-full">{strictExclusions.length}</Badge>
+                <Badge variant="secondary" className="ml-2 px-2 py-0.5 rounded-full bg-primary text-primary-foreground">{strictExclusions.length}</Badge>
               )}
             </div>
             <Button variant="outline" size="sm" className="bg-card" onClick={() => setShowStrictDutyExclusions(!showStrictDutyExclusions)}>
