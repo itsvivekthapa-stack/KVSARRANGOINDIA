@@ -45,13 +45,13 @@ export interface MonthlyTestEntry {
 }
 
 /**
- * Strict duty exclusion — a teacher the Vice Principal does NOT want to receive 
- * any substitution duty. This is NOT attendance: the teacher is present and teaches
+ * Duty exemption — a teacher the Vice Principal does NOT want to receive any
+ * substitution duty. This is NOT attendance: the teacher is present and teaches
  * their own classes as usual, they are simply excluded from being picked as a
  * substitute (and from lunch duty) for the listed periods.
  *
- * `periods` empty  => excluded for the WHOLE day.
- * `periods` [1,2,3] => excluded only in those periods.
+ * `periods` empty  => exempt for the WHOLE day.
+ * `periods` [1,2,3] => exempt only in those periods.
  */
 export interface SubstitutionExemption {
   teacherId: string;
@@ -251,11 +251,11 @@ function freeCandidates(
     if (rawClass && !canCoverCell(teacherCategory(t), rawClass)) return;
     if (overCap(ctx, t.id) && !ctx.opts.overCapOverride) return;
 
-    // Check for explicit vice-principal strict duty exclusions
+    // Check for explicit vice-principal exemptions
     if (exemptions) {
       const ex = exemptions.find((e) => e.teacherId === t.id);
       if (ex) {
-        // periods empty means whole day exclusion
+        // periods empty means whole day exemption
         if (ex.periods.length === 0 || ex.periods.includes(period)) return;
       }
     }
@@ -611,13 +611,13 @@ export function generateArrangement(
       if (ctx.assignedPerPeriod.get(4)?.has(t.id)) return false;
       if (ctx.assignedPerPeriod.get(5)?.has(t.id)) return false;
 
-      // Check strict exclusions for lunch duty (P4/P5)
+      // Check exemptions for lunch duty (P4/P5)
       if (opts.exemptions) {
         const ex = opts.exemptions.find((e) => e.teacherId === t.id);
         if (ex) {
           // empty periods = whole day = no lunch duty
           if (ex.periods.length === 0) return false;
-          // if excluded in P4 OR P5, they can't do the full lunch duty between them
+          // if exempt in P4 OR P5, they can't do the full lunch duty between them
           if (ex.periods.includes(4) || ex.periods.includes(5)) return false;
         }
       }
