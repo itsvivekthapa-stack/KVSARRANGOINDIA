@@ -106,7 +106,7 @@ export default function ArrangoGen() {
 
   const [overCapOverride, setOverCapOverride] = useState(false);
   const [mtEnabledUI, setMtEnabledUI] = useState(false);
-  const [exemptions, setExemptions] = useState<SubstitutionExemption[]>([]);
+  const [strictExclusions, setStrictExclusions] = useState<StrictDutyExclusion[]>([]);
 
   // Dirty state: has arrangement changed since last successful Save & Count?
   const [dirty, setDirty] = useState(false);
