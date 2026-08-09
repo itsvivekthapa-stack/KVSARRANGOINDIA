@@ -239,6 +239,7 @@ function freeCandidates(
   absentTeacherId: string,
   period: number,
   rawClass: string,
+  exemptions?: SubstitutionExemption[],
 ): Teacher[] {
   const out: Teacher[] = [];
   TEACHERS.forEach((t) => {
@@ -248,6 +249,16 @@ function freeCandidates(
     if (ctx.assignedPerPeriod.get(period)!.has(t.id)) return;
     if (rawClass && !canCoverCell(teacherCategory(t), rawClass)) return;
     if (overCap(ctx, t.id) && !ctx.opts.overCapOverride) return;
+
+    // Check for explicit vice-principal exemptions
+    if (exemptions) {
+      const ex = exemptions.find((e) => e.teacherId === t.id);
+      if (ex) {
+        // periods empty means whole day exemption
+        if (ex.periods.length === 0 || ex.periods.includes(period)) return;
+      }
+    }
+
     out.push(t);
   });
   return out;
@@ -458,8 +469,8 @@ export function generateArrangement(
   const groups = buildSlotGroups(slots);
   // Sort groups by difficulty (hardest first)
   groups.sort((a, b) => {
-    const ca = freeCandidates(ctx, a[0].teacherId, a[0].period, a[0].rawClass).length;
-    const cb = freeCandidates(ctx, b[0].teacherId, b[0].period, b[0].rawClass).length;
+    const ca = freeCandidates(ctx, a[0].teacherId, a[0].period, a[0].rawClass, opts.exemptions).length;
+    const cb = freeCandidates(ctx, b[0].teacherId, b[0].period, b[0].rawClass, opts.exemptions).length;
     return ca - cb || a[0].period - b[0].period;
   });
 
