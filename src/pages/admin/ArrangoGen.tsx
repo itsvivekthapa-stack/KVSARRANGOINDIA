@@ -35,7 +35,7 @@ import {
   AttendanceStatus, AttendanceEntry, generateArrangement, ArrangementResult,
   availableSubstitutes, applyEdit, renameCellSubstitute, WEEKLY_CAP,
   setMonthlyTestEnabled, addMonthlyTestEntry, updateMonthlyTestEntry,
-  removeMonthlyTestEntry, clearMonthlyTests, MonthlyTestEntry,
+  removeMonthlyTestEntry, clearMonthlyTests, MonthlyTestEntry, SubstitutionExemption,
 } from "@/lib/generator";
 import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
@@ -106,6 +106,7 @@ export default function ArrangoGen() {
 
   const [overCapOverride, setOverCapOverride] = useState(false);
   const [mtEnabledUI, setMtEnabledUI] = useState(false);
+  const [exemptions, setExemptions] = useState<SubstitutionExemption[]>([]);
 
   // Dirty state: has arrangement changed since last successful Save & Count?
   const [dirty, setDirty] = useState(false);
@@ -119,6 +120,7 @@ export default function ArrangoGen() {
   // Review & Edit filter
   const [conflictsOnly, setConflictsOnly] = useState(false);
   const [rowFilter, setRowFilter] = useState("");
+  const [showExemptions, setShowExemptions] = useState(false);
 
   useEffect(() => {
     setAtt((cur) => {
@@ -213,7 +215,8 @@ export default function ArrangoGen() {
       const iso = format(date, "yyyy-MM-dd");
       let r = generateArrangement(iso, day as Day, periodCount, attendance, {
         suspendedClasses: Array.from(suspended),
-        weeklyCounts, overCapOverride, autoMerge: true, // silent
+        weeklyCounts, overCapOverride, autoMerge: true,
+        exemptions,
       });
       if (mtEnabledUI) r = setMonthlyTestEnabled(r, true);
       setResult(r);
@@ -531,6 +534,116 @@ export default function ArrangoGen() {
           </div>
         </Card>
 
+        {/* Vice Principal Exemptions */}
+        <Card className="p-4 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ClipboardList className="h-4 w-4 text-primary" />
+              <h2 className="font-serif text-lg sm:text-xl font-semibold">Duty exemptions</h2>
+              <Badge variant="secondary" className="text-[11px]">{exemptions.length}</Badge>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setShowExemptions(!showExemptions)}>
+              {showExemptions ? "Hide" : "Manage"}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Block specific teachers from substitution or lunch duty for specific periods or the whole day.
+          </p>
+
+          {showExemptions && (
+            <div className="space-y-4 pt-2 border-t border-dashed">
+              <div className="flex flex-wrap gap-2 items-center">
+                <SearchableCombobox
+                  value=""
+                  options={teacherOpts}
+                  placeholder="Select teacher to exempt…"
+                  onChange={(id) => {
+                    if (!id) return;
+                    if (exemptions.some((e) => e.teacherId === id)) return;
+                    setExemptions([...exemptions, { teacherId: id, periods: [] }]);
+                  }}
+                  className="w-full sm:w-64"
+                />
+              </div>
+
+              {exemptions.length === 0 ? (
+                <div className="text-sm text-muted-foreground italic py-2">No exemptions added.</div>
+              ) : (
+                <div className="space-y-3">
+                  {exemptions.map((ex) => {
+                    const t = TEACHERS.find((x) => x.id === ex.teacherId);
+                    return (
+                      <div key={ex.teacherId} className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-md border bg-muted/20">
+                        <div className="flex-1 min-w-0">
+                          <div className="font-medium text-sm truncate">{t?.formalName}</div>
+                          <div className="text-[10px] text-muted-foreground uppercase">{teacherCategory(t!)} · {teacherSubject(t!) ?? "No Subject"}</div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex flex-wrap gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = exemptions.map((e) =>
+                                  e.teacherId === ex.teacherId ? { ...e, periods: [] } : e
+                                );
+                                setExemptions(next);
+                              }}
+                              className={cn(
+                                "px-2 py-1 rounded text-[10px] font-semibold border transition-colors",
+                                ex.periods.length === 0 ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:border-primary/50"
+                              )}
+                            >
+                              ALL DAY
+                            </button>
+                            {Array.from({ length: periodCount }, (_, i) => i + 1).map((p) => {
+                              const active = ex.periods.includes(p);
+                              return (
+                                <button
+                                  key={p}
+                                  type="button"
+                                  onClick={() => {
+                                    const next = exemptions.map((e) => {
+                                      if (e.teacherId !== ex.teacherId) return e;
+                                      const pSet = new Set(e.periods);
+                                      if (pSet.has(p)) {
+                                        pSet.delete(p);
+                                        // If we delete the last specific period, we stay in specific mode (empty periods usually means ALL DAY, but here we use a button for that)
+                                        // Actually, let's keep it simple: if periods is empty, it's ALL DAY.
+                                      } else {
+                                        pSet.add(p);
+                                      }
+                                      return { ...e, periods: Array.from(pSet).sort((a, b) => a - b) };
+                                    });
+                                    setExemptions(next);
+                                  }}
+                                  className={cn(
+                                    "w-7 h-7 flex items-center justify-center rounded border text-[10px] font-medium transition-colors",
+                                    active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:border-primary/50"
+                                  )}
+                                >
+                                  {ROMAN[p - 1]}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
+                            onClick={() => setExemptions(exemptions.filter((e) => e.teacherId !== ex.teacherId))}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </Card>
+
         {/* Class Off */}
         <Card className="p-4 sm:p-6 space-y-4">
           <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -737,7 +850,7 @@ export default function ArrangoGen() {
               <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Preview</div>
               <div className="overflow-x-auto border rounded-md bg-white">
                 <div style={{ zoom: 0.72 as any, width: "1123px" }}>
-                  <ArrangementSheet ref={sheetRef} result={result} />
+                  <ArrangementSheet ref={sheetRef} result={result as any} />
                 </div>
               </div>
             </Card>
