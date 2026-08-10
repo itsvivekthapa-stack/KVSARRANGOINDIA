@@ -8,6 +8,7 @@ import heroCollab from "@/assets/home4/hero-collab.png.asset.json";
 import footerTeam from "@/assets/home4/footer-team.png.asset.json";
 import tileStudent from "@/assets/home4/tile-student.png.asset.json";
 import tileAdmin from "@/assets/home4/tile-admin.png.asset.json";
+import studentAdminIllustration from "@/assets/student-admin-illustration.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -65,12 +66,16 @@ const Index = () => {
             <RoleTile
               to="/student"
               label="Student"
-              image={assetUrl(tileStudent)}
+              image={assetUrl(studentAdminIllustration)}
+              imageClass="object-left-bottom"
+              containerClass="bg-white"
             />
             <RoleTile
               to="/auth"
               label="Administration"
-              image={assetUrl(tileAdmin)}
+              image={assetUrl(studentAdminIllustration)}
+              imageClass="object-right-bottom"
+              containerClass="bg-white"
             />
           </div>
 
@@ -121,20 +126,20 @@ const Index = () => {
 };
 
 function RoleTile({
-  to, label, image,
-}: { to: string; label: string; image: string }) {
+  to, label, image, imageClass = "", containerClass = ""
+}: { to: string; label: string; image: string; imageClass?: string; containerClass?: string }) {
   return (
     <Link
       to={to}
       aria-label={label}
-      className="group home-panel block overflow-hidden rounded-lg transition-all duration-500 ease-out hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--mint-accent)] bg-white border border-[color:var(--mint-line)] text-[color:var(--mint-ink)]"
+      className={`group home-panel block overflow-hidden rounded-lg transition-all duration-500 ease-out hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--mint-accent)] border border-[color:var(--mint-line)] text-[color:var(--mint-ink)] ${containerClass}`}
     >
-      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-[color:var(--mint-blob)]">
+      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden">
         <img
           src={image}
           alt=""
           aria-hidden
-          className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-auto max-w-[80%] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${imageClass}`}
           draggable={false}
           decoding="async"
           loading="lazy"
