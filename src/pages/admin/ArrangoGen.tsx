@@ -404,65 +404,74 @@ export default function ArrangoGen() {
         </div>
 
         {/* Setup */}
-        <Card className="p-5 sm:p-6 space-y-5">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label>Date</Label>
+        <section className="bg-surface-container rounded-xl p-6 space-y-6">
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="space-y-2">
+              <Label className="text-label-lg text-on-surface-variant ml-1">Date</Label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start gap-2">
-                    <CalendarIcon className="h-4 w-4" />
-                    {format(date, "EEE, dd MMM yyyy")}
-                  </Button>
+                  <button className="w-full h-14 px-4 flex items-center gap-3 rounded-md bg-surface-container-highest border border-outline-variant text-on-surface hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-primary">
+                    <span className="material-symbol text-on-surface-variant">calendar_today</span>
+                    <span className="text-body-lg">{format(date, "EEE, dd MMM yyyy")}</span>
+                  </button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-auto p-0 rounded-xl" align="start">
                   <Calendar mode="single" selected={date} onSelect={(d) => d && setDate(d)} initialFocus />
                 </PopoverContent>
               </Popover>
             </div>
-            <div className="space-y-1.5">
-              <Label>Periods today</Label>
+            
+            <div className="space-y-2">
+              <Label className="text-label-lg text-on-surface-variant ml-1">Periods today</Label>
               <Select value={String(periodCount)} onValueChange={(v) => setPeriodCount(Number(v))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
+                <SelectTrigger className="h-14 rounded-md border-outline-variant bg-surface-container-highest text-body-lg">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
                   {[3, 4, 5, 6, 7, 8].map((n) => (
                     <SelectItem key={n} value={String(n)}>{n} periods (I – {ROMAN[n - 1]})</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
-              <Label>Day</Label>
-              <div className="h-10 flex items-center gap-2">
-                <Badge variant="secondary" className="text-sm">{day}</Badge>
-                <span className="text-sm text-muted-foreground">{absentCount} absent / {TEACHERS.length} total</span>
+
+            <div className="space-y-2">
+              <Label className="text-label-lg text-on-surface-variant ml-1">Day</Label>
+              <div className="h-14 flex items-center gap-3 px-4 rounded-md bg-surface-container-low border border-outline-variant">
+                <div className="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full text-label-lg font-bold">
+                  {day}
+                </div>
+                <span className="text-body-md text-on-surface-variant">{absentCount} absent / {TEACHERS.length} total staff</span>
               </div>
             </div>
           </div>
 
-          <label className="flex items-start gap-3 rounded-md border p-3 cursor-pointer hover:border-primary/60">
-            <ClipboardList className="h-4 w-4 mt-0.5 text-muted-foreground" />
-            <div className="flex-1">
-              <div className="text-sm font-medium">Monthly Test today</div>
-              <div className="text-xs text-muted-foreground">
-                Turn on only when tests are scheduled. Adds a Monthly Test column and lets you add any number of class + invigilator entries.
+          <label className="flex items-start gap-4 p-4 rounded-xl bg-surface hover:bg-surface-container-high transition-colors cursor-pointer border border-outline-variant">
+            <span className="material-symbol text-primary mt-1">event_note</span>
+            <div className="flex-1 space-y-1">
+              <div className="text-title-small text-on-surface">Monthly Test schedule</div>
+              <div className="text-body-sm text-on-surface-variant">
+                Enable this if today involves invigilation duties. Adds an MT column to the sheet.
               </div>
             </div>
-            <Switch checked={mtEnabledUI} onCheckedChange={toggleMT} />
+            <Switch checked={mtEnabledUI} onCheckedChange={toggleMT} className="data-[state=checked]:bg-primary" />
           </label>
 
           {sunday && (
-            <div className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-              <AlertTriangle className="h-4 w-4 mt-0.5" /> School is closed on Sunday.
+            <div className="flex items-center gap-3 p-4 rounded-xl bg-error-container text-on-error-container">
+              <span className="material-symbol">warning</span>
+              <span className="text-body-md font-medium">School is closed on Sunday. No arrangement needed.</span>
             </div>
           )}
           {holidaySat && (
-            <div className="flex items-start gap-2 rounded-md border border-accent/40 bg-accent-soft p-3 text-sm">
-              <AlertTriangle className="h-4 w-4 mt-0.5 text-accent" />
-              This is the {nthSat}{nthSat === 2 ? "nd" : "th"} Saturday — usually a holiday. Continue only if school is actually open.
+            <div className="flex items-center gap-3 p-4 rounded-xl bg-secondary-container text-on-secondary-container">
+              <span className="material-symbol">info</span>
+              <span className="text-body-md font-medium">
+                This is a second/fourth Saturday holiday. Continue only if school is open today.
+              </span>
             </div>
           )}
-        </Card>
+        </section>
 
         {/* Attendance */}
         <Card className="p-4 sm:p-6 space-y-4">
