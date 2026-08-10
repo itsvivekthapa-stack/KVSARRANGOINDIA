@@ -34,7 +34,9 @@ export function AuthShowcase({
     localStorage.setItem("auth_showcase_index", String(activeIndex));
   }, [activeIndex]);
 
-  useEffect(() => setActiveIndex(safeIndex), [safeIndex]);
+  // Remove this effect, as it was overwriting the stored index
+  // useEffect(() => setActiveIndex(safeIndex), [safeIndex]);
+
 
   useEffect(() => {
     if (!autoRotate || items.length <= 1) return;
