@@ -6,7 +6,7 @@ import {
   Search, Loader2, AlertTriangle, Pencil, Check, X, Save, UtensilsCrossed,
   ClipboardList, Plus, Trash2, RotateCcw, MoreVertical, Wand2, Eraser,
 } from "lucide-react";
-import { AdminLayout } from "@/components/AdminLayout";
+import { M3Layout as AdminLayout } from "@/components/m3/M3Layout";
 import { ArrangementSheet } from "@/components/ArrangementSheet";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -394,11 +394,13 @@ export default function ArrangoGen() {
   }, [result, conflictsOnly, rowFilter]);
 
   return (
-    <AdminLayout>
-      <div className="space-y-5 sm:space-y-6 animate-fade-in pb-24">
-        <div className="flex items-end justify-between gap-3 flex-wrap">
-          <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold leading-tight">Arrango Gen</h1>
-          <Badge variant="outline" className="text-[10px] tracking-wider">v1.1.18</Badge>
+    <AdminLayout title="Arrango Gen">
+      <div className="space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-headline-md font-brand text-on-surface">Generate Arrangement</h1>
+          <div className="bg-surface-container-high px-3 py-1 rounded-full text-label-md text-on-surface-variant">
+            v1.1.18
+          </div>
         </div>
 
         {/* Setup */}
