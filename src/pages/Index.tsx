@@ -67,14 +67,14 @@ const Index = () => {
               to="/student"
               label="Student"
               image={assetUrl(studentAdminIllustration)}
-              imageClass="object-left-bottom"
+              imageClass="object-[14%_center] sm:object-[15%_center] lg:object-[12%_center]"
               containerClass="bg-white"
             />
             <RoleTile
               to="/auth"
               label="Administration"
               image={assetUrl(studentAdminIllustration)}
-              imageClass="object-right-bottom"
+              imageClass="object-[86%_center] sm:object-[85%_center] lg:object-[88%_center]"
               containerClass="bg-white"
             />
           </div>
@@ -139,7 +139,7 @@ function RoleTile({
           src={image}
           alt=""
           aria-hidden
-          className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${imageClass}`}
+          className={`absolute inset-0 h-full w-[210%] sm:w-[205%] lg:w-[200%] max-w-none object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${imageClass}`}
           draggable={false}
           decoding="async"
           loading="lazy"
