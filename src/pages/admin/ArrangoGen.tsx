@@ -944,23 +944,6 @@ export default function ArrangoGen() {
               </div>
             </section>
 
-                          <DropdownMenuTrigger asChild>
-                            <Button size="icon" variant="ghost" className="h-6 w-6 opacity-40 group-hover:opacity-100">
-                              <MoreVertical className="h-3 w-3" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => setResetTarget({ id: t!.id, name: t!.displayName })} className="gap-2">
-                              <RotateCcw className="h-3.5 w-3.5" /> Reset this teacher's week
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    );
-                  });
-                })()}
-              </div>
-            </Card>
 
             {/* Monthly Test panel */}
             {mtEnabledUI && (
