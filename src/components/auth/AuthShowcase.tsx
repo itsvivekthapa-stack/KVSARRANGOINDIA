@@ -47,7 +47,7 @@ export function AuthShowcase({
   useEffect(() => {
     items.forEach((item) => {
       const url = assetUrl(item.asset);
-      if (!document.querySelector(\`link[href="${url}"]\`)) {
+      if (!document.querySelector(`link[href="${url}"]`)) {
         const link = document.createElement("link");
         link.rel = "preload";
         link.as = "image";
@@ -57,6 +57,11 @@ export function AuthShowcase({
     });
   }, [items]);
 
+  const active = items[activeIndex] ?? items[0];
+  const avatarA = useMemo(() => items[(activeIndex + 1) % items.length], [items, activeIndex]);
+  const avatarB = useMemo(() => items[(activeIndex + 2) % items.length], [items, activeIndex]);
+
+  if (!active) return null;
 
   const dotCount = Math.min(items.length, 3);
   const dotActive = activeIndex % dotCount;
@@ -109,14 +114,3 @@ export function AuthShowcase({
     </section>
   );
 }
-
-// Preload images to avoid flickers
-useEffect(() => {
-  items.forEach((item) => {
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    link.href = assetUrl(item.asset);
-    document.head.appendChild(link);
-  });
-}, [items]);
