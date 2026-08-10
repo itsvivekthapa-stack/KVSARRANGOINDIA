@@ -21,7 +21,18 @@ export function AuthShowcase({
   tagline,
 }: AuthShowcaseProps) {
   const safeIndex = Math.min(initialIndex, Math.max(items.length - 1, 0));
-  const [activeIndex, setActiveIndex] = useState(safeIndex);
+  const [activeIndex, setActiveIndex] = useState(() => {
+    try {
+      const saved = localStorage.getItem("auth_showcase_index");
+      return saved ? parseInt(saved, 10) : safeIndex;
+    } catch {
+      return safeIndex;
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem("auth_showcase_index", String(activeIndex));
+  }, [activeIndex]);
 
   useEffect(() => setActiveIndex(safeIndex), [safeIndex]);
 
