@@ -67,14 +67,12 @@ const Index = () => {
               to="/student"
               label="Student"
               image={assetUrl(studentAdminIllustration)}
-              imageClass="object-[14%_center] sm:object-[15%_center] lg:object-[12%_center]"
               containerClass="bg-white"
             />
             <RoleTile
               to="/auth"
               label="Administration"
               image={assetUrl(studentAdminIllustration)}
-              imageClass="object-[86%_center] sm:object-[85%_center] lg:object-[88%_center]"
               containerClass="bg-white"
             />
           </div>
@@ -140,8 +138,9 @@ function RoleTile({
           style={{
             backgroundImage: `url(${image})`,
             backgroundSize: '220% auto',
-            backgroundPosition: label === 'Student' ? '12% center' : '88% center',
+            backgroundPosition: label === 'Student' ? '12.5% center' : '87.5% center',
             backgroundRepeat: 'no-repeat',
+            backgroundColor: 'white'
           }}
           aria-hidden="true"
         />
