@@ -101,3 +101,14 @@ export function AuthShowcase({
     </section>
   );
 }
+
+// Preload images to avoid flickers
+useEffect(() => {
+  items.forEach((item) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.href = assetUrl(item.asset);
+    document.head.appendChild(link);
+  });
+}, [items]);
