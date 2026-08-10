@@ -136,11 +136,11 @@ function RoleTile({
     >
       <div className="relative h-[240px] sm:h-[320px] lg:h-[380px] overflow-hidden">
         <div 
-          className="absolute inset-0 bg-white"
+          className="absolute inset-0 bg-white transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           style={{
             backgroundImage: `url(${image})`,
-            backgroundSize: '210% auto',
-            backgroundPosition: imageClass.includes('object-[14%') ? 'left 14% center' : 'right 14% center',
+            backgroundSize: '220% auto',
+            backgroundPosition: label === 'Student' ? '12% center' : '88% center',
             backgroundRepeat: 'no-repeat',
           }}
           aria-hidden="true"
