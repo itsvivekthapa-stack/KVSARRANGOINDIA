@@ -1149,7 +1149,7 @@ export default function ArrangoGen() {
                 </div>
               </Card>
             )}
-          </>
+          </div>
         )}
 
         <div className="pt-4 border-t border-border/60">
