@@ -8,6 +8,7 @@ import heroCollab from "@/assets/home4/hero-collab.png.asset.json";
 import footerTeam from "@/assets/home4/footer-team.png.asset.json";
 import tileStudent from "@/assets/home4/tile-student.png.asset.json";
 import tileAdmin from "@/assets/home4/tile-admin.png.asset.json";
+import studentAdminIllustration from "@/assets/student-admin-illustration.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -65,12 +66,14 @@ const Index = () => {
             <RoleTile
               to="/student"
               label="Student"
-              image={assetUrl(tileStudent)}
+              image={assetUrl(studentAdminIllustration)}
+              containerClass="bg-white"
             />
             <RoleTile
               to="/auth"
               label="Administration"
-              image={assetUrl(tileAdmin)}
+              image={assetUrl(studentAdminIllustration)}
+              containerClass="bg-white"
             />
           </div>
 
@@ -121,23 +124,25 @@ const Index = () => {
 };
 
 function RoleTile({
-  to, label, image,
-}: { to: string; label: string; image: string }) {
+  to, label, image, imageClass = "", containerClass = ""
+}: { to: string; label: string; image: string; imageClass?: string; containerClass?: string }) {
   return (
     <Link
       to={to}
       aria-label={label}
-      className="group home-panel block overflow-hidden rounded-lg transition-all duration-500 ease-out hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--mint-accent)] bg-white border border-[color:var(--mint-line)] text-[color:var(--mint-ink)]"
+      className={`group home-panel block overflow-hidden rounded-lg transition-all duration-500 ease-out hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--mint-accent)] border border-[color:var(--mint-line)] text-[color:var(--mint-ink)] ${containerClass}`}
     >
-      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-[color:var(--mint-blob)]">
-        <img
-          src={image}
-          alt=""
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-auto max-w-[80%] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-          draggable={false}
-          decoding="async"
-          loading="lazy"
+      <div className="relative h-[240px] sm:h-[320px] lg:h-[380px] overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-white transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          style={{
+            backgroundImage: `url(${image})`,
+            backgroundSize: '220% auto',
+            backgroundPosition: label === 'Student' ? '12.5% center' : '87.5% center',
+            backgroundRepeat: 'no-repeat',
+            backgroundColor: 'white'
+          }}
+          aria-hidden="true"
         />
       </div>
       <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5">
