@@ -21,9 +21,22 @@ export function AuthShowcase({
   tagline,
 }: AuthShowcaseProps) {
   const safeIndex = Math.min(initialIndex, Math.max(items.length - 1, 0));
-  const [activeIndex, setActiveIndex] = useState(safeIndex);
+  const [activeIndex, setActiveIndex] = useState(() => {
+    try {
+      const saved = localStorage.getItem("auth_showcase_index");
+      return saved ? parseInt(saved, 10) : safeIndex;
+    } catch {
+      return safeIndex;
+    }
+  });
 
-  useEffect(() => setActiveIndex(safeIndex), [safeIndex]);
+  useEffect(() => {
+    localStorage.setItem("auth_showcase_index", String(activeIndex));
+  }, [activeIndex]);
+
+  // Remove this effect, as it was overwriting the stored index
+  // useEffect(() => setActiveIndex(safeIndex), [safeIndex]);
+
 
   useEffect(() => {
     if (!autoRotate || items.length <= 1) return;
@@ -32,6 +45,19 @@ export function AuthShowcase({
     }, 4600);
     return () => window.clearInterval(timer);
   }, [autoRotate, items.length]);
+
+  useEffect(() => {
+    items.forEach((item) => {
+      const url = assetUrl(item.asset);
+      if (!document.querySelector(`link[href="${url}"]`)) {
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.href = url;
+        document.head.appendChild(link);
+      }
+    });
+  }, [items]);
 
   const active = items[activeIndex] ?? items[0];
   const avatarA = useMemo(() => items[(activeIndex + 1) % items.length], [items, activeIndex]);
@@ -60,8 +86,8 @@ export function AuthShowcase({
           src={assetUrl(active.asset)}
           alt={active.alt}
           className="auth-showcase-image"
-          loading="lazy"
-          decoding="async"
+          loading="eager"
+          decoding="sync"
           draggable={false}
         />
       </div>
