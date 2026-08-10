@@ -71,8 +71,8 @@ export function AuthShowcase({
           src={assetUrl(active.asset)}
           alt={active.alt}
           className="auth-showcase-image"
-          loading="lazy"
-          decoding="async"
+          loading="eager"
+          decoding="sync"
           draggable={false}
         />
       </div>
