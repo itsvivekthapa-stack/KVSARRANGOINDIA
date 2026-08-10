@@ -775,33 +775,50 @@ export default function ArrangoGen() {
           </div>
         </section>
 
-        {/* Big Generate button (initial) */}
+        {/* Initial Generate Action */}
         {!result && (
-          <div>
-            <Button size="lg" onClick={handleGenerate} disabled={busy || sunday}
-              className="gap-2 w-full sm:w-auto h-12 text-base shadow-md hover:shadow-lg transition-shadow">
-              {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-              Generate arrangement
-            </Button>
+          <div className="flex flex-col items-center justify-center py-16 text-center space-y-6">
+            <div className="w-20 h-20 rounded-full bg-primary-container flex items-center justify-center">
+              <span className="material-symbol text-primary text-[40px] animate-pulse">auto_awesome</span>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-headline-sm text-on-surface">Ready to generate?</h3>
+              <p className="text-body-lg text-on-surface-variant max-w-md mx-auto">
+                Once attendance and exemptions are set, click below to build today's arrangement sheet.
+              </p>
+            </div>
+            <button 
+              onClick={handleGenerate}
+              disabled={busy || sunday}
+              className="flex items-center gap-3 px-8 h-14 bg-primary text-on-primary rounded-2xl font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50"
+            >
+              {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <span className="material-symbol">auto_awesome</span>}
+              <span>{busy ? "Generating..." : "Generate Arrangement"}</span>
+            </button>
           </div>
         )}
 
         {result && (
-          <>
+          <div className="space-y-6">
             {/* Dirty banner */}
             {dirty && (
-              <div className="rounded-md border border-accent/50 bg-accent-soft/60 p-3 sm:p-4 flex items-start gap-3">
-                <AlertTriangle className="h-4 w-4 mt-0.5 text-accent shrink-0" />
-                <div className="flex-1 text-sm">
-                  <div className="font-semibold">Not saved to weekly ledger yet</div>
-                  <div className="text-xs text-muted-foreground">Downloads won't update the 36/week counts. Hit <b>Save &amp; count</b> when this is final.</div>
+              <div className="rounded-xl border border-error-container bg-error-container bg-opacity-30 p-4 flex items-start gap-4 shadow-sm">
+                <span className="material-symbol text-error">warning</span>
+                <div className="flex-1">
+                  <div className="text-title-small text-on-error-container font-bold">Unsaved Changes</div>
+                  <div className="text-body-small text-on-error-container opacity-80">Downloads won't update weekly load counts. Save when finalized.</div>
                 </div>
-                <Button size="sm" onClick={handlePublishCounter} disabled={publishing} className="gap-2 shrink-0">
-                  {publishing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                  Save now
-                </Button>
+                <button 
+                  onClick={handlePublishCounter} 
+                  disabled={publishing}
+                  className="flex items-center gap-2 px-6 h-10 rounded-full bg-error text-on-error text-label-lg font-bold shadow-sm hover:shadow-md transition-all disabled:opacity-50 shrink-0"
+                >
+                  {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="material-symbol text-[18px]">save</span>}
+                  Save Now
+                </button>
               </div>
             )}
+
 
             {/* Lunch duty */}
             {result.lunchDuty && result.lunchDuty.length > 0 && (
