@@ -591,53 +591,60 @@ export default function ArrangoGen() {
         </section>
 
         {/* Vice Principal Exemptions */}
-        <Card className="p-4 sm:p-6 space-y-4">
+        <section className="bg-surface-container rounded-xl p-6 space-y-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-primary" />
-              <h2 className="font-serif text-lg sm:text-xl font-semibold">Duty exemptions</h2>
-              <Badge variant="secondary" className="text-[11px]">{exemptions.length}</Badge>
+            <div className="flex items-center gap-3">
+              <span className="material-symbol text-primary">person_off</span>
+              <h2 className="text-title-lg font-brand text-on-surface">Duty Exemptions</h2>
+              <div className="bg-primary-container text-on-primary-container text-[11px] font-bold px-2 py-0.5 rounded-full">
+                {exemptions.length}
+              </div>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setShowExemptions(!showExemptions)}>
-              {showExemptions ? "Hide" : "Manage"}
-            </Button>
+            <button 
+              onClick={() => setShowExemptions(!showExemptions)}
+              className="text-label-lg text-primary font-medium hover:underline"
+            >
+              {showExemptions ? "Hide details" : "Manage staff"}
+            </button>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Block specific teachers from substitution or lunch duty for specific periods or the whole day.
+          <p className="text-body-small text-on-surface-variant max-w-2xl">
+            Block teachers from substitution or lunch duties for specific periods or the full day.
           </p>
 
           {showExemptions && (
-            <div className="space-y-4 pt-2 border-t border-dashed">
-              <div className="flex flex-wrap gap-2 items-center">
+            <div className="space-y-6 pt-4 border-t border-outline-variant">
+              <div className="w-full sm:w-80">
                 <SearchableCombobox
                   value=""
                   options={teacherOpts}
-                  placeholder="Select teacher to exempt…"
+                  placeholder="Search staff to exempt..."
                   onChange={(id) => {
                     if (!id) return;
                     if (exemptions.some((e) => e.teacherId === id)) return;
                     setExemptions([...exemptions, { teacherId: id, periods: [] }]);
                   }}
-                  className="w-full sm:w-64"
+                  className="rounded-xl border-outline-variant"
                 />
               </div>
 
               {exemptions.length === 0 ? (
-                <div className="text-sm text-muted-foreground italic py-2">No exemptions added.</div>
+                <div className="flex flex-col items-center justify-center py-8 text-on-surface-variant opacity-60">
+                  <span className="material-symbol text-[40px] mb-2">person_add</span>
+                  <p className="text-label-lg">No exemptions active</p>
+                </div>
               ) : (
-                <div className="space-y-3">
+                <div className="grid gap-3">
                   {exemptions.map((ex) => {
                     const t = TEACHERS.find((x) => x.id === ex.teacherId);
                     return (
-                      <div key={ex.teacherId} className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-md border bg-muted/20">
+                      <div key={ex.teacherId} className="flex flex-col md:flex-row md:items-center gap-4 p-4 rounded-xl bg-surface border border-outline-variant shadow-sm">
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-sm truncate">{t?.formalName}</div>
-                          <div className="text-[10px] text-muted-foreground uppercase">{teacherCategory(t!)} · {teacherSubject(t!) ?? "No Subject"}</div>
+                          <div className="text-title-small text-on-surface">{t?.formalName}</div>
+                          <div className="text-body-small text-on-surface-variant">{teacherCategory(t!)} · {teacherSubject(t!) || "General"}</div>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <div className="flex flex-wrap gap-1.5">
                             <button
-                              type="button"
                               onClick={() => {
                                 const next = exemptions.map((e) =>
                                   e.teacherId === ex.teacherId ? { ...e, periods: [] } : e
@@ -645,36 +652,33 @@ export default function ArrangoGen() {
                                 setExemptions(next);
                               }}
                               className={cn(
-                                "px-2 py-1 rounded text-[10px] font-semibold border transition-colors",
-                                ex.periods.length === 0 ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:border-primary/50"
+                                "px-3 py-1.5 rounded-md text-[10px] font-bold transition-all border",
+                                ex.periods.length === 0 
+                                  ? "bg-primary text-on-primary border-primary shadow-sm" 
+                                  : "bg-surface-container-low text-on-surface-variant border-outline-variant hover:bg-surface-container-high"
                               )}
                             >
-                              ALL DAY
+                              FULL DAY
                             </button>
                             {Array.from({ length: periodCount }, (_, i) => i + 1).map((p) => {
                               const active = ex.periods.includes(p);
                               return (
                                 <button
                                   key={p}
-                                  type="button"
                                   onClick={() => {
                                     const next = exemptions.map((e) => {
                                       if (e.teacherId !== ex.teacherId) return e;
                                       const pSet = new Set(e.periods);
-                                      if (pSet.has(p)) {
-                                        pSet.delete(p);
-                                        // If we delete the last specific period, we stay in specific mode (empty periods usually means ALL DAY, but here we use a button for that)
-                                        // Actually, let's keep it simple: if periods is empty, it's ALL DAY.
-                                      } else {
-                                        pSet.add(p);
-                                      }
+                                      if (pSet.has(p)) pSet.delete(p); else pSet.add(p);
                                       return { ...e, periods: Array.from(pSet).sort((a, b) => a - b) };
                                     });
                                     setExemptions(next);
                                   }}
                                   className={cn(
-                                    "w-7 h-7 flex items-center justify-center rounded border text-[10px] font-medium transition-colors",
-                                    active ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:border-primary/50"
+                                    "w-8 h-8 flex items-center justify-center rounded-md text-[10px] font-bold transition-all border",
+                                    active 
+                                      ? "bg-primary text-on-primary border-primary shadow-sm" 
+                                      : "bg-surface-container-low text-on-surface-variant border-outline-variant hover:bg-surface-container-high"
                                   )}
                                 >
                                   {ROMAN[p - 1]}
@@ -682,14 +686,13 @@ export default function ArrangoGen() {
                               );
                             })}
                           </div>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
+                          <button
                             onClick={() => setExemptions(exemptions.filter((e) => e.teacherId !== ex.teacherId))}
+                            className="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-error hover:bg-opacity-10 hover:text-error transition-all"
+                            aria-label="Remove exemption"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
+                            <span className="material-symbol text-[20px]">delete</span>
+                          </button>
                         </div>
                       </div>
                     );
@@ -698,18 +701,31 @@ export default function ArrangoGen() {
               )}
             </div>
           )}
-        </Card>
+        </section>
 
         {/* Class Off */}
-        <Card className="p-4 sm:p-6 space-y-4">
-          <div className="flex items-start justify-between gap-3 flex-wrap">
-            <h2 className="font-serif text-lg sm:text-xl font-semibold">Classes off today</h2>
-            <div className="flex items-center gap-2 flex-wrap">
-              {suspended.size > 0 && <Badge variant="secondary" className="text-[11px]">{suspended.size} selected</Badge>}
-              {suspended.size > 0 && <Button variant="ghost" size="sm" onClick={clearSuspended}>Clear</Button>}
+        <section className="bg-surface-container rounded-xl p-6 space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="material-symbol text-primary">do_not_disturb_on</span>
+              <h2 className="text-title-lg font-brand text-on-surface">Suspended Classes</h2>
+              {suspended.size > 0 && (
+                <div className="bg-secondary-container text-on-secondary-container text-[11px] font-bold px-2 py-0.5 rounded-full">
+                  {suspended.size} selected
+                </div>
+              )}
             </div>
+            {suspended.size > 0 && (
+              <button 
+                onClick={clearSuspended}
+                className="text-label-lg text-primary font-medium hover:underline"
+              >
+                Clear all
+              </button>
+            )}
           </div>
-          <div className="space-y-2.5">
+          
+          <div className="grid gap-3">
             {GRADES.map((grade) => {
               const sections = SECTIONS.map((s) => `${grade} ${s}`);
               const allOn = sections.every((k) => suspended.has(k));
@@ -720,21 +736,34 @@ export default function ArrangoGen() {
                 return n;
               });
               return (
-                <div key={grade} className="flex items-center gap-2 flex-wrap">
-                  <button type="button" onClick={toggleAll}
-                    className={cn("shrink-0 w-14 sm:w-16 text-left px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors",
-                      allOn ? "bg-primary text-primary-foreground border-primary"
-                        : anyOn ? "bg-primary-soft text-primary border-primary/40"
-                        : "bg-card text-foreground/70 border-border hover:border-primary/50")}
-                    aria-pressed={allOn}>Class {grade}</button>
-                  <div className="flex flex-wrap gap-1.5">
+                <div key={grade} className="flex items-center gap-3 p-3 rounded-lg bg-surface border border-outline-variant">
+                  <button 
+                    onClick={toggleAll}
+                    className={cn(
+                      "w-20 px-3 py-1.5 rounded-md text-[11px] font-bold transition-all border text-center",
+                      allOn 
+                        ? "bg-primary text-on-primary border-primary shadow-sm"
+                        : anyOn 
+                        ? "bg-primary-container text-on-primary-container border-primary/20"
+                        : "bg-surface-container-low text-on-surface-variant border-outline-variant hover:bg-surface-container-high"
+                    )}
+                  >
+                    Class {grade}
+                  </button>
+                  <div className="flex flex-wrap gap-2">
                     {sections.map((k) => {
                       const on = suspended.has(k);
                       return (
-                        <button key={k} type="button" onClick={() => toggleSuspended(k)}
-                          className={cn("min-w-[42px] px-2 py-1 rounded-md text-xs font-medium border transition-colors",
-                            on ? "bg-primary text-primary-foreground border-primary"
-                              : "bg-card text-foreground/80 border-border hover:border-primary/60 hover:text-primary")}>
+                        <button 
+                          key={k} 
+                          onClick={() => toggleSuspended(k)}
+                          className={cn(
+                            "w-10 h-8 flex items-center justify-center rounded-md text-xs font-medium transition-all border",
+                            on 
+                              ? "bg-primary text-on-primary border-primary shadow-sm"
+                              : "bg-surface text-on-surface-variant border-outline-variant hover:bg-surface-container-high hover:border-primary/40"
+                          )}
+                        >
                           {k.split(" ")[1]}
                         </button>
                       );
@@ -744,7 +773,7 @@ export default function ArrangoGen() {
               );
             })}
           </div>
-        </Card>
+        </section>
 
         {/* Big Generate button (initial) */}
         {!result && (
