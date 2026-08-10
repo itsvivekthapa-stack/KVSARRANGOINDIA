@@ -134,15 +134,16 @@ function RoleTile({
       aria-label={label}
       className={`group home-panel block overflow-hidden rounded-lg transition-all duration-500 ease-out hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--mint-accent)] border border-[color:var(--mint-line)] text-[color:var(--mint-ink)] ${containerClass}`}
     >
-      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden">
-        <img
-          src={image}
-          alt=""
-          aria-hidden
-          className={`absolute inset-0 h-full w-[210%] sm:w-[205%] lg:w-[200%] max-w-none object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${imageClass}`}
-          draggable={false}
-          decoding="async"
-          loading="lazy"
+      <div className="relative h-[240px] sm:h-[320px] lg:h-[380px] overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-white"
+          style={{
+            backgroundImage: `url(${image})`,
+            backgroundSize: '210% auto',
+            backgroundPosition: imageClass.includes('object-[14%') ? 'left 14% center' : 'right 14% center',
+            backgroundRepeat: 'no-repeat',
+          }}
+          aria-hidden="true"
         />
       </div>
       <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5">
