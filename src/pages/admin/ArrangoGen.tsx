@@ -820,61 +820,130 @@ export default function ArrangoGen() {
             )}
 
 
+            {/* Action Bar (Scroll Sticky) */}
+            <div className="sticky top-16 z-30 -mx-4 px-4 py-3 bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-2">
+                <button 
+                  onClick={() => handleExport('pdf')}
+                  className="flex items-center gap-2 px-4 h-10 rounded-full bg-surface-container-highest text-on-surface text-label-lg hover:bg-on-surface hover:bg-opacity-8 transition-all"
+                >
+                  <span className="material-symbol text-[20px]">picture_as_pdf</span>
+                  PDF
+                </button>
+                <button 
+                  onClick={() => handleExport('png')}
+                  className="flex items-center gap-2 px-4 h-10 rounded-full bg-surface-container-highest text-on-surface text-label-lg hover:bg-on-surface hover:bg-opacity-8 transition-all"
+                >
+                  <span className="material-symbol text-[20px]">image</span>
+                  PNG
+                </button>
+                <button 
+                  onClick={() => handleExport('print')}
+                  className="flex items-center gap-2 px-4 h-10 rounded-full bg-surface-container-highest text-on-surface text-label-lg hover:bg-on-surface hover:bg-opacity-8 transition-all"
+                >
+                  <span className="material-symbol text-[20px]">print</span>
+                  Print
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3">
+                {dirty && (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-error-container text-on-error-container text-[11px] font-bold">
+                    <span className="material-symbol text-[14px]">warning</span>
+                    UNSAVED
+                  </div>
+                )}
+                <button 
+                  onClick={handlePublishCounter}
+                  disabled={publishing}
+                  className="flex items-center gap-2 px-6 h-10 rounded-full bg-primary text-on-primary text-label-lg font-bold shadow-sm hover:shadow-md transition-all disabled:opacity-50"
+                >
+                  {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="material-symbol text-[20px]">save</span>}
+                  Save & Count
+                </button>
+              </div>
+            </div>
+
             {/* Lunch duty */}
             {result.lunchDuty && result.lunchDuty.length > 0 && (
-              <Card className="p-4 sm:p-5 space-y-2 border-accent/40 bg-accent-soft/40">
-                <div className="flex items-center gap-2">
-                  <UtensilsCrossed className="h-4 w-4 text-accent" />
-                  <h3 className="font-serif text-base sm:text-lg font-semibold">Lunch duty · between P4 &amp; P5</h3>
+              <section className="bg-secondary-container bg-opacity-30 rounded-xl p-6 space-y-4">
+                <div className="flex items-center gap-3">
+                  <span className="material-symbol text-secondary text-[24px]">restaurant</span>
+                  <h3 className="text-title-medium font-brand text-on-secondary-container">Lunch Duty (P4-P5)</h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {result.lunchDuty.map((d) => {
                     const t = TEACHERS.find((x) => x.id === d.teacherId);
                     return (
-                      <Badge key={d.teacherId} variant="secondary" className="text-xs gap-1.5 py-1 px-2.5">
-                        <span className="font-semibold">{t?.formalName ?? d.teacherName}</span>
-                        {t && <span className="text-[10px] text-muted-foreground">{teacherCategory(t)}</span>}
-                      </Badge>
+                      <div key={d.teacherId} className="bg-surface px-4 py-2 rounded-lg border border-outline-variant flex flex-col">
+                        <span className="text-label-large text-on-surface font-bold">{t?.formalName ?? d.teacherName}</span>
+                        <span className="text-[10px] text-on-surface-variant uppercase">{teacherCategory(t!)}</span>
+                      </div>
                     );
                   })}
                 </div>
-                <p className="text-xs text-muted-foreground">Auto-picked from teachers free during both P4 and P5, prioritising lowest weekly load.</p>
-              </Card>
+                <p className="text-body-small text-on-secondary-container opacity-70">
+                  Picked from teachers free during both P4 and P5, prioritized by lowest weekly load.
+                </p>
+              </section>
             )}
 
-            {/* Weekly load */}
-            <Card className="p-4 sm:p-5 space-y-2">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h3 className="font-serif text-base sm:text-lg font-semibold">This week's load</h3>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant="secondary" className="text-[11px]">Cap {WEEKLY_CAP}/week</Badge>
-                  <label className="flex items-center gap-1 text-xs">
-                    <Checkbox checked={overCapOverride} onCheckedChange={(v) => setOverCapOverride(!!v)} /> Allow over-cap
+            {/* Weekly load progress */}
+            <section className="bg-surface-container rounded-xl p-6 space-y-6">
+              <div className="flex items-center justify-between flex-wrap gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="material-symbol text-primary text-[24px]">leaderboard</span>
+                  <h3 className="text-title-medium font-brand text-on-surface">Weekly Load Tracker</h3>
+                  <div className="bg-surface-container-highest text-on-surface-variant text-[11px] font-bold px-2 py-0.5 rounded-full">
+                    Cap: {WEEKLY_CAP}
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <Checkbox checked={overCapOverride} onCheckedChange={(v) => setOverCapOverride(!!v)} />
+                    <span className="text-label-medium text-on-surface-variant">Allow over-cap</span>
                   </label>
-                  <Button size="sm" variant="outline" className="h-7 gap-1.5 text-xs"
-                    onClick={() => setResetTarget({ id: null, name: "the entire week" })}>
-                    <RotateCcw className="h-3 w-3" /> Reset week
-                  </Button>
+                  <button 
+                    onClick={() => setResetTarget({ id: null, name: "the entire week" })}
+                    className="flex items-center gap-2 text-label-large text-primary font-medium hover:underline"
+                  >
+                    <span className="material-symbol text-[18px]">refresh</span>
+                    Reset week
+                  </button>
                 </div>
               </div>
-              <div className="grid gap-1 max-h-60 overflow-y-auto pr-1">
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[400px] overflow-y-auto pr-2 no-scrollbar">
                 {(() => {
                   const entries = Array.from(weeklyCounts.entries())
                     .map(([id, n]) => ({ t: TEACHERS.find((x) => x.id === id), n }))
                     .filter((x) => x.t && x.n > 0)
                     .sort((a, b) => b.n - a.n);
-                  if (!entries.length) return <div className="text-xs text-muted-foreground">No published subs this week yet.</div>;
+                  if (!entries.length) return <div className="col-span-full py-8 text-center text-on-surface-variant italic">No data recorded for this week.</div>;
                   return entries.map(({ t, n }) => {
                     const pct = Math.min(100, Math.round((n / WEEKLY_CAP) * 100));
                     const over = n >= WEEKLY_CAP;
                     return (
-                      <div key={t!.id} className="flex items-center gap-2 text-xs group">
-                        <span className="w-40 truncate">{t!.displayName}</span>
-                        <div className="flex-1 h-2 rounded bg-muted overflow-hidden">
-                          <div className={cn("h-full transition-all", over ? "bg-destructive" : n >= WEEKLY_CAP - 3 ? "bg-accent" : "bg-primary")} style={{ width: `${pct}%` }} />
+                      <div key={t!.id} className="bg-surface rounded-lg p-3 border border-outline-variant space-y-2">
+                        <div className="flex justify-between items-start">
+                          <span className="text-label-medium text-on-surface font-bold truncate pr-2">{t!.displayName}</span>
+                          <span className={cn("text-label-small font-bold", over ? "text-error" : "text-on-surface-variant")}>
+                            {n}/{WEEKLY_CAP}
+                          </span>
                         </div>
-                        <span className={cn("w-12 text-right tabular-nums", over && "text-destructive font-semibold")}>{n}/{WEEKLY_CAP}</span>
-                        <DropdownMenu>
+                        <div className="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+                          <div 
+                            className={cn("h-full transition-all duration-500", over ? "bg-error" : n >= WEEKLY_CAP - 3 ? "bg-secondary" : "bg-primary")} 
+                            style={{ width: `${pct}%` }} 
+                          />
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            </section>
+
                           <DropdownMenuTrigger asChild>
                             <Button size="icon" variant="ghost" className="h-6 w-6 opacity-40 group-hover:opacity-100">
                               <MoreVertical className="h-3 w-3" />
