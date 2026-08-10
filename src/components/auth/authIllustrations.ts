@@ -1,7 +1,5 @@
-import mobileTouch from "@/assets/auth/auth-mobile-touch.png.asset.json";
-import collaboration from "@/assets/auth/auth-collaboration.png.asset.json";
-import workspace from "@/assets/auth/auth-workspace.png.asset.json";
-import aiAssist from "@/assets/auth/auth-ai-assist.png.asset.json";
+import illustration1 from "@/assets/illustration-1.png.asset.json";
+import illustration2 from "@/assets/illustration-2.png.asset.json";
 
 export type AuthIllustration = {
   id: string;
@@ -13,31 +11,17 @@ export type AuthIllustration = {
 
 export const AUTH_ILLUSTRATIONS: AuthIllustration[] = [
   {
-    id: "mobile-touch",
-    title: "Fast on every device",
-    subtitle: "Responsive authentication built for touch and desktop.",
-    alt: "Blue illustration of a hand tapping a mobile device.",
-    asset: mobileTouch,
+    id: "student-reading",
+    title: "Student focused",
+    subtitle: "Ensuring every classroom is supervised and learning continues.",
+    alt: "Illustration of a student sitting on a stack of books reading.",
+    asset: illustration1,
   },
   {
-    id: "collaboration",
-    title: "Connected teams",
-    subtitle: "Smooth access for coordinated school operations.",
-    alt: "Blue illustration of two people collaborating across screens.",
-    asset: collaboration,
-  },
-  {
-    id: "workspace",
-    title: "Clean workspace",
-    subtitle: "Focused access screens with calm, premium structure.",
-    alt: "Blue illustration of a laptop workspace setup.",
-    asset: workspace,
-  },
-  {
-    id: "ai-assist",
-    title: "Helpful support",
-    subtitle: "Guided recovery and communication when needed.",
-    alt: "Blue illustration of a user interacting with an AI assistant.",
-    asset: aiAssist,
+    id: "admin-planning",
+    title: "Administrative clarity",
+    subtitle: "Simplified school operations for vice-principals and staff.",
+    alt: "Illustration of administrators planning on a board.",
+    asset: illustration2,
   },
 ];
