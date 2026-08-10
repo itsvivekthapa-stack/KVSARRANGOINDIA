@@ -474,68 +474,113 @@ export default function ArrangoGen() {
         </section>
 
         {/* Attendance */}
-        <Card className="p-4 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h2 className="font-serif text-lg sm:text-xl font-semibold">Attendance</h2>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-              <div className="relative flex-1 sm:flex-none">
-                <Search className="h-4 w-4 absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input className="pl-8 w-full sm:w-64" placeholder="Search name, subject, or category…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <section className="bg-surface-container rounded-xl p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="material-symbol text-primary text-headline-sm">how_to_reg</span>
+              <h2 className="text-title-lg font-brand text-on-surface">Staff Attendance</h2>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <div className="relative w-full sm:w-72 group">
+                <span className="material-symbol absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary transition-colors">search</span>
+                <input 
+                  type="text"
+                  placeholder="Filter staff by name..."
+                  className="w-full h-10 pl-10 pr-4 rounded-full bg-surface-container-high border-none outline-none text-body-medium text-on-surface placeholder:text-on-surface-variant focus:bg-surface-bright focus:ring-2 focus:ring-primary transition-all"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
               </div>
-              <Button variant="outline" size="sm" className="w-full sm:w-auto shrink-0" onClick={markAllPresent}>Mark all present</Button>
+              <button 
+                onClick={markAllPresent}
+                className="w-full sm:w-auto px-4 h-10 rounded-full border border-outline text-label-lg text-primary hover:bg-primary hover:bg-opacity-8 transition-all"
+              >
+                Mark all present
+              </button>
             </div>
           </div>
+
           {fuzzySuggestions.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 rounded-md bg-primary-soft/60 border border-primary/15 px-3 py-2 text-xs">
-              <span className="text-muted-foreground">No exact match. Did you mean</span>
+            <div className="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-primary-container text-on-primary-container">
+              <span className="text-label-md">Did you mean:</span>
               {fuzzySuggestions.map((t) => (
-                <button key={t.id} type="button" onClick={() => setQuery(t.displayName)}
-                  className="px-2 py-0.5 rounded-full bg-card border border-border hover:border-primary/60 hover:text-primary transition-colors font-medium">
+                <button 
+                  key={t.id} 
+                  onClick={() => setQuery(t.displayName)}
+                  className="px-3 py-1 rounded-full bg-surface text-on-surface text-label-sm font-medium hover:bg-opacity-90 shadow-sm"
+                >
                   {t.displayName}
                 </button>
               ))}
-              <span className="text-muted-foreground">?</span>
             </div>
           )}
-          <div className="max-h-[420px] overflow-y-auto overflow-x-auto border rounded-md">
-            <table className="w-full text-sm min-w-[560px]">
-              <thead className="bg-muted/50 sticky top-0">
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-separate border-spacing-y-1">
+              <thead>
                 <tr className="text-left">
-                  <th className="px-3 py-2 w-10">#</th>
-                  <th className="px-3 py-2">Teacher</th>
-                  <th className="px-3 py-2 w-48">Status</th>
-                  <th className="px-3 py-2">Periods</th>
+                  <th className="px-4 py-3 text-label-md text-on-surface-variant font-medium">#</th>
+                  <th className="px-4 py-3 text-label-md text-on-surface-variant font-medium">Teacher</th>
+                  <th className="px-4 py-3 text-label-md text-on-surface-variant font-medium w-48">Duty Status</th>
+                  <th className="px-4 py-3 text-label-md text-on-surface-variant font-medium">Active Periods</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredTeachers.map((t, i) => {
                   const a = att[t.id];
+                  const isPresent = a.status === "PRESENT";
                   return (
-                    <tr key={t.id} className="border-t">
-                      <td className="px-3 py-2 text-muted-foreground">{i + 1}</td>
-                      <td className="px-3 py-2">
-                        <div className="font-medium">{t.formalName}</div>
-                        {t.designation && <div className="text-xs text-muted-foreground">{t.designation}</div>}
+                    <tr 
+                      key={t.id} 
+                      className={cn(
+                        "transition-colors hover:bg-surface-container-highest group",
+                        !isPresent && "bg-surface-container-high"
+                      )}
+                    >
+                      <td className="px-4 py-3 text-label-md text-on-surface-variant rounded-l-lg">{i + 1}</td>
+                      <td className="px-4 py-3">
+                        <div className={cn("text-title-small transition-colors", isPresent ? "text-on-surface" : "text-primary font-bold")}>
+                          {t.formalName}
+                        </div>
+                        <div className="text-body-small text-on-surface-variant">{t.designation || teacherSubject(t)}</div>
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-4 py-3">
                         <Select value={a.status} onValueChange={(v) => setStatus(t.id, v as AttendanceStatus)}>
-                          <SelectTrigger className={cn("h-8", a.status !== "PRESENT" && "border-primary/60 text-primary font-medium")}><SelectValue /></SelectTrigger>
-                          <SelectContent>
+                          <SelectTrigger className={cn(
+                            "h-9 rounded-md border-none transition-all",
+                            isPresent ? "bg-surface-container-high" : "bg-primary text-on-primary font-bold shadow-sm"
+                          )}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="rounded-xl">
                             {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                           </SelectContent>
                         </Select>
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-4 py-3 rounded-r-lg">
                         {a.status === "PARTIAL" || a.status === "SHORT LEAVE" ? (
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-1.5">
                             {Array.from({ length: periodCount }, (_, k) => k + 1).map((p) => (
-                              <label key={p} className="flex items-center gap-1 text-xs">
-                                <Checkbox checked={(a.customPeriods ?? []).includes(p)} onCheckedChange={() => togglePartial(t.id, p)} />
+                              <button
+                                key={p}
+                                onClick={() => togglePartial(t.id, p)}
+                                className={cn(
+                                  "w-7 h-7 flex items-center justify-center rounded-md text-[10px] font-bold transition-all",
+                                  (a.customPeriods ?? []).includes(p)
+                                    ? "bg-primary text-on-primary shadow-sm"
+                                    : "bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high border border-outline-variant"
+                                )}
+                              >
                                 {ROMAN[p - 1]}
-                              </label>
+                              </button>
                             ))}
                           </div>
-                        ) : (<span className="text-xs text-muted-foreground">{a.status === "PRESENT" ? "—" : "auto"}</span>)}
+                        ) : (
+                          <span className="text-body-small text-on-surface-variant italic">
+                            {isPresent ? "Full Day" : "Unavailable"}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -543,7 +588,7 @@ export default function ArrangoGen() {
               </tbody>
             </table>
           </div>
-        </Card>
+        </section>
 
         {/* Vice Principal Exemptions */}
         <Card className="p-4 sm:p-6 space-y-4">
