@@ -315,7 +315,6 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
                     src={`${a.file_url}#view=Fit&toolbar=0&navpanes=0`}
                     title={a.title}
                     loading="lazy"
-                    importance="high"
                     style={{ transform: `rotate(${rotation}deg)` }}
                     className={cn(
                       "rounded-lg bg-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] sm:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black transition-transform duration-300 w-full h-full",
