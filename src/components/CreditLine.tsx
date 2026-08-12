@@ -16,7 +16,7 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
 
   const brand = (
     <span className={nameClass}>
-      KVS Arrango
+      Arrango
     </span>
   );
 
@@ -35,9 +35,9 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
           <TooltipTrigger asChild>
             <span
               className={`inline-flex items-center rounded-sm border px-2 py-[3px] text-[10px] font-medium uppercase tracking-wider tabular-nums ${badgeClass}`}
-              aria-label={`KVS Arrango version ${version}`}
+              aria-label={`Arrango version ${version}`}
             >
-              KVS Arrango · v{version}
+              Arrango · v{version}
             </span>
           </TooltipTrigger>
           <TooltipContent side="top">Build {version} — Production Release</TooltipContent>
