@@ -127,9 +127,9 @@ function RoleTile({
     <Link
       to={to}
       aria-label={label}
-      className="group home-panel block overflow-hidden rounded-lg transition-all duration-500 ease-out hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--mint-accent)] bg-white border border-[color:var(--mint-line)] text-[color:var(--mint-ink)]"
+      className="group m3-card block overflow-hidden p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
     >
-      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-[color:var(--mint-blob)]">
+      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-[color:var(--mint-blob)] border-b-2 border-black">
         <img
           src={image}
           alt=""
@@ -140,9 +140,9 @@ function RoleTile({
           loading="lazy"
         />
       </div>
-      <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5">
+      <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 bg-white text-black">
         <span className="font-serif text-2xl sm:text-3xl font-semibold leading-none">{label}</span>
-        <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full transition-transform duration-500 group-hover:translate-x-1 bg-[color:var(--mint-accent)] text-white">
+        <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full transition-transform duration-500 group-hover:translate-x-1 bg-black text-white">
           <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
         </span>
       </div>
