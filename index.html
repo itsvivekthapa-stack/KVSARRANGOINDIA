@@ -198,7 +198,7 @@
       </div>
       <style>
         .m3-app-loader-container {
-          background-color: #000;
+          background-color: #f8f1e4; /* Start with Ivory directly */
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -217,21 +217,21 @@
           width: 100%;
           height: 100%;
           transform: translateX(-100%);
+          display: none;
         }
         .m3-wipe-1 {
-          background-color: #0b1e4a; /* Blue */
+          background-color: #0b1e4a;
           z-index: 1;
-          animation: m3-wipe-enter 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
         }
         .m3-wipe-2 {
-          background-color: #fff; /* White */
+          background-color: #fff;
           z-index: 2;
-          animation: m3-wipe-enter 0.8s cubic-bezier(0.77, 0, 0.175, 1) 0.15s forwards;
         }
+
+
         .m3-wipe-3 {
-          background-color: #f8f1e4; /* Brand Ivory */
+          background-color: #f8f1e4;
           z-index: 3;
-          animation: m3-wipe-enter 0.8s cubic-bezier(0.77, 0, 0.175, 1) 0.3s forwards;
         }
         .m3-app-content-wrapper {
           position: relative;
@@ -239,9 +239,10 @@
           display: flex;
           flex-direction: column;
           align-items: center;
-          opacity: 0;
-          animation: m3-fade-in 0.6s ease-out 0.8s forwards;
+          /* Show content immediately on ivory background */
+          opacity: 1; 
         }
+
         .m3-app-logo-wrapper {
           position: relative;
           width: 100%;
@@ -250,7 +251,7 @@
           justify-content: center;
           align-items: center;
           margin-bottom: 48px;
-          animation: m3-app-portal-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
+          animation: m3-app-portal-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .m3-app-logo-wrapper img {
           width: 90%;
@@ -295,7 +296,9 @@
           transform: translateX(-100%);
           z-index: 50;
           pointer-events: none;
+          display: none; /* Initially hidden, shown via JS to prevent any flash */
         }
+
         .m3-exit-wipe.active {
           animation: m3-wipe-exit-sequence 0.9s cubic-bezier(0.77, 0, 0.175, 1) forwards;
         }
@@ -304,12 +307,13 @@
         }
         .m3-exit-wipe-2 {
           background-color: #fff;
-          animation-delay: 0.1s !important;
+          animation-delay: 0.15s !important;
         }
         .m3-exit-wipe-3 {
           background-color: #f8f1e4;
-          animation-delay: 0.2s !important;
+          animation-delay: 0.3s !important;
         }
+
         @keyframes m3-wipe-exit-sequence {
           0% { transform: translateX(-100%); }
           100% { transform: translateX(0); }
