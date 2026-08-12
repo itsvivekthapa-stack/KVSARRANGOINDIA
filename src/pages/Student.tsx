@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, Clock, Minus, Expand, Shrink, RotateCw } from "lucide-react";
+import { Calendar, Clock, Minus, Expand, Shrink, RotateCw, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
+import QuickPinchZoom, { make3dTransformValue } from "react-quick-pinch-zoom";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteFooter } from "@/components/SiteFooter";
