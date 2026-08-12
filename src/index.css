@@ -1064,7 +1064,7 @@
 
 
 .m3-app-loader-container {
-  background-color: hsl(42 45% 96%);
+  background-color: #000;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1075,14 +1075,20 @@
   inset: 0;
   z-index: 99999;
   font-family: 'Inter', system-ui, sans-serif;
-  animation: m3-app-launch 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  overflow: hidden;
+  animation: m3-app-portal-bg 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .m3-app-logo-wrapper {
   position: relative;
-  margin-bottom: 48px;
-  animation: m3-app-logo-float 3s ease-in-out infinite;
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: m3-app-portal-enter 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
 
 .m3-app-logo-wrapper img {
   height: 80px;
