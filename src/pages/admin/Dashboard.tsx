@@ -162,34 +162,34 @@ export default function AdminDashboard() {
           </section>
 
           {/* ACTIVE */}
-          <section className="upload-panel overflow-hidden rounded-lg">
+          <section className="m3-card overflow-hidden transition-all">
             <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
-              <div className="p-5 sm:p-7 lg:p-8">
-                <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Active</h2>
+              <div className="p-6 sm:p-8">
+                <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Active</h2>
 
-                <div className="mt-5">
+                <div className="mt-6">
                   {latest ? (
-                    <div className="rounded-lg border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] p-4 sm:p-5">
-                      <p className="font-serif text-lg font-semibold text-[hsl(var(--upload-ink))] sm:text-xl">{latest.title}</p>
-                      <p className="mt-1 text-xs text-[hsl(var(--upload-muted))] sm:text-sm">
+                    <div className="border-2 border-black bg-white p-5 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                      <p className="font-serif text-xl font-bold text-black">{latest.title}</p>
+                      <p className="mt-1 text-xs font-bold uppercase tracking-widest text-black/60">
                         {format(parseDateOnly(latest.arrangement_date), "EEEE, d MMMM yyyy")}
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-lg border border-dashed border-[hsl(var(--upload-border-strong))] bg-[hsl(var(--upload-field))] p-4 sm:p-5">
-                      <p className="text-sm text-[hsl(var(--upload-muted))]">Nothing active.</p>
+                    <div className="border-2 border-dashed border-black/30 bg-white p-5">
+                      <p className="text-sm font-bold text-black/40">Nothing active.</p>
                     </div>
                   )}
                 </div>
 
-                <div className="mt-5">
-                  <Link to="/admin/arrangements" className="text-sm font-semibold text-[hsl(var(--upload-accent))] hover:underline">
+                <div className="mt-8">
+                  <Link to="/admin/arrangements" className="text-sm font-black uppercase tracking-widest text-black hover:translate-x-1 inline-block transition-transform">
                     View all →
                   </Link>
                 </div>
               </div>
 
-              <div className="relative h-[260px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px]">
+              <div className="relative h-[260px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px] border-t-2 sm:border-t-0 sm:border-l-2 border-black">
                 <img src={assetUrl(calendarArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
             </div>
