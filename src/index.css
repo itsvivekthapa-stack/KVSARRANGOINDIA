@@ -105,7 +105,12 @@
   }
   .m3-card {
     @apply bg-white rounded-xl border-2 border-black transition-all duration-200;
-    box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+    box-shadow: 3px 3px 0px 0px rgba(0,0,0,1);
+  }
+  @screen sm {
+    .m3-card {
+      box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+    }
   }
   .m3-card:hover {
     @apply -translate-x-0.5 -translate-y-0.5;
