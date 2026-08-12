@@ -49,9 +49,10 @@ if (container) {
       // Phase 2: Fade out the content while wipes move
       const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
       if (content) {
-        content.style.transition = "opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)";
+        content.style.transition = "opacity 0.8s cubic-bezier(0.8, 0, 0.1, 1), transform 0.8s cubic-bezier(0.8, 0, 0.1, 1), filter 0.8s ease";
         content.style.opacity = "0";
-        content.style.transform = "scale(0.95) translateY(-10px)";
+        content.style.transform = "scale(1.1)";
+        content.style.filter = "blur(10px)";
       }
 
       // Phase 3: Remove the whole container after wipes cover the screen and reveal the app
