@@ -31,7 +31,7 @@
 
       <div class="m3-app-content-wrapper">
         <div class="m3-app-logo-wrapper">
-          <img src="/__l5e/assets-v1/c77af0b3-390f-495c-b624-71ca36a1ad4d/arrango-splash.gif" alt="KVS Arrango" draggable="false" />
+          <img src="/media/c77af0b3-390f-495c-b624-71ca36a1ad4d/arrango-splash.gif" alt="KVS Arrango" draggable="false" />
         </div>
         <div class="m3-app-loader-text">Loading Arrango…</div>
         <div class="m3-app-progress-rail">
@@ -143,16 +143,16 @@
         }
         .m3-exit-wipe.active {
           opacity: 1;
-          animation: m3-wipe-enter 1.2s cubic-bezier(0.8, 0, 0.1, 1) forwards;
+          animation: m3-wipe-enter 1.2s cubic-bezier(0.8, 0, 0.1, 1) both;
         }
         .m3-exit-wipe-1 { background-color: #0b1e4a; animation-delay: 0s; }
         .m3-exit-wipe-2 { background-color: #fff; animation-delay: 0.1s; }
         .m3-exit-wipe-3 { background-color: #f8f1e4; animation-delay: 0.2s; }
-        @keyframes m3-fade-out { to { opacity: 0; transform: scale(1.1); filter: blur(20px); } }
+        @keyframes m3-fade-out { to { opacity: 0; transform: scale(1.25) translateZ(0); filter: blur(20px); } }
         @keyframes m3-fade-in { to { opacity: 1; } }
         @keyframes m3-app-portal-enter {
-          0% { transform: scale(1.05) translateY(10px); opacity: 0; filter: blur(5px); }
-          100% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); }
+          0% { transform: scale(1.05) translateY(10px) translateZ(0); opacity: 0; filter: blur(5px); }
+          100% { transform: scale(1) translateY(0) translateZ(0); opacity: 1; filter: blur(0); }
         }
         @keyframes m3-indeterminate {
           0% { left: -35%; right: 100%; }
