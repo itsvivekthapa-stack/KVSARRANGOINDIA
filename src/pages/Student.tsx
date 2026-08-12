@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Skeleton } from "@/components/ui/skeleton";
+import { M3Loader } from "@/components/ui/m3-loader";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import kvsLogo from "@/assets/kvs-logo.png";
 import arrangoWordmark from "@/assets/arrango-wordmark.png";
