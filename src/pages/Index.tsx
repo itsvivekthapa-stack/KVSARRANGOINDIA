@@ -129,12 +129,12 @@ function RoleTile({
       aria-label={label}
       className="group m3-card block overflow-hidden p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
     >
-      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-[color:var(--mint-blob)] border-b-2 border-black">
+      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-white border-b-2 border-black">
         <img
           src={image}
           alt=""
           aria-hidden
-          className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-auto max-w-[80%] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           draggable={false}
           decoding="async"
           loading="lazy"
