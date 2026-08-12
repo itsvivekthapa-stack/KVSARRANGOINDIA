@@ -79,40 +79,40 @@ export default function AdminDashboard() {
           </section>
 
           {/* TUTORIAL CARD */}
-          <aside className="upload-panel overflow-hidden rounded-lg">
-            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px]">
+          <aside className="m3-card overflow-hidden transition-all">
+            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] border-b-2 border-black">
               <img src={assetUrl(tutorialIllo)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
             </div>
-            <div className="p-5 sm:p-6">
-              <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Administration walkthrough</h2>
-              <Button asChild className="upload-submit mt-4 h-11 w-full rounded-lg text-sm font-semibold">
+            <div className="p-6 sm:p-8">
+              <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Administration walkthrough</h2>
+              <Button asChild className="mt-6 h-12 w-full border-2 border-black bg-white text-black hover:bg-black hover:text-white transition-colors rounded-none font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5">
                 <Link to="/admin/tutorial"><PlayCircle className="h-4 w-4 mr-1.5" />Watch tutorial</Link>
               </Button>
             </div>
           </aside>
 
 
-          <section className="upload-panel relative overflow-hidden rounded-lg">
+          <section className="m3-card relative overflow-hidden transition-all">
             <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)]">
-              <div className="flex flex-col justify-between p-5 sm:p-7 lg:p-8">
-                <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Overview</h2>
-                <div className="mt-8 grid grid-cols-3 divide-x divide-[hsl(var(--upload-border))] sm:mt-10">
+              <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
+                <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Overview</h2>
+                <div className="mt-8 grid grid-cols-3 divide-x-2 divide-black sm:mt-10">
                   <div className="pr-3 sm:pr-5">
-                    <p className="font-serif text-[36px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[48px]">{stats.total}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Total</p>
+                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{stats.total}</p>
+                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Total</p>
                   </div>
                   <div className="px-3 sm:px-5">
-                    <p className="font-serif text-[36px] font-semibold leading-none text-[hsl(var(--upload-accent))] tabular-nums sm:text-[48px]">{stats.active}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Active</p>
+                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{stats.active}</p>
+                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Active</p>
                   </div>
                   <div className="pl-3 sm:pl-5">
-                    <p className="font-serif text-[36px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[48px]">{stats.admins}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Administration</p>
+                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{stats.admins}</p>
+                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Administration</p>
                   </div>
                 </div>
               </div>
 
-              <div className="relative h-[280px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-[360px] lg:h-auto lg:min-h-[380px] lg:border-l lg:border-t-0">
+              <div className="relative h-[280px] overflow-hidden border-t-2 border-black bg-[hsl(var(--upload-soft))] sm:h-[360px] lg:h-auto lg:min-h-[380px] lg:border-l-2 lg:border-t-0">
                 <img
                   src={assetUrl(overviewArt)}
                   alt=""
@@ -126,70 +126,70 @@ export default function AdminDashboard() {
           </section>
 
           {/* GENERATE */}
-          <aside className="upload-panel overflow-hidden rounded-lg">
-            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px]">
+          <aside className="m3-card overflow-hidden transition-all">
+            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] border-b-2 border-black">
               <img src={assetUrl(arrangoArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
             </div>
-            <div className="p-5 sm:p-6">
-              <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Generate</h2>
-              <Button asChild className="upload-submit mt-4 h-11 w-full rounded-lg text-sm font-semibold">
+            <div className="p-6 sm:p-8">
+              <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Generate</h2>
+              <Button asChild className="mt-6 h-12 w-full border-2 border-black bg-white text-black hover:bg-black hover:text-white transition-colors rounded-none font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5">
                 <Link to="/admin/arrango-gen">Open ArrangoGen</Link>
               </Button>
             </div>
           </aside>
 
           {/* UPLOAD + ADMINISTRATION */}
-          <section className="grid gap-4 sm:gap-6 lg:grid-cols-2">
-            <Link to="/admin/upload" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
-              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
+          <section className="grid gap-6 sm:gap-8 lg:grid-cols-2">
+            <Link to="/admin/upload" className="m3-card group overflow-hidden transition-all">
+              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px] border-b-2 border-black">
                 <img src={assetUrl(uploadArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
-              <div className="flex items-center justify-between p-5 sm:p-6">
-                <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Upload</h3>
-                <span className="text-sm font-semibold text-[hsl(var(--upload-accent))] group-hover:underline">Open →</span>
+              <div className="flex items-center justify-between p-6 sm:p-8">
+                <h3 className="font-serif text-2xl font-bold text-black sm:text-3xl">Upload</h3>
+                <span className="text-sm font-black uppercase tracking-widest text-black group-hover:translate-x-1 transition-transform">Open →</span>
               </div>
             </Link>
 
-            <Link to="/admin/admins" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
-              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
+            <Link to="/admin/admins" className="m3-card group overflow-hidden transition-all">
+              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px] border-b-2 border-black">
                 <img src={assetUrl(teamArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
-              <div className="flex items-center justify-between p-5 sm:p-6">
-                <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Administration</h3>
-                <span className="text-sm font-semibold text-[hsl(var(--upload-accent))] group-hover:underline">Open →</span>
+              <div className="flex items-center justify-between p-6 sm:p-8">
+                <h3 className="font-serif text-2xl font-bold text-black sm:text-3xl">Administration</h3>
+                <span className="text-sm font-black uppercase tracking-widest text-black group-hover:translate-x-1 transition-transform">Open →</span>
               </div>
             </Link>
           </section>
 
           {/* ACTIVE */}
-          <section className="upload-panel overflow-hidden rounded-lg">
+          <section className="m3-card overflow-hidden transition-all">
             <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
-              <div className="p-5 sm:p-7 lg:p-8">
-                <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Active</h2>
+              <div className="p-6 sm:p-8">
+                <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Active</h2>
 
-                <div className="mt-5">
+                <div className="mt-6">
                   {latest ? (
-                    <div className="rounded-lg border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] p-4 sm:p-5">
-                      <p className="font-serif text-lg font-semibold text-[hsl(var(--upload-ink))] sm:text-xl">{latest.title}</p>
-                      <p className="mt-1 text-xs text-[hsl(var(--upload-muted))] sm:text-sm">
+                    <div className="border-2 border-black bg-white p-5 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                      <p className="font-serif text-xl font-bold text-black">{latest.title}</p>
+                      <p className="mt-1 text-xs font-bold uppercase tracking-widest text-black/60">
                         {format(parseDateOnly(latest.arrangement_date), "EEEE, d MMMM yyyy")}
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-lg border border-dashed border-[hsl(var(--upload-border-strong))] bg-[hsl(var(--upload-field))] p-4 sm:p-5">
-                      <p className="text-sm text-[hsl(var(--upload-muted))]">Nothing active.</p>
+                    <div className="border-2 border-dashed border-black/30 bg-white p-5">
+                      <p className="text-sm font-bold text-black/40">Nothing active.</p>
                     </div>
                   )}
                 </div>
 
-                <div className="mt-5">
-                  <Link to="/admin/arrangements" className="text-sm font-semibold text-[hsl(var(--upload-accent))] hover:underline">
+                <div className="mt-8">
+                  <Link to="/admin/arrangements" className="text-sm font-black uppercase tracking-widest text-black hover:translate-x-1 inline-block transition-transform">
                     View all →
                   </Link>
                 </div>
               </div>
 
-              <div className="relative h-[260px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px]">
+              <div className="relative h-[260px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px] border-t-2 sm:border-t-0 sm:border-l-2 border-black">
                 <img src={assetUrl(calendarArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
             </div>
