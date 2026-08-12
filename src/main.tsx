@@ -54,21 +54,22 @@ if (container) {
     const splash = document.getElementById("kvs-boot");
     if (splash) {
       // 1. Trigger the EXIT sequence wipes (Blue -> White -> Ivory sweep)
-      // This is where the motion designer "wipe" happens - at the end of the splash.
+      // This is the motion designer "wipe" that plays AFTER the splash content.
       const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
       exitWipes.forEach(wipe => {
         (wipe as HTMLElement).style.display = "block";
         wipe.classList.add("active");
       });
 
-      // 2. Wait for wipes to cover everything, then reveal the real app
+      // 2. Wait for the wipe sequence to cover the screen (approx 1.1s)
+      // then remove the splash to reveal the React app beneath.
       setTimeout(() => {
-        splash.style.transition = "opacity 0.3s ease-out";
+        splash.style.transition = "opacity 0.5s ease-out";
         splash.style.opacity = "0";
         splash.style.pointerEvents = "none";
         
-        setTimeout(() => splash.remove(), 300);
-      }, 1000); 
+        setTimeout(() => splash.remove(), 500);
+      }, 1100); 
     }
   }, 5500);
 }
