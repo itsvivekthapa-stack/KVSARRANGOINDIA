@@ -202,33 +202,31 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
         )}
       >
         {/* Controls */}
-        <div className="absolute top-3 right-3 z-20 flex items-center rounded-full bg-background/90 backdrop-blur-md border border-border shadow-md overflow-hidden">
+        <div className="absolute top-3 right-3 z-20 flex items-center rounded-lg bg-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
           <button
             type="button"
             onClick={() => setMinimized((m) => !m)}
             aria-label={minimized ? "Restore size" : "Minimize"}
             title={minimized ? "Restore" : "Minimize"}
-            className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+            className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors border-r-2 border-black"
           >
             <Minus className="h-4 w-4" />
           </button>
-          <span className="h-5 w-px bg-border" aria-hidden />
           <button
             type="button"
             onClick={rotate}
             aria-label="Rotate 90 degrees"
             title="Rotate"
-            className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+            className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors border-r-2 border-black"
           >
             <RotateCw className="h-4 w-4" />
           </button>
-          <span className="h-5 w-px bg-border" aria-hidden />
           <button
             type="button"
             onClick={toggleFullscreen}
             aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
             title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-            className="h-9 w-9 inline-flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+            className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors"
           >
             {fullscreen ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
           </button>
