@@ -696,7 +696,7 @@ export default function ArrangoGen() {
           <div>
             <Button size="lg" onClick={handleGenerate} disabled={busy || sunday}
               className="gap-2 w-full sm:w-auto h-12 text-base shadow-md hover:shadow-lg transition-shadow">
-              {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+              {busy ? <M3Loader variant="spinner" size="sm" className="text-white" /> : <Sparkles className="h-5 w-5" />}
               Generate arrangement
             </Button>
           </div>

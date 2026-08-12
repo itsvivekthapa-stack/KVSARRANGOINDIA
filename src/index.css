@@ -222,16 +222,16 @@
   }
 
   @keyframes m3-creative-1 {
-    0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
-    40% { transform: scale(1.0); opacity: 1; }
-  }
-  @keyframes m3-creative-2 {
-    0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
-    40% { transform: scale(1.0); opacity: 1; }
-  }
-  @keyframes m3-creative-3 {
-    0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
-    40% { transform: scale(1.0); opacity: 1; }
+    0%, 100% { 
+      transform: scale(0.6); 
+      opacity: 0.4; 
+      border-radius: 50%;
+    }
+    50% { 
+      transform: scale(1.1); 
+      opacity: 1;
+      border-radius: 30%;
+    }
   }
   /* KVS logo tile — soft cream tile so the emblem stays vivid on maroon */
   .kvs-logo-tile {
