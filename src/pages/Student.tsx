@@ -248,7 +248,7 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
               alt={a.title}
               style={{ transform: `rotate(${rotation}deg)` }}
               className={cn(
-                "object-contain rounded-sm shadow-institutional transition-transform duration-300 h-auto",
+                "object-contain rounded-lg border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform duration-300 h-auto",
                 fullscreen ? "max-h-full max-w-full w-auto" : "max-w-full max-h-[82vh] w-auto mx-auto"
               )}
             />
