@@ -1043,6 +1043,79 @@
   }
 }
 
+/* Material 3 App Launch Animation */
+@keyframes m3-app-launch {
+  0% { transform: scale(0.9); opacity: 0; filter: blur(10px); }
+  40% { transform: scale(1.05); opacity: 1; filter: blur(0); }
+  100% { transform: scale(1); opacity: 1; filter: blur(0); }
+}
+
+@keyframes m3-app-logo-float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes m3-progress-grow {
+  0% { width: 0%; left: 0; }
+  50% { width: 70%; left: 15%; }
+  100% { width: 100%; left: 0; }
+}
+
+.m3-app-loader-container {
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100dvh;
+  width: 100vw;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  font-family: 'Inter', system-ui, sans-serif;
+  animation: m3-app-launch 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.m3-app-logo-wrapper {
+  position: relative;
+  margin-bottom: 48px;
+  animation: m3-app-logo-float 3s ease-in-out infinite;
+}
+
+.m3-app-logo-wrapper img {
+  height: 80px;
+  width: auto;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.08));
+}
+
+.m3-app-loader-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1c1b1f;
+  margin-bottom: 24px;
+  letter-spacing: 0.1px;
+  opacity: 0.8;
+}
+
+.m3-app-progress-rail {
+  width: 240px;
+  height: 4px;
+  background-color: #e6e1e5;
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.m3-app-progress-indicator {
+  position: absolute;
+  height: 100%;
+  background-color: #6750a4; /* Material 3 Primary */
+  border-radius: 2px;
+  animation: m3-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+}
+
+
 /* ============ KVS Premium Video Player ============ */
 .kvs-player { will-change: transform; contain: layout paint; }
 .kvs-player video { will-change: transform; }
