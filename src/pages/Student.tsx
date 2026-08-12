@@ -287,20 +287,20 @@ function UpcomingCard({ a, now }: { a: Arrangement; now: number }) {
   const when = new Date(a.scheduled_publish_at!);
   const remaining = when.getTime() - now;
   return (
-    <div className="institutional-card lift-hover p-4 sm:p-5">
+    <div className="m3-card p-4 sm:p-5">
       <div className="flex items-start gap-3 mb-3">
-        <div className="h-10 w-10 rounded-md bg-primary-soft text-primary flex items-center justify-center shrink-0">
+        <div className="h-10 w-10 rounded-lg bg-black text-white flex items-center justify-center shrink-0 border border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,0.2)]">
           <Clock className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="font-medium text-sm sm:text-base truncate">{a.title}</h4>
-          <p className="text-xs text-muted-foreground mt-0.5">{format(parseDateOnly(a.arrangement_date), "EEEE, d MMM")}</p>
+          <h4 className="font-bold text-sm sm:text-base truncate text-black">{a.title}</h4>
+          <p className="text-xs text-black/60 font-medium mt-0.5">{format(parseDateOnly(a.arrangement_date), "EEEE, d MMM")}</p>
         </div>
       </div>
-      <div className="rounded-md bg-primary-soft/50 border border-primary/15 px-3 py-2">
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Releases in</p>
-        <p className="font-mono text-base font-semibold text-primary tabular-nums">{formatCountdown(remaining)}</p>
-        <p className="text-[11px] text-muted-foreground mt-1">{format(when, "EEE, d MMM · HH:mm")}</p>
+      <div className="rounded-lg bg-white border-2 border-black p-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+        <p className="text-[10px] uppercase font-bold tracking-wider text-black/40 mb-1">Releases in</p>
+        <p className="font-mono text-base font-black text-black tabular-nums">{formatCountdown(remaining)}</p>
+        <p className="text-[11px] font-bold text-black/60 mt-1">{format(when, "EEE, d MMM · HH:mm")}</p>
       </div>
     </div>
   );
