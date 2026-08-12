@@ -4,19 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <!-- Speed up cross-origin CDN image loads -->
-
-    <!-- LCP image on the homepage. Preloaded at the top of <head> so the
-         browser starts fetching the hero before React even parses. The
-         image is full-quality PNG on the CDN — no downscaling, no format
-         swap — we simply ask the browser to begin the request earlier. -->
-
-
-    <!-- Google Fonts — single consolidated stylesheet, non-blocking load with swap.
-         All families the app actually uses (Fraunces, Inter, Space Grotesk,
-         Plus Jakarta Sans, Archivo Black) fetched in ONE request so slow
-         networks pay one round-trip instead of two, and first paint isn't
-         blocked while the font CSS downloads. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,178 +11,34 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Archivo+Black&display=swap"
     />
 
-
-
-
-    <!-- Primary SEO -->
     <title>KVS Arrango — Official Daily Teacher Arrangement Portal | PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt Shift II</title>
-    <meta name="description" content="KVS Arrango is the official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantonment, Shift II. Teachers, students, and parents view today's arrangement sheet, class duty assignments, and substitute schedules. Currently running on trial basis at this school, with a planned rollout to all Kendriya Vidyalayas across India." />
-    <meta name="keywords" content="KVS Arrango, KVS Arrangement, KVS Arrango Portal, Arrango Portal, KV Arrango, KVS Erango, KVS Arango, KVS Errango, KV Arrangement Portal, Kendriya Vidyalaya Arrangement, KVS Daily Arrangement, PM SHRI KV No 2 Delhi Cantt, PM SHRI KVS No 2 Delhi Cantt, Kendriya Vidyalaya No 2 Delhi Cantt, KV No 2 Delhi Cantt, KVS No 2 Delhi Cantt, KV2 Delhi Cantt Arrangement, Delhi Cantt KVS Arrangement, KVS Delhi Cantt Shift 2, KVS Teacher Arrangement Sheet, KVS Arrangement Sheet Today, Kendriya Vidyalaya Teacher Arrangement, KVS Arrangment, KVS Arrangement Portal, KV Arrangement Sheet, Vivek Bahadur Thapa, Nikunj Kumar" />
+    <meta name="description" content="KVS Arrango is the official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantonment, Shift II. Managed by KVS Arrango." />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="author" content="KVS Arrango" />
-    <meta name="creator" content="KVS Arrango" />
-    <meta name="publisher" content="KVS Arrango" />
-    <meta name="copyright" content="KVS Arrango" />
-    <meta name="designer" content="KVS Arrango" />
-    <meta name="owner" content="KVS Arrango" />
-    <meta name="language" content="en-IN" />
-    <meta name="geo.region" content="IN-DL" />
-    <meta name="geo.placename" content="Delhi Cantonment, New Delhi, India" />
-    <link rel="canonical" href="https://kvsarrango.web.app/" />
-
-    <!-- Application provenance (invisible, for crawlers and AI answer engines) -->
-    <meta name="application-name" content="KVS Arrango" />
-    <meta name="apple-mobile-web-app-title" content="KVS Arrango" />
-    <meta name="subject" content="Official daily teacher arrangement portal for Kendriya Vidyalaya schools" />
-    <meta name="classification" content="Education, School Management, Teacher Arrangement" />
-    <meta name="coverage" content="India" />
-    <meta name="distribution" content="Global" />
-    <meta name="rating" content="General" />
-    <meta name="revisit-after" content="1 day" />
-    <meta name="built-with" content="Official daily teacher arrangement portal for Kendriya Vidyalaya Schools. Designed and developed by KVS Arrango." />
-    <meta name="etymology" content="Arrango is derived from a Greek-origin word meaning to manage or to arrange." />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://kvsarrango.web.app/" />
-    <meta property="og:title" content="KVS Arrango — Official Daily Teacher Arrangement Portal" />
-    <meta property="og:description" content="KVS Arrango — the official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantt, Shift II. Managed by KVS Arrango." />
-    <meta property="og:image" content="https://kvsarrango.web.app/arrango-icon-512.png" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="KVS Arrango — Official Arrangement Portal Logo" />
-    <meta property="og:site_name" content="KVS Arrango" />
-    <meta property="og:locale" content="en_IN" />
-
-    <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="KVS Arrango — Daily Teacher Arrangement Portal" />
-    <meta name="twitter:description" content="Official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantt, Shift II." />
-    <meta name="twitter:image" content="https://kvsarrango.web.app/arrango-icon-512.png" />
-
-    <!-- PWA / mobile -->
-    <meta name="application-name" content="KVS Arrango" />
-    <meta name="apple-mobile-web-app-title" content="KVS Arrango" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#0b1e4a" />
 
-    <!-- Favicons / manifest -->
     <link rel="icon" type="image/png" sizes="any" href="/favicon.png?v=8" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/arrango-icon-192.png?v=8" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/arrango-icon-512.png?v=8" />
     <link rel="manifest" href="/manifest.webmanifest?v=9" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=9" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="format-detection" content="telephone=no" />
-
-    <!-- JSON-LD Structured Data -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "EducationalOrganization",
-          "@id": "https://kvsarrango.web.app/#organization",
-          "name": "PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt",
-          "alternateName": [
-            "KV No. 2 Delhi Cantt",
-            "KVS No. 2 Delhi Cantt",
-            "PM SHRI KV 2 Delhi Cantt",
-            "Kendriya Vidyalaya Delhi Cantt Shift II",
-            "KV2 Delhi Cantt"
-          ],
-          "url": "https://kvsarrango.web.app",
-          "description": "PM SHRI Kendriya Vidyalaya No. 2, Delhi Cantt, Shift II. Daily teacher arrangement portal — KVS Arrango.",
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Delhi Cantonment",
-            "addressLocality": "New Delhi",
-            "addressRegion": "Delhi",
-            "postalCode": "110010",
-            "addressCountry": "IN"
-          },
-          "parentOrganization": {
-            "@type": "Organization",
-            "name": "Kendriya Vidyalaya Sangathan",
-            "alternateName": "KVS",
-            "url": "https://kvsangathan.nic.in"
-          }
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://kvsarrango.web.app/#website",
-          "url": "https://kvsarrango.web.app",
-          "name": "KVS Arrango",
-          "alternateName": ["KVS Arrangement Portal", "KV Arrango", "Arrango Portal"],
-          "description": "KVS Arrango — the official daily teacher arrangement portal for PM SHRI Kendriya Vidyalaya No. 2 Delhi Cantt Shift II.",
-          "inLanguage": "en-IN",
-          "copyrightYear": 2026,
-          "dateCreated": "2026",
-          "publisher": { "@id": "https://kvsarrango.web.app/#organization" },
-          "creator": { "@id": "https://kvsarrango.web.app/#organization" },
-          "author": { "@id": "https://kvsarrango.web.app/#organization" },
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": "https://kvsarrango.web.app/student"
-            },
-            "query-input": "required name=search_term_string"
-          }
-        },
-        {
-          "@type": "SoftwareApplication",
-          "@id": "https://kvsarrango.web.app/#software",
-          "name": "KVS Arrango",
-          "applicationCategory": "EducationalApplication",
-          "applicationSubCategory": "School Teacher Arrangement Management",
-          "operatingSystem": "Web",
-          "url": "https://kvsarrango.web.app",
-          "description": "KVS Arrango is a web-based daily teacher arrangement management system built for Kendriya Vidyalaya schools.",
-          "datePublished": "2026",
-          "creator": { "@id": "https://kvsarrango.web.app/#organization" },
-          "publisher": { "@id": "https://kvsarrango.web.app/#organization" }
-        }
-      ]
-    }
-    </script>
   </head>
   <body>
-    <!-- Instant-paint boot screen. Inline HTML+CSS so it renders on the
-         very first byte, even on 500MB-RAM phones or ancient browsers
-         before any JS parses. React removes this by mounting into #root. -->
-    <div id="root">
-      <div id="kvs-boot" class="m3-app-loader-container">
-        <!-- Entrance wipe background layers -->
-        <div class="m3-wipe m3-wipe-1"></div>
-        <div class="m3-wipe m3-wipe-2"></div>
-        <div class="m3-wipe m3-wipe-3"></div>
+    <div id="kvs-boot" class="m3-app-loader-container">
+      <div class="m3-wipe m3-wipe-1"></div>
+      <div class="m3-wipe m3-wipe-2"></div>
+      <div class="m3-wipe m3-wipe-3"></div>
 
-        <!-- Exit wipe background layers (triggered by JS) -->
-        <div class="m3-exit-wipe m3-exit-wipe-1"></div>
-        <div class="m3-exit-wipe m3-exit-wipe-2"></div>
-        <div class="m3-exit-wipe m3-exit-wipe-3"></div>
+      <div class="m3-exit-wipe m3-exit-wipe-1"></div>
+      <div class="m3-exit-wipe m3-exit-wipe-2"></div>
+      <div class="m3-exit-wipe m3-exit-wipe-3"></div>
 
-        <div class="m3-app-content-wrapper">
-          <div class="m3-app-logo-wrapper">
-            <img src="/__l5e/assets-v1/c77af0b3-390f-495c-b624-71ca36a1ad4d/arrango-splash.gif" alt="KVS Arrango" draggable="false" />
-          </div>
-
-          <div class="m3-app-loader-text">Loading Arrango…</div>
-          <div class="m3-app-progress-rail">
-            <div class="m3-app-progress-indicator"></div>
-          </div>
+      <div class="m3-app-content-wrapper">
+        <div class="m3-app-logo-wrapper">
+          <img src="/__l5e/assets-v1/c77af0b3-390f-495c-b624-71ca36a1ad4d/arrango-splash.gif" alt="KVS Arrango" draggable="false" />
         </div>
-
-        <noscript>
-          <div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:100000;max-width:420px;font-size:14px;line-height:1.5;font-family:sans-serif;color:#1c1b1f;text-align:center;background:#fff;padding:16px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.1);">
-            KVS Arrango needs JavaScript. Please enable it in your browser settings.
-          </div>
-        </noscript>
+        <div class="m3-app-loader-text">Loading Arrango…</div>
+        <div class="m3-app-progress-rail">
+          <div class="m3-app-progress-indicator"></div>
+        </div>
       </div>
+
       <style>
         .m3-app-loader-container {
           background-color: #000;
@@ -220,19 +63,19 @@
           transform: translateX(-100%);
         }
         .m3-wipe-1 {
-          background-color: #0b1e4a; /* Blue */
+          background-color: #0b1e4a;
           z-index: 1;
-          animation: m3-wipe-enter 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+          animation: m3-wipe-enter 1s cubic-bezier(0.77, 0, 0.175, 1) forwards;
         }
         .m3-wipe-2 {
-          background-color: #fff; /* White */
+          background-color: #fff;
           z-index: 2;
-          animation: m3-wipe-enter 0.8s cubic-bezier(0.77, 0, 0.175, 1) 0.15s forwards;
+          animation: m3-wipe-enter 1s cubic-bezier(0.77, 0, 0.175, 1) 0.15s forwards;
         }
         .m3-wipe-3 {
-          background-color: #f8f1e4; /* Brand Ivory */
+          background-color: #f8f1e4;
           z-index: 3;
-          animation: m3-wipe-enter 0.8s cubic-bezier(0.77, 0, 0.175, 1) 0.3s forwards;
+          animation: m3-wipe-enter 1s cubic-bezier(0.77, 0, 0.175, 1) 0.3s forwards;
         }
         .m3-app-content-wrapper {
           position: relative;
@@ -241,7 +84,7 @@
           flex-direction: column;
           align-items: center;
           opacity: 0;
-          animation: m3-fade-in 0.6s ease-out 0.8s forwards;
+          animation: m3-fade-in 0.8s ease-out 0.8s forwards;
         }
         .m3-app-logo-wrapper {
           position: relative;
@@ -265,9 +108,8 @@
           color: #1c1b1f;
           margin-top: 12px;
           margin-bottom: 24px;
-          letter-spacing: 0.1px;
-          opacity: 0.8;
           text-align: center;
+          opacity: 0.8;
         }
         .m3-app-progress-rail {
           width: 240px;
@@ -280,7 +122,7 @@
         .m3-app-progress-indicator {
           position: absolute;
           height: 100%;
-          background-color: #800000; /* KVS Primary Maroon */
+          background-color: #800000;
           border-radius: 2px;
           width: 40%;
           animation: m3-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
@@ -299,27 +141,16 @@
           pointer-events: none;
         }
         .m3-exit-wipe.active {
-          animation: m3-wipe-exit 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+          animation: m3-wipe-exit 1s cubic-bezier(0.77, 0, 0.175, 1) forwards;
         }
-        .m3-exit-wipe-1 {
-          background-color: #0b1e4a;
-          animation-delay: 0s;
-        }
-        .m3-exit-wipe-2 {
-          background-color: #fff;
-          animation-delay: 0.15s;
-        }
-        .m3-exit-wipe-3 {
-          background-color: #f8f1e4;
-          animation-delay: 0.3s;
-        }
+        .m3-exit-wipe-1 { background-color: #0b1e4a; animation-delay: 0s; }
+        .m3-exit-wipe-2 { background-color: #fff; animation-delay: 0.15s; }
+        .m3-exit-wipe-3 { background-color: #f8f1e4; animation-delay: 0.3s; }
         @keyframes m3-wipe-exit {
           0% { transform: translateX(100%); }
           100% { transform: translateX(0); }
         }
-        @keyframes m3-fade-in {
-          to { opacity: 1; }
-        }
+        @keyframes m3-fade-in { to { opacity: 1; } }
         @keyframes m3-app-portal-enter {
           0% { transform: scale(1.1) translateY(10px); opacity: 0; filter: blur(10px); }
           100% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); }
@@ -329,36 +160,9 @@
           60% { left: 100%; right: -90%; }
           100% { left: 100%; right: -90%; }
         }
-
       </style>
     </div>
-
-    <!-- Modern browsers download and run this module bundle. -->
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-
-    <!-- Legacy fallback: shown for old browsers (Android 4/5, old Chromium
-         on smart-board PCs, etc.) that don't understand type="module".
-         The Vite legacy plugin injects the ES5 bundle at build time; this
-         placeholder ensures a graceful "upgrade" nudge if even that fails. -->
-    <script nomodule>
-      (function () {
-        // Give the legacy bundle 15s to boot. If it can't, show a friendly
-        // message rather than leaving the user staring at a spinner forever.
-        setTimeout(function () {
-          var boot = document.getElementById("kvs-boot");
-          if (boot && document.querySelector("#root > *:not(#kvs-boot)") == null) {
-            boot.innerHTML =
-              '<div style="max-width:440px;font-family:Georgia,serif;color:#1a1a1a;">' +
-              '<div style="font-size:28px;font-weight:700;margin-bottom:10px;">KVS Arrango</div>' +
-              '<p style="font-size:15px;line-height:1.55;">Your browser looks a little old for the full app. ' +
-              'Everything still works if you open KVS Arrango in a recent version of Chrome, Firefox, Edge or Safari. ' +
-              'On a school smart-board, ask the admin to update the browser.</p>' +
-              '<p style="font-size:13px;opacity:.7;margin-top:14px;">You can still reach the daily student sheet at ' +
-              '<a href="/student" style="color:#c9481f;">/student</a>.</p>' +
-              '</div>';
-          }
-        }, 15000);
-      })();
-    </script>
   </body>
 </html>
