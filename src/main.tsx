@@ -52,9 +52,9 @@ if (container) {
       // Phase 2: Fade out content with Netflix-style cinematic zoom
       const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
       if (content) {
-        content.style.transition = "opacity 0.9s cubic-bezier(0.8, 0, 0.1, 1), transform 1.2s cubic-bezier(0.8, 0, 0.1, 1), filter 1s ease";
+        content.style.transition = "opacity 0.8s cubic-bezier(0.8, 0, 0.1, 1), transform 1s cubic-bezier(0.8, 0, 0.1, 1), filter 0.8s ease";
         content.style.opacity = "0";
-        content.style.transform = "scale(1.2)"; // Deeper zoom
+        content.style.transform = "scale(1.25) translateZ(0)"; // Hardware accelerated zoom
         content.style.filter = "blur(12px)";
       }
 
