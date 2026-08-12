@@ -99,21 +99,21 @@ export default function Student() {
         className="sticky top-0 z-30 w-full mint-header"
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-2.5 px-3 py-2.5 sm:h-20 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-0">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-2.5 px-3 py-2.5 sm:h-20 sm:flex-row sm:items-center sm:justify-center sm:gap-4 sm:px-6 sm:py-0 relative">
           <Link
             to="/"
             aria-label="PM SHRI Kendriya Vidyalaya · KVS Arrango — Home"
-            className="flex min-w-0 items-center justify-center gap-1.5 sm:justify-start sm:gap-2.5"
+            className="flex min-w-0 items-center justify-center gap-2 sm:gap-3"
           >
-            <img src={assetUrl(pmshriLogo)} alt="PM SHRI" className="h-6 w-auto shrink-0 object-contain sm:h-10" draggable={false} decoding="async" />
-            <span className="h-4 w-px shrink-0 bg-[color:var(--mint-line)] sm:h-7" aria-hidden />
-            <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-6 w-auto shrink-0 object-contain sm:h-10" draggable={false} decoding="async" />
-            <span className="h-4 w-px shrink-0 bg-[color:var(--mint-line)] sm:h-7" aria-hidden />
-            <img src={arrangoWordmark} alt="KVS Arrango" className="h-[14px] min-w-0 max-w-[90px] object-contain sm:h-6 sm:max-w-[150px]" draggable={false} decoding="async" />
+            <img src={assetUrl(pmshriLogo)} alt="PM SHRI" className="h-8 w-auto shrink-0 object-contain sm:h-11" draggable={false} decoding="async" />
+            <span className="h-6 w-px shrink-0 bg-[color:var(--mint-line)] sm:h-8" aria-hidden />
+            <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-8 w-auto shrink-0 object-contain sm:h-11" draggable={false} decoding="async" />
+            <span className="h-6 w-px shrink-0 bg-[color:var(--mint-line)] sm:h-8" aria-hidden />
+            <img src={arrangoWordmark} alt="KVS Arrango" className="h-5 w-auto shrink-0 object-contain sm:h-7" draggable={false} decoding="async" />
           </Link>
-          <nav aria-label="Primary navigation" className="grid w-full grid-cols-2 items-center gap-1 rounded-xl bg-black/5 p-0.5 border-2 border-black/10 sm:flex sm:w-auto sm:bg-transparent sm:p-0 sm:border-0">
-            <Link to="/student" aria-current="page" className="mint-link mint-link-active text-center font-bold text-xs sm:text-sm py-1.5 sm:py-2">Student</Link>
-            <Link to="/auth" className="mint-link text-center font-bold text-xs sm:text-sm py-1.5 sm:py-2">Administration</Link>
+          <nav aria-label="Primary navigation" className="grid w-full grid-cols-2 items-center gap-1 rounded-xl bg-black/5 p-0.5 border-2 border-black/10 sm:hidden">
+            <Link to="/student" aria-current="page" className="mint-link mint-link-active text-center font-bold text-xs py-1.5">Student</Link>
+            <Link to="/auth" className="mint-link text-center font-bold text-xs py-1.5">Administration</Link>
           </nav>
         </div>
       </header>
