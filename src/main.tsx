@@ -60,7 +60,7 @@ if (container) {
         wipe.classList.add("active");
       });
 
-      // 2. Wait for the wipe sequence to FULLY cover the screen (1.4s)
+      // 2. Wait for the wipe sequence to FULLY cover the screen (2.0s)
       // before removing the splash to reveal the React app beneath.
       setTimeout(() => {
         splash.style.transition = "opacity 0.2s ease-out";
@@ -68,7 +68,7 @@ if (container) {
         splash.style.pointerEvents = "none";
         
         setTimeout(() => splash.remove(), 200);
-      }, 1400); 
+      }, 2000); 
     }
   }, 5500);
 }
