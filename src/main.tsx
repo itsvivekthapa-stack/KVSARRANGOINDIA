@@ -49,22 +49,32 @@ if (container) {
   // Start mounting immediately, but keep the splash visible.
   root.render(<App />);
 
-  // Extended splash time for high-end PCs/Smartboards: 4.5s
-  setTimeout(() => {
+  // We ensure the animation plays for at least 4.5s
+  const MIN_SPLASH_TIME = 4500;
+  const startTime = Date.now();
+
+  const cleanupSplash = () => {
     const splash = document.getElementById("kvs-boot");
     if (splash) {
       // Trigger the end-of-app-boot color wipes
       const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
       exitWipes.forEach(wipe => wipe.classList.add("active"));
 
-      // Transition out the main splash content slightly before the full remove
+      // Transition out the main splash content
       splash.style.transition = "opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1), filter 0.8s ease";
       splash.style.opacity = "0";
       splash.style.filter = "blur(15px)";
       splash.style.pointerEvents = "none";
-      setTimeout(() => splash.remove(), 800);
+      
+      // Remove from DOM after transition completes
+      setTimeout(() => {
+        splash.remove();
+      }, 800);
     }
-  }, 4500);
+  };
+
+  // Wait for the minimum duration before starting the exit sequence
+  setTimeout(cleanupSplash, MIN_SPLASH_TIME);
 }
 
 
