@@ -5,7 +5,7 @@ import kvsLogo from "@/assets/kvs-logo.png";
 import arrangoWordmark from "@/assets/arrango-wordmark.png";
 import pmshriLogo from "@/assets/home2/pmshri-logo.png.asset.json";
 import heroCollab from "@/assets/home4/hero-collab.png.asset.json";
-import footerTeam from "@/assets/home4/footer-team.png.asset.json";
+
 import studentIllustration from "@/assets/student-illustration.png.asset.json";
 import adminIllustration from "@/assets/admin-illustration.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
@@ -76,16 +76,7 @@ const Index = () => {
 
           {/* Footer banner strip — full scene with integrated tech stack */}
           <section className="mt-4 overflow-hidden rounded-lg sm:mt-6 bg-[color:var(--mint-blob)]">
-            <img
-              src={assetUrl(footerTeam)}
-              alt=""
-              aria-hidden
-              className="mx-auto w-full max-w-[680px] h-auto max-h-[200px] sm:max-h-[240px] lg:max-h-[260px] object-contain select-none"
-              draggable={false}
-              decoding="async"
-              loading="lazy"
-            />
-            <div aria-label="Powered by" className="border-t border-[color:var(--mint-line)]/60 px-5 py-4 sm:px-8 sm:py-5">
+            <div aria-label="Powered by" className="px-5 py-4 sm:px-8 sm:py-5">
               <div className="mx-auto flex max-w-[900px] flex-col items-center gap-3">
                 <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--mint-ink)]/45">
                   Powered by
