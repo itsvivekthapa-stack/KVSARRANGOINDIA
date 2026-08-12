@@ -46,24 +46,31 @@ if (container) {
       // Force layout recalculation to ensure animations trigger reliably
       void splash.offsetHeight;
 
-      // Phase 1: Activate exit wipes
+      const finalWipe = exitWipes.item(exitWipes.length - 1);
+
+      // The wipe travels completely across the viewport, revealing the ready app
+      // behind it instead of stopping on a fully covered frame.
       exitWipes.forEach(wipe => wipe.classList.add("active"));
 
       // Phase 2: Fade out content with Netflix-style cinematic zoom
       const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
       if (content) {
-        content.style.transition = "opacity 0.8s cubic-bezier(0.8, 0, 0.1, 1), transform 1s cubic-bezier(0.8, 0, 0.1, 1), filter 0.8s ease";
+        content.style.transition = "opacity 0.65s cubic-bezier(0.4, 0, 1, 1), transform 1.1s cubic-bezier(0.76, 0, 0.24, 1), filter 0.65s ease";
         content.style.opacity = "0";
-        content.style.transform = "scale(1.25) translateZ(0)"; // Hardware accelerated zoom
-        content.style.filter = "blur(12px)";
+        content.style.transform = "scale(1.16) translateZ(0)";
+        content.style.filter = "blur(8px)";
       }
 
-      // Phase 3: Total cleanup once the last wipe has passed (matching 1.2s animation + 0.2s delay)
-      setTimeout(() => {
+      const removeSplash = () => {
         if (splash && splash.parentNode) {
           splash.parentNode.removeChild(splash);
         }
-      }, 1600); 
+      };
+
+      // Remove on the real animation boundary; retain a safety timeout for
+      // background tabs and browsers that suppress animation events.
+      finalWipe?.addEventListener("animationend", removeSplash, { once: true });
+      setTimeout(removeSplash, 1800);
     }
   };
 
