@@ -92,27 +92,27 @@ export default function AdminDashboard() {
           </aside>
 
 
-          <section className="upload-panel relative overflow-hidden rounded-lg">
+          <section className="m3-card relative overflow-hidden transition-all">
             <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)]">
-              <div className="flex flex-col justify-between p-5 sm:p-7 lg:p-8">
-                <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Overview</h2>
-                <div className="mt-8 grid grid-cols-3 divide-x divide-[hsl(var(--upload-border))] sm:mt-10">
+              <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
+                <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Overview</h2>
+                <div className="mt-8 grid grid-cols-3 divide-x-2 divide-black sm:mt-10">
                   <div className="pr-3 sm:pr-5">
-                    <p className="font-serif text-[36px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[48px]">{stats.total}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Total</p>
+                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{stats.total}</p>
+                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Total</p>
                   </div>
                   <div className="px-3 sm:px-5">
-                    <p className="font-serif text-[36px] font-semibold leading-none text-[hsl(var(--upload-accent))] tabular-nums sm:text-[48px]">{stats.active}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Active</p>
+                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{stats.active}</p>
+                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Active</p>
                   </div>
                   <div className="pl-3 sm:pl-5">
-                    <p className="font-serif text-[36px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[48px]">{stats.admins}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[hsl(var(--upload-muted))] sm:text-xs">Administration</p>
+                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{stats.admins}</p>
+                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Administration</p>
                   </div>
                 </div>
               </div>
 
-              <div className="relative h-[280px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-soft))] sm:h-[360px] lg:h-auto lg:min-h-[380px] lg:border-l lg:border-t-0">
+              <div className="relative h-[280px] overflow-hidden border-t-2 border-black bg-[hsl(var(--upload-soft))] sm:h-[360px] lg:h-auto lg:min-h-[380px] lg:border-l-2 lg:border-t-0">
                 <img
                   src={assetUrl(overviewArt)}
                   alt=""
