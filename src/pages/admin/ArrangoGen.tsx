@@ -29,6 +29,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
+import { cn, parseDateOnly } from "@/lib/utils";
 import { TEACHERS, dayFromDate, nthSaturdayOfMonth, Day, ROMAN, teacherCategory, teacherSubject } from "@/lib/timetable";
 import { useTimetableSync } from "@/hooks/useTimetableSync";
 import {
@@ -41,7 +42,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { searchCandidates, rankCandidates } from "@/lib/fuzzy";
-import { cn } from "@/lib/utils";
 import { SearchableCombobox, ComboOption } from "@/components/ui/searchable-combobox";
 
 const STATUSES: AttendanceStatus[] = [
@@ -343,7 +343,7 @@ export default function ArrangoGen() {
           { onConflict: "arrangement_date" },
         );
 
-      await refreshWeekly(new Date(result.date + "T00:00:00"));
+      await refreshWeekly(parseDateOnly(result.date));
       setDirty(false); setSavedOnce(true);
       toast({ title: "Saved to weekly ledger", description: `${entries.length} assignments recorded.` });
     } catch (e: any) {
@@ -1028,7 +1028,7 @@ export default function ArrangoGen() {
           <AlertDialogHeader>
             <AlertDialogTitle>Reset weekly counter?</AlertDialogTitle>
             <AlertDialogDescription>
-              This clears the 36/week ledger for <b>{resetTarget?.name}</b> for the week of {format(new Date(weekStartOf(date) + "T00:00:00"), "d MMM yyyy")}. Existing published arrangements are unaffected.
+              This clears the 36/week ledger for <b>{resetTarget?.name}</b> for the week of {format(parseDateOnly(weekStartOf(date)), "d MMM yyyy")}. Existing published arrangements are unaffected.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
