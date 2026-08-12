@@ -176,21 +176,21 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
   return (
     <article className="m3-card overflow-hidden fade-in-up">
       {/* Meta header */}
-      <div className="px-4 sm:px-6 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="px-4 sm:px-6 py-4 border-b-2 border-black flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white">
         <div className="min-w-0">
-          <h3 className="font-serif text-base sm:text-xl lg:text-2xl font-semibold leading-tight break-words">{a.title}</h3>
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground mt-1">
+          <h3 className="font-serif text-base sm:text-xl lg:text-2xl font-semibold leading-tight break-words text-black">{a.title}</h3>
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-black/60 mt-1">
             <Calendar className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{format(parseDateOnly(a.arrangement_date), "EEEE, d MMMM yyyy")}</span>
           </div>
         </div>
         {a.uploaded_by_name && (
-          <p className="text-xs text-muted-foreground sm:text-right shrink-0">Issued by {a.uploaded_by_name}</p>
+          <p className="text-xs text-black/60 sm:text-right shrink-0 font-medium">Issued by {a.uploaded_by_name}</p>
         )}
       </div>
 
       {a.notes && (
-        <p className="text-sm text-foreground/80 leading-relaxed px-4 sm:px-6 py-3 border-b border-border border-l-2 border-l-primary/30 whitespace-pre-wrap break-words">{a.notes}</p>
+        <p className="text-sm text-black/80 leading-relaxed px-4 sm:px-6 py-3 border-b-2 border-black border-l-[6px] border-l-black bg-white whitespace-pre-wrap break-words">{a.notes}</p>
       )}
 
       {/* Viewer */}
