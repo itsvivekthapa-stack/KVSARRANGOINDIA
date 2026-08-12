@@ -15,6 +15,7 @@ import { PasswordInput } from "@/components/PasswordInput";
 
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { M3Loader } from "@/components/ui/m3-loader";
 
 const signinSchema = z.object({
   email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255),
@@ -119,6 +120,7 @@ export default function Auth() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        toast({ title: "Authenticated", description: "Verifying credentials..." });
         const { data: { user: signedUser } } = await supabase.auth.getUser();
         if (signedUser) {
           await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", signedUser.id);
