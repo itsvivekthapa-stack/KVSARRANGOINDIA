@@ -91,7 +91,7 @@ function teacherOptions(weekly: Map<string, number>, todayLoad?: Map<string, num
 export default function ArrangoGen() {
   useDocumentTitle("Arrango Gen");
   useTimetableSync();
-  const [date, setDate] = useState<Date>(new Date());
+  const [date, setDate] = useState<Date>(() => new Date());
   const [periodCount, setPeriodCount] = useState(8);
   const [att, setAtt] = useState<Record<string, AttendanceEntry>>(() =>
     Object.fromEntries(TEACHERS.map((t) => [t.id, { teacherId: t.id, status: "PRESENT" as AttendanceStatus }])),
