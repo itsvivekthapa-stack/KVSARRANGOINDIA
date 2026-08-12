@@ -110,9 +110,9 @@ export default function Student() {
             <span className="h-5 w-px shrink-0 bg-[color:var(--mint-line)] sm:h-7" aria-hidden />
             <img src={arrangoWordmark} alt="KVS Arrango" className="h-[18px] min-w-0 max-w-[112px] object-contain sm:h-6 sm:max-w-[150px]" draggable={false} decoding="async" />
           </Link>
-          <nav aria-label="Primary navigation" className="grid w-full grid-cols-2 items-center gap-1 rounded-full bg-[color:var(--mint-surface-2)] p-1 sm:flex sm:w-auto sm:bg-transparent sm:p-0">
-            <Link to="/student" aria-current="page" className="mint-link mint-link-active text-center">Student</Link>
-            <Link to="/auth" className="mint-link text-center">Administration</Link>
+          <nav aria-label="Primary navigation" className="grid w-full grid-cols-2 items-center gap-1 rounded-xl bg-black/5 p-1 border-2 border-black/10 sm:flex sm:w-auto sm:bg-transparent sm:p-0 sm:border-0">
+            <Link to="/student" aria-current="page" className="mint-link mint-link-active text-center font-bold">Student</Link>
+            <Link to="/auth" className="mint-link text-center font-bold">Administration</Link>
           </nav>
         </div>
       </header>
