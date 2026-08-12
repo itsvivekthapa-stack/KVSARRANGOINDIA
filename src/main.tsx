@@ -34,30 +34,41 @@ if (container) {
   root.render(<App />);
 
   const MIN_SPLASH_TIME = 4500;
+  let splashCleaned = false;
 
   const cleanupSplash = () => {
+    if (splashCleaned) return;
     const splash = document.getElementById("kvs-boot");
     if (splash) {
+      splashCleaned = true;
       const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
+      
+      // Phase 1: Activate exit wipes
       exitWipes.forEach(wipe => wipe.classList.add("active"));
 
-      splash.style.transition = "opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1), filter 0.8s ease";
-      splash.style.opacity = "0";
-      splash.style.filter = "blur(15px)";
-      splash.style.pointerEvents = "none";
-      
+      // Phase 2: Fade out the content while wipes move
+      const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
+      if (content) {
+        content.style.transition = "opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)";
+        content.style.opacity = "0";
+        content.style.transform = "scale(0.95) translateY(-10px)";
+      }
+
+      // Phase 3: Remove the whole container after wipes cover the screen and reveal the app
       setTimeout(() => {
         if (splash && splash.parentNode) {
           splash.parentNode.removeChild(splash);
         }
-      }, 1200);
+      }, 1500); 
     }
   };
 
+  const startTime = Date.now();
   window.addEventListener('load', () => {
-    setTimeout(cleanupSplash, MIN_SPLASH_TIME);
+    const elapsed = Date.now() - startTime;
+    const remaining = Math.max(0, MIN_SPLASH_TIME - elapsed);
+    setTimeout(cleanupSplash, remaining);
   });
   
-  // Fallback for cases where load event already fired or takes too long
-  setTimeout(cleanupSplash, MIN_SPLASH_TIME + 2000);
+  setTimeout(cleanupSplash, MIN_SPLASH_TIME + 5000);
 }
