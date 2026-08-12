@@ -175,8 +175,9 @@ export default function Auth() {
 
   if (loading || user) {
     return (
-      <div className="min-h-dvh flex items-center justify-center text-muted-foreground bg-white">
-        <Loader2 className="h-5 w-5 animate-spin" />
+      <div className="min-h-dvh flex flex-col items-center justify-center space-y-4 bg-white">
+        <M3Loader variant="creative" />
+        <div className="text-sm font-medium text-muted-foreground animate-pulse">Authenticating…</div>
       </div>
     );
   }
