@@ -296,7 +296,9 @@
           transform: translateX(-100%);
           z-index: 50;
           pointer-events: none;
+          display: none; /* Initially hidden, shown via JS to prevent any flash */
         }
+
         .m3-exit-wipe.active {
           animation: m3-wipe-exit-sequence 0.9s cubic-bezier(0.77, 0, 0.175, 1) forwards;
         }
