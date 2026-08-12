@@ -174,7 +174,7 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
   const isSideways = rotation % 180 !== 0;
 
   return (
-    <article className="institutional-card overflow-hidden fade-in-up">
+    <article className="m3-card overflow-hidden fade-in-up">
       {/* Meta header */}
       <div className="px-4 sm:px-6 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="min-w-0">
