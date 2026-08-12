@@ -139,24 +139,24 @@ export default function AdminDashboard() {
           </aside>
 
           {/* UPLOAD + ADMINISTRATION */}
-          <section className="grid gap-4 sm:gap-6 lg:grid-cols-2">
-            <Link to="/admin/upload" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
-              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
+          <section className="grid gap-6 sm:gap-8 lg:grid-cols-2">
+            <Link to="/admin/upload" className="m3-card group overflow-hidden transition-all">
+              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px] border-b-2 border-black">
                 <img src={assetUrl(uploadArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
-              <div className="flex items-center justify-between p-5 sm:p-6">
-                <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Upload</h3>
-                <span className="text-sm font-semibold text-[hsl(var(--upload-accent))] group-hover:underline">Open →</span>
+              <div className="flex items-center justify-between p-6 sm:p-8">
+                <h3 className="font-serif text-2xl font-bold text-black sm:text-3xl">Upload</h3>
+                <span className="text-sm font-black uppercase tracking-widest text-black group-hover:translate-x-1 transition-transform">Open →</span>
               </div>
             </Link>
 
-            <Link to="/admin/admins" className="upload-panel group overflow-hidden rounded-lg transition hover:shadow-md">
-              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px]">
+            <Link to="/admin/admins" className="m3-card group overflow-hidden transition-all">
+              <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px] border-b-2 border-black">
                 <img src={assetUrl(teamArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
-              <div className="flex items-center justify-between p-5 sm:p-6">
-                <h3 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Administration</h3>
-                <span className="text-sm font-semibold text-[hsl(var(--upload-accent))] group-hover:underline">Open →</span>
+              <div className="flex items-center justify-between p-6 sm:p-8">
+                <h3 className="font-serif text-2xl font-bold text-black sm:text-3xl">Administration</h3>
+                <span className="text-sm font-black uppercase tracking-widest text-black group-hover:translate-x-1 transition-transform">Open →</span>
               </div>
             </Link>
           </section>

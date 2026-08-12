@@ -103,6 +103,18 @@
     @apply bg-card rounded-[var(--radius)] border border-border;
     box-shadow: var(--shadow-md);
   }
+  .m3-card {
+    @apply bg-white rounded-xl border-2 border-black transition-all duration-200;
+    box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+  }
+  .m3-card:hover {
+    @apply -translate-x-0.5 -translate-y-0.5;
+    box-shadow: 6px 6px 0px 0px rgba(0,0,0,1);
+  }
+  .m3-card:active {
+    @apply translate-x-0.5 translate-y-0.5;
+    box-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
+  }
   .gold-rule {
     background: linear-gradient(90deg,
       transparent 0%,
