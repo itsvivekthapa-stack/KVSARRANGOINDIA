@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { M3Loader } from "@/components/ui/m3-loader";
 
 /**
  * Shimmer primitive. All skeletons share the same animation so a page-load
@@ -23,8 +22,7 @@ export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 /** Table shimmer used by Arrangements / Timetable / Teachers lists. */
 export function TableSkeleton({ rows = 8, cols = 6 }: { rows?: number; cols?: number }) {
   return (
-    <div role="status" aria-label="Loading" className="w-full space-y-4">
-      <M3Loader variant="bar" className="w-full" />
+    <div role="status" aria-label="Loading" className="w-full space-y-2">
       <div className="grid gap-3 border-b border-border/70 pb-3" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))` }}>
         {Array.from({ length: cols }).map((_, i) => (
           <Skeleton key={`h-${i}`} className="h-4" />
@@ -59,17 +57,11 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
 /** Full-page shell used by Suspense fallback so route swaps never flash blank. */
 export function PageSkeleton() {
   return (
-    <div className="min-h-dvh bg-background flex flex-col" role="status" aria-label="Loading page">
-      <M3Loader variant="bar" className="w-full shrink-0" />
-      <div className="flex-1 px-6 py-10">
-        <div className="mx-auto w-full max-w-6xl space-y-6">
-          <div className="flex justify-center py-8">
-            <M3Loader variant="creative" />
-          </div>
-          <Skeleton className="h-8 w-1/3" />
-          <Skeleton className="h-4 w-2/3" />
-          <CardGridSkeleton count={3} />
-        </div>
+    <div className="min-h-dvh bg-background px-6 py-10" role="status" aria-label="Loading page">
+      <div className="mx-auto w-full max-w-6xl space-y-6">
+        <Skeleton className="h-8 w-1/3" />
+        <Skeleton className="h-4 w-2/3" />
+        <CardGridSkeleton count={3} />
       </div>
     </div>
   );

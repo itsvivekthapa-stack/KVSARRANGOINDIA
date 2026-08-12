@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -15,7 +15,6 @@ import { PasswordInput } from "@/components/PasswordInput";
 
 import { toast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { M3Loader } from "@/components/ui/m3-loader";
 
 const signinSchema = z.object({
   email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255),
@@ -120,8 +119,6 @@ export default function Auth() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        toast({ title: "Authenticated", description: "Loading your workspace..." });
-        toast({ title: "Authenticated", description: "Verifying credentials..." });
         const { data: { user: signedUser } } = await supabase.auth.getUser();
         if (signedUser) {
           await supabase.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", signedUser.id);
@@ -175,9 +172,8 @@ export default function Auth() {
 
   if (loading || user) {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center space-y-4 bg-white">
-        <M3Loader variant="creative" />
-        <div className="text-sm font-medium text-muted-foreground animate-pulse">Authenticating…</div>
+      <div className="min-h-dvh flex items-center justify-center text-muted-foreground bg-white">
+        <Loader2 className="h-5 w-5 animate-spin" />
       </div>
     );
   }
@@ -293,7 +289,7 @@ export default function Auth() {
         ) : null}
 
         <Button type="submit" size="lg" className="auth-submit" disabled={busy}>
-          {busy ? <M3Loader variant="spinner" size="sm" className="text-white" /> : mode === "signin" ? "Login" : "Register"}
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Login" : "Register"}
         </Button>
 
         <div className="auth-inline-switch">

@@ -6,7 +6,6 @@ import {
 } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
-import { M3Loader } from "@/components/ui/m3-loader";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -50,12 +49,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
   }, [expanded]);
 
   if (loading) {
-    return (
-      <div className="min-h-dvh flex flex-col items-center justify-center bg-background space-y-6">
-        <M3Loader variant="creative" />
-        <div className="text-muted-foreground font-medium animate-pulse">Loading administration…</div>
-      </div>
-    );
+    return <div className="min-h-dvh flex items-center justify-center text-muted-foreground">Loading…</div>;
   }
   if (!user) return <Navigate to="/auth" replace />;
   if (!isAdmin) {

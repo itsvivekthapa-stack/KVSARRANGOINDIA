@@ -43,7 +43,6 @@ import { exportAsPNG, exportAsPDF, printNode } from "@/lib/arrangoExport";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { searchCandidates, rankCandidates } from "@/lib/fuzzy";
 import { SearchableCombobox, ComboOption } from "@/components/ui/searchable-combobox";
-import { M3Loader } from "@/components/ui/m3-loader";
 
 const STATUSES: AttendanceStatus[] = [
   "PRESENT", "ABSENT", "OD", "LEAVE",
@@ -696,7 +695,7 @@ export default function ArrangoGen() {
           <div>
             <Button size="lg" onClick={handleGenerate} disabled={busy || sunday}
               className="gap-2 w-full sm:w-auto h-12 text-base shadow-md hover:shadow-lg transition-shadow">
-              {busy ? <M3Loader variant="spinner" size="sm" className="text-white" /> : <Sparkles className="h-5 w-5" />}
+              {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
               Generate arrangement
             </Button>
           </div>
@@ -1011,12 +1010,12 @@ export default function ArrangoGen() {
               <Printer className="h-3.5 w-3.5" /> Print
             </Button>
             <Button variant="secondary" size="sm" className="gap-1.5" onClick={handleGenerate} disabled={busy || sunday}>
-              {busy ? <M3Loader variant="spinner" size="sm" /> : <Sparkles className="h-3.5 w-3.5" />}
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               Regenerate
             </Button>
             <Button size="sm" className={cn("gap-1.5 relative shadow-md", dirty && "ring-2 ring-accent/60 ring-offset-1 ring-offset-background animate-pulse")}
               onClick={handlePublishCounter} disabled={publishing}>
-              {publishing ? <M3Loader variant="spinner" size="sm" className="text-white" /> : <Save className="h-3.5 w-3.5" />}
+              {publishing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
               Save &amp; count
               {dirty && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-accent border-2 border-background" />}
             </Button>

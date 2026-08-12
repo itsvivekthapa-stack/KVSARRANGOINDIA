@@ -6,7 +6,6 @@ import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { M3Loader } from "@/components/ui/m3-loader";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import kvsLogo from "@/assets/kvs-logo.png";
 import arrangoWordmark from "@/assets/arrango-wordmark.png";
@@ -134,16 +133,7 @@ export default function Student() {
 
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[40vh] space-y-6">
-            <M3Loader variant="creative" />
-            <div className="space-y-3 w-full max-w-2xl">
-              <Skeleton className="h-[40vh] w-full rounded-xl border-2 border-black/10" />
-              <div className="flex gap-4">
-                <Skeleton className="h-10 w-32 rounded-full" />
-                <Skeleton className="h-10 w-32 rounded-full" />
-              </div>
-            </div>
-          </div>
+          <Skeleton className="h-[60vh] w-full rounded-md" />
         ) : active ? (
           <ActiveArrangementCard a={active} />
         ) : (
