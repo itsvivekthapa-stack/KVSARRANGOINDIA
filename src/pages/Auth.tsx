@@ -291,7 +291,7 @@ export default function Auth() {
         ) : null}
 
         <Button type="submit" size="lg" className="auth-submit" disabled={busy}>
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Login" : "Register"}
+          {busy ? <M3Loader variant="spinner" size="sm" className="text-white" /> : mode === "signin" ? "Login" : "Register"}
         </Button>
 
         <div className="auth-inline-switch">
