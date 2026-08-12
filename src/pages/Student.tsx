@@ -119,7 +119,7 @@ export default function Student() {
 
       <main className="flex-1 container px-3 py-5 sm:px-6 sm:py-10 lg:py-14 animate-fade-in">
         {active && (
-          <h1 className="mint-display text-xl sm:text-3xl lg:text-4xl font-semibold leading-tight text-[color:var(--mint-ink)] mb-5 sm:mb-8">
+          <h1 className="font-serif text-xl sm:text-3xl lg:text-4xl font-black leading-tight text-black mb-5 sm:mb-8">
             {format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy")}
           </h1>
         )}
