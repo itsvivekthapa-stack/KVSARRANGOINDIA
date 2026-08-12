@@ -139,13 +139,15 @@
           transform: translateX(-100%);
           z-index: 50;
           pointer-events: none;
+          opacity: 0;
         }
         .m3-exit-wipe.active {
+          opacity: 1;
           animation: m3-wipe-enter 1.2s cubic-bezier(0.8, 0, 0.1, 1) forwards;
         }
         .m3-exit-wipe-1 { background-color: #0b1e4a; animation-delay: 0s; }
-        .m3-exit-wipe-2 { background-color: #fff; animation-delay: 0.08s; }
-        .m3-exit-wipe-3 { background-color: #f8f1e4; animation-delay: 0.16s; }
+        .m3-exit-wipe-2 { background-color: #fff; animation-delay: 0.1s; }
+        .m3-exit-wipe-3 { background-color: #f8f1e4; animation-delay: 0.2s; }
         @keyframes m3-fade-out { to { opacity: 0; transform: scale(1.1); filter: blur(20px); } }
         @keyframes m3-fade-in { to { opacity: 1; } }
         @keyframes m3-app-portal-enter {

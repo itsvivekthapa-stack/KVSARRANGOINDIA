@@ -43,24 +43,27 @@ if (container) {
       splashCleaned = true;
       const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
       
+      // Force layout recalculation to ensure animations trigger reliably
+      void splash.offsetHeight;
+
       // Phase 1: Activate exit wipes
       exitWipes.forEach(wipe => wipe.classList.add("active"));
 
-      // Phase 2: Fade out the content while wipes move
+      // Phase 2: Fade out content with Netflix-style cinematic zoom
       const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
       if (content) {
-        content.style.transition = "opacity 0.8s cubic-bezier(0.8, 0, 0.1, 1), transform 0.8s cubic-bezier(0.8, 0, 0.1, 1), filter 0.8s ease";
+        content.style.transition = "opacity 0.9s cubic-bezier(0.8, 0, 0.1, 1), transform 1.2s cubic-bezier(0.8, 0, 0.1, 1), filter 1s ease";
         content.style.opacity = "0";
-        content.style.transform = "scale(1.1)";
-        content.style.filter = "blur(10px)";
+        content.style.transform = "scale(1.2)"; // Deeper zoom
+        content.style.filter = "blur(12px)";
       }
 
-      // Phase 3: Remove the whole container after wipes cover the screen and reveal the app
+      // Phase 3: Total cleanup once the last wipe has passed (matching 1.2s animation + 0.2s delay)
       setTimeout(() => {
         if (splash && splash.parentNode) {
           splash.parentNode.removeChild(splash);
         }
-      }, 1500); 
+      }, 1600); 
     }
   };
 
