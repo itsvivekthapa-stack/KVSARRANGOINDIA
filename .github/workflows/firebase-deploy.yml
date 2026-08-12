@@ -66,9 +66,15 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Verify build output
+      - name: Verify build output and fix structure
         run: |
-          test -f dist/index.html || (echo "❌ dist/index.html missing — build failed silently" && exit 1)
+          # If build nested itself (dist/dist), flatten it
+          if [ -d "dist/dist" ]; then
+            echo "Flattening nested dist directory..."
+            mv dist/dist/* dist/
+            rmdir dist/dist
+          fi
+          test -f dist/index.html || (echo "❌ dist/index.html missing — build failed" && exit 1)
           test -f dist/app-version.json || cp public/app-version.json dist/app-version.json
           echo "✅ Build artifacts verified"
 
