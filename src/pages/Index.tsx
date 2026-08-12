@@ -5,7 +5,7 @@ import kvsLogo from "@/assets/kvs-logo.png";
 import arrangoWordmark from "@/assets/arrango-wordmark.png";
 import pmshriLogo from "@/assets/home2/pmshri-logo.png.asset.json";
 import heroCollab from "@/assets/home4/hero-collab.png.asset.json";
-import footerTeam from "@/assets/home4/footer-team.png.asset.json";
+
 import studentIllustration from "@/assets/student-illustration.png.asset.json";
 import adminIllustration from "@/assets/admin-illustration.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
