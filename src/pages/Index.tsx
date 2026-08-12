@@ -6,8 +6,8 @@ import arrangoWordmark from "@/assets/arrango-wordmark.png";
 import pmshriLogo from "@/assets/home2/pmshri-logo.png.asset.json";
 import heroCollab from "@/assets/home4/hero-collab.png.asset.json";
 import footerTeam from "@/assets/home4/footer-team.png.asset.json";
-import tileStudent from "@/assets/home4/tile-student.png.asset.json";
-import tileAdmin from "@/assets/home4/tile-admin.png.asset.json";
+import studentIllustration from "@/assets/student-illustration.png.asset.json";
+import adminIllustration from "@/assets/admin-illustration.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -65,12 +65,12 @@ const Index = () => {
             <RoleTile
               to="/student"
               label="Student"
-              image={assetUrl(tileStudent)}
+              image={assetUrl(studentIllustration)}
             />
             <RoleTile
               to="/auth"
               label="Administration"
-              image={assetUrl(tileAdmin)}
+              image={assetUrl(adminIllustration)}
             />
           </div>
 
