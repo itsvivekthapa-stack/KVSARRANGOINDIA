@@ -141,12 +141,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     target: "es2018",
     cssTarget: ["chrome61", "firefox60", "safari11"],
-    minify: "terser",
-    terserOptions: {
-      compress: {
-        passes: 2,
-        drop_debugger: true,
-      },
-    },
+    minify: "esbuild", // Switched from terser to esbuild for faster GitHub Action runs
+    chunkSizeWarningLimit: 1000,
   },
 }));
