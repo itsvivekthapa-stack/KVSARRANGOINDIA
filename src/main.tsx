@@ -46,6 +46,10 @@ if (container) {
       // Force layout recalculation to ensure animations trigger reliably
       void splash.offsetHeight;
 
+      // Release the completed intro layers so the travelling exit wipe reveals
+      // the already-rendered homepage rather than another static ivory frame.
+      splash.classList.add("exiting");
+
       const finalWipe = exitWipes.item(exitWipes.length - 1);
 
       // The wipe travels completely across the viewport, revealing the ready app
