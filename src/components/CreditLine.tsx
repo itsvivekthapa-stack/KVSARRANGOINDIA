@@ -16,7 +16,7 @@ export function CreditLine({ className = "", inverted = false, variant = "defaul
 
   const brand = (
     <span className={nameClass}>
-      KVS Arrango
+      Arrango
     </span>
   );
 
