@@ -372,7 +372,7 @@ function EmptyState() {
           decoding="async"
         />
       </div>
-      <h3 className="font-serif text-lg sm:text-xl lg:text-2xl font-black text-black">
+      <h3 className="font-serif text-base sm:text-xl lg:text-2xl font-black text-black px-4">
         Nothing published yet
       </h3>
     </div>
