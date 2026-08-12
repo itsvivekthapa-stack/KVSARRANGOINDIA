@@ -169,16 +169,24 @@
          before any JS parses. React removes this by mounting into #root. -->
     <div id="root">
       <div id="kvs-boot" class="m3-app-loader-container">
-        <div class="m3-app-logo-wrapper">
-          <img src="/__l5e/assets-v1/c77af0b3-390f-495c-b624-71ca36a1ad4d/arrango-splash.gif" alt="KVS Arrango" draggable="false" />
+        <!-- Wipe background layers -->
+        <div class="m3-wipe m3-wipe-1"></div>
+        <div class="m3-wipe m3-wipe-2"></div>
+        <div class="m3-wipe m3-wipe-3"></div>
+
+        <div class="m3-app-content-wrapper">
+          <div class="m3-app-logo-wrapper">
+            <img src="/__l5e/assets-v1/c77af0b3-390f-495c-b624-71ca36a1ad4d/arrango-splash.gif" alt="KVS Arrango" draggable="false" />
+          </div>
+
+          <div class="m3-app-loader-text">Loading Arrango…</div>
+          <div class="m3-app-progress-rail">
+            <div class="m3-app-progress-indicator"></div>
+          </div>
         </div>
 
-        <div class="m3-app-loader-text">Loading Arrango…</div>
-        <div class="m3-app-progress-rail">
-          <div class="m3-app-progress-indicator"></div>
-        </div>
         <noscript>
-          <div style="margin-top:24px;max-width:420px;font-size:14px;line-height:1.5;font-family:sans-serif;">
+          <div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:100000;max-width:420px;font-size:14px;line-height:1.5;font-family:sans-serif;color:#1c1b1f;text-align:center;background:#fff;padding:16px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.1);">
             KVS Arrango needs JavaScript. Please enable it in your browser settings.
           </div>
         </noscript>
@@ -196,9 +204,38 @@
           inset: 0;
           z-index: 99999;
           font-family: system-ui, -apple-system, sans-serif;
-          transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
-          animation: m3-app-portal-bg 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
           overflow: hidden;
+        }
+        .m3-wipe {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          transform: translateX(-100%);
+        }
+        .m3-wipe-1 {
+          background-color: #0b1e4a; /* Blue */
+          z-index: 1;
+          animation: m3-wipe-enter 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+        .m3-wipe-2 {
+          background-color: #fff; /* White */
+          z-index: 2;
+          animation: m3-wipe-enter 0.8s cubic-bezier(0.77, 0, 0.175, 1) 0.15s forwards;
+        }
+        .m3-wipe-3 {
+          background-color: #f8f1e4; /* Brand Ivory */
+          z-index: 3;
+          animation: m3-wipe-enter 0.8s cubic-bezier(0.77, 0, 0.175, 1) 0.3s forwards;
+        }
+        .m3-app-content-wrapper {
+          position: relative;
+          z-index: 10;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          opacity: 0;
+          animation: m3-fade-in 0.6s ease-out 0.8s forwards;
         }
         .m3-app-logo-wrapper {
           position: relative;
@@ -208,7 +245,7 @@
           justify-content: center;
           align-items: center;
           margin-bottom: 48px;
-          animation: m3-app-portal-enter 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          animation: m3-app-portal-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
         }
         .m3-app-logo-wrapper img {
           width: 90%;
@@ -240,13 +277,15 @@
           width: 40%;
           animation: m3-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
         }
-        @keyframes m3-app-portal-bg {
-          0% { background-color: #000; }
-          100% { background-color: #f8f1e4; }
+        @keyframes m3-wipe-enter {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(0); }
+        }
+        @keyframes m3-fade-in {
+          to { opacity: 1; }
         }
         @keyframes m3-app-portal-enter {
-          0% { transform: scale(1.2) translateY(20px); opacity: 0; filter: blur(20px); }
-          60% { transform: scale(0.98) translateY(-5px); opacity: 1; filter: blur(0); }
+          0% { transform: scale(1.1) translateY(10px); opacity: 0; filter: blur(10px); }
           100% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); }
         }
         @keyframes m3-indeterminate {
