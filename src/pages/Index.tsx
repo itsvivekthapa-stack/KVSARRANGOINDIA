@@ -129,7 +129,7 @@ function RoleTile({
       aria-label={label}
       className="group m3-card block overflow-hidden p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
     >
-      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-white border-b-2 border-black">
+      <div className="relative h-[240px] sm:h-[300px] lg:h-[340px] overflow-hidden bg-white border-b-2 border-black">
         <img
           src={image}
           alt=""
