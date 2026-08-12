@@ -134,7 +134,16 @@ export default function Student() {
 
 
         {loading ? (
-          <Skeleton className="h-[60vh] w-full rounded-md" />
+          <div className="flex flex-col items-center justify-center min-h-[40vh] space-y-6">
+            <M3Loader variant="creative" />
+            <div className="space-y-3 w-full max-w-2xl">
+              <Skeleton className="h-[40vh] w-full rounded-xl border-2 border-black/10" />
+              <div className="flex gap-4">
+                <Skeleton className="h-10 w-32 rounded-full" />
+                <Skeleton className="h-10 w-32 rounded-full" />
+              </div>
+            </div>
+          </div>
         ) : active ? (
           <ActiveArrangementCard a={active} />
         ) : (
