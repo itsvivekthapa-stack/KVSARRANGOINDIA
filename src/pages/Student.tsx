@@ -277,36 +277,46 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
 
         <div
           className={cn(
-            "flex items-center justify-center overflow-hidden px-3 sm:px-4 pb-3 sm:pb-4 pt-14 sm:pt-16 transition-all duration-300",
+            "relative flex items-center justify-center overflow-hidden transition-all duration-300",
             fullscreen
               ? "h-screen w-screen"
               : minimized
                 ? "h-[160px]"
-                : ""
+                : "h-[75vh]"
           )}
         >
-          {isImage ? (
-            <img
-              src={a.file_url}
-              alt={a.title}
-              style={{ transform: `rotate(${rotation}deg)` }}
-              className={cn(
-                "object-contain rounded-lg border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform duration-300 h-auto",
-                fullscreen ? "max-h-full max-w-full w-auto" : "max-w-full max-h-[82vh] w-auto mx-auto"
+          <QuickPinchZoom
+            ref={pinchRef}
+            onUpdate={onUpdate}
+            wheelScaleFactor={0.002}
+            draggableUnZoomed={false}
+            enabled={!minimized}
+          >
+            <div ref={contentRef} className="w-full h-full flex items-center justify-center">
+              {isImage ? (
+                <img
+                  src={a.file_url}
+                  alt={a.title}
+                  style={{ transform: `rotate(${rotation}deg)` }}
+                  className={cn(
+                    "object-contain rounded-lg border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform duration-300 h-auto",
+                    fullscreen ? "max-h-full max-w-full w-auto" : "max-w-full max-h-[82vh] w-auto mx-auto"
+                  )}
+                />
+              ) : (
+                <iframe
+                  src={`${a.file_url}#view=FitH&toolbar=0`}
+                  title={a.title}
+                  style={{ transform: `rotate(${rotation}deg)` }}
+                  className={cn(
+                    "rounded-lg bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black transition-transform duration-300 w-full",
+                    fullscreen ? "h-full" : "h-[75vh]",
+                    isSideways && !fullscreen && "h-[85vw] w-[90vh]"
+                  )}
+                />
               )}
-            />
-          ) : (
-            <iframe
-              src={`${a.file_url}#view=FitH&toolbar=0`}
-              title={a.title}
-              style={{ transform: `rotate(${rotation}deg)` }}
-              className={cn(
-                "rounded-lg bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black transition-transform duration-300 w-full",
-                fullscreen ? "h-full" : "h-[75vh]",
-                isSideways && !fullscreen && "h-[85vw] w-[90vh]"
-              )}
-            />
-          )}
+            </div>
+          </QuickPinchZoom>
         </div>
       </div>
     </article>
