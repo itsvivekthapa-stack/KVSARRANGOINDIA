@@ -29,12 +29,12 @@ export function M3Loader({ className, size = "md", variant = "bar" }: M3LoaderPr
     );
   }
 
-  // Creative "M3 Morphing" loader
+  // Creative "M3 Morphing" loader — smooth pulsating dots that feel tactile
   return (
-    <div className={cn("flex items-center justify-center gap-1", className)}>
-      <div className="w-2 h-2 rounded-full bg-primary animate-[m3-creative-1_1.4s_infinite_ease-in-out_both]"></div>
-      <div className="w-2 h-2 rounded-full bg-primary animate-[m3-creative-2_1.4s_infinite_ease-in-out_both] delay-150"></div>
-      <div className="w-2 h-2 rounded-full bg-primary animate-[m3-creative-3_1.4s_infinite_ease-in-out_both] delay-300"></div>
+    <div className={cn("flex items-center justify-center gap-2", className)}>
+      <div className="w-2.5 h-2.5 rounded-full bg-primary animate-[m3-creative-1_1.2s_infinite_cubic-bezier(0.4,0,0.2,1)]"></div>
+      <div className="w-2.5 h-2.5 rounded-full bg-primary animate-[m3-creative-1_1.2s_infinite_cubic-bezier(0.4,0,0.2,1)] [animation-delay:0.2s]"></div>
+      <div className="w-2.5 h-2.5 rounded-full bg-primary animate-[m3-creative-1_1.2s_infinite_cubic-bezier(0.4,0,0.2,1)] [animation-delay:0.4s]"></div>
     </div>
   );
 }
