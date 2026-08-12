@@ -49,17 +49,17 @@ if (container) {
   // Start mounting immediately, but keep the splash visible.
   root.render(<App />);
 
-  // Minimum visible splash time: 2.5s
+  // Extended splash time for high-end PCs/Smartboards: 4.5s
   setTimeout(() => {
     const splash = document.getElementById("kvs-boot");
     if (splash) {
-      splash.style.transition = "opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease";
+      splash.style.transition = "opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1), filter 0.8s ease";
       splash.style.opacity = "0";
-      splash.style.filter = "blur(10px)";
+      splash.style.filter = "blur(15px)";
       splash.style.pointerEvents = "none";
-      setTimeout(() => splash.remove(), 600);
+      setTimeout(() => splash.remove(), 800);
     }
-  }, 2500);
+  }, 4500);
 }
 
 
