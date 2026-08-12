@@ -79,13 +79,13 @@ export default function AdminDashboard() {
           </section>
 
           {/* TUTORIAL CARD */}
-          <aside className="upload-panel overflow-hidden rounded-lg">
-            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px]">
+          <aside className="m3-card overflow-hidden transition-all">
+            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] border-b-2 border-black">
               <img src={assetUrl(tutorialIllo)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
             </div>
-            <div className="p-5 sm:p-6">
-              <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Administration walkthrough</h2>
-              <Button asChild className="upload-submit mt-4 h-11 w-full rounded-lg text-sm font-semibold">
+            <div className="p-6 sm:p-8">
+              <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Administration walkthrough</h2>
+              <Button asChild className="mt-6 h-12 w-full border-2 border-black bg-white text-black hover:bg-black hover:text-white transition-colors rounded-none font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5">
                 <Link to="/admin/tutorial"><PlayCircle className="h-4 w-4 mr-1.5" />Watch tutorial</Link>
               </Button>
             </div>
