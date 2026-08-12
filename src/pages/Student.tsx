@@ -258,7 +258,7 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
               title={a.title}
               style={{ transform: `rotate(${rotation}deg)` }}
               className={cn(
-                "rounded-sm bg-white shadow-institutional border border-border transition-transform duration-300 w-full",
+                "rounded-lg bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black transition-transform duration-300 w-full",
                 fullscreen ? "h-full" : "h-[75vh]",
                 isSideways && !fullscreen && "h-[85vw] w-[90vh]"
               )}
