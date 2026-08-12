@@ -39,7 +39,7 @@ export default function Student() {
   useDocumentTitle("Today's Arrangement — KVS Arrango | PM SHRI KV No. 2 Delhi Cantt");
   const [all, setAll] = useState<Arrangement[]>([]);
   const [loading, setLoading] = useState(true);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
 
   const reload = async () => {
     await publishDueArrangements(true);
@@ -120,9 +120,15 @@ export default function Student() {
 
       <main className="flex-1 container px-3 py-5 sm:px-6 sm:py-10 lg:py-14 animate-fade-in">
         {active && (
-          <h1 className="font-serif text-lg sm:text-3xl lg:text-4xl font-black leading-tight text-black mb-4 sm:mb-8">
-            {format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy")}
-          </h1>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4 sm:mb-8">
+            <h1 className="font-serif text-lg sm:text-3xl lg:text-4xl font-black leading-tight text-black">
+              {format(parseDateOnly(active.arrangement_date), "EEEE, d MMMM yyyy")}
+            </h1>
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-black/5 border border-black/10 text-[10px] sm:text-xs font-bold text-black/60">
+              <Clock className="h-3 w-3" />
+              <span>LIVE UPDATES ACTIVE</span>
+            </div>
+          </div>
         )}
 
 
@@ -304,16 +310,17 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
                   )}
                 />
               ) : (
-                <iframe
-                  src={`${a.file_url}#view=FitH&toolbar=0`}
-                  title={a.title}
-                  style={{ transform: `rotate(${rotation}deg)` }}
-                  className={cn(
-                    "rounded-lg bg-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] sm:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black transition-transform duration-300 w-full",
-                    fullscreen ? "h-full" : "h-[60vh] sm:h-[75vh]",
-                    isSideways && !fullscreen && "h-[85vw] w-[90vh]"
-                  )}
-                />
+                <div className="w-full h-full p-2 sm:p-4">
+                  <iframe
+                    src={`${a.file_url}#view=FitH&toolbar=0`}
+                    title={a.title}
+                    style={{ transform: `rotate(${rotation}deg)` }}
+                    className={cn(
+                      "rounded-lg bg-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] sm:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black transition-transform duration-300 w-full h-full",
+                      isSideways && !fullscreen && "h-[85vw] w-[90vh]"
+                    )}
+                  />
+                </div>
               )}
             </div>
           </QuickPinchZoom>
