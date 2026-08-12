@@ -49,11 +49,11 @@ if (container) {
   // Start mounting immediately, but keep the splash visible.
   root.render(<App />);
 
-  // We ensure the animation plays for at least 4.5s
+  // Minimum duration to show splash (4.5s)
   const MIN_SPLASH_TIME = 4500;
-  const startTime = Date.now();
 
   const cleanupSplash = () => {
+    // We check the splash element directly in the document, not just inside root
     const splash = document.getElementById("kvs-boot");
     if (splash) {
       // Trigger the end-of-app-boot color wipes
@@ -68,7 +68,9 @@ if (container) {
       
       // Remove from DOM after transition completes
       setTimeout(() => {
-        splash.remove();
+        if (splash.parentNode) {
+          splash.parentNode.removeChild(splash);
+        }
       }, 800);
     }
   };
