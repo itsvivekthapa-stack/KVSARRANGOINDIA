@@ -183,6 +183,43 @@
     background: linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(0 60% 28%) 100%);
     color: hsl(var(--primary-foreground));
   }
+  
+  /* Google Material 3 (M3) Deterministic Indeterminate Progress Bar */
+  .m3-loader-bar {
+    @apply relative w-full h-1 overflow-hidden bg-primary/10 rounded-full;
+  }
+  .m3-loader-bar::after {
+    content: '';
+    @apply absolute top-0 bottom-0 left-0 bg-primary rounded-full;
+    width: 40%;
+    animation: m3-indeterminate 1.8s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+  }
+  @keyframes m3-indeterminate {
+    0% { left: -35%; right: 100%; }
+    60% { left: 100%; right: -90%; }
+    100% { left: 100%; right: -90%; }
+  }
+
+  /* M3 Spinner (Circular Progress) */
+  .m3-spinner {
+    @apply relative inline-block animate-spin;
+    width: 24px;
+    height: 24px;
+  }
+  .m3-spinner circle {
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    fill: none;
+    stroke-dasharray: 80, 200;
+    stroke-dashoffset: 0;
+    animation: m3-spinner-dash 1.5s ease-in-out infinite;
+  }
+  @keyframes m3-spinner-dash {
+    0% { stroke-dasharray: 1, 200; stroke-dashoffset: 0; }
+    50% { stroke-dasharray: 89, 200; stroke-dashoffset: -35px; }
+    100% { stroke-dasharray: 89, 200; stroke-dashoffset: -124px; }
+  }
   /* KVS logo tile — soft cream tile so the emblem stays vivid on maroon */
   .kvs-logo-tile {
     background: hsl(42 45% 96%);
