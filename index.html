@@ -169,10 +169,15 @@
          before any JS parses. React removes this by mounting into #root. -->
     <div id="root">
       <div id="kvs-boot" class="m3-app-loader-container">
-        <!-- Wipe background layers -->
+        <!-- Entrance wipe background layers -->
         <div class="m3-wipe m3-wipe-1"></div>
         <div class="m3-wipe m3-wipe-2"></div>
         <div class="m3-wipe m3-wipe-3"></div>
+
+        <!-- Exit wipe background layers (triggered by JS) -->
+        <div class="m3-exit-wipe m3-exit-wipe-1"></div>
+        <div class="m3-exit-wipe m3-exit-wipe-2"></div>
+        <div class="m3-exit-wipe m3-exit-wipe-3"></div>
 
         <div class="m3-app-content-wrapper">
           <div class="m3-app-logo-wrapper">
@@ -279,6 +284,34 @@
         }
         @keyframes m3-wipe-enter {
           0% { transform: translateX(-100%); }
+          100% { transform: translateX(0); }
+        }
+        .m3-exit-wipe {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          transform: translateX(100%);
+          z-index: 50;
+          pointer-events: none;
+        }
+        .m3-exit-wipe.active {
+          animation: m3-wipe-exit 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+        .m3-exit-wipe-1 {
+          background-color: #0b1e4a;
+          animation-delay: 0s;
+        }
+        .m3-exit-wipe-2 {
+          background-color: #fff;
+          animation-delay: 0.15s;
+        }
+        .m3-exit-wipe-3 {
+          background-color: #f8f1e4;
+          animation-delay: 0.3s;
+        }
+        @keyframes m3-wipe-exit {
+          0% { transform: translateX(100%); }
           100% { transform: translateX(0); }
         }
         @keyframes m3-fade-in {

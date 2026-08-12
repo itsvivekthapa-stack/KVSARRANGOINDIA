@@ -53,6 +53,11 @@ if (container) {
   setTimeout(() => {
     const splash = document.getElementById("kvs-boot");
     if (splash) {
+      // Trigger the end-of-app-boot color wipes
+      const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
+      exitWipes.forEach(wipe => wipe.classList.add("active"));
+
+      // Transition out the main splash content slightly before the full remove
       splash.style.transition = "opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1), filter 0.8s ease";
       splash.style.opacity = "0";
       splash.style.filter = "blur(15px)";
