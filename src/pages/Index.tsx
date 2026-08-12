@@ -6,8 +6,8 @@ import arrangoWordmark from "@/assets/arrango-wordmark.png";
 import pmshriLogo from "@/assets/home2/pmshri-logo.png.asset.json";
 import heroCollab from "@/assets/home4/hero-collab.png.asset.json";
 import footerTeam from "@/assets/home4/footer-team.png.asset.json";
-import tileStudent from "@/assets/home4/tile-student.png.asset.json";
-import tileAdmin from "@/assets/home4/tile-admin.png.asset.json";
+import studentIllustration from "@/assets/student-illustration.png.asset.json";
+import adminIllustration from "@/assets/admin-illustration.png.asset.json";
 import { assetUrl } from "@/lib/assetUrl";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -65,12 +65,12 @@ const Index = () => {
             <RoleTile
               to="/student"
               label="Student"
-              image={assetUrl(tileStudent)}
+              image={assetUrl(studentIllustration)}
             />
             <RoleTile
               to="/auth"
               label="Administration"
-              image={assetUrl(tileAdmin)}
+              image={assetUrl(adminIllustration)}
             />
           </div>
 
@@ -129,12 +129,12 @@ function RoleTile({
       aria-label={label}
       className="group m3-card block overflow-hidden p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
     >
-      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-[color:var(--mint-blob)] border-b-2 border-black">
+      <div className="relative h-[280px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-white border-b-2 border-black">
         <img
           src={image}
           alt=""
           aria-hidden
-          className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-auto max-w-[80%] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           draggable={false}
           decoding="async"
           loading="lazy"
