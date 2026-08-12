@@ -39,5 +39,27 @@ if (typeof window !== "undefined") {
   else setTimeout(prefetch, 2500);
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+// Controlled hydration for M3 boot screen.
+// We hold the boot screen for a minimum duration to allow the animation
+// to play smoothly, then fade out before revealing the React app.
+const container = document.getElementById("root");
+if (container) {
+  const root = createRoot(container);
+  
+  // Start mounting immediately, but keep the splash visible.
+  root.render(<App />);
+
+  // Minimum visible splash time: 2.5s
+  setTimeout(() => {
+    const splash = document.getElementById("kvs-boot");
+    if (splash) {
+      splash.style.transition = "opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease";
+      splash.style.opacity = "0";
+      splash.style.filter = "blur(10px)";
+      splash.style.pointerEvents = "none";
+      setTimeout(() => splash.remove(), 600);
+    }
+  }, 2500);
+}
+
 
