@@ -1110,7 +1110,7 @@
 .m3-app-progress-indicator {
   position: absolute;
   height: 100%;
-  background-color: #6750a4; /* Material 3 Primary */
+  background-color: hsl(var(--primary)); /* Matches app brand color */
   border-radius: 2px;
   animation: m3-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
 }
