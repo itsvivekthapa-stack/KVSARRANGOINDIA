@@ -308,7 +308,7 @@ function UpcomingCard({ a, now }: { a: Arrangement; now: number }) {
 
 function EmptyState() {
   return (
-    <div className="mint-card p-8 sm:p-14 text-center flex flex-col items-center">
+    <div className="m3-card p-8 sm:p-14 text-center flex flex-col items-center bg-white">
       <div className="relative w-full max-w-[300px] mb-5">
         <img
           src={assetUrl(studyDesk)}
@@ -319,7 +319,7 @@ function EmptyState() {
           decoding="async"
         />
       </div>
-      <h3 className="mint-display text-lg sm:text-xl font-semibold text-[color:var(--mint-ink)]">
+      <h3 className="font-serif text-lg sm:text-xl lg:text-2xl font-black text-black">
         Nothing published yet
       </h3>
     </div>
