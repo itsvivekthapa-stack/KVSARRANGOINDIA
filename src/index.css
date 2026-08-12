@@ -220,6 +220,19 @@
     50% { stroke-dasharray: 89, 200; stroke-dashoffset: -35px; }
     100% { stroke-dasharray: 89, 200; stroke-dashoffset: -124px; }
   }
+
+  @keyframes m3-creative-1 {
+    0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+    40% { transform: scale(1.0); opacity: 1; }
+  }
+  @keyframes m3-creative-2 {
+    0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+    40% { transform: scale(1.0); opacity: 1; }
+  }
+  @keyframes m3-creative-3 {
+    0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+    40% { transform: scale(1.0); opacity: 1; }
+  }
   /* KVS logo tile — soft cream tile so the emblem stays vivid on maroon */
   .kvs-logo-tile {
     background: hsl(42 45% 96%);
