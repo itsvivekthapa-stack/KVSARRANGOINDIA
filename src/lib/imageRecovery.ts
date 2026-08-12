@@ -74,8 +74,7 @@ function withRetryParam(url: string, attempt: number) {
   try {
     const u = new URL(url, window.location.origin);
     u.searchParams.set("r", String(attempt));
-    return u.pathname + u.search + (u.origin === window.location.origin ? "" : "");
-      // same-origin -> relative; cross-origin -> full href handled below
+    return u.origin === window.location.origin ? u.pathname + u.search : u.href;
   } catch {
     return url;
   }
