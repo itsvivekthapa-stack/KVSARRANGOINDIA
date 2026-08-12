@@ -4,6 +4,7 @@ import "./index.css";
 import { initAppVersionWatcher } from "./lib/appVersion";
 import { loadActiveTimetable } from "./lib/timetableStore";
 import { initPWA } from "./pwa/registerSW";
+import { initImageRecovery } from "./lib/imageRecovery";
 
 // Deter right-click / drag / long-press save on images app-wide.
 // (Note: cannot fully prevent saving — DevTools/screenshots still work.)
@@ -12,6 +13,9 @@ if (typeof window !== "undefined") {
   window.addEventListener("contextmenu", (e) => { if (isImg(e.target)) e.preventDefault(); });
   window.addEventListener("dragstart", (e) => { if (isImg(e.target)) e.preventDefault(); });
 }
+
+// Self-heal any image that fails to load (transient network, cold cache, proxies).
+initImageRecovery();
 
 // Auto-detect new deploys and reload once so users never see a stale version.
 initAppVersionWatcher();
