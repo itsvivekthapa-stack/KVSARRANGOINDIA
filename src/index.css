@@ -1091,10 +1091,12 @@
 
 
 .m3-app-logo-wrapper img {
-  height: 80px;
-  width: auto;
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.08));
+  width: 90%;
+  height: auto;
+  max-width: 500px;
+  filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.2));
 }
+
 
 .m3-app-loader-text {
   font-size: 14px;
