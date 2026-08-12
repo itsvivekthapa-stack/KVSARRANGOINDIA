@@ -355,33 +355,33 @@ export default function Admins() {
           </section>
 
           {/* Wide overview keeps the artwork useful and avoids dashboard-chip clutter. */}
-          <section className="upload-panel relative mt-4 overflow-hidden rounded-lg sm:mt-6">
+          <section className="m3-card relative mt-4 overflow-hidden sm:mt-6 transition-all">
             <div className="grid min-h-[220px] lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)]">
-              <div className="relative z-10 flex flex-col justify-between p-5 sm:p-7 lg:p-8">
+              <div className="relative z-10 flex flex-col justify-between p-6 sm:p-8">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))]">
-                    <ShieldCheck className="h-[18px] w-[18px]" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-black bg-white text-black">
+                    <ShieldCheck className="h-[20px] w-[20px]" />
                   </span>
-                  <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Overview</h2>
+                  <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Overview</h2>
                 </div>
 
-                <div className="mt-7 grid grid-cols-3 divide-x divide-[hsl(var(--upload-border))] sm:mt-9">
+                <div className="mt-8 grid grid-cols-3 divide-x-2 divide-black sm:mt-10">
                   <div className="pr-3 sm:pr-5">
-                    <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[42px]">{rows.length}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Total</p>
+                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{rows.length}</p>
+                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Total</p>
                   </div>
                   <div className="px-3 sm:px-5">
-                    <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-accent))] tabular-nums sm:text-[42px]">{superCount}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Primary</p>
+                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{superCount}</p>
+                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Primary</p>
                   </div>
                   <div className="pl-3 sm:pl-5">
-                    <p className="font-serif text-[32px] font-semibold leading-none text-[hsl(var(--upload-ink))] tabular-nums sm:text-[42px]">{adminCount}</p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--upload-muted))] sm:text-xs">Administration</p>
+                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{adminCount}</p>
+                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Administration</p>
                   </div>
                 </div>
               </div>
 
-              <div className="relative min-h-[230px] overflow-hidden border-t border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-ink))] sm:min-h-[290px] lg:min-h-0 lg:border-l lg:border-t-0">
+              <div className="relative min-h-[230px] overflow-hidden border-t-2 border-black bg-[hsl(var(--upload-ink))] sm:min-h-[290px] lg:min-h-0 lg:border-l-2 lg:border-t-0">
                 <img
                   src={assetUrl(adminsStats)}
                   alt="Administration workspace illustration"
@@ -390,7 +390,7 @@ export default function Admins() {
                   loading="lazy"
                   decoding="async"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,hsl(var(--upload-ink)/0.28)_0%,transparent_45%)]" aria-hidden />
+                <div className="pointer-events-none absolute inset-0 bg-black/10" aria-hidden />
                 {!readOnly && pending.length > 0 && (
                   <button
                     type="button"
