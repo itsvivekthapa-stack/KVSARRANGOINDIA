@@ -26,11 +26,11 @@ const Index = () => {
             aria-label="PM SHRI Kendriya Vidyalaya · KVS Arrango"
             className="flex items-center gap-2 sm:gap-3 min-w-0"
           >
-            <img src={assetUrl(pmshriLogo)} alt="PM SHRI" className="h-9 sm:h-11 w-auto object-contain shrink-0" draggable={false} decoding="async" />
-            <span className="h-6 sm:h-8 w-px bg-[color:var(--mint-line)]" aria-hidden />
-            <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-9 sm:h-11 w-auto object-contain shrink-0" draggable={false} decoding="async" />
-            <span className="h-6 sm:h-8 w-px bg-[color:var(--mint-line)]" aria-hidden />
-            <img src={arrangoWordmark} alt="KVS Arrango" className="h-5 sm:h-7 w-auto object-contain shrink-0" draggable={false} decoding="async" />
+            <img src={assetUrl(pmshriLogo)} alt="PM SHRI" className="h-9 sm:h-12 w-auto object-contain shrink-0" draggable={false} decoding="async" />
+            <span className="h-7 sm:h-9 w-px bg-[color:var(--mint-line)]" aria-hidden />
+            <img src={kvsLogo} alt="Kendriya Vidyalaya Sangathan" className="h-9 sm:h-12 w-auto object-contain shrink-0" draggable={false} decoding="async" />
+            <span className="h-7 sm:h-9 w-px bg-[color:var(--mint-line)]" aria-hidden />
+            <img src={arrangoWordmark} alt="KVS Arrango" className="h-6 sm:h-8 w-auto object-contain shrink-0" draggable={false} decoding="async" />
           </Link>
         </div>
       </header>
