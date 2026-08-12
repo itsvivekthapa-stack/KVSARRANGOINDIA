@@ -154,18 +154,20 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
   const [fullscreen, setFullscreen] = useState(false);
   const [rotation, setRotation] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const pinchRef = useRef<QuickPinchZoom>(null);
+  const pinchRef = useRef<any>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const [currentScale, setCurrentScale] = useState(1);
 
   const onUpdate = useCallback(({ x, y, scale }: { x: number; y: number; scale: number }) => {
     if (contentRef.current) {
       const value = make3dTransformValue({ x, y, scale });
       contentRef.current.style.setProperty("transform", value);
+      setCurrentScale(scale);
     }
   }, []);
 
-  const zoomIn = () => pinchRef.current?.scaleTo({ scale: (pinchRef.current?.scale || 1) + 0.5, x: 0, y: 0 });
-  const zoomOut = () => pinchRef.current?.scaleTo({ scale: Math.max(1, (pinchRef.current?.scale || 1) - 0.5), x: 0, y: 0 });
+  const zoomIn = () => pinchRef.current?.scaleTo({ scale: currentScale + 0.5, x: 0, y: 0 });
+  const zoomOut = () => pinchRef.current?.scaleTo({ scale: Math.max(1, currentScale - 0.5), x: 0, y: 0 });
   const resetZoom = () => pinchRef.current?.scaleTo({ scale: 1, x: 0, y: 0 });
 
   useEffect(() => {
