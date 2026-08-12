@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, Clock, Minus, Expand, Shrink, RotateCw } from "lucide-react";
+import { Calendar, Clock, Minus, Expand, Shrink, RotateCw, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
+import QuickPinchZoom, { make3dTransformValue } from "react-quick-pinch-zoom";
 import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -153,6 +154,21 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
   const [fullscreen, setFullscreen] = useState(false);
   const [rotation, setRotation] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const pinchRef = useRef<any>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [currentScale, setCurrentScale] = useState(1);
+
+  const onUpdate = useCallback(({ x, y, scale }: { x: number; y: number; scale: number }) => {
+    if (contentRef.current) {
+      const value = make3dTransformValue({ x, y, scale });
+      contentRef.current.style.setProperty("transform", value);
+      setCurrentScale(scale);
+    }
+  }, []);
+
+  const zoomIn = () => pinchRef.current?.scaleTo({ scale: currentScale + 0.5, x: 0, y: 0 });
+  const zoomOut = () => pinchRef.current?.scaleTo({ scale: Math.max(1, currentScale - 0.5), x: 0, y: 0 });
+  const resetZoom = () => pinchRef.current?.scaleTo({ scale: 1, x: 0, y: 0 });
 
   useEffect(() => {
     const onFsChange = () => setFullscreen(!!document.fullscreenElement);
@@ -202,7 +218,34 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
         )}
       >
         {/* Controls */}
-        <div className="absolute top-3 right-3 z-20 flex items-center rounded-lg bg-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+        <div className="absolute top-3 right-3 z-30 flex items-center rounded-lg bg-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+          <button
+            type="button"
+            onClick={zoomIn}
+            aria-label="Zoom in"
+            title="Zoom in"
+            className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors border-r-2 border-black"
+          >
+            <ZoomIn className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={zoomOut}
+            aria-label="Zoom out"
+            title="Zoom out"
+            className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors border-r-2 border-black"
+          >
+            <ZoomOut className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={resetZoom}
+            aria-label="Reset zoom"
+            title="Reset zoom"
+            className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors border-r-2 border-black font-bold text-[10px]"
+          >
+            1:1
+          </button>
           <button
             type="button"
             onClick={() => setMinimized((m) => !m)}
@@ -228,42 +271,52 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
             title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
             className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors"
           >
-            {fullscreen ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+            {fullscreen ? <Shrink className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
         </div>
 
         <div
           className={cn(
-            "flex items-center justify-center overflow-hidden px-3 sm:px-4 pb-3 sm:pb-4 pt-14 sm:pt-16 transition-all duration-300",
+            "relative flex items-center justify-center overflow-hidden transition-all duration-300",
             fullscreen
               ? "h-screen w-screen"
               : minimized
                 ? "h-[160px]"
-                : ""
+                : "h-[75vh]"
           )}
         >
-          {isImage ? (
-            <img
-              src={a.file_url}
-              alt={a.title}
-              style={{ transform: `rotate(${rotation}deg)` }}
-              className={cn(
-                "object-contain rounded-lg border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform duration-300 h-auto",
-                fullscreen ? "max-h-full max-w-full w-auto" : "max-w-full max-h-[82vh] w-auto mx-auto"
+          <QuickPinchZoom
+            ref={pinchRef}
+            onUpdate={onUpdate}
+            wheelScaleFactor={0.002}
+            draggableUnZoomed={false}
+            enabled={!minimized}
+          >
+            <div ref={contentRef} className="w-full h-full flex items-center justify-center">
+              {isImage ? (
+                <img
+                  src={a.file_url}
+                  alt={a.title}
+                  style={{ transform: `rotate(${rotation}deg)` }}
+                  className={cn(
+                    "object-contain rounded-lg border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform duration-300 h-auto",
+                    fullscreen ? "max-h-full max-w-full w-auto" : "max-w-full max-h-[82vh] w-auto mx-auto"
+                  )}
+                />
+              ) : (
+                <iframe
+                  src={`${a.file_url}#view=FitH&toolbar=0`}
+                  title={a.title}
+                  style={{ transform: `rotate(${rotation}deg)` }}
+                  className={cn(
+                    "rounded-lg bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black transition-transform duration-300 w-full",
+                    fullscreen ? "h-full" : "h-[75vh]",
+                    isSideways && !fullscreen && "h-[85vw] w-[90vh]"
+                  )}
+                />
               )}
-            />
-          ) : (
-            <iframe
-              src={`${a.file_url}#view=FitH&toolbar=0`}
-              title={a.title}
-              style={{ transform: `rotate(${rotation}deg)` }}
-              className={cn(
-                "rounded-lg bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] border-2 border-black transition-transform duration-300 w-full",
-                fullscreen ? "h-full" : "h-[75vh]",
-                isSideways && !fullscreen && "h-[85vw] w-[90vh]"
-              )}
-            />
-          )}
+            </div>
+          </QuickPinchZoom>
         </div>
       </div>
     </article>
