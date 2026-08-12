@@ -50,24 +50,22 @@ if (container) {
   root.render(<App />);
 
   // Extended splash time for high-end PCs/Smartboards: 5.5s
-  // We use a longer duration to ensure the entrance, GIF, and exit wipes all play.
   setTimeout(() => {
     const splash = document.getElementById("kvs-boot");
     if (splash) {
-      // 1. Trigger the end-of-app-boot color wipes (Blue -> White -> Ivory)
+      // 1. Trigger the EXIT sequence wipes (Blue -> White -> Ivory sweep)
+      // This is where the motion designer "wipe" happens - at the end.
       const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
       exitWipes.forEach(wipe => wipe.classList.add("active"));
 
-      // 2. Wait for the exit wipes to cover the screen (approx 0.8s - 1.1s)
-      // then fade out the content and remove the splash to reveal the React app.
+      // 2. Wait for wipes to cover everything, then reveal the real app
       setTimeout(() => {
-        splash.style.transition = "opacity 0.6s cubic-bezier(0.77, 0, 0.175, 1)";
+        splash.style.transition = "opacity 0.4s ease-out";
         splash.style.opacity = "0";
         splash.style.pointerEvents = "none";
         
-        // Final cleanup after fade out
-        setTimeout(() => splash.remove(), 600);
-      }, 1100); 
+        setTimeout(() => splash.remove(), 400);
+      }, 1000); 
     }
   }, 5500);
 }
