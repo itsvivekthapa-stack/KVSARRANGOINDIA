@@ -218,7 +218,34 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
         )}
       >
         {/* Controls */}
-        <div className="absolute top-3 right-3 z-20 flex items-center rounded-lg bg-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+        <div className="absolute top-3 right-3 z-30 flex items-center rounded-lg bg-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+          <button
+            type="button"
+            onClick={zoomIn}
+            aria-label="Zoom in"
+            title="Zoom in"
+            className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors border-r-2 border-black"
+          >
+            <ZoomIn className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={zoomOut}
+            aria-label="Zoom out"
+            title="Zoom out"
+            className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors border-r-2 border-black"
+          >
+            <ZoomOut className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={resetZoom}
+            aria-label="Reset zoom"
+            title="Reset zoom"
+            className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors border-r-2 border-black font-bold text-[10px]"
+          >
+            1:1
+          </button>
           <button
             type="button"
             onClick={() => setMinimized((m) => !m)}
@@ -244,7 +271,7 @@ function ActiveArrangementCard({ a }: { a: Arrangement }) {
             title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
             className="h-9 w-9 inline-flex items-center justify-center text-black hover:bg-black hover:text-white transition-colors"
           >
-            {fullscreen ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
+            {fullscreen ? <Shrink className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
         </div>
 
