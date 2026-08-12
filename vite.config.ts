@@ -141,7 +141,19 @@ export default defineConfig(({ mode }) => ({
   build: {
     target: "es2018",
     cssTarget: ["chrome61", "firefox60", "safari11"],
-    minify: "esbuild", // Switched from terser to esbuild for faster GitHub Action runs
-    chunkSizeWarningLimit: 1000,
+    minify: "esbuild",
+    chunkSizeWarningLimit: 2000,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ["react", "react-dom", "react-router-dom", "@tanstack/react-query"],
+          ui: ["@radix-ui/react-accordion", "@radix-ui/react-alert-dialog", "@radix-ui/react-avatar", "@radix-ui/react-checkbox", "@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu", "@radix-ui/react-label", "@radix-ui/react-popover", "@radix-ui/react-select", "@radix-ui/react-tabs", "@radix-ui/react-toast", "@radix-ui/react-tooltip"],
+          charts: ["recharts"],
+          utils: ["date-fns", "lucide-react", "zod", "clsx", "tailwind-merge"],
+        },
+      },
+    },
+    sourcemap: false,
+    reportCompressedSize: false,
   },
 }));
