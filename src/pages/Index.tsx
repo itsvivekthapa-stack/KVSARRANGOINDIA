@@ -20,7 +20,7 @@ const Index = () => {
         className="mint-header sticky top-0 z-30 w-full"
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
-        <div className="container flex h-16 sm:h-20 items-center justify-between gap-3">
+        <div className="container flex h-16 sm:h-20 items-center justify-center gap-3">
           <Link
             to="/"
             aria-label="PM SHRI Kendriya Vidyalaya · KVS Arrango"
