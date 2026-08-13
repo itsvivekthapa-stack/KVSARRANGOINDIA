@@ -911,7 +911,7 @@
 }
 .theme-mint .mint-btn-primary {
   background: var(--mint-accent);
-  color: #F0F7FF;
+  color: #FFFFFF;
   border-radius: 999px;
   padding: 0.85rem 1.6rem;
   font-weight: 600;
@@ -974,8 +974,8 @@
   transition: all 200ms ease;
 }
 .theme-mint .mint-link:hover { background: var(--mint-surface-2); color: var(--mint-accent); }
-.theme-mint .mint-link-active { background: var(--mint-ink); color: #F0F7FF; }
-.theme-mint .mint-link-active:hover { background: var(--mint-ink); color: #F0F7FF; }
+.theme-mint .mint-link-active { background: var(--mint-ink); color: #FFFFFF; }
+.theme-mint .mint-link-active:hover { background: var(--mint-ink); color: #FFFFFF; }
 
 @keyframes mintFloat {
   0%, 100% { transform: translateY(0) }
@@ -1051,7 +1051,7 @@
 
 @keyframes m3-app-portal-bg {
   0% { background-color: #000; }
-  100% { background-color: #F0F7FF; }
+  100% { background-color: #FFFFFF; }
 }
 
 @keyframes m3-splash-dynamic {
@@ -1093,7 +1093,7 @@
   width: 90%;
   height: auto;
   max-width: 500px;
-  filter: drop-shadow(0 0 30px rgba(0, 112, 243, 0.2));
+  filter: drop-shadow(0 0 30px rgba(0, 112, 243, 0.4));
   content: url("/__l5e/assets-v1/c77af0b3-390f-495c-b624-71ca36a1ad4d/arrango-splash.gif");
 }
 
