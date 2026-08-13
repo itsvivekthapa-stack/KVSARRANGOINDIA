@@ -59,10 +59,10 @@ if (container) {
       // Phase 2: Fade out content with Netflix-style cinematic zoom
       const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
       if (content) {
-        content.style.transition = "opacity 0.65s cubic-bezier(0.4, 0, 1, 1), transform 1.1s cubic-bezier(0.76, 0, 0.24, 1), filter 0.65s ease";
+        content.style.transition = "opacity 0.6s cubic-bezier(0.4, 0, 1, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease";
         content.style.opacity = "0";
-        content.style.transform = "scale(1.16) translateZ(0)";
-        content.style.filter = "blur(8px)";
+        content.style.transform = "scale(1.4) translateZ(0)";
+        content.style.filter = "blur(12px)";
       }
 
       const removeSplash = () => {
