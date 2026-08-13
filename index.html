@@ -34,8 +34,6 @@
         <div class="m3-app-logo-wrapper">
           <img src="/media/8cc6fc30-cb65-469d-add0-77f4fad9d3cd/arrango-logo.png" alt="KVS Arrango" draggable="false" width="280" height="80" />
         </div>
-        <div class="m3-app-loader-text">Loading Arrango…</div>
-        <div class="m3-app-spinner"></div>
       </div>
 
       <style>
@@ -89,7 +87,7 @@
           flex-direction: column;
           align-items: center;
           opacity: 0;
-          animation: m3-fade-in 0.8s ease-out 0.8s forwards;
+          animation: m3-fade-in 0.6s ease-out 0.8s forwards;
         }
         .m3-app-logo-wrapper {
           position: relative;
@@ -116,18 +114,6 @@
           margin-bottom: 24px;
           text-align: center;
           opacity: 0.8;
-        }
-        .m3-app-spinner {
-          width: 48px;
-          height: 48px;
-          border: 4px solid rgba(128, 0, 0, 0.1);
-          border-left-color: #800000;
-          border-radius: 50%;
-          animation: m3-spinner-rotate 0.8s linear infinite;
-          margin-bottom: 24px;
-        }
-        @keyframes m3-spinner-rotate {
-          to { transform: rotate(360deg); }
         }
         @keyframes m3-wipe-enter {
           0% { transform: translateX(-100%); }
