@@ -114,7 +114,7 @@
           justify-content: center;
           align-items: center;
           margin-bottom: clamp(24px, 5vh, 48px);
-          animation: m3-app-portal-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
+          animation: m3-app-portal-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards, m3-app-content-float 6s ease-in-out infinite alternate;
           will-change: transform, opacity;
         }
         .m3-app-logo-wrapper img {
@@ -195,9 +195,9 @@
           0% { transform: scale(1.05) translateY(10px) translateZ(0); opacity: 0; filter: blur(5px); }
           100% { transform: scale(1) translateY(0) translateZ(0); opacity: 1; filter: blur(0); }
         }
-        @keyframes m3-infinite-slide {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(100%); }
+        @keyframes m3-app-content-float {
+          0% { transform: translateY(0); }
+          100% { transform: translateY(-10px); }
         }
       </style>
     </div>
