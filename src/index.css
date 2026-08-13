@@ -911,7 +911,7 @@
 }
 .theme-mint .mint-btn-primary {
   background: var(--mint-accent);
-  color: #F5FBF7;
+  color: #F0F7FF;
   border-radius: 999px;
   padding: 0.85rem 1.6rem;
   font-weight: 600;
@@ -921,9 +921,9 @@
   align-items: center;
   gap: 0.5rem;
   transition: all 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  box-shadow: 0 8px 20px -8px rgba(46,125,91,0.5);
+  box-shadow: 0 8px 20px -8px rgba(0,112,243,0.5);
 }
-.theme-mint .mint-btn-primary:hover { background: var(--mint-accent-deep); transform: translateY(-1px); box-shadow: 0 14px 28px -10px rgba(46,125,91,0.55); }
+.theme-mint .mint-btn-primary:hover { background: var(--mint-accent-deep); transform: translateY(-1px); box-shadow: 0 14px 28px -10px rgba(0,112,243,0.55); }
 .theme-mint .mint-btn-ghost {
   background: var(--mint-surface);
   color: var(--mint-ink);
@@ -950,19 +950,19 @@
   inset: 0;
   background:
     radial-gradient(80% 60% at 50% 40%, var(--mint-blob) 0%, rgba(223,241,229,0) 75%),
-    linear-gradient(to bottom, rgba(46,125,91,0.04), transparent 60%);
+    linear-gradient(to bottom, rgba(0,112,243,0.04), transparent 60%);
   z-index: 0;
   pointer-events: none;
 }
 .theme-mint .mint-grid-fade {
   background-image:
-    radial-gradient(1200px 300px at 50% -100px, rgba(46,125,91,0.06), transparent 70%),
-    linear-gradient(to bottom, rgba(46,125,91,0.03) 0%, transparent 40%);
+    radial-gradient(1200px 300px at 50% -100px, rgba(0,112,243,0.06), transparent 70%),
+    linear-gradient(to bottom, rgba(0,112,243,0.03) 0%, transparent 40%);
 }
 .theme-mint .mint-header {
-  background: rgba(245,251,247,0.75);
+  background: rgba(240,247,255,0.75);
   backdrop-filter: saturate(160%) blur(14px);
-  border-bottom: 1px solid rgba(46,125,91,0.08);
+  border-bottom: 1px solid rgba(0,112,243,0.08);
 }
 .theme-mint .mint-link {
   font-family: 'Space Grotesk', system-ui, sans-serif;
@@ -974,8 +974,8 @@
   transition: all 200ms ease;
 }
 .theme-mint .mint-link:hover { background: var(--mint-surface-2); color: var(--mint-accent); }
-.theme-mint .mint-link-active { background: var(--mint-ink); color: #F5FBF7; }
-.theme-mint .mint-link-active:hover { background: var(--mint-ink); color: #F5FBF7; }
+.theme-mint .mint-link-active { background: var(--mint-ink); color: #F0F7FF; }
+.theme-mint .mint-link-active:hover { background: var(--mint-ink); color: #F0F7FF; }
 
 @keyframes mintFloat {
   0%, 100% { transform: translateY(0) }
@@ -992,8 +992,8 @@
 
 /* Homepage cinematic hero — mirrors Upload page rhythm */
 .theme-mint .home-hero {
-  background: linear-gradient(135deg, #1F5C43 0%, #2E7D5B 55%, #7DD3A8 100%);
-  box-shadow: 0 30px 80px -40px rgba(31,92,67,0.5);
+  background: linear-gradient(135deg, #0056B3 0%, #0070F3 55%, #70B8FF 100%);
+  box-shadow: 0 30px 80px -40px rgba(0,86,179,0.5);
 }
 .theme-mint .home-hero-shade {
   background:
