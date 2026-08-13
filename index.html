@@ -31,7 +31,13 @@
 
       <div class="m3-app-content-wrapper">
         <div class="m3-app-logo-wrapper">
-          <img src="/media/8cc6fc30-cb65-469d-add0-77f4fad9d3cd/arrango-logo.png" alt="Arrango" draggable="false" />
+          <img 
+            src="/media/8cc6fc30-cb65-469d-add0-77f4fad9d3cd/arrango-logo.png" 
+            alt="Arrango" 
+            draggable="false"
+            onload="this.classList.add('loaded')"
+            onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 20\'%3E%3Ctext y=\'15\' font-family=\'sans-serif\' font-weight=\'bold\' fill=\'%230b1e4a\'%3EAR R A N G O%3C/text%3E%3C/svg%3E'"
+          />
         </div>
         <div class="m3-app-loader-text">Loading Arrango…</div>
         <div class="m3-app-progress-rail">
@@ -100,18 +106,26 @@
         }
         .m3-app-logo-wrapper {
           position: relative;
-          width: 100%;
-          max-width: 600px;
+          width: 90vw;
+          max-width: 400px;
+          aspect-ratio: 4 / 1;
           display: flex;
           justify-content: center;
           align-items: center;
-          margin-bottom: 48px;
+          margin-bottom: clamp(24px, 5vh, 48px);
           animation: m3-app-portal-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
+          will-change: transform, opacity;
         }
         .m3-app-logo-wrapper img {
-          width: 280px;
+          width: 100%;
           height: auto;
-          transform: translateZ(0);
+          object-fit: contain;
+          transform: translate3d(0, 0, 0);
+          opacity: 0;
+          transition: opacity 0.5s ease;
+        }
+        .m3-app-logo-wrapper img.loaded {
+          opacity: 1;
         }
         .m3-app-loader-text {
           font-size: 14px;
