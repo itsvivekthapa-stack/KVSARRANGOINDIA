@@ -84,17 +84,17 @@
         .m3-wipe-1 {
           background-color: #0b1e4a;
           z-index: 1;
-          animation: m3-wipe-enter 1s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+          animation: m3-wipe-through 1.2s cubic-bezier(0.8, 0, 0.2, 1) forwards;
         }
         .m3-wipe-2 {
           background-color: #fff;
           z-index: 2;
-          animation: m3-wipe-enter 1s cubic-bezier(0.77, 0, 0.175, 1) 0.15s forwards;
+          animation: m3-wipe-through 1.2s cubic-bezier(0.8, 0, 0.2, 1) 0.1s forwards;
         }
         .m3-wipe-3 {
           background-color: #f8f1e4;
           z-index: 3;
-          animation: m3-wipe-enter 1s cubic-bezier(0.77, 0, 0.175, 1) 0.3s forwards;
+          animation: m3-wipe-through 1.2s cubic-bezier(0.8, 0, 0.2, 1) 0.2s forwards;
         }
         .m3-app-content-wrapper {
           position: relative;
@@ -157,8 +157,8 @@
           100% { transform: translateX(100%); }
         }
         @keyframes m3-wipe-enter {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(0); }
+          0% { transform: translate3d(-101%, 0, 0); }
+          100% { transform: translate3d(0, 0, 0); }
         }
         .m3-exit-wipe {
           position: absolute;
@@ -174,8 +174,8 @@
           animation: m3-wipe-through 1.2s cubic-bezier(0.8, 0, 0.2, 1) both;
         }
         .m3-exit-wipe-1 { background-color: #0b1e4a; animation-delay: 0s; }
-        .m3-exit-wipe-2 { background-color: #fff; animation-delay: 0.12s; }
-        .m3-exit-wipe-3 { background-color: #f8f1e4; animation-delay: 0.24s; }
+        .m3-exit-wipe-2 { background-color: #fff; animation-delay: 0.1s; }
+        .m3-exit-wipe-3 { background-color: #f8f1e4; animation-delay: 0.2s; }
         
         @keyframes m3-wipe-through {
           0% { transform: translate3d(-101%, 0, 0); }
