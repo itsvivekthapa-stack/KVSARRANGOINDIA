@@ -42,47 +42,59 @@ if (container) {
     if (splash) {
       splashCleaned = true;
       const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
+      const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
       
-      // Force layout recalculation to ensure animations trigger reliably
+      // Force hardware acceleration and clear layout
       void splash.offsetHeight;
 
-      // Release the background IMMEDIATELY so the wipes reveal the live app
+      // STUCK PREVENTION: Make background transparent so app is visible underneath
       splash.classList.add("exiting");
       splash.style.backgroundColor = "transparent";
 
-      const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
-      
-      // Phase 1: Start the cinematic Netflix-style forward-zoom
+      // PHASE 1: Cinematic Netflix forward-zoom (scale + blur)
       if (content) {
-        content.style.transition = "opacity 0.9s cubic-bezier(0.4, 0, 1, 1), transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease";
+        content.style.transition = "opacity 0.8s cubic-bezier(0.4, 0, 1, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease";
+        content.style.transform = "scale(2.5) translate3d(0, 0, 0)";
         content.style.opacity = "0";
-        content.style.transform = "scale(2.2) translate3d(0, 0, 0)";
-        content.style.filter = "blur(30px)";
+        content.style.filter = "blur(40px)";
       }
 
-      // Phase 2: Trigger hardware-accelerated wipes
+      // PHASE 2: Trigger exit wipes (hardware-accelerated)
       exitWipes.forEach(wipe => wipe.classList.add("active"));
 
       const finalWipe = exitWipes.item(exitWipes.length - 1);
+      
       const removeSplash = () => {
         if (splash && splash.parentNode) {
+          splash.style.display = 'none'; // Instant hide
           splash.parentNode.removeChild(splash);
           document.body.style.overflow = "";
         }
       };
 
-      // Ensure removal happens precisely when the last wipe clears the screen
-      finalWipe?.addEventListener("animationend", removeSplash, { once: true });
-      setTimeout(removeSplash, 2200); // Bulletproof cleanup timeout
+      // Phase 3: Absolute removal on wipe completion or timeout
+      if (finalWipe) {
+        finalWipe.addEventListener("animationend", removeSplash, { once: true });
+      }
+      setTimeout(removeSplash, 2000); 
     }
   };
+
+  // WATCHDOG: Global recovery if splash gets stuck or window load hangs
+  const splashWatchdog = setTimeout(cleanupSplash, 8000);
 
   const startTime = Date.now();
   window.addEventListener('load', () => {
     const elapsed = Date.now() - startTime;
     const remaining = Math.max(0, MIN_SPLASH_TIME - elapsed);
-    setTimeout(cleanupSplash, remaining);
+    setTimeout(() => {
+      clearTimeout(splashWatchdog);
+      cleanupSplash();
+    }, remaining);
   });
   
-  setTimeout(cleanupSplash, MIN_SPLASH_TIME + 5000);
+  setTimeout(() => {
+    clearTimeout(splashWatchdog);
+    cleanupSplash();
+  }, MIN_SPLASH_TIME + 5000);
 }
