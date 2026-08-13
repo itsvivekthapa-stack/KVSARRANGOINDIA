@@ -172,15 +172,14 @@ export default function Auth() {
 
   if (loading || user) {
     return (
-      <div className="min-h-dvh flex items-center justify-center text-muted-foreground bg-[color:var(--mint-bg)]">
+      <div className="min-h-dvh flex items-center justify-center text-muted-foreground bg-white">
         <Loader2 className="h-5 w-5 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="theme-mint">
-      <AuthShell
+    <AuthShell
       title={mode === "signin" ? "Welcome back!" : "Create account"}
       backTo="/"
       backLabel="Back to home"
@@ -324,7 +323,6 @@ export default function Auth() {
           <FacebookIcon />
         </button>
       </div>
-      </AuthShell>
-    </div>
+    </AuthShell>
   );
 }

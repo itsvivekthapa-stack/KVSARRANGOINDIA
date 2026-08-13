@@ -35,7 +35,7 @@ export function AuthShell({
   };
 
   return (
-    <div className="auth-page bg-[color:var(--mint-bg)]">
+    <div className="auth-page">
       <main className="auth-page-inner">
         <div className={cn("auth-shell", className)}>
           <section className="auth-panel auth-form-panel">
@@ -70,7 +70,7 @@ export function AuthShell({
           </aside>
         </div>
       </main>
-      <footer className="auth-page-footer-fixed bg-[color:var(--mint-bg)]">
+      <footer className="auth-page-footer-fixed">
         <CreditLine variant="admin" />
       </footer>
     </div>
