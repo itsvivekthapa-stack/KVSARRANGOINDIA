@@ -191,13 +191,12 @@
   .m3-loader-bar::after {
     content: '';
     @apply absolute top-0 bottom-0 left-0 bg-primary rounded-full;
-    width: 150%;
-    left: -150%;
-    animation: m3-infinite-slide 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    width: 100%;
+    animation: m3-bar-slide 1.8s linear infinite;
   }
-  @keyframes m3-infinite-slide {
-    0% { left: -150%; }
-    100% { left: 100%; }
+  @keyframes m3-bar-slide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
   }
 
   /* M3 Spinner (Circular Progress) */

@@ -35,7 +35,7 @@
             src="/media/8cc6fc30-cb65-469d-add0-77f4fad9d3cd/arrango-logo.png" 
             alt="Arrango" 
             draggable="false"
-            onload="this.classList.add('loaded')"
+            class="loaded"
             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 20\'%3E%3Ctext y=\'15\' font-family=\'sans-serif\' font-weight=\'bold\' fill=\'%230b1e4a\'%3EAR R A N G O%3C/text%3E%3C/svg%3E'"
           />
         </div>
@@ -77,8 +77,9 @@
         .m3-app-loader-container.exiting .m3-wipe,
         .m3-app-loader-container.exiting .m3-app-loader-text,
         .m3-app-loader-container.exiting .m3-app-progress-rail {
-          opacity: 0;
-          transition: opacity 0.4s ease;
+          opacity: 0 !important;
+          visibility: hidden !important;
+          transition: opacity 0.4s ease, visibility 0.4s ease;
         }
         .m3-wipe-1 {
           background-color: #0b1e4a;
@@ -113,7 +114,7 @@
           justify-content: center;
           align-items: center;
           margin-bottom: clamp(24px, 5vh, 48px);
-          animation: m3-app-portal-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
+          animation: m3-app-portal-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards, m3-app-content-float 6s ease-in-out infinite alternate;
           will-change: transform, opacity;
         }
         .m3-app-logo-wrapper img {
@@ -121,8 +122,7 @@
           height: auto;
           object-fit: contain;
           transform: translate3d(0, 0, 0);
-          opacity: 0;
-          transition: opacity 0.5s ease;
+          opacity: 1;
         }
         .m3-app-logo-wrapper img.loaded {
           opacity: 1;
@@ -149,13 +149,12 @@
           height: 100%;
           background-color: #800000;
           border-radius: 2px;
-          width: 150%;
-          left: -150%;
-          animation: m3-infinite-slide 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+          width: 100%;
+          animation: m3-bar-slide 1.8s linear infinite;
         }
-        @keyframes m3-infinite-slide {
-          0% { left: -150%; }
-          100% { left: 100%; }
+        @keyframes m3-bar-slide {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
         }
         @keyframes m3-wipe-enter {
           0% { transform: translateX(-100%); }
@@ -172,7 +171,7 @@
           will-change: transform;
         }
         .m3-exit-wipe.active {
-          animation: m3-wipe-through 1.4s cubic-bezier(0.8, 0, 0.2, 1) both;
+          animation: m3-wipe-through 1.2s cubic-bezier(0.8, 0, 0.2, 1) both;
         }
         .m3-exit-wipe-1 { background-color: #0b1e4a; animation-delay: 0s; }
         .m3-exit-wipe-2 { background-color: #fff; animation-delay: 0.12s; }
@@ -187,8 +186,8 @@
         @keyframes m3-fade-out { 
           to { 
             opacity: 0; 
-            transform: scale(4.5) translate3d(0, 0, 0); 
-            filter: blur(80px) brightness(1.5) contrast(1.1); 
+            transform: scale(5.5) translate3d(0, 0, 100px); 
+            filter: blur(100px) brightness(2) contrast(1.2); 
           } 
         }
         @keyframes m3-fade-in { to { opacity: 1; } }
@@ -196,9 +195,9 @@
           0% { transform: scale(1.05) translateY(10px) translateZ(0); opacity: 0; filter: blur(5px); }
           100% { transform: scale(1) translateY(0) translateZ(0); opacity: 1; filter: blur(0); }
         }
-        @keyframes m3-infinite-slide {
-          0% { left: -150%; }
-          100% { left: 100%; }
+        @keyframes m3-app-content-float {
+          0% { transform: translateY(0); }
+          100% { transform: translateY(-10px); }
         }
       </style>
     </div>
