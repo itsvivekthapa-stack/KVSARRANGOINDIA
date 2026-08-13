@@ -56,13 +56,14 @@ if (container) {
       // behind it instead of stopping on a fully covered frame.
       exitWipes.forEach(wipe => wipe.classList.add("active"));
 
-      // Phase 2: Fade out content with Netflix-style cinematic zoom
+      // Phase 2: Cinematic Netflix-style zoom reveal
       const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
       if (content) {
-        content.style.transition = "opacity 0.6s cubic-bezier(0.4, 0, 1, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease";
+        // Higher scale and deeper blur for a truly professional cinematic feel
+        content.style.transition = "opacity 0.7s cubic-bezier(0.4, 0, 1, 1), transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease";
         content.style.opacity = "0";
-        content.style.transform = "scale(1.4) translateZ(0)";
-        content.style.filter = "blur(12px)";
+        content.style.transform = "scale(1.8) translate3d(0, 0, 0)";
+        content.style.filter = "blur(20px)";
       }
 
       const removeSplash = () => {
