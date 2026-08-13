@@ -10,7 +10,7 @@
 @layer base {
   :root {
     /* Surfaces */
-    --background: 42 45% 96%;        /* warm ivory (matches mockup) */
+    --background: 210 40% 98%;        /* very soft blue tint ivory */
     --foreground: 0 0% 8%;           /* near-black ink */
 
     --card: 0 0% 100%;
@@ -20,20 +20,20 @@
     --popover-foreground: 0 0% 8%;
 
     /* Brand — KVS maroon + sun gold (from KVS emblem) */
-    --primary: 0 60% 32%;            /* deep KVS maroon */
-    --primary-foreground: 42 45% 97%;
-    --primary-soft: 0 55% 95%;
-    --primary-glow: 0 65% 42%;
+    --primary: 210 100% 35%;            /* Deep Brand Blue */
+    --primary-foreground: 210 40% 98%;
+    --primary-soft: 210 60% 96%;
+    --primary-glow: 210 100% 45%;
 
     /* Accent neutralized — was warm gold; now soft maroon tint so no yellow leaks anywhere */
-    --accent: 0 55% 95%;
-    --accent-foreground: 0 60% 32%;
+    --accent: 210 60% 96%;
+    --accent-foreground: 210 100% 35%;
     --accent-soft: 0 0% 100%;
 
-    --secondary: 40 25% 94%;
+    --secondary: 210 30% 94%;
     --secondary-foreground: 0 0% 8%;
 
-    --muted: 40 20% 94%;
+    --muted: 210 20% 94%;
     --muted-foreground: 30 8% 38%;
 
     --success: 145 55% 32%;
@@ -44,25 +44,25 @@
     --destructive: 0 70% 45%;
     --destructive-foreground: 42 45% 97%;
 
-    --border: 36 20% 86%;
-    --input: 36 20% 86%;
-    --ring: 0 60% 32%;
+    --border: 210 30% 90%;
+    --input: 210 30% 90%;
+    --ring: 210 100% 35%;
 
     --radius: 0.75rem;
 
     --shadow-sm: 0 1px 2px hsl(0 0% 8% / 0.04);
     --shadow-md: 0 4px 14px -4px hsl(0 0% 8% / 0.08);
-    --shadow-lg: 0 18px 40px -18px hsl(0 60% 32% / 0.22);
+    --shadow-lg: 0 18px 40px -18px hsl(210 100% 35% / 0.22);
 
     /* Sidebar — near-black maroon (image 2 vibe) */
-    --sidebar-background: 0 40% 8%;
-    --sidebar-foreground: 42 40% 94%;
-    --sidebar-primary: 36 78% 58%;
-    --sidebar-primary-foreground: 0 0% 6%;
-    --sidebar-accent: 0 35% 14%;
-    --sidebar-accent-foreground: 42 40% 94%;
-    --sidebar-border: 0 30% 16%;
-    --sidebar-ring: 36 78% 58%;
+    --sidebar-background: 210 50% 8%;
+    --sidebar-foreground: 210 40% 94%;
+    --sidebar-primary: 210 100% 45%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 210 35% 14%;
+    --sidebar-accent-foreground: 210 40% 94%;
+    --sidebar-border: 210 30% 16%;
+    --sidebar-ring: 210 100% 45%;
 
     /* Upload workspace — calm blue/lavender, intentionally isolated from maroon brand surfaces */
     --upload-canvas: 220 54% 97%;
@@ -151,7 +151,7 @@
   }
   /* Glass header — aura white with soft blur */
   .glass-header {
-    background: hsl(42 45% 96% / 0.72);
+    background: hsl(210 40% 98% / 0.72);
     backdrop-filter: saturate(160%) blur(18px);
     -webkit-backdrop-filter: saturate(160%) blur(18px);
     border-bottom: 1px solid hsl(var(--border) / 0.7);
@@ -175,12 +175,12 @@
   }
   /* Subtle dotted background pattern (matches mockup) */
   .dotted-bg {
-    background-image: radial-gradient(hsl(0 60% 32% / 0.07) 1px, transparent 1px);
+    background-image: radial-gradient(hsl(210 100% 35% / 0.07) 1px, transparent 1px);
     background-size: 22px 22px;
   }
   /* Maroon footer band */
   .footer-band {
-    background: linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(0 60% 28%) 100%);
+    background: linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(210 100% 30%) 100%);
     color: hsl(var(--primary-foreground));
   }
   
@@ -221,7 +221,7 @@
   }
   /* KVS logo tile — soft cream tile so the emblem stays vivid on maroon */
   .kvs-logo-tile {
-    background: hsl(42 45% 96%);
+    background: hsl(210 40% 98%);
     border-radius: 10px;
     padding: 4px;
     box-shadow: 0 1px 0 hsl(0 0% 100% / 0.5) inset, 0 2px 8px -2px hsl(0 0% 0% / 0.18);
@@ -231,10 +231,10 @@
     width: 86px;
     min-height: 100dvh;
     border-radius: 0 30px 30px 0;
-    background: linear-gradient(180deg, hsl(40 38% 98%) 0%, hsl(36 36% 96%) 100%);
+    background: linear-gradient(180deg, hsl(210 40% 98%) 0%, hsl(210 30% 96%) 100%);
     box-shadow:
       18px 0 52px -42px hsl(0 0% 0% / 0.32),
-      inset -1px 0 0 hsl(34 26% 87% / 0.78),
+      inset -1px 0 0 hsl(210 20% 87% / 0.78),
       inset 1px 0 0 hsl(0 0% 100% / 0.86);
   }
   .ref-sidebar-shell-wide {
@@ -249,7 +249,7 @@
     border-radius: 0 28px 28px 0;
     box-shadow:
       24px 0 68px -38px hsl(0 0% 0% / 0.48),
-      inset -1px 0 0 hsl(34 26% 86% / 0.78);
+      inset -1px 0 0 hsl(210 20% 86% / 0.78);
   }
   .ref-sidebar-logo {
     width: 36px;
@@ -261,16 +261,16 @@
     width: 39px;
     height: 39px;
     border-radius: 999px;
-    background: hsl(36 32% 96%);
+    background: hsl(210 20% 96%);
     color: hsl(0 0% 10%);
     box-shadow:
-      inset 0 0 0 1px hsl(32 20% 87% / 0.76),
+      inset 0 0 0 1px hsl(210 20% 87% / 0.76),
       0 1px 1px hsl(0 0% 100% / 0.92);
     transition: transform 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   }
   .ref-sidebar-slot:hover {
     transform: translateY(-1px);
-    background: hsl(36 34% 93%);
+    background: hsl(210 20% 93%);
   }
   .ref-sidebar-slot-active {
     background: hsl(0 0% 5%);
@@ -288,20 +288,20 @@
     height: 7px;
     border-radius: 999px;
     background: hsl(351 86% 78%);
-    box-shadow: 0 0 0 2px hsl(40 38% 98%);
+    box-shadow: 0 0 0 2px hsl(210 40% 98%);
   }
   .ref-sidebar-avatar {
     width: 39px;
     height: 39px;
     border-radius: 999px;
-    background: hsl(36 32% 96%);
+    background: hsl(210 20% 96%);
     color: hsl(0 0% 10%);
     box-shadow:
-      inset 0 0 0 1px hsl(32 20% 87% / 0.9),
+      inset 0 0 0 1px hsl(210 20% 87% / 0.9),
       0 6px 14px -10px hsl(0 0% 0% / 0.3);
   }
   .ref-sidebar-avatar-fallback {
-    background: linear-gradient(145deg, hsl(0 55% 42%), hsl(0 60% 32%));
+    background: linear-gradient(145deg, hsl(210 100% 45%), hsl(210 100% 35%));
     color: hsl(42 45% 97%);
   }
   /* Subtle entrance for stacked content */
