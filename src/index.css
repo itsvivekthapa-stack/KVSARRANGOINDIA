@@ -1050,7 +1050,7 @@
 }
 
 @keyframes m3-app-portal-bg {
-  0% { background-color: #000; }
+  0% { background-color: #0070F3; }
   100% { background-color: #FFFFFF; }
 }
 
@@ -1063,7 +1063,7 @@
 
 
 .m3-app-loader-container {
-  background-color: #000;
+  background-color: #0070F3;
   display: flex;
   flex-direction: column;
   align-items: center;
