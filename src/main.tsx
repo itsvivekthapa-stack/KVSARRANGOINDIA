@@ -110,9 +110,10 @@ if (container) {
 
       // PHASE 2: Trigger exit wipes (Netflix-style travel)
       exitWipes.forEach((wipe, i) => {
-        (wipe as HTMLElement).style.zIndex = (100 + i).toString();
+        (wipe as HTMLElement).style.zIndex = (99999 + i).toString();
         wipe.classList.add("active");
       });
+
 
       const finalWipe = exitWipes.item(exitWipes.length - 1);
       
