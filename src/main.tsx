@@ -53,10 +53,10 @@ if (container) {
 
       // PHASE 1: Cinematic Exit Animation (Amazon Prime/Netflix forward-motion zoom)
       if (content) {
-        content.style.transition = "opacity 0.6s cubic-bezier(0.4, 0, 1, 1), transform 1.2s cubic-bezier(0.2, 0, 0, 1), filter 0.6s ease";
-        content.style.transform = "scale(5.5) translate3d(0, 0, 100px)";
+        content.style.transition = "opacity 0.8s cubic-bezier(0.4, 0, 1, 1), transform 1.2s cubic-bezier(0.2, 0, 0, 1), filter 0.8s ease";
+        content.style.transform = "scale(6.5) translate3d(0, 0, 100px)";
         content.style.opacity = "0";
-        content.style.filter = "blur(100px) brightness(2) contrast(1.2)";
+        content.style.filter = "blur(120px) brightness(2.5) contrast(1.5)";
       }
 
       // PHASE 2: Trigger exit wipes (hardware-accelerated)
