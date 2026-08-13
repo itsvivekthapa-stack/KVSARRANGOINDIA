@@ -44,6 +44,8 @@
           <div class="m3-app-progress-indicator"></div>
         </div>
       </div>
+      <div id="boot-perf-overlay" style="display: none; position: fixed; bottom: 10px; right: 10px; background: rgba(0,0,0,0.8); color: #00ff00; padding: 10px; font-family: monospace; font-size: 10px; border-radius: 4px; z-index: 100000; pointer-events: none; border: 1px solid #333;"></div>
+
 
       <style>
         .m3-app-loader-container {
@@ -175,9 +177,11 @@
         
         @keyframes m3-wipe-through {
           0% { transform: translate3d(-101%, 0, 0); }
-          45%, 55% { transform: translate3d(0, 0, 0); }
+          30% { transform: translate3d(0, 0, 0); }
+          70% { transform: translate3d(0, 0, 0); }
           100% { transform: translate3d(101%, 0, 0); }
         }
+
         
         @keyframes m3-fade-out { 
           to { 
