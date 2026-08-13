@@ -280,7 +280,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
           <div className={cn("w-full mx-auto", fullWidth ? "max-w-none" : "max-w-6xl")}>{children}</div>
         </main>
         <footer className="px-4 sm:px-6 lg:px-8 pb-4 sm:pb-6">
-          <div className="max-w-6xl mx-auto rounded-2xl bg-[linear-gradient(180deg,#f5eef1_0%,#efe6ea_100%)] ring-1 ring-[#e8dde2] py-3 px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto rounded-2xl bg-[linear-gradient(180deg,#F0F7FF_0%,#E6F2FF_100%)] ring-1 ring-[#D9EBFF] py-3 px-4 sm:px-6">
             <CreditLine variant="admin" />
           </div>
         </footer>
