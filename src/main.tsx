@@ -46,36 +46,34 @@ if (container) {
       // Force layout recalculation to ensure animations trigger reliably
       void splash.offsetHeight;
 
-      // Release the completed intro layers so the travelling exit wipe reveals
-      // the already-rendered homepage rather than another static ivory frame.
+      // Release the background IMMEDIATELY so the wipes reveal the live app
       splash.classList.add("exiting");
+      splash.style.backgroundColor = "transparent";
 
-      const finalWipe = exitWipes.item(exitWipes.length - 1);
-
-      // The wipe travels completely across the viewport, revealing the ready app
-      // behind it instead of stopping on a fully covered frame.
-      exitWipes.forEach(wipe => wipe.classList.add("active"));
-
-      // Phase 2: Cinematic Netflix-style zoom reveal
       const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
+      
+      // Phase 1: Start the cinematic Netflix-style forward-zoom
       if (content) {
-        // Higher scale and deeper blur for a truly professional cinematic feel
-        content.style.transition = "opacity 0.7s cubic-bezier(0.4, 0, 1, 1), transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease";
+        content.style.transition = "opacity 0.9s cubic-bezier(0.4, 0, 1, 1), transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease";
         content.style.opacity = "0";
-        content.style.transform = "scale(1.8) translate3d(0, 0, 0)";
-        content.style.filter = "blur(20px)";
+        content.style.transform = "scale(2.2) translate3d(0, 0, 0)";
+        content.style.filter = "blur(30px)";
       }
 
+      // Phase 2: Trigger hardware-accelerated wipes
+      exitWipes.forEach(wipe => wipe.classList.add("active"));
+
+      const finalWipe = exitWipes.item(exitWipes.length - 1);
       const removeSplash = () => {
         if (splash && splash.parentNode) {
           splash.parentNode.removeChild(splash);
+          document.body.style.overflow = "";
         }
       };
 
-      // Remove on the real animation boundary; retain a safety timeout for
-      // background tabs and browsers that suppress animation events.
+      // Ensure removal happens precisely when the last wipe clears the screen
       finalWipe?.addEventListener("animationend", removeSplash, { once: true });
-      setTimeout(removeSplash, 1800);
+      setTimeout(removeSplash, 2200); // Bulletproof cleanup timeout
     }
   };
 
