@@ -709,7 +709,7 @@
     width: auto;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 20px 32px hsl(140 25% 25% / 0.12));
+    filter: drop-shadow(0 20px 32px hsl(210 100% 25% / 0.12));
     animation: authFadeSwap 500ms ease;
   }
   .auth-showcase-avatar {
@@ -719,7 +719,7 @@
     border-radius: 999px;
     background: hsl(0 0% 100%);
     padding: 4px;
-    box-shadow: 0 10px 22px -12px hsl(140 25% 20% / 0.32);
+    box-shadow: 0 10px 22px -12px hsl(210 100% 20% / 0.32);
     overflow: hidden;
     animation: authFloat 6s ease-in-out infinite;
   }
@@ -738,13 +738,13 @@
   }
   .auth-showcase-dot {
     width: 6px; height: 6px; border-radius: 999px;
-    background: hsl(88 15% 76%);
+    background: hsl(210 20% 76%);
     border: 0;
     padding: 0;
     cursor: pointer;
     transition: width 220ms ease, background-color 220ms ease;
   }
-  .auth-showcase-dot.is-active { width: 22px; background: hsl(0 0% 15%); }
+  .auth-showcase-dot.is-active { width: 22px; background: hsl(210 100% 35%); }
   .auth-showcase-tagline {
     text-align: center;
     font-size: 1rem;
