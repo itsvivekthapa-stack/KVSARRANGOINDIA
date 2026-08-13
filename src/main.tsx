@@ -51,12 +51,12 @@ if (container) {
       splash.classList.add("exiting");
       splash.style.backgroundColor = "transparent";
 
-      // PHASE 1: Cinematic Netflix forward-zoom (scale + blur)
+      // PHASE 1: Deep Cinematic Netflix forward-zoom (Extreme scale + brightness + blur)
       if (content) {
-        content.style.transition = "opacity 0.8s cubic-bezier(0.4, 0, 1, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease";
-        content.style.transform = "scale(2.5) translate3d(0, 0, 0)";
+        content.style.transition = "opacity 0.9s cubic-bezier(0.4, 0, 1, 1), transform 2.0s cubic-bezier(0.22, 1, 0.36, 1), filter 0.9s ease";
+        content.style.transform = "scale(3.2) translate3d(0, 0, 0)";
         content.style.opacity = "0";
-        content.style.filter = "blur(40px)";
+        content.style.filter = "blur(60px) brightness(1.3)";
       }
 
       // PHASE 2: Trigger exit wipes (hardware-accelerated)
@@ -76,12 +76,12 @@ if (container) {
       if (finalWipe) {
         finalWipe.addEventListener("animationend", removeSplash, { once: true });
       }
-      setTimeout(removeSplash, 2000); 
+      setTimeout(removeSplash, 2600); 
     }
   };
 
   // WATCHDOG: Global recovery if splash gets stuck or window load hangs
-  const splashWatchdog = setTimeout(cleanupSplash, 8000);
+  const splashWatchdog = setTimeout(cleanupSplash, 12000); // Extended watchdog for smartboards/slower assets
 
   const startTime = Date.now();
   window.addEventListener('load', () => {
