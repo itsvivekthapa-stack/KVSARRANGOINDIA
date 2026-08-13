@@ -153,9 +153,14 @@
         @keyframes m3-netflix-exit {
           to {
             opacity: 0;
-            transform: scale(4) translateZ(0);
-            filter: blur(40px) brightness(1.5);
+            transform: scale(3.5) translateZ(0);
+            filter: blur(50px) brightness(1.8);
           }
+        }
+        
+        .m3-app-loader-container.ready .m3-app-content-wrapper {
+          opacity: 1;
+          transform: scale(1);
         }
         
         .m3-app-loader-container.exiting {
