@@ -149,13 +149,12 @@
           height: 100%;
           background-color: #800000;
           border-radius: 2px;
-          width: 150%;
-          left: -150%;
-          animation: m3-infinite-slide 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+          width: 100%;
+          animation: m3-infinite-slide 1.8s linear infinite;
         }
         @keyframes m3-infinite-slide {
-          0% { left: -150%; }
-          100% { left: 100%; }
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
         }
         @keyframes m3-wipe-enter {
           0% { transform: translateX(-100%); }
@@ -197,8 +196,8 @@
           100% { transform: scale(1) translateY(0) translateZ(0); opacity: 1; filter: blur(0); }
         }
         @keyframes m3-infinite-slide {
-          0% { left: -150%; }
-          100% { left: 100%; }
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
         }
       </style>
     </div>
