@@ -53,10 +53,10 @@ if (container) {
 
       // PHASE 1: Cinematic Exit Animation (Amazon Prime/Netflix forward-motion zoom)
       if (content) {
-        content.style.transition = "opacity 0.8s cubic-bezier(0.4, 0, 1, 1), transform 1.6s cubic-bezier(0.2, 0, 0, 1), filter 0.8s ease";
-        content.style.transform = "scale(4.5) translate3d(0, 0, 0)";
+        content.style.transition = "opacity 0.6s cubic-bezier(0.4, 0, 1, 1), transform 1.2s cubic-bezier(0.2, 0, 0, 1), filter 0.6s ease";
+        content.style.transform = "scale(5.5) translate3d(0, 0, 100px)";
         content.style.opacity = "0";
-        content.style.filter = "blur(80px) brightness(1.5) contrast(1.1)";
+        content.style.filter = "blur(100px) brightness(2) contrast(1.2)";
       }
 
       // PHASE 2: Trigger exit wipes (hardware-accelerated)
@@ -76,7 +76,7 @@ if (container) {
       if (finalWipe) {
         finalWipe.addEventListener("animationend", removeSplash, { once: true });
       }
-      setTimeout(removeSplash, 1800); 
+      setTimeout(removeSplash, 1400); 
     }
   };
 
