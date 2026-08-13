@@ -76,7 +76,7 @@ if (container) {
       if (finalWipe) {
         finalWipe.addEventListener("animationend", removeSplash, { once: true });
       }
-      setTimeout(removeSplash, 2000); 
+      setTimeout(removeSplash, 2600); 
     }
   };
 
