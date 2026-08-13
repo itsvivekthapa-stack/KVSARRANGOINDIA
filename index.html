@@ -6,6 +6,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="image" href="/media/8cc6fc30-cb65-469d-add0-77f4fad9d3cd/arrango-logo.png" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Archivo+Black&display=swap"
@@ -31,7 +32,7 @@
 
       <div class="m3-app-content-wrapper">
         <div class="m3-app-logo-wrapper">
-          <img src="/media/8cc6fc30-cb65-469d-add0-77f4fad9d3cd/arrango-logo.png" alt="KVS Arrango" draggable="false" />
+          <img src="/media/8cc6fc30-cb65-469d-add0-77f4fad9d3cd/arrango-logo.png" alt="KVS Arrango" draggable="false" width="280" height="80" />
         </div>
         <div class="m3-app-loader-text">Loading Arrango…</div>
         <div class="m3-app-spinner"></div>
@@ -105,6 +106,7 @@
           height: auto;
           filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.2));
           display: block;
+          image-rendering: -webkit-optimize-contrast;
         }
         .m3-app-loader-text {
           font-size: 14px;
