@@ -192,9 +192,9 @@
     content: '';
     @apply absolute top-0 bottom-0 left-0 bg-primary rounded-full;
     width: 100%;
-    animation: m3-infinite-slide 1.8s linear infinite;
+    animation: m3-bar-slide 1.8s linear infinite;
   }
-  @keyframes m3-infinite-slide {
+  @keyframes m3-bar-slide {
     0% { transform: translateX(-100%); }
     100% { transform: translateX(100%); }
   }
