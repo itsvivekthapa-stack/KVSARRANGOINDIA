@@ -85,12 +85,18 @@
         .m3-app-logo-wrapper {
           width: 90vw;
           max-width: 320px;
-          margin-bottom: 32px;
+          margin-bottom: clamp(24px, 5vh, 48px);
+          will-change: transform, opacity;
         }
         .m3-app-logo-wrapper img {
           width: 100%;
           height: auto;
+          opacity: 0;
+          transition: opacity 0.5s ease;
           filter: drop-shadow(0 4px 12px rgba(0,0,0,0.05));
+        }
+        .m3-app-logo-wrapper img.loaded {
+          opacity: 1;
         }
         .m3-app-loader-text {
           font-family: system-ui, -apple-system, sans-serif;
