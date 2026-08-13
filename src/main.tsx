@@ -50,7 +50,6 @@ if (container) {
       splash.classList.add("exiting");
       splash.style.backgroundColor = "transparent";
 
-      const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
       const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
       
       // Phase 1: Start the cinematic Netflix-style forward-zoom
