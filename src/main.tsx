@@ -33,55 +33,44 @@ if (container) {
   const root = createRoot(container);
   root.render(<App />);
 
-  const MIN_SPLASH_TIME = 3500;
+  const MIN_SPLASH_TIME = 3200;
   let splashCleaned = false;
 
   const cleanupSplash = () => {
     if (splashCleaned) return;
     const splash = document.getElementById("kvs-boot");
-    if (splash) {
-      splashCleaned = true;
-      const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
-      const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
-      
-      // Force hardware acceleration and clear layout
-      void splash.offsetHeight;
-
-      // STUCK PREVENTION: Make background transparent so app is visible underneath
-      splash.classList.add("exiting");
-      splash.style.backgroundColor = "transparent";
-
-      // PHASE 1: Cinematic Exit Animation (Amazon Prime/Netflix forward-motion zoom)
-      if (content) {
-        content.style.transition = "opacity 0.8s cubic-bezier(0.4, 0, 1, 1), transform 1.2s cubic-bezier(0.2, 0, 0, 1), filter 0.8s ease";
-        content.style.transform = "scale(6.5) translate3d(0, 0, 100px)";
-        content.style.opacity = "0";
-        content.style.filter = "blur(120px) brightness(2.5) contrast(1.5)";
-      }
-
-      // PHASE 2: Trigger exit wipes (hardware-accelerated)
+    if (!splash) return;
+    
+    splashCleaned = true;
+    const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
+    
+    // 1. Trigger Prime Video / Netflix scale-out immediately
+    splash.classList.add("exiting");
+    
+    // 2. Start exit wipes with a tiny staggered delay for visual momentum
+    setTimeout(() => {
       exitWipes.forEach(wipe => wipe.classList.add("active"));
+    }, 100);
 
-      const finalWipe = exitWipes.item(exitWipes.length - 1);
-      
-      const removeSplash = () => {
-        if (splash && splash.parentNode) {
-          splash.style.display = 'none'; // Instant hide
-          splash.parentNode.removeChild(splash);
-          document.body.style.overflow = "";
-        }
-      };
-
-      // Phase 3: Absolute removal on wipe completion or timeout
-      if (finalWipe) {
-        finalWipe.addEventListener("animationend", removeSplash, { once: true });
+    const removeSplash = () => {
+      if (splash && splash.parentNode) {
+        splash.style.display = 'none';
+        splash.parentNode.removeChild(splash);
+        document.body.style.overflow = "";
       }
-      setTimeout(removeSplash, 1400); 
+    };
+
+    // 3. Absolute cleanup after wipes finish (1s duration + 0.2s max delay)
+    const finalWipe = exitWipes.item(exitWipes.length - 1);
+    if (finalWipe) {
+      finalWipe.addEventListener("animationend", removeSplash, { once: true });
     }
+    
+    // Safety fallback
+    setTimeout(removeSplash, 1500);
   };
 
-  // WATCHDOG: Global recovery if splash gets stuck or window load hangs
-  const splashWatchdog = setTimeout(cleanupSplash, 12000); // Extended watchdog for smartboards/slower assets
+  const splashWatchdog = setTimeout(cleanupSplash, 10000);
 
   const startTime = Date.now();
   window.addEventListener('load', () => {
@@ -93,8 +82,9 @@ if (container) {
     }, remaining);
   });
   
+  // Hard limit for splash visibility
   setTimeout(() => {
     clearTimeout(splashWatchdog);
     cleanupSplash();
-  }, MIN_SPLASH_TIME + 5000);
+  }, MIN_SPLASH_TIME + 4000);
 }

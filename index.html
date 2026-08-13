@@ -35,8 +35,8 @@
             src="/media/8cc6fc30-cb65-469d-add0-77f4fad9d3cd/arrango-logo.png" 
             alt="Arrango" 
             draggable="false"
-            class="loaded"
-            onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 20\'%3E%3Ctext y=\'15\' font-family=\'sans-serif\' font-weight=\'bold\' fill=\'%230b1e4a\'%3EAR R A N G O%3C/text%3E%3C/svg%3E'"
+            onload="this.style.opacity='1'; this.parentNode.style.opacity='1'; document.getElementById('kvs-boot').classList.add('ready');"
+            onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 20\'%3E%3Ctext y=\'15\' font-family=\'sans-serif\' font-weight=\'bold\' fill=\'%230b1e4a\'%3EAR R A N G O%3C/text%3E%3C/svg%3E'; this.style.opacity='1'; this.parentNode.style.opacity='1'; document.getElementById('kvs-boot').classList.add('ready');"
           />
         </div>
         <div class="m3-app-loader-text">Loading Arrango…</div>
@@ -47,55 +47,31 @@
 
       <style>
         .m3-app-loader-container {
-          background-color: #f8f1e4;
+          background-color: #0b1e4a;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          text-align: center;
           height: 100vh;
           width: 100vw;
           position: fixed;
           inset: 0;
           z-index: 99999;
-          font-family: system-ui, -apple-system, sans-serif;
           overflow: hidden;
-          transition: background-color 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+          transition: background-color 0.6s cubic-bezier(0.23, 1, 0.32, 1);
         }
         .m3-wipe {
           position: absolute;
           inset: 0;
           width: 100%;
           height: 100%;
-          transform: translateX(-100%);
+          transform: translateX(-101%);
           pointer-events: none;
         }
-        .m3-app-loader-container.exiting {
-          background-color: transparent !important;
-          pointer-events: none;
-        }
-        .m3-app-loader-container.exiting .m3-wipe,
-        .m3-app-loader-container.exiting .m3-app-loader-text,
-        .m3-app-loader-container.exiting .m3-app-progress-rail {
-          opacity: 0 !important;
-          visibility: hidden !important;
-          transition: opacity 0.4s ease, visibility 0.4s ease;
-        }
-        .m3-wipe-1 {
-          background-color: #0b1e4a;
-          z-index: 1;
-          animation: m3-wipe-through 1.2s cubic-bezier(0.8, 0, 0.2, 1) forwards;
-        }
-        .m3-wipe-2 {
-          background-color: #fff;
-          z-index: 2;
-          animation: m3-wipe-through 1.2s cubic-bezier(0.8, 0, 0.2, 1) 0.1s forwards;
-        }
-        .m3-wipe-3 {
-          background-color: #f8f1e4;
-          z-index: 3;
-          animation: m3-wipe-through 1.2s cubic-bezier(0.8, 0, 0.2, 1) 0.2s forwards;
-        }
+        .m3-wipe-1 { background-color: #800000; z-index: 1; animation: m3-wipe-in 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+        .m3-wipe-2 { background-color: #fff; z-index: 2; animation: m3-wipe-in 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.1s forwards; }
+        .m3-wipe-3 { background-color: #f8f1e4; z-index: 3; animation: m3-wipe-in 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.2s forwards; }
+
         .m3-app-content-wrapper {
           position: relative;
           z-index: 10;
@@ -103,103 +79,102 @@
           flex-direction: column;
           align-items: center;
           opacity: 0;
-          animation: m3-fade-in 0.8s ease-out 0.8s forwards;
+          transform: scale(0.95);
+          transition: opacity 0.6s cubic-bezier(0.23, 1, 0.32, 1), transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
         }
         .m3-app-logo-wrapper {
-          position: relative;
           width: 90vw;
-          max-width: 400px;
-          aspect-ratio: 4 / 1;
-          display: flex;
-          justify-content: center;
-          align-items: center;
+          max-width: 320px;
           margin-bottom: clamp(24px, 5vh, 48px);
-          animation: m3-app-portal-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards, m3-app-content-float 6s ease-in-out infinite alternate;
           will-change: transform, opacity;
+          opacity: 0;
+          transition: opacity 0.5s ease;
         }
         .m3-app-logo-wrapper img {
           width: 100%;
           height: auto;
-          object-fit: contain;
-          transform: translate3d(0, 0, 0);
-          opacity: 1;
-        }
-        .m3-app-logo-wrapper img.loaded {
-          opacity: 1;
+          opacity: 0;
+          transition: opacity 0.5s ease;
+          filter: drop-shadow(0 4px 12px rgba(0,0,0,0.05));
         }
         .m3-app-loader-text {
+          font-family: system-ui, -apple-system, sans-serif;
           font-size: 14px;
-          font-weight: 500;
-          color: #1c1b1f;
-          margin-top: 12px;
+          font-weight: 600;
+          color: #0b1e4a;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
           margin-bottom: 24px;
-          text-align: center;
-          opacity: 0.8;
+          opacity: 0.7;
         }
         .m3-app-progress-rail {
-          width: 240px;
-          height: 4px;
-          background-color: rgba(0,0,0,0.1);
-          border-radius: 2px;
+          width: 200px;
+          height: 3px;
+          background-color: rgba(11, 30, 74, 0.1);
+          border-radius: 10px;
           overflow: hidden;
           position: relative;
         }
         .m3-app-progress-indicator {
           position: absolute;
           height: 100%;
-          background-color: #800000;
-          border-radius: 2px;
           width: 100%;
-          animation: m3-bar-slide 1.8s linear infinite;
+          background-color: #800000;
+          border-radius: 10px;
+          animation: m3-progress-loop 2s linear infinite;
         }
-        @keyframes m3-bar-slide {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(100%); }
-        }
-        @keyframes m3-wipe-enter {
-          0% { transform: translate3d(-101%, 0, 0); }
-          100% { transform: translate3d(0, 0, 0); }
-        }
+
         .m3-exit-wipe {
           position: absolute;
           inset: 0;
-          width: 100%;
-          height: 100%;
-          transform: translate3d(-101%, 0, 0);
           z-index: 50;
+          transform: translateX(-101%);
           pointer-events: none;
-          will-change: transform;
         }
         .m3-exit-wipe.active {
-          animation: m3-wipe-through 1.2s cubic-bezier(0.8, 0, 0.2, 1) both;
+          animation: m3-wipe-out 1s cubic-bezier(0.7, 0, 0.3, 1) forwards;
         }
         .m3-exit-wipe-1 { background-color: #0b1e4a; animation-delay: 0s; }
-        .m3-exit-wipe-2 { background-color: #fff; animation-delay: 0.1s; }
-        .m3-exit-wipe-3 { background-color: #f8f1e4; animation-delay: 0.2s; }
-        
-        @keyframes m3-wipe-through {
-          0% { transform: translate3d(-101%, 0, 0); }
-          45%, 55% { transform: translate3d(0, 0, 0); }
-          100% { transform: translate3d(101%, 0, 0); }
+        .m3-exit-wipe-2 { background-color: #800000; animation-delay: 0.1s; }
+        .m3-exit-wipe-3 { background-color: #fff; animation-delay: 0.2s; }
+
+        @keyframes m3-wipe-in { to { transform: translateX(0); } }
+        @keyframes m3-wipe-out {
+          0% { transform: translateX(-101%); }
+          100% { transform: translateX(101%); }
+        }
+        @keyframes m3-content-appear {
+          to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes m3-progress-loop {
+          0% { transform: translateX(-150%); }
+          100% { transform: translateX(150%); }
+        }
+        @keyframes m3-netflix-exit {
+          to {
+            opacity: 0;
+            transform: scale(3.5) translateZ(0);
+            filter: blur(50px) brightness(1.8);
+          }
         }
         
-        @keyframes m3-fade-out { 
-          to { 
-            opacity: 0; 
-            transform: scale(5.5) translate3d(0, 0, 100px); 
-            filter: blur(100px) brightness(2) contrast(1.2); 
-          } 
+        .m3-app-loader-container.ready .m3-app-content-wrapper {
+          opacity: 1;
+          transform: scale(1);
         }
-        @keyframes m3-fade-in { to { opacity: 1; } }
-        @keyframes m3-app-portal-enter {
-          0% { transform: scale(1.05) translateY(10px) translateZ(0); opacity: 0; filter: blur(5px); }
-          100% { transform: scale(1) translateY(0) translateZ(0); opacity: 1; filter: blur(0); }
+        
+        .m3-app-loader-container.exiting {
+          background-color: transparent !important;
+          pointer-events: none;
         }
-        @keyframes m3-app-content-float {
-          0% { transform: translateY(0); }
-          100% { transform: translateY(-10px); }
+        .m3-app-loader-container.exiting .m3-app-content-wrapper {
+          animation: m3-netflix-exit 0.8s cubic-bezier(0.7, 0, 0.3, 1) forwards;
         }
-      </style>
+        .m3-app-loader-container.exiting .m3-app-loader-text,
+        .m3-app-loader-container.exiting .m3-app-progress-rail {
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
