@@ -10,30 +10,30 @@
 @layer base {
   :root {
     /* Surfaces */
-    --background: 42 45% 96%;        /* warm ivory (matches mockup) */
-    --foreground: 0 0% 8%;           /* near-black ink */
+    --background: 210 40% 98%;        /* very soft blue tint ivory */
+    --foreground: 210 100% 5%;           /* near-black ink with blue tint */
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
+    --card-foreground: 210 100% 5%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 8%;
 
     /* Brand — KVS maroon + sun gold (from KVS emblem) */
-    --primary: 0 60% 32%;            /* deep KVS maroon */
-    --primary-foreground: 42 45% 97%;
-    --primary-soft: 0 55% 95%;
-    --primary-glow: 0 65% 42%;
+    --primary: 210 100% 35%;            /* Deep Brand Blue */
+    --primary-foreground: 210 40% 98%;
+    --primary-soft: 210 60% 96%;
+    --primary-glow: 210 100% 45%;
 
     /* Accent neutralized — was warm gold; now soft maroon tint so no yellow leaks anywhere */
-    --accent: 0 55% 95%;
-    --accent-foreground: 0 60% 32%;
+    --accent: 210 60% 96%;
+    --accent-foreground: 210 100% 35%;
     --accent-soft: 0 0% 100%;
 
-    --secondary: 40 25% 94%;
+    --secondary: 210 30% 94%;
     --secondary-foreground: 0 0% 8%;
 
-    --muted: 40 20% 94%;
+    --muted: 210 20% 94%;
     --muted-foreground: 30 8% 38%;
 
     --success: 145 55% 32%;
@@ -44,25 +44,25 @@
     --destructive: 0 70% 45%;
     --destructive-foreground: 42 45% 97%;
 
-    --border: 36 20% 86%;
-    --input: 36 20% 86%;
-    --ring: 0 60% 32%;
+    --border: 210 30% 90%;
+    --input: 210 30% 90%;
+    --ring: 210 100% 35%;
 
     --radius: 0.75rem;
 
     --shadow-sm: 0 1px 2px hsl(0 0% 8% / 0.04);
     --shadow-md: 0 4px 14px -4px hsl(0 0% 8% / 0.08);
-    --shadow-lg: 0 18px 40px -18px hsl(0 60% 32% / 0.22);
+    --shadow-lg: 0 18px 40px -18px hsl(210 100% 35% / 0.22);
 
     /* Sidebar — near-black maroon (image 2 vibe) */
-    --sidebar-background: 0 40% 8%;
-    --sidebar-foreground: 42 40% 94%;
-    --sidebar-primary: 36 78% 58%;
-    --sidebar-primary-foreground: 0 0% 6%;
-    --sidebar-accent: 0 35% 14%;
-    --sidebar-accent-foreground: 42 40% 94%;
-    --sidebar-border: 0 30% 16%;
-    --sidebar-ring: 36 78% 58%;
+    --sidebar-background: 210 50% 8%;
+    --sidebar-foreground: 210 40% 94%;
+    --sidebar-primary: 210 100% 45%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 210 35% 14%;
+    --sidebar-accent-foreground: 210 40% 94%;
+    --sidebar-border: 210 30% 16%;
+    --sidebar-ring: 210 100% 45%;
 
     /* Upload workspace — calm blue/lavender, intentionally isolated from maroon brand surfaces */
     --upload-canvas: 220 54% 97%;
@@ -151,7 +151,7 @@
   }
   /* Glass header — aura white with soft blur */
   .glass-header {
-    background: hsl(42 45% 96% / 0.72);
+    background: hsl(210 40% 98% / 0.72);
     backdrop-filter: saturate(160%) blur(18px);
     -webkit-backdrop-filter: saturate(160%) blur(18px);
     border-bottom: 1px solid hsl(var(--border) / 0.7);
@@ -175,12 +175,12 @@
   }
   /* Subtle dotted background pattern (matches mockup) */
   .dotted-bg {
-    background-image: radial-gradient(hsl(0 60% 32% / 0.07) 1px, transparent 1px);
+    background-image: radial-gradient(hsl(210 100% 35% / 0.07) 1px, transparent 1px);
     background-size: 22px 22px;
   }
   /* Maroon footer band */
   .footer-band {
-    background: linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(0 60% 28%) 100%);
+    background: linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(210 100% 30%) 100%);
     color: hsl(var(--primary-foreground));
   }
   
@@ -221,7 +221,7 @@
   }
   /* KVS logo tile — soft cream tile so the emblem stays vivid on maroon */
   .kvs-logo-tile {
-    background: hsl(42 45% 96%);
+    background: hsl(210 40% 98%);
     border-radius: 10px;
     padding: 4px;
     box-shadow: 0 1px 0 hsl(0 0% 100% / 0.5) inset, 0 2px 8px -2px hsl(0 0% 0% / 0.18);
@@ -231,10 +231,10 @@
     width: 86px;
     min-height: 100dvh;
     border-radius: 0 30px 30px 0;
-    background: linear-gradient(180deg, hsl(40 38% 98%) 0%, hsl(36 36% 96%) 100%);
+    background: linear-gradient(180deg, hsl(210 40% 98%) 0%, hsl(210 30% 96%) 100%);
     box-shadow:
       18px 0 52px -42px hsl(0 0% 0% / 0.32),
-      inset -1px 0 0 hsl(34 26% 87% / 0.78),
+      inset -1px 0 0 hsl(210 20% 87% / 0.78),
       inset 1px 0 0 hsl(0 0% 100% / 0.86);
   }
   .ref-sidebar-shell-wide {
@@ -249,7 +249,7 @@
     border-radius: 0 28px 28px 0;
     box-shadow:
       24px 0 68px -38px hsl(0 0% 0% / 0.48),
-      inset -1px 0 0 hsl(34 26% 86% / 0.78);
+      inset -1px 0 0 hsl(210 20% 86% / 0.78);
   }
   .ref-sidebar-logo {
     width: 36px;
@@ -261,16 +261,16 @@
     width: 39px;
     height: 39px;
     border-radius: 999px;
-    background: hsl(36 32% 96%);
+    background: hsl(210 20% 96%);
     color: hsl(0 0% 10%);
     box-shadow:
-      inset 0 0 0 1px hsl(32 20% 87% / 0.76),
+      inset 0 0 0 1px hsl(210 20% 87% / 0.76),
       0 1px 1px hsl(0 0% 100% / 0.92);
     transition: transform 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   }
   .ref-sidebar-slot:hover {
     transform: translateY(-1px);
-    background: hsl(36 34% 93%);
+    background: hsl(210 20% 93%);
   }
   .ref-sidebar-slot-active {
     background: hsl(0 0% 5%);
@@ -288,20 +288,20 @@
     height: 7px;
     border-radius: 999px;
     background: hsl(351 86% 78%);
-    box-shadow: 0 0 0 2px hsl(40 38% 98%);
+    box-shadow: 0 0 0 2px hsl(210 40% 98%);
   }
   .ref-sidebar-avatar {
     width: 39px;
     height: 39px;
     border-radius: 999px;
-    background: hsl(36 32% 96%);
+    background: hsl(210 20% 96%);
     color: hsl(0 0% 10%);
     box-shadow:
-      inset 0 0 0 1px hsl(32 20% 87% / 0.9),
+      inset 0 0 0 1px hsl(210 20% 87% / 0.9),
       0 6px 14px -10px hsl(0 0% 0% / 0.3);
   }
   .ref-sidebar-avatar-fallback {
-    background: linear-gradient(145deg, hsl(0 55% 42%), hsl(0 60% 32%));
+    background: linear-gradient(145deg, hsl(210 100% 45%), hsl(210 100% 35%));
     color: hsl(42 45% 97%);
   }
   /* Subtle entrance for stacked content */
@@ -408,7 +408,7 @@
   .auth-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .auth-profile-meta { display: flex; flex-direction: column; min-width: 0; }
   .auth-profile-name { font-weight: 600; font-size: 0.98rem; color: hsl(0 0% 10%); margin: 0; }
-  .auth-profile-email { font-size: 0.82rem; color: hsl(0 0% 45%); margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; }
+  .auth-profile-email { font-size: 0.82rem; color: hsl(210 20% 45%); margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; }
 
   .auth-shell {
     width: min(1200px, 100%);
@@ -462,7 +462,7 @@
     text-decoration: none;
     transition: background 160ms ease, color 160ms ease, transform 160ms ease;
   }
-  .auth-back-btn:hover { background: #f3f4f6; color: #111827; transform: translateX(-2px); }
+  .auth-back-btn:hover { background: #e6f2ff; color: #0056b3; transform: translateX(-2px); }
   .auth-back-btn:focus-visible { outline: 2px solid #111827; outline-offset: 2px; }
   .auth-eyebrow { display: none; }
   .auth-title {
@@ -472,13 +472,13 @@
     font-size: clamp(2.25rem, 4.4vw, 3rem);
     line-height: 1.05;
     letter-spacing: -0.035em;
-    color: hsl(0 0% 6%);
+    color: hsl(210 100% 10%);
   }
   .auth-description {
     margin: 12px 0 0;
     font-size: 0.9rem;
     line-height: 1.55;
-    color: hsl(0 0% 42%);
+    color: hsl(210 20% 42%);
     max-width: 360px;
   }
   .auth-description strong { color: hsl(0 0% 10%); font-weight: 700; }
@@ -493,13 +493,13 @@
     font-weight: 500;
     line-height: 1.5;
     color: hsl(0 0% 14%);
-    background: hsl(150 55% 96%);
+    background: hsl(210 100% 96%);
     border-radius: 20px;
     letter-spacing: -0.005em;
   }
   .auth-inline-tagline strong {
     font-weight: 800;
-    color: hsl(0 0% 6%);
+    color: hsl(210 100% 10%);
     letter-spacing: -0.01em;
   }
   .auth-form-stack {
@@ -519,8 +519,8 @@
   .auth-input {
     height: 52px;
     border-radius: 999px !important;
-    border: 1.5px solid hsl(0 0% 88%) !important;
-    background: hsl(0 0% 100%) !important;
+    border: 1.5px solid hsl(210 30% 88%) !important;
+    background: hsl(210 40% 98%) !important;
     padding-inline: 22px !important;
     color: hsl(0 0% 10%) !important;
     font-size: 0.95rem;
@@ -531,7 +531,7 @@
   .auth-input:focus-visible {
     outline: none !important;
     border-color: hsl(0 0% 18%) !important;
-    box-shadow: 0 0 0 3px hsl(0 0% 0% / 0.05) !important;
+    box-shadow: 0 0 0 3px hsl(210 100% 35% / 0.10) !important;
   }
   .auth-input::placeholder { color: hsl(0 0% 55%); }
   .auth-password-input { padding-right: 52px !important; }
@@ -551,21 +551,21 @@
     height: 52px !important;
     width: 100%;
     border-radius: 999px !important;
-    background: hsl(0 0% 6%) !important;
-    color: hsl(0 0% 100%) !important;
+    background: hsl(210 100% 35%) !important;
+    color: hsl(210 40% 98%) !important;
     font-weight: 600 !important;
     font-size: 0.98rem !important;
     box-shadow: none !important;
     border: 0 !important;
     margin-top: 4px;
   }
-  .auth-submit:hover:not(:disabled) { background: hsl(0 0% 14%) !important; }
+  .auth-submit:hover:not(:disabled) { background: hsl(210 100% 30%) !important; }
   .auth-secondary-submit {
     height: 50px !important;
     width: 100%;
     border-radius: 999px !important;
-    background: hsl(0 0% 6%) !important;
-    color: hsl(0 0% 100%) !important;
+    background: hsl(210 100% 35%) !important;
+    color: hsl(210 40% 98%) !important;
   }
   .auth-divider-row {
     display: flex;
@@ -594,8 +594,8 @@
     height: 48px;
     border-radius: 999px;
     border: 0;
-    background: hsl(0 0% 6%);
-    color: hsl(0 0% 100%);
+    background: hsl(210 100% 35%);
+    color: hsl(210 40% 98%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -604,7 +604,7 @@
     box-shadow: 0 6px 16px -8px hsl(0 0% 0% / 0.32);
     opacity: 1;
   }
-  .auth-social-btn:hover { background: hsl(0 0% 18%); transform: translateY(-1px); }
+  .auth-social-btn:hover { background: hsl(210 100% 45%); transform: translateY(-1px); }
   .auth-social-btn:disabled { cursor: not-allowed; opacity: 0.9; }
   .auth-social-btn svg { width: 18px; height: 18px; }
   .auth-inline-footer {
@@ -622,7 +622,7 @@
     padding: 0;
     font-size: 0.9rem;
     font-weight: 600;
-    color: hsl(140 45% 38%);
+    color: hsl(210 100% 35%);
     cursor: pointer;
     text-decoration: none;
   }
@@ -679,7 +679,7 @@
     position: relative;
     overflow: hidden;
     border-radius: 28px;
-    background: hsl(88 28% 90%);
+    background: hsl(210 60% 92%);
     border: 0;
     padding: 32px 28px 28px;
     min-height: 460px;
@@ -709,7 +709,7 @@
     width: auto;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 20px 32px hsl(140 25% 25% / 0.12));
+    filter: drop-shadow(0 20px 32px hsl(210 100% 25% / 0.12));
     animation: authFadeSwap 500ms ease;
   }
   .auth-showcase-avatar {
@@ -719,7 +719,7 @@
     border-radius: 999px;
     background: hsl(0 0% 100%);
     padding: 4px;
-    box-shadow: 0 10px 22px -12px hsl(140 25% 20% / 0.32);
+    box-shadow: 0 10px 22px -12px hsl(210 100% 20% / 0.32);
     overflow: hidden;
     animation: authFloat 6s ease-in-out infinite;
   }
@@ -738,13 +738,13 @@
   }
   .auth-showcase-dot {
     width: 6px; height: 6px; border-radius: 999px;
-    background: hsl(88 15% 76%);
+    background: hsl(210 20% 76%);
     border: 0;
     padding: 0;
     cursor: pointer;
     transition: width 220ms ease, background-color 220ms ease;
   }
-  .auth-showcase-dot.is-active { width: 22px; background: hsl(0 0% 15%); }
+  .auth-showcase-dot.is-active { width: 22px; background: hsl(210 100% 35%); }
   .auth-showcase-tagline {
     text-align: center;
     font-size: 1rem;
@@ -879,17 +879,17 @@
    No global token overrides.
    ============================================================ */
 .theme-mint {
-  --mint-bg: #F5FBF7;
+  --mint-bg: #F0F7FF;
   --mint-surface: #FFFFFF;
-  --mint-surface-2: #EEF7F1;
-  --mint-blob: #DFF1E5;
-  --mint-line: #D6E7DB;
-  --mint-ink: #1F2937;
-  --mint-ink-soft: #4B5563;
+  --mint-surface-2: #E6F2FF;
+  --mint-blob: #D9EBFF;
+  --mint-line: #C7DFFF;
+  --mint-ink: #111827;
+  --mint-ink-soft: #374151;
   --mint-ink-muted: #6B7280;
-  --mint-accent: #2E7D5B;
-  --mint-accent-deep: #1F5C43;
-  --mint-accent-glow: #7DD3A8;
+  --mint-accent: #0070F3;
+  --mint-accent-deep: #0056B3;
+  --mint-accent-glow: #70B8FF;
 
   background: var(--mint-bg);
   color: var(--mint-ink);
@@ -902,7 +902,7 @@
   background: var(--mint-surface);
   border: 1px solid var(--mint-line);
   border-radius: 24px;
-  box-shadow: 0 1px 2px rgba(31,41,55,0.03), 0 20px 48px -32px rgba(31,92,67,0.18);
+  box-shadow: 0 1px 2px rgba(31,41,55,0.03), 0 20px 48px -32px rgba(0,112,243,0.18);
 }
 .theme-mint .mint-card-alt {
   background: var(--mint-surface-2);
@@ -911,7 +911,7 @@
 }
 .theme-mint .mint-btn-primary {
   background: var(--mint-accent);
-  color: #F5FBF7;
+  color: #FFFFFF;
   border-radius: 999px;
   padding: 0.85rem 1.6rem;
   font-weight: 600;
@@ -921,9 +921,9 @@
   align-items: center;
   gap: 0.5rem;
   transition: all 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  box-shadow: 0 8px 20px -8px rgba(46,125,91,0.5);
+  box-shadow: 0 8px 20px -8px rgba(0,112,243,0.5);
 }
-.theme-mint .mint-btn-primary:hover { background: var(--mint-accent-deep); transform: translateY(-1px); box-shadow: 0 14px 28px -10px rgba(46,125,91,0.55); }
+.theme-mint .mint-btn-primary:hover { background: var(--mint-accent-deep); transform: translateY(-1px); box-shadow: 0 14px 28px -10px rgba(0,112,243,0.55); }
 .theme-mint .mint-btn-ghost {
   background: var(--mint-surface);
   color: var(--mint-ink);
@@ -950,19 +950,19 @@
   inset: 0;
   background:
     radial-gradient(80% 60% at 50% 40%, var(--mint-blob) 0%, rgba(223,241,229,0) 75%),
-    linear-gradient(to bottom, rgba(46,125,91,0.04), transparent 60%);
+    linear-gradient(to bottom, rgba(0,112,243,0.04), transparent 60%);
   z-index: 0;
   pointer-events: none;
 }
 .theme-mint .mint-grid-fade {
   background-image:
-    radial-gradient(1200px 300px at 50% -100px, rgba(46,125,91,0.06), transparent 70%),
-    linear-gradient(to bottom, rgba(46,125,91,0.03) 0%, transparent 40%);
+    radial-gradient(1200px 300px at 50% -100px, rgba(0,112,243,0.06), transparent 70%),
+    linear-gradient(to bottom, rgba(0,112,243,0.03) 0%, transparent 40%);
 }
 .theme-mint .mint-header {
-  background: rgba(245,251,247,0.75);
+  background: rgba(240,247,255,0.75);
   backdrop-filter: saturate(160%) blur(14px);
-  border-bottom: 1px solid rgba(46,125,91,0.08);
+  border-bottom: 1px solid rgba(0,112,243,0.08);
 }
 .theme-mint .mint-link {
   font-family: 'Space Grotesk', system-ui, sans-serif;
@@ -974,8 +974,8 @@
   transition: all 200ms ease;
 }
 .theme-mint .mint-link:hover { background: var(--mint-surface-2); color: var(--mint-accent); }
-.theme-mint .mint-link-active { background: var(--mint-ink); color: #F5FBF7; }
-.theme-mint .mint-link-active:hover { background: var(--mint-ink); color: #F5FBF7; }
+.theme-mint .mint-link-active { background: var(--mint-ink); color: #FFFFFF; }
+.theme-mint .mint-link-active:hover { background: var(--mint-ink); color: #FFFFFF; }
 
 @keyframes mintFloat {
   0%, 100% { transform: translateY(0) }
@@ -992,16 +992,16 @@
 
 /* Homepage cinematic hero — mirrors Upload page rhythm */
 .theme-mint .home-hero {
-  background: linear-gradient(135deg, #1F5C43 0%, #2E7D5B 55%, #7DD3A8 100%);
-  box-shadow: 0 30px 80px -40px rgba(31,92,67,0.5);
+  background: linear-gradient(135deg, #0056B3 0%, #0070F3 55%, #70B8FF 100%);
+  box-shadow: 0 30px 80px -40px rgba(0,86,179,0.5);
 }
 .theme-mint .home-hero-shade {
   background:
-    linear-gradient(180deg, rgba(15,40,30,0.15) 0%, rgba(15,40,30,0.0) 40%, rgba(15,40,30,0.55) 100%),
-    linear-gradient(90deg, rgba(15,40,30,0.55) 0%, rgba(15,40,30,0.15) 45%, rgba(15,40,30,0.0) 75%);
+    linear-gradient(180deg, rgba(0,20,40,0.15) 0%, rgba(0,20,40,0.0) 40%, rgba(0,20,40,0.55) 100%),
+    linear-gradient(90deg, rgba(0,20,40,0.55) 0%, rgba(0,20,40,0.15) 45%, rgba(0,20,40,0.0) 75%);
 }
 .theme-mint .home-panel {
-  box-shadow: 0 1px 2px rgba(31,41,55,0.04), 0 24px 60px -34px rgba(31,92,67,0.28);
+  box-shadow: 0 1px 2px rgba(31,41,55,0.04), 0 24px 60px -34px rgba(0,86,179,0.28);
 }
 
 @keyframes homeTechMarquee {
@@ -1050,8 +1050,8 @@
 }
 
 @keyframes m3-app-portal-bg {
-  0% { background-color: #000; }
-  100% { background-color: hsl(42 45% 96%); }
+  0% { background-color: #0070F3; }
+  100% { background-color: #FFFFFF; }
 }
 
 @keyframes m3-splash-dynamic {
@@ -1063,7 +1063,7 @@
 
 
 .m3-app-loader-container {
-  background-color: #000;
+  background-color: #0070F3;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1093,7 +1093,7 @@
   width: 90%;
   height: auto;
   max-width: 500px;
-  filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.2));
+  filter: drop-shadow(0 0 30px rgba(0, 112, 243, 0.4));
   content: url("/__l5e/assets-v1/c77af0b3-390f-495c-b624-71ca36a1ad4d/arrango-splash.gif");
 }
 

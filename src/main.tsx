@@ -33,7 +33,7 @@ if (container) {
   const root = createRoot(container);
   root.render(<App />);
 
-  const MIN_SPLASH_TIME = 3200;
+  const MIN_SPLASH_TIME = 1800;
   let splashCleaned = false;
 
   const cleanupSplash = () => {
