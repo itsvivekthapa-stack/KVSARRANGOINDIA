@@ -559,7 +559,7 @@
     border: 0 !important;
     margin-top: 4px;
   }
-  .auth-submit:hover:not(:disabled) { background: hsl(0 0% 14%) !important; }
+  .auth-submit:hover:not(:disabled) { background: hsl(210 100% 30%) !important; }
   .auth-secondary-submit {
     height: 50px !important;
     width: 100%;
