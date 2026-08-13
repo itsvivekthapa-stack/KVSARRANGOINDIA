@@ -149,8 +149,13 @@
           height: 100%;
           background-color: #800000;
           border-radius: 2px;
-          width: 40%;
-          animation: m3-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+          width: 150%;
+          left: -150%;
+          animation: m3-infinite-slide 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        @keyframes m3-infinite-slide {
+          0% { left: -150%; }
+          100% { left: 100%; }
         }
         @keyframes m3-wipe-enter {
           0% { transform: translateX(-100%); }
@@ -167,7 +172,7 @@
           will-change: transform;
         }
         .m3-exit-wipe.active {
-          animation: m3-wipe-through 1.8s cubic-bezier(0.8, 0, 0.2, 1) both;
+          animation: m3-wipe-through 1.4s cubic-bezier(0.8, 0, 0.2, 1) both;
         }
         .m3-exit-wipe-1 { background-color: #0b1e4a; animation-delay: 0s; }
         .m3-exit-wipe-2 { background-color: #fff; animation-delay: 0.12s; }
@@ -182,8 +187,8 @@
         @keyframes m3-fade-out { 
           to { 
             opacity: 0; 
-            transform: scale(2.8) translate3d(0, 0, 0); 
-            filter: blur(50px) brightness(1.2); 
+            transform: scale(4.5) translate3d(0, 0, 0); 
+            filter: blur(80px) brightness(1.5) contrast(1.1); 
           } 
         }
         @keyframes m3-fade-in { to { opacity: 1; } }
@@ -191,10 +196,9 @@
           0% { transform: scale(1.05) translateY(10px) translateZ(0); opacity: 0; filter: blur(5px); }
           100% { transform: scale(1) translateY(0) translateZ(0); opacity: 1; filter: blur(0); }
         }
-        @keyframes m3-indeterminate {
-          0% { left: -35%; right: 100%; }
-          60% { left: 100%; right: -90%; }
-          100% { left: 100%; right: -90%; }
+        @keyframes m3-infinite-slide {
+          0% { left: -150%; }
+          100% { left: 100%; }
         }
       </style>
     </div>
