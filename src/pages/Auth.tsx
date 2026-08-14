@@ -33,6 +33,7 @@ type FieldErrors = { email?: string; password?: string; confirmPassword?: string
 
 function mapAuthError(message: string): string {
   const m = message.toLowerCase();
+  if (m.includes("failed to fetch")) return "Unable to reach the server. Please check your internet connection or try again in a few minutes.";
   if (m.includes("invalid login")) return "Incorrect email or password. Please try again.";
   if (m.includes("email not confirmed")) return "Please confirm your email before signing in.";
   if (m.includes("user already")) return "An account with this email already exists.";
