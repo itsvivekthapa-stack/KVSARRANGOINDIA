@@ -71,5 +71,3 @@ Since the project is already built on Supabase architecture, the fastest recover
 
 ---
 **Technical Note:** I have audited the code and confirmed that the frontend is generic enough to work with *any* Supabase backend. The logic is fully contained in the `supabase/` folder. The "Emergency" is strictly an infrastructure/billing pause, not a code failure.
-
-**Next Step:** Would you like me to prepare the instructions for you to create a free account and the commands to push this code to it? I will not perform the move until you confirm.
