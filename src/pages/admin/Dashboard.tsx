@@ -73,23 +73,25 @@ export default function AdminDashboard() {
                 Dashboard
               </p>
               <h1 className="max-w-[14ch] font-serif text-[32px] font-semibold leading-[0.98] text-[hsl(var(--upload-on-dark))] sm:text-[48px] lg:text-[56px]">
-                Hello, {firstName}.
+                Arrango.
               </h1>
             </div>
           </section>
 
-          {/* TUTORIAL CARD */}
-          <aside className="m3-card overflow-hidden transition-all">
-            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] border-b-2 border-black">
-              <img src={assetUrl(tutorialIllo)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
+          {/* TEMPORARY DASHBOARD NOTE */}
+          <section className="m3-card overflow-hidden bg-[#F7F2FA] border-[#6750A4]">
+            <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EADDFF] text-[#6750A4]">
+                <Sparkles className="h-7 w-7" />
+              </div>
+              <div className="text-center sm:text-left space-y-1">
+                <h2 className="font-serif text-xl font-bold text-[#1D192B] sm:text-2xl">Arrango Service Update</h2>
+                <p className="text-sm text-[#49454F] leading-relaxed">
+                  You are using the temporary bridge access. All your school data is safe in Arrango Cloud and will return once the Arrango Crew completes the restoration.
+                </p>
+              </div>
             </div>
-            <div className="p-6 sm:p-8">
-              <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Administration walkthrough</h2>
-              <Button asChild className="mt-6 h-12 w-full border-2 border-black bg-white text-black hover:bg-black hover:text-white transition-colors rounded-none font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5">
-                <Link to="/admin/tutorial"><PlayCircle className="h-4 w-4 mr-1.5" />Watch tutorial</Link>
-              </Button>
-            </div>
-          </aside>
+          </section>
 
 
           <section className="m3-card relative overflow-hidden transition-all">
@@ -161,39 +163,6 @@ export default function AdminDashboard() {
             </Link>
           </section>
 
-          {/* ACTIVE */}
-          <section className="m3-card overflow-hidden transition-all">
-            <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
-              <div className="p-6 sm:p-8">
-                <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Active</h2>
-
-                <div className="mt-6">
-                  {latest ? (
-                    <div className="border-2 border-black bg-white p-5 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                      <p className="font-serif text-xl font-bold text-black">{latest.title}</p>
-                      <p className="mt-1 text-xs font-bold uppercase tracking-widest text-black/60">
-                        {format(parseDateOnly(latest.arrangement_date), "EEEE, d MMMM yyyy")}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="border-2 border-dashed border-black/30 bg-white p-5">
-                      <p className="text-sm font-bold text-black/40">Nothing active.</p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-8">
-                  <Link to="/admin/arrangements" className="text-sm font-black uppercase tracking-widest text-black hover:translate-x-1 inline-block transition-transform">
-                    View all →
-                  </Link>
-                </div>
-              </div>
-
-              <div className="relative h-[260px] bg-[hsl(var(--upload-soft))] sm:h-auto sm:min-h-[320px] border-t-2 sm:border-t-0 sm:border-l-2 border-black">
-                <img src={assetUrl(calendarArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
-              </div>
-            </div>
-          </section>
         </div>
       </div>
     </AdminLayout>
