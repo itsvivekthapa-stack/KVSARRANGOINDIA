@@ -3,7 +3,7 @@
 **Target Project:** `ccbqkdacuusslwckrkqg`
 
 ## 1. Local Environment Preparation
-The project is currently configured to use Lovable Cloud (`lwvjumzmbcrtrhpuogwu`). We will prepare the local environment to target the emergency project for deployment operations.
+The project is currently configured to use Lovable Cloud (`ccbqkdacuusslwckrkqg`). We will prepare the local environment to target the emergency project for deployment operations.
 
 ## 2. Database Schema Deployment
 We will apply all 46 migrations to the new project.
