@@ -82,7 +82,8 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
   const isRouteActive = (item: typeof nav[number]) =>
     item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
 
-  const initial = (profile?.name || user?.email || "A").slice(0, 1).toUpperCase();
+  const initial = "A"; // Default to A for Arrango during bridge period
+  const displayName = "Arrango Crew"; // Use professional crew name during bridge
 
   // Row: adapts to expanded/collapsed. In mobile drawer we always show labels.
   const NavRow = ({ item, showLabel }: { item: typeof nav[number]; showLabel: boolean }) => {
@@ -235,7 +236,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
                   </span>
                   {showLabel && (
                     <span className="min-w-0 text-left leading-tight">
-                      <span className="block text-[13px] font-semibold text-foreground truncate">{profile?.name || user?.email || "Administration"}</span>
+                      <span className="block text-[13px] font-semibold text-foreground truncate">{displayName}</span>
                       <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground truncate">
                         Temporary Access
                       </span>
@@ -245,7 +246,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
               </TooltipTrigger>
               {!showLabel && (
                 <TooltipContent side="right" sideOffset={10} className="z-[200] font-medium">
-                  <p className="text-[12px] font-semibold">{profile?.name || user?.email || "Administration"}</p>
+                  <p className="text-[12px] font-semibold">{displayName}</p>
                   <p className="text-[10px] opacity-70">Temporary Access</p>
                 </TooltipContent>
               )}

@@ -44,15 +44,15 @@ export default function AdminDashboard() {
             </div>
           </header>
 
-          <section className="m3-card overflow-hidden bg-[#F7F2FA] border-[#6750A4]">
+          <section className="m3-card overflow-hidden bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(103,80,164,1)]">
             <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EADDFF] text-[#6750A4]">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EADDFF] border-2 border-black text-[#6750A4] shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                 <Sparkles className="h-7 w-7" />
               </div>
               <div className="text-center sm:text-left space-y-1">
-                <h2 className="font-serif text-xl font-bold text-[#1D192B] sm:text-2xl">Arrango Service Update</h2>
-                <p className="text-sm text-[#49454F] leading-relaxed">
-                  You are using the temporary bridge access. All your school data is safe in Arrango Cloud and will return once the Arrango Crew completes the restoration.
+                <h2 className="font-serif text-xl font-bold text-[#1D192B] sm:text-2xl">Arrango Bridge Active</h2>
+                <p className="text-sm text-[#49454F] leading-relaxed font-medium">
+                  Operating in limited service mode. All school data is safe in Arrango Cloud Bit-Lockers and will be fully restored soon.
                 </p>
               </div>
             </div>
