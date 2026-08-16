@@ -38,11 +38,11 @@ export default function TempServiceUpdate() {
   return (
     <div className="min-h-dvh bg-[#FDFCFB] text-[#1C1B1F] selection:bg-[#E8DEF8] selection:text-[#1D192B] flex flex-col font-sans antialiased">
       <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="w-full max-w-[560px] animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="w-full max-w-[560px] animate-in fade-in slide-in-from-bottom-4 duration-700 px-4 sm:px-0">
           
           {step === "ack" ? (
             <div className="m3-card overflow-hidden bg-white border-2 border-[#1C1B1F] shadow-[8px_8px_0px_0px_rgba(28,27,31,1)]">
-              <div className="relative h-[220px] bg-[#EADDFF] flex items-center justify-center p-8 border-b-2 border-[#1C1B1F]">
+              <div className="relative h-[160px] sm:h-[220px] bg-[#EADDFF] flex items-center justify-center p-8 border-b-2 border-[#1C1B1F]">
                 <div className="relative group">
                   <div className="absolute -inset-4 bg-[#6750A4]/10 rounded-full blur-2xl group-hover:blur-3xl transition-all duration-500 opacity-0 group-hover:opacity-100" />
                   <div className="w-24 h-24 bg-white border-2 border-[#1C1B1F] rounded-3xl flex items-center justify-center text-[#6750A4] shadow-[4px_4px_0px_0px_rgba(28,27,31,1)] relative z-10 transform -rotate-3 transition-transform hover:rotate-0">
@@ -53,10 +53,10 @@ export default function TempServiceUpdate() {
 
               <div className="p-8 sm:p-10 space-y-8">
                 <div className="space-y-4">
-                  <h1 className="text-[40px] font-bold leading-[1.1] tracking-tight text-[#1C1B1F] font-serif">
+                  <h1 className="text-3xl sm:text-[40px] font-bold leading-[1.1] tracking-tight text-[#1C1B1F] font-serif">
                     Arrango Bridge.
                   </h1>
-                  <p className="text-[17px] text-[#49454F] leading-relaxed font-medium">
+                  <p className="text-base sm:text-[17px] text-[#49454F] leading-relaxed font-medium">
                     Our cloud systems are undergoing maintenance. We've deployed a temporary bridge to keep school arrangements moving.
                   </p>
                 </div>
@@ -98,8 +98,8 @@ export default function TempServiceUpdate() {
                     <ShieldAlert className="h-8 w-8" strokeWidth={1.5} />
                   </div>
                   <div className="space-y-2">
-                    <h1 className="text-[32px] font-bold tracking-tight text-[#1C1B1F] font-serif">Security Gateway</h1>
-                    <p className="text-lg text-[#49454F] font-medium leading-snug">
+                    <h1 className="text-2xl sm:text-[32px] font-bold tracking-tight text-[#1C1B1F] font-serif">Security Gateway</h1>
+                    <p className="text-base sm:text-lg text-[#49454F] font-medium leading-snug">
                       Enter the Arrango Crew bridge key to unlock administration.
                     </p>
                   </div>
@@ -115,7 +115,7 @@ export default function TempServiceUpdate() {
                       onChange={(e) => setKey(e.target.value)}
                       placeholder="••••••••••••"
                       required
-                      className="h-16 rounded-2xl border-2 border-[#1C1B1F] bg-white text-xl font-mono focus-visible:ring-4 focus-visible:ring-[#EADDFF] focus-visible:border-[#6750A4] transition-all"
+                      className="h-14 sm:h-16 rounded-2xl border-2 border-[#1C1B1F] bg-white text-lg sm:text-xl font-mono focus-visible:ring-4 focus-visible:ring-[#EADDFF] focus-visible:border-[#6750A4] transition-all"
                       autoFocus
                     />
                   </div>

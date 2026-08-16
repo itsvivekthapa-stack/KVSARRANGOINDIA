@@ -23,9 +23,13 @@ export function TempAuthProvider({ children }: { children: ReactNode }) {
     const session = localStorage.getItem(STORAGE_KEY);
     if (session === "authorized") {
       setHasAccess(true);
+      // If we are at the update page but authorized, go to admin
+      if (location.pathname === "/service-update") {
+        navigate("/admin", { replace: true });
+      }
     }
     setIsLoading(false);
-  }, []);
+  }, [location.pathname, navigate]);
 
   const grantAccess = (key: string) => {
     if (key === ACCESS_KEY) {

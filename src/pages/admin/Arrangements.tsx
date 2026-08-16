@@ -61,7 +61,7 @@ export default function Arrangements() {
   useEffect(() => { setPage(1); }, [query, selectedDate, selectedMonth, statusFilter]);
 
   const setActive = async (item: Item) => {
-    const { error } = await supabase.from("arrangements").update({ status: "active" }).eq("id", item.id);
+    const { error } = await supabase.from("arrangements").update({ status: "active" as any }).eq("id", item.id);
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
     await logActivity("Arrangement set active", item.title);
     toast({ title: "Now active", description: item.title });
@@ -69,7 +69,7 @@ export default function Arrangements() {
   };
 
   const archive = async (item: Item) => {
-    const { error } = await supabase.from("arrangements").update({ status: "archived" }).eq("id", item.id);
+    const { error } = await supabase.from("arrangements").update({ status: "archived" as any }).eq("id", item.id);
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
     await logActivity("Arrangement archived", item.title);
     load();
@@ -149,20 +149,20 @@ export default function Arrangements() {
           )}
 
           <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-            <section className="upload-panel min-w-0 overflow-hidden rounded-lg">
-              <div className="arrangement-toolbar grid gap-2 border-b border-[hsl(var(--upload-border))] p-3 sm:items-center sm:p-4">
+            <section className="upload-panel min-w-0 overflow-hidden rounded-lg border-2 border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+              <div className="arrangement-toolbar grid gap-2 border-b-2 border-black p-3 sm:items-center sm:p-4 bg-[#F7F2FA]">
                 <label className="relative block min-w-0">
                   <span className="sr-only">Search arrangements</span>
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--upload-muted))]" />
-                  <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" className="h-10 rounded-md border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] pl-9 text-sm text-[hsl(var(--upload-ink))] focus-visible:ring-[hsl(var(--upload-accent))]/30" />
+                  <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" className="h-10 rounded-md border-2 border-black bg-white pl-9 text-sm text-black focus-visible:ring-4 focus-visible:ring-[#EADDFF]" />
                 </label>
 
                 <div className="arrangement-selects grid grid-cols-2 gap-2">
-                  <select aria-label="Month" value={selectedMonth} onChange={(event) => { setSelectedMonth(event.target.value); setSelectedDate(undefined); }} className="h-10 min-w-0 rounded-md border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] px-3 text-xs font-semibold text-[hsl(var(--upload-ink))] outline-none focus:border-[hsl(var(--upload-accent))]">
+                  <select aria-label="Month" value={selectedMonth} onChange={(event) => { setSelectedMonth(event.target.value); setSelectedDate(undefined); }} className="h-10 min-w-0 rounded-md border-2 border-black bg-white px-3 text-xs font-semibold text-black outline-none focus:ring-2 focus:ring-[#6750A4]">
                     <option value="all">All dates</option>
                     {months.map((month) => <option key={month} value={month}>{format(parseDateOnly(`${month}-01`), "MMM yyyy")}</option>)}
                   </select>
-                  <select aria-label="Status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)} className="h-10 min-w-0 rounded-md border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] px-3 text-xs font-semibold capitalize text-[hsl(var(--upload-ink))] outline-none focus:border-[hsl(var(--upload-accent))]">
+                  <select aria-label="Status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)} className="h-10 min-w-0 rounded-md border-2 border-black bg-white px-3 text-xs font-semibold capitalize text-black outline-none focus:ring-2 focus:ring-[#6750A4]">
                     <option value="all">All status</option>
                     <option value="active">Active</option>
                     <option value="scheduled">Scheduled</option>
@@ -190,18 +190,18 @@ export default function Arrangements() {
                   <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))]">No arrangements</h2>
                 </div>
               ) : (
-                <ul className="divide-y divide-[hsl(var(--upload-border))]">
+                <ul className="divide-y-2 divide-black">
                   {visibleItems.map((item) => <ArrangementRow key={item.id} item={item} isSuperAdmin={isSuperAdmin} onEdit={() => navigate(`/admin/arrangements/${item.id}/draft`)} onActive={() => setActive(item)} onArchive={() => archive(item)} onDelete={() => remove(item)} />)}
                 </ul>
               )}
 
               {!loading && filtered.length > 0 && (
-                <div className="flex h-14 items-center justify-between border-t border-[hsl(var(--upload-border))] px-4">
+                <div className="flex h-14 items-center justify-between border-t-2 border-black px-4 bg-[#F7F2FA]">
                   <span className="text-xs tabular-nums text-[hsl(var(--upload-muted))]">{filtered.length} total</span>
                   <div className="flex items-center gap-2">
-                    <button aria-label="Previous page" disabled={page === 1} onClick={() => setPage((value) => value - 1)} className="h-8 w-8 rounded-md border border-[hsl(var(--upload-border))] text-sm text-[hsl(var(--upload-ink))] disabled:opacity-30">←</button>
-                    <span className="min-w-[42px] text-center text-xs tabular-nums text-[hsl(var(--upload-muted))]">{page} / {pageCount}</span>
-                    <button aria-label="Next page" disabled={page === pageCount} onClick={() => setPage((value) => value + 1)} className="h-8 w-8 rounded-md border border-[hsl(var(--upload-border))] text-sm text-[hsl(var(--upload-ink))] disabled:opacity-30">→</button>
+                    <button aria-label="Previous page" disabled={page === 1} onClick={() => setPage((value) => value - 1)} className="h-8 w-8 rounded-md border-2 border-black bg-white text-sm text-black disabled:opacity-30 active:translate-y-0.5 transition-transform">←</button>
+                    <span className="min-w-[42px] text-center text-xs tabular-nums text-black font-bold">{page} / {pageCount}</span>
+                    <button aria-label="Next page" disabled={page === pageCount} onClick={() => setPage((value) => value + 1)} className="h-8 w-8 rounded-md border-2 border-black bg-white text-sm text-black disabled:opacity-30 active:translate-y-0.5 transition-transform">→</button>
                   </div>
                 </div>
               )}
@@ -248,25 +248,25 @@ function ArrangementRow({ item, isSuperAdmin, onEdit, onActive, onArchive, onDel
   const date = parseDateOnly(item.arrangement_date);
   const editable = isSuperAdmin && !!item.run_id;
   return (
-    <li className="arrangement-row group grid min-h-[72px] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[hsl(var(--upload-field))] sm:min-h-[78px] sm:px-5">
-      <div className="flex h-11 w-11 flex-col items-center justify-center rounded-md bg-[hsl(var(--upload-soft))] leading-none">
-        <span className="text-[9px] font-semibold uppercase text-[hsl(var(--upload-muted))]">{format(date, "MMM")}</span>
-        <span className="mt-1 font-serif text-base font-semibold text-[hsl(var(--upload-ink))]">{format(date, "d")}</span>
+    <li className="arrangement-row group grid min-h-[72px] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[#F7F2FA] sm:min-h-[78px] sm:px-5">
+      <div className="flex h-11 w-11 flex-col items-center justify-center rounded-md border-2 border-black bg-[#EADDFF] leading-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+        <span className="text-[9px] font-bold uppercase text-[#6750A4]">{format(date, "MMM")}</span>
+        <span className="mt-1 font-serif text-base font-black text-black">{format(date, "d")}</span>
       </div>
       <div className="min-w-0">
         <div className="flex items-center gap-2 min-w-0">
-          <a href={item.file_url} target="_blank" rel="noopener noreferrer" className="block truncate font-serif text-[15px] font-semibold text-[hsl(var(--upload-ink))] hover:underline sm:text-base">{item.title}</a>
+          <a href={item.file_url} target="_blank" rel="noopener noreferrer" className="block truncate font-serif text-[15px] font-bold text-black hover:underline sm:text-base">{item.title}</a>
         </div>
 
-        <span className="mt-1 block truncate text-[11px] capitalize text-[hsl(var(--upload-muted))]">
-          {item.status}{item.uploaded_by_name && ` · Uploaded by ${item.uploaded_by_name}`}
+        <span className="mt-1 block truncate text-[11px] font-bold capitalize text-black/60">
+          {item.status}{item.uploaded_by_name && ` · ${item.uploaded_by_name}`}
         </span>
       </div>
-      <span className="hidden text-xs text-[hsl(var(--upload-muted))] sm:block">{format(date, "EEE, d MMM")}</span>
+      <span className="hidden text-xs font-bold text-black/60 sm:block">{format(date, "EEE, d MMM")}</span>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild><button aria-label={`Actions for ${item.title}`} className="h-9 min-w-9 rounded-md px-2 text-base font-semibold text-[hsl(var(--upload-muted))] hover:bg-[hsl(var(--upload-soft))] hover:text-[hsl(var(--upload-ink))]">•••</button></DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] text-[hsl(var(--upload-ink))]">
-          <DropdownMenuItem asChild><a href={item.file_url} target="_blank" rel="noopener noreferrer">Open</a></DropdownMenuItem>
+        <DropdownMenuTrigger asChild><button aria-label={`Actions for ${item.title}`} className="h-9 min-w-9 rounded-md border-2 border-black px-2 text-base font-bold text-black hover:bg-[#EADDFF] active:translate-y-0.5 transition-all">•••</button></DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <DropdownMenuItem asChild className="focus:bg-[#EADDFF] focus:text-[#6750A4]"><a href={item.file_url} target="_blank" rel="noopener noreferrer" className="w-full">Open</a></DropdownMenuItem>
           {isSuperAdmin && (
             <TooltipProvider delayDuration={120}>
               <Tooltip>
@@ -275,26 +275,32 @@ function ArrangementRow({ item, isSuperAdmin, onEdit, onActive, onArchive, onDel
                     <DropdownMenuItem
                       onSelect={(e) => { if (!editable) { e.preventDefault(); return; } onEdit(); }}
                       disabled={!editable}
-                      className="gap-2"
+                      className="gap-2 focus:bg-[#EADDFF] focus:text-[#6750A4]"
                     >
                       <Pencil className="h-3.5 w-3.5" /> Edit as draft
                     </DropdownMenuItem>
                   </div>
                 </TooltipTrigger>
                 {!editable && (
-                  <TooltipContent side="left" className="text-[11px] max-w-[220px]">
+                  <TooltipContent side="left" className="text-[11px] max-w-[220px] bg-white border-2 border-black text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                     No structured data — this arrangement was uploaded manually or created before drafts were enabled.
                   </TooltipContent>
                 )}
               </Tooltip>
             </TooltipProvider>
           )}
-          {item.status === "active" ? <DropdownMenuItem onSelect={onArchive}>Archive</DropdownMenuItem> : <DropdownMenuItem onSelect={onActive}>Set active</DropdownMenuItem>}
+          {item.status === "active" ? (
+            <DropdownMenuItem onSelect={onArchive} className="focus:bg-[#EADDFF] focus:text-[#6750A4]">Archive</DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem onSelect={onActive} className="focus:bg-[#EADDFF] focus:text-[#6750A4]">Set active</DropdownMenuItem>
+          )}
           <AlertDialog>
-            <AlertDialogTrigger asChild><DropdownMenuItem onSelect={(event) => event.preventDefault()} className="text-destructive focus:text-destructive">Delete</DropdownMenuItem></AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader><AlertDialogTitle>Delete arrangement?</AlertDialogTitle><AlertDialogDescription>This permanently removes “{item.title}”.</AlertDialogDescription></AlertDialogHeader>
-              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={onDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter>
+            <AlertDialogTrigger asChild>
+              <DropdownMenuItem onSelect={(event) => event.preventDefault()} className="text-destructive focus:bg-destructive/10 focus:text-destructive">Delete</DropdownMenuItem>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="border-2 border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+              <AlertDialogHeader><AlertDialogTitle className="font-serif">Delete arrangement?</AlertDialogTitle><AlertDialogDescription className="text-black/70">This permanently removes “{item.title}”.</AlertDialogDescription></AlertDialogHeader>
+              <AlertDialogFooter><AlertDialogCancel className="border-2 border-black rounded-lg">Cancel</AlertDialogCancel><AlertDialogAction onClick={onDelete} className="bg-destructive text-white border-2 border-black rounded-lg shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
         </DropdownMenuContent>
