@@ -21,7 +21,7 @@ void loadActiveTimetable();
 if (typeof window !== "undefined") {
   const prefetch = () => {
     void import("./pages/Student");
-    void import("./pages/Auth");
+    void import("./pages/TempServiceUpdate");
   };
   const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
   if (ric) ric(prefetch, { timeout: 4000 });
