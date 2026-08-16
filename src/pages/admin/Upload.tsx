@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Upload as UploadIcon, FileText, X, Loader2, CalendarDays, StickyNote, FileSignature } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -98,11 +97,16 @@ export default function Upload() {
         arrangement_date: date,
         status: statusVal,
         scheduled_publish_at: null,
-        uploaded_by: user!.id,
+        // Temporary access has no authenticated user UUID.
+        uploaded_by: null,
         uploaded_by_name: profile?.name || user!.email,
         run_id: (runRow as any)?.id ?? null,
       } as any);
-      if (insErr) throw insErr;
+      if (insErr) {
+        // Do not leave an orphaned file if saving its arrangement record fails.
+        await supabase.storage.from("arrangements").remove([path]);
+        throw insErr;
+      }
       await logActivity("Arrangement uploaded", `${title.trim()} (${statusVal})`);
       toast({
         title: "Uploaded",
