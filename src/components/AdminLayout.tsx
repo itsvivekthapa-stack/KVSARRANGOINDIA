@@ -14,7 +14,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { CreditLine } from "@/components/CreditLine";
 import { cn } from "@/lib/utils";
 
-const nav = [
+const nav: Array<{ to: string; end?: boolean; label: string; icon: any; disabled?: boolean }> = [
   { to: "/admin", end: true, label: "Dashboard", icon: Home },
   { to: "/admin/upload", label: "Upload Arrangement", icon: MonitorUp },
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: LayoutGrid },
