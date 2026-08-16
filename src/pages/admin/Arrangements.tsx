@@ -265,8 +265,8 @@ function ArrangementRow({ item, isSuperAdmin, onEdit, onActive, onArchive, onDel
       <span className="hidden text-xs text-[hsl(var(--upload-muted))] sm:block">{format(date, "EEE, d MMM")}</span>
       <DropdownMenu>
         <DropdownMenuTrigger asChild><button aria-label={`Actions for ${item.title}`} className="h-9 min-w-9 rounded-md px-2 text-base font-semibold text-[hsl(var(--upload-muted))] hover:bg-[hsl(var(--upload-soft))] hover:text-[hsl(var(--upload-ink))]">•••</button></DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] text-[hsl(var(--upload-ink))]">
-          <DropdownMenuItem asChild><a href={item.file_url} target="_blank" rel="noopener noreferrer">Open</a></DropdownMenuItem>
+        <DropdownMenuContent align="end" className="border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <DropdownMenuItem asChild className="focus:bg-[#EADDFF] focus:text-[#6750A4]"><a href={item.file_url} target="_blank" rel="noopener noreferrer" className="w-full">Open</a></DropdownMenuItem>
           {isSuperAdmin && (
             <TooltipProvider delayDuration={120}>
               <Tooltip>
@@ -275,26 +275,32 @@ function ArrangementRow({ item, isSuperAdmin, onEdit, onActive, onArchive, onDel
                     <DropdownMenuItem
                       onSelect={(e) => { if (!editable) { e.preventDefault(); return; } onEdit(); }}
                       disabled={!editable}
-                      className="gap-2"
+                      className="gap-2 focus:bg-[#EADDFF] focus:text-[#6750A4]"
                     >
                       <Pencil className="h-3.5 w-3.5" /> Edit as draft
                     </DropdownMenuItem>
                   </div>
                 </TooltipTrigger>
                 {!editable && (
-                  <TooltipContent side="left" className="text-[11px] max-w-[220px]">
+                  <TooltipContent side="left" className="text-[11px] max-w-[220px] bg-white border-2 border-black text-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                     No structured data — this arrangement was uploaded manually or created before drafts were enabled.
                   </TooltipContent>
                 )}
               </Tooltip>
             </TooltipProvider>
           )}
-          {item.status === "active" ? <DropdownMenuItem onSelect={onArchive}>Archive</DropdownMenuItem> : <DropdownMenuItem onSelect={onActive}>Set active</DropdownMenuItem>}
+          {item.status === "active" ? (
+            <DropdownMenuItem onSelect={onArchive} className="focus:bg-[#EADDFF] focus:text-[#6750A4]">Archive</DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem onSelect={onActive} className="focus:bg-[#EADDFF] focus:text-[#6750A4]">Set active</DropdownMenuItem>
+          )}
           <AlertDialog>
-            <AlertDialogTrigger asChild><DropdownMenuItem onSelect={(event) => event.preventDefault()} className="text-destructive focus:text-destructive">Delete</DropdownMenuItem></AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader><AlertDialogTitle>Delete arrangement?</AlertDialogTitle><AlertDialogDescription>This permanently removes “{item.title}”.</AlertDialogDescription></AlertDialogHeader>
-              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={onDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter>
+            <AlertDialogTrigger asChild>
+              <DropdownMenuItem onSelect={(event) => event.preventDefault()} className="text-destructive focus:bg-destructive/10 focus:text-destructive">Delete</DropdownMenuItem>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="border-2 border-black bg-white text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+              <AlertDialogHeader><AlertDialogTitle className="font-serif">Delete arrangement?</AlertDialogTitle><AlertDialogDescription className="text-black/70">This permanently removes “{item.title}”.</AlertDialogDescription></AlertDialogHeader>
+              <AlertDialogFooter><AlertDialogCancel className="border-2 border-black rounded-lg">Cancel</AlertDialogCancel><AlertDialogAction onClick={onDelete} className="bg-destructive text-white border-2 border-black rounded-lg shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:bg-destructive/90">Delete</AlertDialogAction></AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
         </DropdownMenuContent>
