@@ -138,16 +138,16 @@ export default function Upload() {
           </section>
 
           <form onSubmit={onSubmit} className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_350px]">
-            <div className="upload-panel rounded-lg p-4 sm:p-6 lg:p-8">
+            <div className="upload-panel rounded-lg p-4 sm:p-6 lg:p-8 border-2 border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
               <div className="mb-5 flex items-center gap-3 sm:mb-6">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--upload-soft))] text-[hsl(var(--upload-accent))]">
-                  <FileText className="h-[18px] w-[18px]" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-black bg-[#EADDFF] text-[#6750A4] shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                  <FileText className="h-[18px] w-[18px]" strokeWidth={2.5} />
                 </span>
-                <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Arrangement details</h2>
+                <h2 className="font-serif text-xl font-bold text-black sm:text-2xl">Arrangement details</h2>
               </div>
 
               <div>
-                <Label className="mb-2 block text-sm font-semibold text-[hsl(var(--upload-ink))]">Document</Label>
+                <Label className="mb-2 block text-sm font-bold text-black uppercase tracking-widest">Document</Label>
                 <div
                   onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
                   onDragLeave={() => setDrag(false)}
@@ -161,10 +161,10 @@ export default function Upload() {
                   role="button"
                   tabIndex={0}
                   aria-label="Choose arrangement document"
-                  className={`upload-dropzone flex min-h-[190px] cursor-pointer items-center justify-center rounded-lg border border-dashed p-6 text-center transition-colors sm:min-h-[220px] sm:p-8 ${
+                  className={`upload-dropzone flex min-h-[190px] cursor-pointer items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-all sm:min-h-[220px] sm:p-8 ${
                     drag
-                      ? "border-[hsl(var(--upload-accent))] bg-[hsl(var(--upload-soft))]"
-                      : "border-[hsl(var(--upload-border-strong))] bg-[hsl(var(--upload-field))] hover:border-[hsl(var(--upload-accent))] hover:bg-[hsl(var(--upload-soft))]"
+                      ? "border-[#6750A4] bg-[#F7F2FA]"
+                      : "border-black bg-[#FDFCFB] hover:border-[#6750A4] hover:bg-[#F7F2FA]"
                   }`}
                   onClick={() => fileInput.current?.click()}
                 >
@@ -190,10 +190,10 @@ export default function Upload() {
                     </div>
                   ) : (
                     <div>
-                      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[hsl(var(--upload-panel))] text-[hsl(var(--upload-accent))] shadow-sm ring-1 ring-[hsl(var(--upload-border))]">
-                        <UploadIcon className="h-5 w-5" strokeWidth={1.8} />
+                      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border-2 border-black bg-white text-[#6750A4] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <UploadIcon className="h-5 w-5" strokeWidth={2.5} />
                       </div>
-                      <p className="text-sm font-semibold text-[hsl(var(--upload-ink))] sm:text-base">Drop a file or browse</p>
+                      <p className="text-sm font-bold text-black sm:text-base">Drop a file or browse</p>
                       <p className="mt-1.5 text-xs text-[hsl(var(--upload-muted))]">PDF or image · maximum 20MB</p>
                     </div>
                   )}
@@ -202,7 +202,7 @@ export default function Upload() {
 
               <div className="mt-5 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-5">
                 <div className="space-y-1.5">
-                  <Label htmlFor="title" className="flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--upload-ink))]">
+                  <Label htmlFor="title" className="flex items-center gap-1.5 text-sm font-bold text-black">
                     <FileSignature className="h-3.5 w-3.5 text-[hsl(var(--upload-muted))]" /> Title
                   </Label>
                   <Input
@@ -212,11 +212,11 @@ export default function Upload() {
                     maxLength={200}
                     placeholder="Arrangement for 28 April 2026"
                     required
-                    className="h-11 rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] text-[hsl(var(--upload-ink))] focus-visible:ring-[hsl(var(--upload-accent))]/30"
+                    className="h-11 rounded-lg border-2 border-black bg-white text-black focus-visible:ring-4 focus-visible:ring-[#EADDFF]"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="date" className="flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--upload-ink))]">
+                  <Label htmlFor="date" className="flex items-center gap-1.5 text-sm font-bold text-black">
                     <CalendarDays className="h-3.5 w-3.5 text-[hsl(var(--upload-muted))]" /> Date
                   </Label>
                   <Input
@@ -225,13 +225,13 @@ export default function Upload() {
                     value={date}
                     onChange={(e) => onDateChange(e.target.value)}
                     required
-                    className="h-11 rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] text-[hsl(var(--upload-ink))] focus-visible:ring-[hsl(var(--upload-accent))]/30"
+                    className="h-11 rounded-lg border-2 border-black bg-white text-black focus-visible:ring-4 focus-visible:ring-[#EADDFF]"
                   />
                 </div>
               </div>
 
               <div className="mt-5 space-y-1.5">
-                <Label htmlFor="notes" className="flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--upload-ink))]">
+                <Label htmlFor="notes" className="flex items-center gap-1.5 text-sm font-bold text-black">
                   <StickyNote className="h-3.5 w-3.5 text-[hsl(var(--upload-muted))]" /> Notes <span className="font-normal text-[hsl(var(--upload-muted))]">(optional)</span>
                 </Label>
                 <Textarea
@@ -241,14 +241,14 @@ export default function Upload() {
                   rows={4}
                   maxLength={1000}
                   placeholder="Any additional remarks visible to students…"
-                  className="min-h-[104px] resize-y rounded-lg border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] text-[hsl(var(--upload-ink))] focus-visible:ring-[hsl(var(--upload-accent))]/30"
+                  className="min-h-[104px] resize-y rounded-lg border-2 border-black bg-white text-black focus-visible:ring-4 focus-visible:ring-[#EADDFF]"
                 />
               </div>
             </div>
 
             <aside className="xl:sticky xl:top-6 xl:self-start">
-              <div className="upload-panel overflow-hidden rounded-lg">
-                <div className="upload-checklist-visual relative h-[190px] overflow-hidden sm:h-[220px] xl:h-[210px]">
+              <div className="upload-panel overflow-hidden rounded-lg border-2 border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                <div className="upload-checklist-visual relative h-[190px] overflow-hidden sm:h-[220px] xl:h-[210px] border-b-2 border-black">
                   <img
                     src={assetUrl(uploadChecklist)}
                     alt="Checklist and calendar illustration"
@@ -259,17 +259,17 @@ export default function Upload() {
                   />
                 </div>
                 <div className="p-4 sm:p-6">
-                  <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))] sm:text-2xl">Publishing</h2>
-                  <div className="mt-4 flex items-center justify-between gap-4 border-y border-[hsl(var(--upload-border))] py-4">
+                  <h2 className="font-serif text-xl font-bold text-black sm:text-2xl">Publishing</h2>
+                  <div className="mt-4 flex items-center justify-between gap-4 border-y-2 border-black py-4">
                   <div className="min-w-0">
-                     <p className="text-sm font-semibold text-[hsl(var(--upload-ink))]">Set as active</p>
+                     <p className="text-sm font-bold text-black uppercase tracking-wider">Set as active</p>
                      <p className="mt-1 text-xs leading-snug text-[hsl(var(--upload-muted))]">Students see it immediately.</p>
                   </div>
                   <Switch checked={setActive} onCheckedChange={setSetActive} />
                   </div>
-                  <Button type="submit" disabled={busy} size="lg" className="upload-submit mt-5 h-12 w-full rounded-lg text-sm font-semibold">
-                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadIcon className="h-4 w-4" />}
-                    {busy ? "Uploading…" : "Publish arrangement"}
+                  <Button type="submit" disabled={busy} size="lg" className="mt-5 h-14 w-full border-2 border-black bg-[#6750A4] text-white rounded-lg text-sm font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 active:shadow-none transition-all">
+                    {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <UploadIcon className="h-5 w-5" strokeWidth={2.5} />}
+                    {busy ? "Uploading…" : "Publish"}
                   </Button>
                 </div>
               </div>
