@@ -7,12 +7,11 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
-import { parseDateOnly } from "@/lib/dateUtils";
+import { parseDateOnly } from "@/lib/utils";
 import { AdminLayout } from "@/components/AdminLayout";
-import { useAuth } from "@/lib/auth";
 import { assetUrl } from "@/lib/assetUrl";
-import uploadArt from "@/assets/upload-illustration.png.asset.json";
-import calendarArt from "@/assets/calendar-illustration.png.asset.json";
+import uploadArt from "@/assets/upload-checklist.png.asset.json";
+import calendarArt from "@/assets/arrangements-calendar.png.asset.json";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export default function AdminDashboard() {
@@ -26,7 +25,7 @@ export default function AdminDashboard() {
         .select("*")
         .order("arrangement_date", { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
       if (error) return null;
       return data;
     },
