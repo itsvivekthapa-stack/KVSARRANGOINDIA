@@ -64,18 +64,18 @@
     --sidebar-border: 0 30% 16%;
     --sidebar-ring: 36 78% 58%;
 
-    /* Upload workspace — calm blue/lavender, intentionally isolated from maroon brand surfaces */
-    --upload-canvas: 220 54% 97%;
+    /* Upload workspace — calm Material 3 lavender bridge theme */
+    --upload-bg: 0 0% 100%;
     --upload-panel: 0 0% 100%;
-    --upload-field: 220 50% 98%;
-    --upload-soft: 226 65% 96%;
-    --upload-soft-strong: 225 62% 92%;
-    --upload-ink: 222 35% 17%;
-    --upload-muted: 220 12% 43%;
-    --upload-accent: 226 67% 58%;
-    --upload-border: 222 32% 89%;
-    --upload-border-strong: 224 34% 82%;
-    --upload-on-dark: 220 50% 98%;
+    --upload-field: 0 0% 98%;
+    --upload-soft: 262 52% 98%;
+    --upload-soft-strong: 262 52% 94%;
+    --upload-ink: 0 0% 7%;
+    --upload-muted: 0 0% 45%;
+    --upload-accent: 262 52% 47%;
+    --upload-border: 0 0% 90%;
+    --upload-border-strong: 0 0% 80%;
+    --upload-on-dark: 0 0% 100%;
   }
 }
 
@@ -104,21 +104,23 @@
     box-shadow: var(--shadow-md);
   }
   .m3-card {
-    @apply bg-white rounded-xl border-2 border-black transition-all duration-200;
-    box-shadow: 3px 3px 0px 0px rgba(0,0,0,1);
+    @apply border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] rounded-[28px] shadow-sm transition-all duration-300;
   }
-  @screen sm {
-    .m3-card {
-      box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
-    }
-  }
+  
   .m3-card:hover {
-    @apply -translate-x-0.5 -translate-y-0.5;
-    box-shadow: 6px 6px 0px 0px rgba(0,0,0,1);
+    @apply shadow-md -translate-y-[2px];
   }
-  .m3-card:active {
-    @apply translate-x-0.5 translate-y-0.5;
-    box-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
+
+  .upload-panel {
+    @apply border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-panel))] rounded-[28px] overflow-hidden;
+  }
+
+  .upload-submit {
+    @apply bg-[#6750A4] text-white hover:bg-[#6750A4]/90 rounded-full transition-all shadow-lg shadow-[#6750A4]/20 !border-0;
+  }
+
+  .upload-dropzone {
+    @apply rounded-[24px] !border-dashed;
   }
   .gold-rule {
     background: linear-gradient(90deg,

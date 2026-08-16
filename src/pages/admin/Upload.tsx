@@ -26,7 +26,8 @@ const schema = z.object({
 export default function Upload() {
   useDocumentTitle("Upload");
   const navigate = useNavigate();
-  const { user, profile } = useAuth();
+  const user = { id: "temporary-bridge-user", email: "administration@arrango.cloud" };
+  const profile = { name: "Arrango Administration" };
   const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState(() => {
