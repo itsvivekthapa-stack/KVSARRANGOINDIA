@@ -248,23 +248,23 @@ function ArrangementRow({ item, isSuperAdmin, onEdit, onActive, onArchive, onDel
   const date = parseDateOnly(item.arrangement_date);
   const editable = isSuperAdmin && !!item.run_id;
   return (
-    <li className="arrangement-row group grid min-h-[72px] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[hsl(var(--upload-field))] sm:min-h-[78px] sm:px-5">
-      <div className="flex h-11 w-11 flex-col items-center justify-center rounded-md bg-[hsl(var(--upload-soft))] leading-none">
-        <span className="text-[9px] font-semibold uppercase text-[hsl(var(--upload-muted))]">{format(date, "MMM")}</span>
-        <span className="mt-1 font-serif text-base font-semibold text-[hsl(var(--upload-ink))]">{format(date, "d")}</span>
+    <li className="arrangement-row group grid min-h-[72px] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[#F7F2FA] sm:min-h-[78px] sm:px-5">
+      <div className="flex h-11 w-11 flex-col items-center justify-center rounded-md border-2 border-black bg-[#EADDFF] leading-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+        <span className="text-[9px] font-bold uppercase text-[#6750A4]">{format(date, "MMM")}</span>
+        <span className="mt-1 font-serif text-base font-black text-black">{format(date, "d")}</span>
       </div>
       <div className="min-w-0">
         <div className="flex items-center gap-2 min-w-0">
-          <a href={item.file_url} target="_blank" rel="noopener noreferrer" className="block truncate font-serif text-[15px] font-semibold text-[hsl(var(--upload-ink))] hover:underline sm:text-base">{item.title}</a>
+          <a href={item.file_url} target="_blank" rel="noopener noreferrer" className="block truncate font-serif text-[15px] font-bold text-black hover:underline sm:text-base">{item.title}</a>
         </div>
 
-        <span className="mt-1 block truncate text-[11px] capitalize text-[hsl(var(--upload-muted))]">
-          {item.status}{item.uploaded_by_name && ` · Uploaded by ${item.uploaded_by_name}`}
+        <span className="mt-1 block truncate text-[11px] font-bold capitalize text-black/60">
+          {item.status}{item.uploaded_by_name && ` · ${item.uploaded_by_name}`}
         </span>
       </div>
-      <span className="hidden text-xs text-[hsl(var(--upload-muted))] sm:block">{format(date, "EEE, d MMM")}</span>
+      <span className="hidden text-xs font-bold text-black/60 sm:block">{format(date, "EEE, d MMM")}</span>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild><button aria-label={`Actions for ${item.title}`} className="h-9 min-w-9 rounded-md px-2 text-base font-semibold text-[hsl(var(--upload-muted))] hover:bg-[hsl(var(--upload-soft))] hover:text-[hsl(var(--upload-ink))]">•••</button></DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild><button aria-label={`Actions for ${item.title}`} className="h-9 min-w-9 rounded-md border-2 border-black px-2 text-base font-bold text-black hover:bg-[#EADDFF] active:translate-y-0.5 transition-all">•••</button></DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
           <DropdownMenuItem asChild className="focus:bg-[#EADDFF] focus:text-[#6750A4]"><a href={item.file_url} target="_blank" rel="noopener noreferrer" className="w-full">Open</a></DropdownMenuItem>
           {isSuperAdmin && (
