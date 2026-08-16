@@ -61,7 +61,7 @@ export default function Arrangements() {
   useEffect(() => { setPage(1); }, [query, selectedDate, selectedMonth, statusFilter]);
 
   const setActive = async (item: Item) => {
-    const { error } = await supabase.from("arrangements").update({ status: "active" }).eq("id", item.id);
+    const { error } = await supabase.from("arrangements").update({ status: "active" as any }).eq("id", item.id);
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
     await logActivity("Arrangement set active", item.title);
     toast({ title: "Now active", description: item.title });
@@ -69,7 +69,7 @@ export default function Arrangements() {
   };
 
   const archive = async (item: Item) => {
-    const { error } = await supabase.from("arrangements").update({ status: "archived" }).eq("id", item.id);
+    const { error } = await supabase.from("arrangements").update({ status: "archived" as any }).eq("id", item.id);
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
     await logActivity("Arrangement archived", item.title);
     load();
