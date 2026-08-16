@@ -149,8 +149,8 @@ export default function Arrangements() {
           )}
 
           <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-            <section className="upload-panel min-w-0 overflow-hidden rounded-lg">
-              <div className="arrangement-toolbar grid gap-2 border-b border-[hsl(var(--upload-border))] p-3 sm:items-center sm:p-4">
+            <section className="upload-panel min-w-0 overflow-hidden rounded-lg border-2 border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+              <div className="arrangement-toolbar grid gap-2 border-b-2 border-black p-3 sm:items-center sm:p-4 bg-[#F7F2FA]">
                 <label className="relative block min-w-0">
                   <span className="sr-only">Search arrangements</span>
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--upload-muted))]" />
@@ -158,11 +158,11 @@ export default function Arrangements() {
                 </label>
 
                 <div className="arrangement-selects grid grid-cols-2 gap-2">
-                  <select aria-label="Month" value={selectedMonth} onChange={(event) => { setSelectedMonth(event.target.value); setSelectedDate(undefined); }} className="h-10 min-w-0 rounded-md border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] px-3 text-xs font-semibold text-[hsl(var(--upload-ink))] outline-none focus:border-[hsl(var(--upload-accent))]">
+                  <select aria-label="Month" value={selectedMonth} onChange={(event) => { setSelectedMonth(event.target.value); setSelectedDate(undefined); }} className="h-10 min-w-0 rounded-md border-2 border-black bg-white px-3 text-xs font-semibold text-black outline-none focus:ring-2 focus:ring-[#6750A4]">
                     <option value="all">All dates</option>
                     {months.map((month) => <option key={month} value={month}>{format(parseDateOnly(`${month}-01`), "MMM yyyy")}</option>)}
                   </select>
-                  <select aria-label="Status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)} className="h-10 min-w-0 rounded-md border border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] px-3 text-xs font-semibold capitalize text-[hsl(var(--upload-ink))] outline-none focus:border-[hsl(var(--upload-accent))]">
+                  <select aria-label="Status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as StatusFilter)} className="h-10 min-w-0 rounded-md border-2 border-black bg-white px-3 text-xs font-semibold capitalize text-black outline-none focus:ring-2 focus:ring-[#6750A4]">
                     <option value="all">All status</option>
                     <option value="active">Active</option>
                     <option value="scheduled">Scheduled</option>
@@ -190,18 +190,18 @@ export default function Arrangements() {
                   <h2 className="font-serif text-xl font-semibold text-[hsl(var(--upload-ink))]">No arrangements</h2>
                 </div>
               ) : (
-                <ul className="divide-y divide-[hsl(var(--upload-border))]">
+                <ul className="divide-y-2 divide-black">
                   {visibleItems.map((item) => <ArrangementRow key={item.id} item={item} isSuperAdmin={isSuperAdmin} onEdit={() => navigate(`/admin/arrangements/${item.id}/draft`)} onActive={() => setActive(item)} onArchive={() => archive(item)} onDelete={() => remove(item)} />)}
                 </ul>
               )}
 
               {!loading && filtered.length > 0 && (
-                <div className="flex h-14 items-center justify-between border-t border-[hsl(var(--upload-border))] px-4">
+                <div className="flex h-14 items-center justify-between border-t-2 border-black px-4 bg-[#F7F2FA]">
                   <span className="text-xs tabular-nums text-[hsl(var(--upload-muted))]">{filtered.length} total</span>
                   <div className="flex items-center gap-2">
-                    <button aria-label="Previous page" disabled={page === 1} onClick={() => setPage((value) => value - 1)} className="h-8 w-8 rounded-md border border-[hsl(var(--upload-border))] text-sm text-[hsl(var(--upload-ink))] disabled:opacity-30">←</button>
-                    <span className="min-w-[42px] text-center text-xs tabular-nums text-[hsl(var(--upload-muted))]">{page} / {pageCount}</span>
-                    <button aria-label="Next page" disabled={page === pageCount} onClick={() => setPage((value) => value + 1)} className="h-8 w-8 rounded-md border border-[hsl(var(--upload-border))] text-sm text-[hsl(var(--upload-ink))] disabled:opacity-30">→</button>
+                    <button aria-label="Previous page" disabled={page === 1} onClick={() => setPage((value) => value - 1)} className="h-8 w-8 rounded-md border-2 border-black bg-white text-sm text-black disabled:opacity-30 active:translate-y-0.5 transition-transform">←</button>
+                    <span className="min-w-[42px] text-center text-xs tabular-nums text-black font-bold">{page} / {pageCount}</span>
+                    <button aria-label="Next page" disabled={page === pageCount} onClick={() => setPage((value) => value + 1)} className="h-8 w-8 rounded-md border-2 border-black bg-white text-sm text-black disabled:opacity-30 active:translate-y-0.5 transition-transform">→</button>
                   </div>
                 </div>
               )}
