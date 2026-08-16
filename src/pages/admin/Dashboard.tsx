@@ -1,84 +1,50 @@
-import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { format } from "date-fns";
+import { 
+  MonitorUp, 
+  LayoutGrid, 
+  Sparkles
+} from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth";
+import { format } from "date-fns";
+import { parseDateOnly } from "@/lib/dateUtils";
 import { AdminLayout } from "@/components/AdminLayout";
-import { Button } from "@/components/ui/button";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useArrangementsRealtime } from "@/hooks/useArrangementsRealtime";
+import { useAuth } from "@/lib/auth";
 import { assetUrl } from "@/lib/assetUrl";
-import { parseDateOnly } from "@/lib/utils";
-import heroArt from "@/assets/dashboard-147.png.asset.json";
-import calendarArt from "@/assets/dashboard-145.png.asset.json";
-import teamArt from "@/assets/dashboard-146.png.asset.json";
-import overviewArt from "@/assets/dashboard-148.png.asset.json";
-import arrangoArt from "@/assets/dashboard-149.png.asset.json";
-import assistantArt from "@/assets/dashboard-150.png.asset.json";
-import uploadArt from "@/assets/dashboard-151.png.asset.json";
-import tutorialIllo from "@/assets/tutorial-puzzle.png.asset.json";
-import { PlayCircle } from "lucide-react";
-
-interface Stats { total: number; active: number; admins: number; }
+import uploadArt from "@/assets/upload-illustration.png.asset.json";
+import calendarArt from "@/assets/calendar-illustration.png.asset.json";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export default function AdminDashboard() {
   useDocumentTitle("Dashboard");
-  const { profile } = useAuth();
-  const [stats, setStats] = useState<Stats>({ total: 0, active: 0, admins: 0 });
-  const [latest, setLatest] = useState<{ title: string; arrangement_date: string } | null>(null);
-
-  const load = useCallback(async () => {
-    const [{ count: total }, { count: active }, { data: roleRows }, { data: latestRow }] = await Promise.all([
-      supabase.from("arrangements").select("id", { count: "exact", head: true }),
-      supabase.from("arrangements").select("id", { count: "exact", head: true }).eq("status", "active"),
-      supabase.from("user_roles").select("user_id").in("role", ["admin", "super_admin"]),
-      supabase.from("arrangements").select("title, arrangement_date").eq("status", "active").maybeSingle(),
-    ]);
-    const uniqueAdmins = new Set((roleRows ?? []).map((r: any) => r.user_id)).size;
-    setStats({ total: total ?? 0, active: active ?? 0, admins: uniqueAdmins });
-    setLatest(latestRow as any);
-  }, []);
-
-  useEffect(() => {
-    load();
-    const onFocus = () => load();
-    window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
-  }, [load]);
-
-  useArrangementsRealtime(() => { load(); });
-
-  const firstName = (profile?.name || "Administration").split(" ")[0];
+  
+  const { data: latest } = useQuery({
+    queryKey: ["latest-arrangement"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("arrangements")
+        .select("*")
+        .order("arrangement_date", { ascending: false })
+        .limit(1)
+        .single();
+      if (error) return null;
+      return data;
+    },
+  });
 
   return (
-    <AdminLayout fullWidth>
-      <div className="upload-page relative -mx-4 -mt-4 min-h-full px-3 pb-10 pt-3 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8">
-        <div className="mx-auto w-full max-w-[1280px] space-y-4 sm:space-y-6">
-
-          {/* HERO */}
-          <section className="upload-hero relative h-[220px] overflow-hidden rounded-lg sm:h-[290px] lg:h-[340px]">
-            <img
-              src={assetUrl(heroArt)}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover object-[62%_50%] sm:object-center"
-              draggable={false}
-              loading="eager"
-              decoding="async"
-              // @ts-expect-error fetchpriority is a valid HTML attribute
-              fetchpriority="high"
-            />
-            <div className="upload-hero-shade absolute inset-0" aria-hidden />
-            <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-8 lg:p-10">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[hsl(var(--upload-on-dark))/0.75] sm:mb-3">
-                Dashboard
-              </p>
+    <AdminLayout>
+      <div className="flex-1 overflow-y-auto overflow-x-hidden bg-[hsl(var(--upload-bg))] px-4 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-16">
+        <div className="mx-auto max-w-7xl space-y-12 sm:space-y-16">
+          
+          <header className="relative flex flex-col items-start gap-8 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-center gap-6">
               <h1 className="max-w-[14ch] font-serif text-[32px] font-semibold leading-[0.98] text-[hsl(var(--upload-on-dark))] sm:text-[48px] lg:text-[56px]">
                 Arrango.
               </h1>
             </div>
-          </section>
+          </header>
 
-          {/* TEMPORARY DASHBOARD NOTE */}
           <section className="m3-card overflow-hidden bg-[#F7F2FA] border-[#6750A4]">
             <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EADDFF] text-[#6750A4]">
@@ -93,54 +59,6 @@ export default function AdminDashboard() {
             </div>
           </section>
 
-
-          <section className="m3-card relative overflow-hidden transition-all">
-            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)]">
-              <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
-                <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Overview</h2>
-                <div className="mt-8 grid grid-cols-3 divide-x-2 divide-black sm:mt-10">
-                  <div className="pr-3 sm:pr-5">
-                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{stats.total}</p>
-                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Total</p>
-                  </div>
-                  <div className="px-3 sm:px-5">
-                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{stats.active}</p>
-                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Active</p>
-                  </div>
-                  <div className="pl-3 sm:pl-5">
-                    <p className="font-serif text-[42px] font-black leading-none text-black tabular-nums sm:text-[56px]">{stats.admins}</p>
-                    <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-black sm:text-xs">Administration</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="relative h-[280px] overflow-hidden border-t-2 border-black bg-[hsl(var(--upload-soft))] sm:h-[360px] lg:h-auto lg:min-h-[380px] lg:border-l-2 lg:border-t-0">
-                <img
-                  src={assetUrl(overviewArt)}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4"
-                  draggable={false}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* GENERATE */}
-          <aside className="m3-card overflow-hidden transition-all">
-            <div className="relative h-[280px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] border-b-2 border-black">
-              <img src={assetUrl(arrangoArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
-            </div>
-            <div className="p-6 sm:p-8">
-              <h2 className="font-serif text-2xl font-bold text-black sm:text-3xl">Generate</h2>
-              <Button asChild className="mt-6 h-12 w-full border-2 border-black bg-white text-black hover:bg-black hover:text-white transition-colors rounded-none font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none active:translate-x-0.5 active:translate-y-0.5">
-                <Link to="/admin/arrango-gen">Open ArrangoGen</Link>
-              </Button>
-            </div>
-          </aside>
-
-          {/* UPLOAD + ADMINISTRATION */}
           <section className="grid gap-6 sm:gap-8 lg:grid-cols-2">
             <Link to="/admin/upload" className="m3-card group overflow-hidden transition-all">
               <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px] border-b-2 border-black">
@@ -152,16 +70,33 @@ export default function AdminDashboard() {
               </div>
             </Link>
 
-            <Link to="/admin/admins" className="m3-card group overflow-hidden transition-all">
+            <Link to="/admin/arrangements" className="m3-card group overflow-hidden transition-all">
               <div className="relative h-[260px] overflow-hidden bg-[hsl(var(--upload-soft))] sm:h-[320px] lg:h-[360px] border-b-2 border-black">
-                <img src={assetUrl(teamArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
+                <img src={assetUrl(calendarArt)} alt="" className="absolute inset-0 h-full w-full object-contain p-3 sm:p-4" draggable={false} loading="lazy" decoding="async" />
               </div>
               <div className="flex items-center justify-between p-6 sm:p-8">
-                <h3 className="font-serif text-2xl font-bold text-black sm:text-3xl">Administration</h3>
+                <h3 className="font-serif text-2xl font-bold text-black sm:text-3xl">Manage</h3>
                 <span className="text-sm font-black uppercase tracking-widest text-black group-hover:translate-x-1 transition-transform">Open →</span>
               </div>
             </Link>
           </section>
+
+          {latest && (
+            <section className="m3-card p-6 sm:p-8 space-y-4">
+               <h2 className="font-serif text-xl font-bold text-black">Active Arrangement</h2>
+               <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                  <div>
+                    <p className="font-serif text-lg font-bold text-black">{latest.title}</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-black/60">
+                      {format(parseDateOnly(latest.arrangement_date), "EEEE, d MMMM yyyy")}
+                    </p>
+                  </div>
+                  <Link to="/admin/arrangements" className="text-xs font-black uppercase tracking-widest px-4 py-2 border-2 border-black hover:bg-black hover:text-white transition-colors">
+                    View
+                  </Link>
+               </div>
+            </section>
+          )}
 
         </div>
       </div>
