@@ -154,7 +154,7 @@ export default function Arrangements() {
                 <label className="relative block min-w-0">
                   <span className="sr-only">Search arrangements</span>
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--upload-muted))]" />
-                  <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" className="h-10 rounded-md border-[hsl(var(--upload-border))] bg-[hsl(var(--upload-field))] pl-9 text-sm text-[hsl(var(--upload-ink))] focus-visible:ring-[hsl(var(--upload-accent))]/30" />
+                  <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" className="h-10 rounded-md border-2 border-black bg-white pl-9 text-sm text-black focus-visible:ring-4 focus-visible:ring-[#EADDFF]" />
                 </label>
 
                 <div className="arrangement-selects grid grid-cols-2 gap-2">
