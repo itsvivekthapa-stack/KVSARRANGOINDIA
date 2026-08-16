@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
+import { TempAuthProvider } from "@/lib/tempAuth";
 import { MaintenanceGate } from "@/components/MaintenanceGate";
 
 import Index from "./pages/Index";
@@ -23,6 +24,7 @@ const Auth = lazy(() => import("./pages/Auth"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const PendingApproval = lazy(() => import("./pages/PendingApproval"));
+const TempServiceUpdate = lazy(() => import("./pages/TempServiceUpdate"));
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const Upload = lazy(() => import("./pages/admin/Upload"));
 const Arrangements = lazy(() => import("./pages/admin/Arrangements"));
@@ -71,7 +73,8 @@ const App = () => (
       
       <BrowserRouter>
         <AuthProvider>
-          <Toaster />
+          <TempAuthProvider>
+            <Toaster />
           <Sonner duration={500} />
           <OfflineBanner />
           <MaintenanceGate>
@@ -85,6 +88,7 @@ const App = () => (
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
                   <Route path="/pending-approval" element={<PendingApproval />} />
+                  <Route path="/service-update" element={<TempServiceUpdate />} />
                   <Route path="/admin" element={<AdminDashboard />} />
                   <Route path="/admin/upload" element={<Upload />} />
                   <Route path="/admin/arrangements" element={<Arrangements />} />
@@ -102,6 +106,7 @@ const App = () => (
               <InstallPrompt />
             </AppShell>
           </MaintenanceGate>
+          </TempAuthProvider>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
