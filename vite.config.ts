@@ -3,7 +3,6 @@ import react from "@vitejs/plugin-react-swc";
 import legacy from "@vitejs/plugin-legacy";
 import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -16,7 +15,6 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === "development" && componentTagger(),
     // Universal-compatibility build. Ships a modern ES bundle for up-to-date
     // browsers AND an ES5 + polyfilled fallback bundle for anything old —
     // Android 4.x WebView, IE 11, ancient Chrome/Firefox on school laptops,
@@ -54,8 +52,8 @@ export default defineConfig(({ mode }) => ({
       ],
     }),
     // Offline-capable PWA. Registration is guarded by src/pwa/registerSW.ts —
-    // this plugin only emits the SW file. Dev SW is disabled to keep Lovable
-    // preview safe; injectRegister:null means our wrapper is the only registrar.
+    // this plugin only emits the SW file. Dev SW is disabled;
+    // injectRegister:null means our wrapper is the only registrar.
     VitePWA({
       strategies: "generateSW",
       registerType: "autoUpdate",
@@ -106,7 +104,7 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            // CDN images (Lovable asset host + published origin)
+            // CDN images & static assets
             urlPattern: ({ url }) =>
               /\/(assets-v1|assets|arrango-|apple-touch-|favicon)/.test(url.pathname) &&
               /\.(png|jpe?g|webp|svg|gif|ico)$/i.test(url.pathname),
@@ -118,7 +116,7 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            // Supabase / Lovable Cloud read APIs — network first, short fallback
+            // Backend read APIs — network first, short fallback
             urlPattern: /\/(rest|functions|storage)\/v1\/.*/i,
             handler: "NetworkFirst",
             options: {
