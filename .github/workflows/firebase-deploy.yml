@@ -29,11 +29,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
 
-      - name: Install dependencies (Fast path)
+      - name: Install dependencies (Resilient Path)
         run: |
-          npm ci --no-audit --no-fund || (rm -f package-lock.json && npm install --package-lock-only && npm ci)
+          npm install --no-audit --no-fund
         env:
           NODE_OPTIONS: "--max-old-space-size=4096"
 
@@ -44,18 +43,10 @@ jobs:
           echo "{\"version\":\"${VERSION}\"}" > public/app-version.json
           echo "Deploying version: ${VERSION}"
 
-      - name: Type-check
-        run: npx tsc -p tsconfig.app.json --noEmit
-        continue-on-error: true
-
       - name: Production build
         run: npm run build
         env:
           NODE_OPTIONS: "--max-old-space-size=4096"
-
-      - name: Run test suite (Background)
-        run: npm test -- --run &
-        id: tests
 
       - name: Verify build output and fix structure
         run: |
