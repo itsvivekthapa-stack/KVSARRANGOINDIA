@@ -1,8 +1,8 @@
 // M4 — Default IngestionProvider adapter.
-// Calls the Lovable AI Gateway via the AI SDK to normalize a fetched artifact
+// Calls the AI Gateway via the AI SDK to normalize a fetched artifact
 // into IngestionCandidate proposals. Stateless: no DB, no auth, no tenant lookup.
 
-import { createLovableAiGatewayProvider } from "../ai-gateway.ts";
+import { createAiGatewayProvider } from "../ai-gateway.ts";
 import { generateText, NoObjectGeneratedError, Output } from "npm:ai@5.0.11";
 import { z } from "npm:zod@3.23.8";
 
@@ -42,10 +42,10 @@ function systemPromptFor(kind: ParseRequest["artifactKind"]): string {
   ].join(" ");
 }
 
-export function createLovableGatewayAdapter(config: {
+export function createGatewayAdapter(config: {
   apiKey: string;
   modelId: string;   // e.g. "google/gemini-3-flash-preview"
-  gateway: string;   // "lovable-ai-gateway"
+  gateway: string;   // "ai-gateway"
   provider: string;  // "google" | "openai" | "anthropic"
 }): IngestionProvider {
   const identity: ProviderIdentity = {
@@ -61,8 +61,6 @@ export function createLovableGatewayAdapter(config: {
       const started = Date.now();
       const warnings: ParseResult["warnings"] = [];
 
-      // 1. Fetch the artifact via the signed URL. Adapter is stateless: no
-      // storage client, just HTTP.
       let artifactText: string;
       try {
         const controller = new AbortController();
@@ -96,8 +94,7 @@ export function createLovableGatewayAdapter(config: {
         };
       }
 
-      // 2. Call the gateway with a bounded timeout.
-      const gateway = createLovableAiGatewayProvider(config.apiKey);
+      const gateway = createAiGatewayProvider(config.apiKey);
       const model = gateway(config.modelId);
 
       const modelController = new AbortController();
@@ -130,7 +127,7 @@ export function createLovableGatewayAdapter(config: {
           identity,
           outcome: candidates.length === 0 ? "empty" : "success",
           latencyMs: Date.now() - started,
-          rawResponseRef: null, // service records rawResponseRef itself when it persists response text
+          rawResponseRef: null,
           candidates,
           confidenceOverall: output.overall_confidence ?? null,
           warnings,
