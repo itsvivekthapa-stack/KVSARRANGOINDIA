@@ -4,11 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/sync-assets.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/sync-assets.mjs",
     "build": "vite build",
-    "assets:sync": "node scripts/sync-assets.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
