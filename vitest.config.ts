@@ -4,6 +4,9 @@ import path from "path";
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    sourcemap: false, // Disables hidden blueprints from showing in browser DevTools
+  },
   test: {
     environment: "jsdom",
     globals: true,
