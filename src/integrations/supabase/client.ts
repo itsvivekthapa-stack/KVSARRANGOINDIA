@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
+import { brokeredPreviewStorage } from './previewAuthStorage';
 
 // Emergency bridge credentials - hardcoded to bypass environment variable caching issues
 const BRIDGE_URL = "https://ccbqkdacuusslwckrkqg.supabase.co";
@@ -7,7 +8,7 @@ const BRIDGE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 
 export const supabase = createClient<Database>(BRIDGE_URL, BRIDGE_KEY, {
   auth: {
-    storage: localStorage,
+    storage: brokeredPreviewStorage(),
     persistSession: true,
     autoRefreshToken: true,
   }
