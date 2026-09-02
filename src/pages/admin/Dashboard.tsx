@@ -44,19 +44,6 @@ export default function AdminDashboard() {
             </div>
           </header>
 
-          <section className="m3-card overflow-hidden bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(103,80,164,1)]">
-            <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EADDFF] border-2 border-black text-[#6750A4] shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                <Sparkles className="h-7 w-7" />
-              </div>
-              <div className="text-center sm:text-left space-y-1">
-                <h2 className="font-serif text-xl font-bold text-[#1D192B] sm:text-2xl">Arrango Bridge Active</h2>
-                <p className="text-sm text-[#49454F] leading-relaxed font-medium">
-                  Operating in limited service mode. All school data is safe in Arrango Cloud Bit-Lockers and will be fully restored soon.
-                </p>
-              </div>
-            </div>
-          </section>
 
           <section className="grid gap-6 sm:gap-8 lg:grid-cols-2">
             <Link to="/admin/upload" className="m3-card group overflow-hidden transition-all">

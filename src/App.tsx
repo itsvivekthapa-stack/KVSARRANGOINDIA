@@ -5,7 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
-import { TempAuthProvider } from "@/lib/tempAuth";
+
 import { MaintenanceGate } from "@/components/MaintenanceGate";
 
 import Index from "./pages/Index";
@@ -24,7 +24,6 @@ const Auth = lazy(() => import("./pages/Auth"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const PendingApproval = lazy(() => import("./pages/PendingApproval"));
-const TempServiceUpdate = lazy(() => import("./pages/TempServiceUpdate"));
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const Upload = lazy(() => import("./pages/admin/Upload"));
 const Arrangements = lazy(() => import("./pages/admin/Arrangements"));
@@ -73,8 +72,7 @@ const App = () => (
       
       <BrowserRouter>
         <AuthProvider>
-          <TempAuthProvider>
-            <Toaster />
+          <Toaster />
           <Sonner duration={500} />
           <OfflineBanner />
           <MaintenanceGate>
@@ -84,29 +82,27 @@ const App = () => (
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/student" element={<Student />} />
-                  <Route path="/auth" element={<Navigate to="/service-update" replace />} />
-                  <Route path="/forgot-password" element={<Navigate to="/service-update" replace />} />
-                  <Route path="/reset-password" element={<Navigate to="/service-update" replace />} />
-                  <Route path="/pending-approval" element={<Navigate to="/service-update" replace />} />
-                  <Route path="/service-update" element={<TempServiceUpdate />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/pending-approval" element={<PendingApproval />} />
                   <Route path="/admin" element={<AdminDashboard />} />
                   <Route path="/admin/upload" element={<Upload />} />
                   <Route path="/admin/arrangements" element={<Arrangements />} />
                   <Route path="/admin/arrangements/:id/draft" element={<ArrangementDraft />} />
-                  <Route path="/admin/profile" element={<Navigate to="/admin" replace />} />
-                  <Route path="/admin/arrango-gen" element={<Navigate to="/admin" replace />} />
-                  <Route path="/admin/timetable" element={<Navigate to="/admin" replace />} />
-                  <Route path="/admin/teachers" element={<Navigate to="/admin" replace />} />
-                  <Route path="/admin/admins" element={<Navigate to="/admin" replace />} />
-                  <Route path="/admin/tutorial" element={<Navigate to="/admin" replace />} />
-                  <Route path="/admin/tutorial/upload" element={<Navigate to="/admin" replace />} />
+                  <Route path="/admin/profile" element={<Profile />} />
+                  <Route path="/admin/arrango-gen" element={<ArrangoGen />} />
+                  <Route path="/admin/timetable" element={<Timetable />} />
+                  <Route path="/admin/teachers" element={<Teachers />} />
+                  <Route path="/admin/admins" element={<Admins />} />
+                  <Route path="/admin/tutorial" element={<Tutorial />} />
+                  <Route path="/admin/tutorial/upload" element={<TutorialUpload />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
               <InstallPrompt />
             </AppShell>
           </MaintenanceGate>
-          </TempAuthProvider>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

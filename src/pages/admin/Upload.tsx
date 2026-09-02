@@ -25,8 +25,7 @@ const schema = z.object({
 export default function Upload() {
   useDocumentTitle("Upload");
   const navigate = useNavigate();
-  const user = { id: "temporary-bridge-user", email: "administration@arrango.cloud" };
-  const profile = { name: "Arrango Administration" };
+  const { user, profile } = useAuth();
   const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState(() => {
@@ -98,8 +97,8 @@ export default function Upload() {
         status: statusVal,
         scheduled_publish_at: null,
         // Temporary access has no authenticated user UUID.
-        uploaded_by: null,
-        uploaded_by_name: profile?.name || user!.email,
+        uploaded_by: user?.id ?? null,
+        uploaded_by_name: profile?.name || user?.email || null,
         run_id: (runRow as any)?.id ?? null,
       } as any);
       if (insErr) {
