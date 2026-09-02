@@ -212,7 +212,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  onClick={() => navigate("/admin")}
+                  onClick={() => navigate("/admin/profile")}
                   className={cn(
                     "flex items-center transition",
                     showLabel
@@ -235,7 +235,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
                     <span className="min-w-0 text-left leading-tight">
                       <span className="block text-[13px] font-semibold text-foreground truncate">{displayName}</span>
                       <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground truncate">
-                        Temporary Access
+                        {isSuperAdmin ? "Primary Administrator" : "Administrator"}
                       </span>
                     </span>
                   )}
@@ -244,7 +244,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
               {!showLabel && (
                 <TooltipContent side="right" sideOffset={10} className="z-[200] font-medium">
                   <p className="text-[12px] font-semibold">{displayName}</p>
-                  <p className="text-[10px] opacity-70">Temporary Access</p>
+                  <p className="text-[10px] opacity-70">{isSuperAdmin ? "Primary Administrator" : "Administrator"}</p>
                 </TooltipContent>
               )}
             </Tooltip>
