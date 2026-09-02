@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Upload as UploadIcon, FileText, X, Loader2, CalendarDays, StickyNote, FileSignature } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";

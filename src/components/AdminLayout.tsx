@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
-import { useTempAuth } from "@/lib/tempAuth";
+
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -16,14 +16,24 @@ import { cn } from "@/lib/utils";
 
 const nav: Array<{ to: string; end?: boolean; label: string; icon: any; disabled?: boolean }> = [
   { to: "/admin", end: true, label: "Dashboard", icon: Home },
+  { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Sparkles },
   { to: "/admin/upload", label: "Upload Arrangement", icon: MonitorUp },
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: LayoutGrid },
+  { to: "/admin/timetable", label: "Timetable", icon: CalendarRange },
+  { to: "/admin/teachers", label: "Teachers", icon: GraduationCap },
+  { to: "/admin/tutorial", label: "Tutorial", icon: Clock },
+  { to: "/admin/admins", label: "Manage Administration", icon: Users },
 ];
 
 const desktopNavOrder = [
   "/admin",
+  "/admin/arrango-gen",
   "/admin/upload",
   "/admin/arrangements",
+  "/admin/timetable",
+  "/admin/teachers",
+  "/admin/tutorial",
+  "/admin/admins",
 ];
 
 const EXPAND_KEY = "kvs.sidebar.expanded";
