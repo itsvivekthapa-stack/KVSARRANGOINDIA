@@ -39,14 +39,7 @@ const desktopNavOrder = [
 const EXPAND_KEY = "kvs.sidebar.expanded";
 
 export function AdminLayout({ children, fullWidth = false }: { children: ReactNode; fullWidth?: boolean }) {
-  const { user, isAdmin, isSuperAdmin, loading: authLoading, profile, signOut: authSignOut } = useAuth();
-  const { hasAccess, signOut: tempSignOut, isLoading: tempLoading } = useTempAuth();
-  const loading = authLoading || tempLoading;
-  
-  const signOut = async () => {
-    tempSignOut();
-    await authSignOut();
-  };
+  const { user, isAdmin, isSuperAdmin, loading, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState<boolean>(() => {
@@ -61,11 +54,6 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
   if (loading) {
     return <div className="min-h-dvh flex items-center justify-center text-muted-foreground">Loading…</div>;
   }
-  if (!hasAccess) return <Navigate to="/service-update" replace />;
-  
-  // Account systems are currently disabled during the bridge period.
-  // We skip the traditional role-based checks for this month.
-  /*
   if (!user) return <Navigate to="/auth" replace />;
   if (!isAdmin) {
     return (
@@ -83,17 +71,16 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
       </div>
     );
   }
-  */
 
-  const visibleNav = nav;
+  const visibleNav = nav.filter((item) => item.to !== "/admin/admins" || isSuperAdmin);
   const desktopNav = desktopNavOrder
     .map((path) => visibleNav.find((item) => item.to === path))
     .filter(Boolean) as typeof nav;
   const isRouteActive = (item: typeof nav[number]) =>
     item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
 
-  const initial = "A"; // Default to A for Arrango during bridge period
-  const displayName = "Arrango Crew"; // Use professional crew name during bridge
+  const displayName = profile?.name || user.email || "Administrator";
+  const initial = (displayName.trim()[0] || "A").toUpperCase();
 
   // Row: adapts to expanded/collapsed. In mobile drawer we always show labels.
   const NavRow = ({ item, showLabel }: { item: typeof nav[number]; showLabel: boolean }) => {
