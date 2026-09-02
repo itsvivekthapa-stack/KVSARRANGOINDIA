@@ -68,7 +68,7 @@ const Index = () => {
               image={assetUrl(studentIllustration)}
             />
             <RoleTile
-              to="/service-update"
+              to="/admin"
               label="Administration"
               image={assetUrl(adminIllustration)}
             />

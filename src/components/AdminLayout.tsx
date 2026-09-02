@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import kvsLogo from "@/assets/kvs-logo.png";
 import { useAuth } from "@/lib/auth";
-import { useTempAuth } from "@/lib/tempAuth";
+
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -16,27 +16,30 @@ import { cn } from "@/lib/utils";
 
 const nav: Array<{ to: string; end?: boolean; label: string; icon: any; disabled?: boolean }> = [
   { to: "/admin", end: true, label: "Dashboard", icon: Home },
+  { to: "/admin/arrango-gen", label: "Arrango Gen", icon: Sparkles },
   { to: "/admin/upload", label: "Upload Arrangement", icon: MonitorUp },
   { to: "/admin/arrangements", label: "Manage Arrangements", icon: LayoutGrid },
+  { to: "/admin/timetable", label: "Timetable", icon: CalendarRange },
+  { to: "/admin/teachers", label: "Teachers", icon: GraduationCap },
+  { to: "/admin/tutorial", label: "Tutorial", icon: Clock },
+  { to: "/admin/admins", label: "Manage Administration", icon: Users },
 ];
 
 const desktopNavOrder = [
   "/admin",
+  "/admin/arrango-gen",
   "/admin/upload",
   "/admin/arrangements",
+  "/admin/timetable",
+  "/admin/teachers",
+  "/admin/tutorial",
+  "/admin/admins",
 ];
 
 const EXPAND_KEY = "kvs.sidebar.expanded";
 
 export function AdminLayout({ children, fullWidth = false }: { children: ReactNode; fullWidth?: boolean }) {
-  const { user, isAdmin, isSuperAdmin, loading: authLoading, profile, signOut: authSignOut } = useAuth();
-  const { hasAccess, signOut: tempSignOut, isLoading: tempLoading } = useTempAuth();
-  const loading = authLoading || tempLoading;
-  
-  const signOut = async () => {
-    tempSignOut();
-    await authSignOut();
-  };
+  const { user, isAdmin, isSuperAdmin, loading, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState<boolean>(() => {
@@ -51,11 +54,6 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
   if (loading) {
     return <div className="min-h-dvh flex items-center justify-center text-muted-foreground">Loading…</div>;
   }
-  if (!hasAccess) return <Navigate to="/service-update" replace />;
-  
-  // Account systems are currently disabled during the bridge period.
-  // We skip the traditional role-based checks for this month.
-  /*
   if (!user) return <Navigate to="/auth" replace />;
   if (!isAdmin) {
     return (
@@ -73,17 +71,16 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
       </div>
     );
   }
-  */
 
-  const visibleNav = nav;
+  const visibleNav = nav.filter((item) => item.to !== "/admin/admins" || isSuperAdmin);
   const desktopNav = desktopNavOrder
     .map((path) => visibleNav.find((item) => item.to === path))
     .filter(Boolean) as typeof nav;
   const isRouteActive = (item: typeof nav[number]) =>
     item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
 
-  const initial = "A"; // Default to A for Arrango during bridge period
-  const displayName = "Arrango Crew"; // Use professional crew name during bridge
+  const displayName = profile?.name || user.email || "Administrator";
+  const initial = (displayName.trim()[0] || "A").toUpperCase();
 
   // Row: adapts to expanded/collapsed. In mobile drawer we always show labels.
   const NavRow = ({ item, showLabel }: { item: typeof nav[number]; showLabel: boolean }) => {
@@ -215,7 +212,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  onClick={() => navigate("/admin")}
+                  onClick={() => navigate("/admin/profile")}
                   className={cn(
                     "flex items-center transition",
                     showLabel
@@ -238,7 +235,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
                     <span className="min-w-0 text-left leading-tight">
                       <span className="block text-[13px] font-semibold text-foreground truncate">{displayName}</span>
                       <span className="block text-[10px] uppercase tracking-[0.14em] text-muted-foreground truncate">
-                        Temporary Access
+                        {isSuperAdmin ? "Primary Administrator" : "Administrator"}
                       </span>
                     </span>
                   )}
@@ -247,7 +244,7 @@ export function AdminLayout({ children, fullWidth = false }: { children: ReactNo
               {!showLabel && (
                 <TooltipContent side="right" sideOffset={10} className="z-[200] font-medium">
                   <p className="text-[12px] font-semibold">{displayName}</p>
-                  <p className="text-[10px] opacity-70">Temporary Access</p>
+                  <p className="text-[10px] opacity-70">{isSuperAdmin ? "Primary Administrator" : "Administrator"}</p>
                 </TooltipContent>
               )}
             </Tooltip>

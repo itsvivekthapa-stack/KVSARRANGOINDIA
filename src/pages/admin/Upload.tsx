@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Upload as UploadIcon, FileText, X, Loader2, CalendarDays, StickyNote, FileSignature } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -25,8 +26,7 @@ const schema = z.object({
 export default function Upload() {
   useDocumentTitle("Upload");
   const navigate = useNavigate();
-  const user = { id: "temporary-bridge-user", email: "administration@arrango.cloud" };
-  const profile = { name: "Arrango Administration" };
+  const { user, profile } = useAuth();
   const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState(() => {
@@ -98,8 +98,8 @@ export default function Upload() {
         status: statusVal,
         scheduled_publish_at: null,
         // Temporary access has no authenticated user UUID.
-        uploaded_by: null,
-        uploaded_by_name: profile?.name || user!.email,
+        uploaded_by: user?.id ?? null,
+        uploaded_by_name: profile?.name || user?.email || null,
         run_id: (runRow as any)?.id ?? null,
       } as any);
       if (insErr) {
