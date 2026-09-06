@@ -1,0 +1,316 @@
+.sd-page {
+  --sd-bg: #f7f8fa;
+  --sd-ink: #252842;
+  --sd-muted: #5c6079;
+  min-height: 100dvh;
+  background: var(--sd-bg);
+  color: var(--sd-ink);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 20px)
+    calc(env(safe-area-inset-bottom) + 22px) calc(env(safe-area-inset-left) + 20px);
+  overflow-x: hidden;
+  text-align: center;
+}
+
+.sd-main {
+  width: 100%;
+  max-width: 720px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sd-art-wrap {
+  width: min(92vw, 440px);
+  aspect-ratio: 736 / 1308;
+  max-height: 46dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sd-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: sd-float 6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 18px 26px rgba(37, 40, 66, 0.1));
+}
+
+@keyframes sd-float {
+  from {
+    transform: translateY(0);
+    opacity: 0.97;
+    filter: drop-shadow(0 14px 20px rgba(37, 40, 66, 0.08));
+  }
+  to {
+    transform: translateY(-5px);
+    opacity: 1;
+    filter: drop-shadow(0 22px 30px rgba(37, 40, 66, 0.14));
+  }
+}
+
+.sd-title {
+  margin: 28px 0 0;
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  font-size: clamp(2rem, 5vw, 3.15rem);
+  line-height: 1.1;
+}
+
+.sd-msg {
+  margin: 14px 0 0;
+  color: var(--sd-muted);
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.sd-retry {
+  margin-top: 32px;
+  min-height: 48px;
+  padding: 0 38px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sd-ink);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(96, 108, 140, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sd-retry:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(96, 108, 140, 0.24);
+}
+.sd-retry:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 16px rgba(96, 108, 140, 0.2);
+}
+
+.sd-page :focus-visible {
+  outline: 3px solid #252842;
+  outline-offset: 3px;
+}
+
+.sd-support {
+  background: none;
+  border: 0;
+  padding: 8px 12px;
+  color: var(--sd-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  opacity: 0.75;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: opacity 0.2s ease;
+}
+.sd-support:hover {
+  opacity: 1;
+}
+
+/* Modal */
+.sd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(24, 26, 44, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: sd-fade 0.2s ease;
+}
+
+.sd-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #fff;
+  color: #252842;
+  border-radius: 22px;
+  padding: clamp(20px, 5vw, 28px);
+  text-align: center;
+  box-shadow: 0 30px 70px rgba(20, 22, 38, 0.28);
+  animation: sd-pop 0.22s ease;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.sd-dialog :focus-visible {
+  outline: 3px solid #252842;
+  outline-offset: 2px;
+}
+
+@keyframes sd-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sd-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.sd-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f3f7;
+  color: #252842;
+  cursor: pointer;
+}
+
+.sd-dialog-title {
+  margin: 4px 0 22px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.sd-label {
+  display: block;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5c6079;
+  margin-bottom: 8px;
+}
+
+.sd-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid #e2e4ec;
+  border-radius: 14px;
+  padding: 0 14px;
+  height: 50px;
+  background: #fbfbfd;
+  transition: border-color 0.15s ease;
+}
+.sd-field:focus-within {
+  border-color: #252842;
+}
+.sd-field-invalid {
+  border-color: #b3261e;
+}
+
+.sd-rupee {
+  font-weight: 700;
+  color: #5c6079;
+}
+
+.sd-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: #252842;
+}
+
+.sd-pay {
+  width: 100%;
+  margin-top: 18px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #252842;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.sd-pay:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.sd-pay:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sd-scan {
+  margin: 22px 0 12px;
+  font-size: 0.8125rem;
+  color: #5c6079;
+}
+
+.sd-qr {
+  width: min(180px, 60%);
+  aspect-ratio: 1;
+  display: block;
+  margin: 0 auto;
+  border-radius: 12px;
+  image-rendering: crisp-edges;
+}
+
+.sd-upi {
+  margin: 18px 0 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.sd-copy {
+  border: 1.5px solid #e2e4ec;
+  background: #fff;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #252842;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .sd-art-wrap {
+    width: 100%;
+    max-width: 620px;
+  }
+}
+@media (min-width: 1024px) {
+  .sd-art-wrap {
+    max-width: 720px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-art,
+  .sd-backdrop,
+  .sd-dialog {
+    animation: none !important;
+  }
+  .sd-page *,
+  .sd-dialog * {
+    transition: none !important;
+  }
+  .sd-art {
+    filter: drop-shadow(0 18px 26px rgba(37, 40, 66, 0.1));
+    opacity: 1;
+  }
+}
