@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
+import ShutdownPage from "./pages/ShutdownPage";
 import "./index.css";
 import { initAppVersionWatcher } from "./lib/appVersion";
 import { loadActiveTimetable } from "./lib/timetableStore";
