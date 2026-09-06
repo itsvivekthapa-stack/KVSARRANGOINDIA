@@ -58,6 +58,7 @@
 
 .sd-title {
   margin: 28px 0 0;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   text-transform: uppercase;
   font-weight: 800;
   letter-spacing: 0.05em;
