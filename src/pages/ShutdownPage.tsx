@@ -1,309 +1,180 @@
-import { useRef, useState } from "react";
-import SupportModal from "@/components/SupportModal";
-
-export const CONFIG = {
-  upiId: "9818905784@ybl",
-  recipientName: "KVS Arrango",
-  currency: "INR",
-  minAmount: 1,
-  maxAmount: 100000,
-};
+import "./shutdown.css";
 
 export default function ShutdownPage() {
-  const [open, setOpen] = useState(false);
-  const supportRef = useRef<HTMLButtonElement>(null);
-
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        minHeight: "100dvh",
-        width: "100%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "32px",
-        background: "#EDF2F7",
-        fontFamily:
-          'Montserrat, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        boxSizing: "border-box",
-      }}
-    >
-      <section
-        style={{
-          width: "100%",
-          maxWidth: "1050px",
-          background: "#fff",
-          border: "1px solid #E2E8F0",
-          borderRadius: "24px",
-          padding: "clamp(28px, 5vw, 64px)",
-          boxShadow:
-            "0 20px 60px rgba(15,23,42,.08), 0 4px 16px rgba(15,23,42,.04)",
-          textAlign: "center",
-          boxSizing: "border-box",
-        }}
-      >
-        <h1
-          style={{
-            margin: 0,
-            color: "#1A202C",
-            fontSize: "clamp(28px, 5vw, 58px)",
-            lineHeight: 1.05,
-            fontWeight: 900,
-            letterSpacing: "-0.045em",
-          }}
-        >
-          KVS ARRANGO SERVICE NOTICE
-        </h1>
+    <main className="sd-page">
+      <section className="sd-card">
+        <h1>KVS ARRANGO SERVICE NOTICE</h1>
 
-        <p
-          style={{
-            maxWidth: "850px",
-            margin: "28px auto 0",
-            color: "#4A5568",
-            fontSize: "clamp(16px, 2vw, 21px)",
-            lineHeight: 1.65,
-            fontWeight: 500,
-          }}
-        >
+        <p className="notice-text">
           KVS Arrango is currently offline due to administrative requirements
-          for PM SHRI KVS No. 2, Delhi Cantt. (Shift I &amp; II).
+          for <strong>PM SHRI KVS No. 2, Delhi Cantt. (Shift I &amp; II)</strong>.
         </p>
 
-        <p
-          style={{
-            maxWidth: "760px",
-            margin: "12px auto 0",
-            color: "#718096",
-            fontSize: "clamp(14px, 1.7vw, 18px)",
-            lineHeight: 1.6,
-          }}
-        >
-          The web app will remain unavailable until further notice. We
-          apologize for the inconvenience.
+        <p className="notice-sub">
+          The web app will remain unavailable until further notice.
+          We apologize for the inconvenience.
         </p>
 
-        {/* Disconnected cable illustration */}
-        <div
-          style={{
-            width: "100%",
-            maxWidth: "700px",
-            margin: "42px auto 38px",
-            overflow: "hidden",
-          }}
-          aria-hidden="true"
-        >
+        {/* EXACT DISCONNECTED CABLE ILLUSTRATION */}
+        <div className="illustration-box">
           <svg
-            viewBox="0 0 800 250"
-            width="100%"
-            height="auto"
+            className="cable-svg"
+            viewBox="0 0 900 130"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
           >
-            {/* Left plug */}
+            {/* Left blue cable */}
+            <path
+              d="M 0 65 L 310 65 C 330 65 340 85 360 85 L 380 85"
+              stroke="#38BDF8"
+              strokeWidth="12"
+              strokeLinecap="round"
+            />
+
+            {/* Plug */}
             <rect
-              x="55"
-              y="88"
-              width="130"
-              height="74"
-              rx="18"
-              fill="#2563EB"
+              x="380"
+              y="50"
+              width="24"
+              height="70"
+              rx="4"
+              fill="#0284C7"
             />
 
             <rect
-              x="75"
-              y="108"
-              width="75"
-              height="34"
-              rx="8"
-              fill="#DBEAFE"
-            />
-
-            <rect
-              x="25"
-              y="108"
-              width="45"
-              height="12"
+              x="404"
+              y="40"
+              width="38"
+              height="90"
               rx="6"
-              fill="#2563EB"
+              fill="#0369A1"
             />
 
             <rect
-              x="25"
-              y="130"
-              width="45"
-              height="12"
-              rx="6"
-              fill="#2563EB"
-            />
-
-            {/* Left cable */}
-            <path
-              d="M185 125 C250 125 275 65 335 65"
-              stroke="#22C55E"
-              strokeWidth="16"
-              strokeLinecap="round"
-            />
-
-            {/* Right cable */}
-            <path
-              d="M465 185 C535 185 550 125 615 125"
-              stroke="#22C55E"
-              strokeWidth="16"
-              strokeLinecap="round"
-            />
-
-            {/* Broken ends */}
-            <path
-              d="M335 65 L365 82"
-              stroke="#22C55E"
-              strokeWidth="16"
-              strokeLinecap="round"
-            />
-
-            <path
-              d="M435 168 L465 185"
-              stroke="#22C55E"
-              strokeWidth="16"
-              strokeLinecap="round"
-            />
-
-            {/* Right socket */}
-            <rect
-              x="615"
-              y="88"
-              width="130"
-              height="74"
-              rx="18"
-              fill="#22C55E"
+              x="412"
+              y="40"
+              width="10"
+              height="90"
+              fill="#38BDF8"
+              opacity="0.5"
             />
 
             <rect
-              x="645"
-              y="108"
-              width="70"
-              height="34"
-              rx="8"
-              fill="#DCFCE7"
+              x="442"
+              y="55"
+              width="22"
+              height="14"
+              rx="3"
+              fill="#0284C7"
             />
 
-            {/* Orange particles */}
-            <circle cx="375" cy="78" r="7" fill="#FF7A00" />
-            <circle cx="405" cy="105" r="5" fill="#FF7A00" />
-            <circle cx="430" cy="72" r="6" fill="#FF7A00" />
-            <circle cx="450" cy="125" r="5" fill="#FF7A00" />
+            <rect
+              x="442"
+              y="91"
+              width="22"
+              height="14"
+              rx="3"
+              fill="#0284C7"
+            />
 
-            {/* Blue particles */}
-            <circle cx="350" cy="125" r="5" fill="#2563EB" />
-            <circle cx="390" cy="155" r="6" fill="#2563EB" />
-            <circle cx="425" cy="175" r="4" fill="#2563EB" />
+            {/* Disconnected particles */}
+            <circle cx="475" cy="35" r="4" fill="#FF7A00" />
+            <circle cx="490" cy="98" r="5" fill="#38BDF8" />
+            <circle cx="468" cy="90" r="3" fill="#10B981" />
+
+            {/* Green socket */}
+            <path
+              d="
+                M 495 55
+                L 505 45
+                L 565 45
+                C 575 45 575 115 565 115
+                L 505 115
+                L 495 105 Z
+              "
+              fill="#059669"
+            />
+
+            <rect
+              x="520"
+              y="45"
+              width="18"
+              height="70"
+              fill="#10B981"
+            />
+
+            <rect
+              x="565"
+              y="55"
+              width="18"
+              height="50"
+              rx="4"
+              fill="#047857"
+            />
+
+            {/* Right green cable */}
+            <path
+              d="
+                M 583 80
+                L 605 80
+                C 625 80 635 65 655 65
+                L 900 65
+              "
+              stroke="#10B981"
+              strokeWidth="12"
+              strokeLinecap="round"
+            />
           </svg>
         </div>
 
         {/* Footer */}
-        <div
-          style={{
-            borderTop: "1px solid #E2E8F0",
-            paddingTop: "28px",
-            marginTop: "10px",
-          }}
-        >
-          <div
-            style={{
-              color: "#1A202C",
-              fontWeight: 800,
-              fontSize: "15px",
-              marginBottom: "12px",
-            }}
-          >
-            Contact Updates:
-          </div>
+        <footer className="footer-grid">
+          <div className="contact-group">
+            <span className="contact-label">
+              Contact Updates:
+            </span>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "12px",
-              flexWrap: "wrap",
-            }}
-          >
-            <a
-              href="https://instagram.com/itsviveeeeek"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: "48px",
-                padding: "10px 18px",
-                border: "1px solid #E2E8F0",
-                borderRadius: "12px",
-                color: "#4A5568",
-                textDecoration: "none",
-                fontSize: "14px",
-                fontWeight: 700,
-              }}
-            >
-              @itsviveeeeek
-            </a>
+            <div className="contact-links">
+              <a
+                href="https://instagram.com/itsviveeeeek"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-tag"
+              >
+                📩 @itsviveeeeek
+              </a>
 
-            <a
-              href="https://instagram.com/nikunj.dev.404"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: "48px",
-                padding: "10px 18px",
-                border: "1px solid #E2E8F0",
-                borderRadius: "12px",
-                color: "#4A5568",
-                textDecoration: "none",
-                fontSize: "14px",
-                fontWeight: 700,
-              }}
-            >
-              @nikunj.dev.404
-            </a>
-          </div>
-
-          <div
-            style={{
-              marginTop: "28px",
-              color: "#718096",
-              fontSize: "14px",
-              lineHeight: 1.6,
-            }}
-          >
-            <strong style={{ color: "#1A202C" }}>
-              Plan it. Post it. Sorted.
-            </strong>
-
-            <div
-              style={{
-                marginTop: "6px",
-                color: "#FF7A00",
-                fontWeight: 800,
-              }}
-            >
-              kvsarrango.web.app
+              <a
+                href="https://instagram.com/nikunj.dev.404"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-tag"
+              >
+                📩 @nikunj.dev.404
+              </a>
             </div>
           </div>
-        </div>
-      </section>
 
-      {open && (
-        <SupportModal
-          onClose={() => {
-            setOpen(false);
-            supportRef.current?.focus();
-          }}
-        />
-      )}
+          <div className="meta-info">
+            <div className="tagline">
+              Plan it. Post it. Sorted.
+            </div>
+
+            <div className="web-url">
+              Visit:{" "}
+              <a
+                href="https://kvsarrango.web.app"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                kvsarrango.web.app
+              </a>
+            </div>
+          </div>
+        </footer>
+      </section>
     </main>
   );
 }
