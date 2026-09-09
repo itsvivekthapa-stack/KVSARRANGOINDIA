@@ -1,464 +1,428 @@
 import React from "react";
 
-export function MaintenanceGate({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+interface MaintenanceGateProps {
+  children?: React.ReactNode;
+}
+
+export function MaintenanceGate({ children }: MaintenanceGateProps) {
+  // ============================================================
+  // MAINTENANCE MODE
+  // This permanently blocks the entire application UI.
+  // All routes/pages are replaced by this notice.
+  // ============================================================
+
   return (
-    <div className="fixed inset-0 z-[9999] overflow-y-auto bg-[#EDF2F7] text-[#1A202C]">
-      <main
-        className="
-          min-h-full
-          flex
-          items-center
-          justify-center
-          p-3
-          sm:p-4
-          md:p-6
-          lg:p-10
-        "
-      >
-        <div
-          className="
-            w-full
-            max-w-[1050px]
-            bg-white
-            rounded-[clamp(16px,2vw,28px)]
-            shadow-[0_20px_40px_-15px_rgba(0,0,0,0.07)]
-            border
-            border-white
-            px-5
-            py-8
-            sm:px-8
-            sm:py-10
-            md:px-12
-            md:py-14
-            lg:px-[clamp(3rem,5vw,4.5rem)]
-            lg:py-[clamp(3rem,5vw,4.5rem)]
-            text-center
-          "
-        >
-          {/* Heading */}
-
-          <h1
-            className="
-              mx-auto
-              max-w-[20ch]
-              text-[clamp(1.8rem,4vw,3.5rem)]
-              font-black
-              tracking-[-0.03em]
-              leading-[1.15]
-              text-[#1A202C]
-              mb-5
-            "
-            style={{
-              fontFamily:
-                "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
-          >
-            KVS ARRANGO SERVICE NOTICE
-          </h1>
-
-          {/* Main Notice */}
-
-          <p
-            className="
-              mx-auto
-              max-w-[48ch]
-              text-[clamp(1rem,1.5vw,1.35rem)]
-              font-medium
-              leading-[1.6]
-              text-[#4A5568]
-              mb-3
-            "
-            style={{
-              fontFamily:
-                "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
-          >
-            KVS Arrango is currently offline due to administrative
-            requirements for{" "}
-            <strong className="font-extrabold text-[#1A202C]">
-              PM SHRI KVS No. 2, Delhi Cantt. (Shift I &amp; II)
-            </strong>
-            .
-          </p>
-
-          {/* Sub Notice */}
-
-          <p
-            className="
-              mx-auto
-              max-w-[44ch]
-              text-[clamp(0.875rem,1.2vw,1.1rem)]
-              font-medium
-              leading-[1.5]
-              text-[#718096]
-            "
-            style={{
-              fontFamily:
-                "'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-            }}
-          >
-            The web app will remain unavailable until further notice.
-            We apologize for the inconvenience.
-          </p>
-
-          {/* Disconnected Cable Illustration */}
-
-          <div
-            className="
-              w-full
-              max-w-[850px]
-              mx-auto
-              my-[clamp(2rem,4vh,3.5rem)]
-            "
-          >
-            <svg
-              className="w-full h-auto block"
-              viewBox="0 0 900 130"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              {/* Left Cable */}
-
-              <path
-                d="M 0 65 L 310 65 C 330 65 340 85 360 85 L 380 85"
-                stroke="#38BDF8"
-                strokeWidth="12"
-                strokeLinecap="round"
-              />
-
-              {/* Male Plug */}
-
-              <rect
-                x="380"
-                y="50"
-                width="24"
-                height="70"
-                rx="4"
-                fill="#0284C7"
-              />
-
-              <rect
-                x="404"
-                y="40"
-                width="38"
-                height="90"
-                rx="6"
-                fill="#0369A1"
-              />
-
-              <rect
-                x="412"
-                y="40"
-                width="10"
-                height="90"
-                fill="#38BDF8"
-                opacity="0.5"
-              />
-
-              <rect
-                x="442"
-                y="55"
-                width="22"
-                height="14"
-                rx="3"
-                fill="#0284C7"
-              />
-
-              <rect
-                x="442"
-                y="91"
-                width="22"
-                height="14"
-                rx="3"
-                fill="#0284C7"
-              />
-
-              {/* Disconnected Particles */}
-
-              <circle
-                cx="475"
-                cy="35"
-                r="4"
-                fill="#FF7A00"
-              />
-
-              <circle
-                cx="490"
-                cy="98"
-                r="5"
-                fill="#38BDF8"
-              />
-
-              <circle
-                cx="468"
-                cy="90"
-                r="3"
-                fill="#10B981"
-              />
-
-              {/* Right Socket */}
-
-              <path
-                d="
-                  M 495 55
-                  L 505 45
-                  L 565 45
-                  C 575 45 575 115 565 115
-                  L 505 115
-                  L 495 105
-                  Z
-                "
-                fill="#059669"
-              />
-
-              <rect
-                x="520"
-                y="45"
-                width="18"
-                height="70"
-                fill="#10B981"
-              />
-
-              <rect
-                x="565"
-                y="55"
-                width="18"
-                height="50"
-                rx="4"
-                fill="#047857"
-              />
-
-              {/* Right Cable */}
-
-              <path
-                d="
-                  M 583 80
-                  L 605 80
-                  C 625 80 635 65 655 65
-                  L 900 65
-                "
-                stroke="#10B981"
-                strokeWidth="12"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-
-          {/* Footer */}
-
-          <footer
-            className="
-              w-full
-              border-t
-              border-[#E2E8F0]
-              pt-6
-              md:pt-8
-              flex
-              items-center
-              justify-between
-              gap-6
-              flex-wrap
-            "
-          >
-            {/* Contacts */}
-
-            <div
-              className="
-                flex
-                items-center
-                gap-5
-                flex-wrap
-              "
-            >
-              <span
-                className="
-                  text-[clamp(0.85rem,1.1vw,1rem)]
-                  font-semibold
-                  text-[#718096]
-                "
-              >
-                Contact Updates:
-              </span>
-
-              <div className="flex gap-2 flex-wrap">
-                <a
-                  href="https://instagram.com/itsviveeeeek"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="
-                    min-h-[44px]
-                    inline-flex
-                    items-center
-                    px-3
-                    py-2
-                    rounded-lg
-                    text-[#FF7A00]
-                    font-bold
-                    text-[clamp(0.9rem,1.1vw,1.05rem)]
-                    no-underline
-                    transition-opacity
-                    hover:opacity-80
-                    active:opacity-70
-                  "
-                >
-                  📩 @itsviveeeeek
-                </a>
-
-                <a
-                  href="https://instagram.com/nikunj.dev.404"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="
-                    min-h-[44px]
-                    inline-flex
-                    items-center
-                    px-3
-                    py-2
-                    rounded-lg
-                    text-[#FF7A00]
-                    font-bold
-                    text-[clamp(0.9rem,1.1vw,1.05rem)]
-                    no-underline
-                    transition-opacity
-                    hover:opacity-80
-                    active:opacity-70
-                  "
-                >
-                  📩 @nikunj.dev.404
-                </a>
-              </div>
-            </div>
-
-            {/* Website */}
-
-            <div
-              className="
-                text-right
-                text-[clamp(0.85rem,1.1vw,1rem)]
-              "
-            >
-              <div className="font-extrabold text-[#1A202C] mb-1">
-                Plan it. Post it. Sorted.
-              </div>
-
-              <div className="text-[#718096] font-medium">
-                Visit:{" "}
-                <a
-                  href="https://kvsarrango.web.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="
-                    min-h-[44px]
-                    inline-flex
-                    items-center
-                    px-1
-                    text-[#1A202C]
-                    font-bold
-                    no-underline
-                    hover:text-[#FF7A00]
-                    transition-colors
-                  "
-                >
-                  kvsarrango.web.app
-                </a>
-              </div>
-            </div>
-          </footer>
-        </div>
-      </main>
-
-      {/* Mobile */}
-
+    <>
       <style>{`
+        * {
+          box-sizing: border-box;
+        }
+
+        html,
+        body,
+        #root {
+          margin: 0;
+          width: 100%;
+          min-height: 100%;
+        }
+
+        body {
+          background: #EDF2F7;
+          font-family: Montserrat, Inter, system-ui, -apple-system,
+            BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .maintenance-page {
+          min-height: 100vh;
+          min-height: 100dvh;
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 32px;
+          background: #EDF2F7;
+        }
+
+        .maintenance-card {
+          width: 100%;
+          max-width: 1050px;
+          background: #ffffff;
+          border: 1px solid #E2E8F0;
+          border-radius: 24px;
+          padding: clamp(28px, 5vw, 64px);
+          box-shadow:
+            0 20px 60px rgba(15, 23, 42, 0.08),
+            0 4px 16px rgba(15, 23, 42, 0.04);
+          text-align: center;
+        }
+
+        .maintenance-title {
+          margin: 0;
+          color: #1A202C;
+          font-size: clamp(28px, 5vw, 58px);
+          line-height: 1.05;
+          font-weight: 900;
+          letter-spacing: -0.045em;
+        }
+
+        .maintenance-main {
+          max-width: 850px;
+          margin: 28px auto 0;
+          color: #4A5568;
+          font-size: clamp(16px, 2vw, 21px);
+          line-height: 1.65;
+          font-weight: 500;
+        }
+
+        .maintenance-sub {
+          max-width: 760px;
+          margin: 12px auto 0;
+          color: #718096;
+          font-size: clamp(14px, 1.7vw, 18px);
+          line-height: 1.6;
+        }
+
+        .cable-wrapper {
+          width: 100%;
+          max-width: 700px;
+          margin: 42px auto 38px;
+          overflow: hidden;
+        }
+
+        .cable {
+          width: 100%;
+          height: auto;
+          display: block;
+        }
+
+        .maintenance-footer {
+          border-top: 1px solid #E2E8F0;
+          padding-top: 28px;
+          margin-top: 10px;
+        }
+
+        .contact-title {
+          color: #1A202C;
+          font-weight: 800;
+          font-size: 15px;
+          margin-bottom: 12px;
+        }
+
+        .contact-links {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+
+        .contact-link {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 48px;
+          padding: 10px 18px;
+          border: 1px solid #E2E8F0;
+          border-radius: 12px;
+          color: #4A5568;
+          text-decoration: none;
+          font-size: 14px;
+          font-weight: 700;
+          transition: all 0.2s ease;
+        }
+
+        .contact-link:hover {
+          color: #FF7A00;
+          border-color: #FF7A00;
+          transform: translateY(-1px);
+        }
+
+        .brand-line {
+          margin-top: 28px;
+          color: #718096;
+          font-size: 14px;
+          line-height: 1.6;
+        }
+
+        .brand-line strong {
+          color: #1A202C;
+        }
+
+        .website {
+          margin-top: 6px;
+          color: #FF7A00;
+          font-weight: 800;
+        }
+
         @media (max-width: 768px) {
-          footer {
-            flex-direction: column !important;
-            justify-content: center !important;
-            text-align: center !important;
+          .maintenance-page {
+            padding: 18px;
           }
 
-          footer > div {
-            justify-content: center;
-            text-align: center;
+          .maintenance-card {
+            border-radius: 20px;
+            padding: 30px 22px;
+          }
+
+          .cable-wrapper {
+            margin: 32px auto;
+          }
+
+          .maintenance-footer {
+            padding-top: 22px;
           }
         }
 
         @media (max-width: 480px) {
-          footer {
-            gap: 18px !important;
+          .maintenance-page {
+            padding: 10px;
           }
 
-          footer > div:first-child {
-            flex-direction: column;
-            gap: 6px;
+          .maintenance-card {
+            border-radius: 18px;
+            padding: 28px 16px;
           }
 
-          footer > div:last-child {
-            text-align: center !important;
+          .maintenance-title {
+            font-size: 29px;
+          }
+
+          .maintenance-main {
+            margin-top: 20px;
+            font-size: 15px;
+            line-height: 1.55;
+          }
+
+          .maintenance-sub {
+            font-size: 14px;
+          }
+
+          .cable-wrapper {
+            margin: 28px auto;
           }
 
           .contact-links {
+            flex-direction: column;
             width: 100%;
+          }
+
+          .contact-link {
+            width: 100%;
+            min-height: 48px;
           }
         }
 
-        /* Samsung Smart Board / large touch displays */
+        /* Samsung Smart Boards / large touch displays */
         @media (min-width: 1200px) and (pointer: coarse) {
-          main {
-            padding: clamp(32px, 4vw, 64px);
+          .maintenance-page {
+            padding: 60px;
           }
 
-          main > div {
-            max-width: 1200px;
-            padding: clamp(48px, 5vw, 72px);
+          .maintenance-card {
+            max-width: 1250px;
+            padding: 70px;
           }
 
-          main h1 {
-            font-size: clamp(3rem, 4vw, 4.2rem);
+          .maintenance-title {
+            font-size: clamp(52px, 5vw, 78px);
           }
 
-          main p {
-            font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+          .maintenance-main {
+            font-size: 24px;
           }
 
-          main footer a {
+          .maintenance-sub {
+            font-size: 20px;
+          }
+
+          .contact-link {
             min-height: 52px;
+            padding: 12px 22px;
+          }
+        }
+
+        @media (min-width: 1800px) {
+          .maintenance-card {
+            max-width: 1400px;
           }
         }
 
         /* Short laptop screens */
         @media (min-width: 700px) and (max-height: 750px) {
-          main > div {
-            padding-top: 32px;
-            padding-bottom: 32px;
+          .maintenance-page {
+            padding: 18px;
           }
 
-          main > div > div {
-            margin-top: 28px;
-            margin-bottom: 28px;
-          }
-        }
-
-        /* Very small phones */
-        @media (max-width: 360px) {
-          main {
-            padding: 8px;
+          .maintenance-card {
+            padding: 28px 40px;
           }
 
-          main > div {
-            padding: 28px 16px;
+          .cable-wrapper {
+            margin: 24px auto;
           }
 
-          main h1 {
-            font-size: 1.5rem;
+          .maintenance-main {
+            margin-top: 16px;
           }
         }
       `}</style>
-    </div>
+
+      <main className="maintenance-page">
+        <section
+          className="maintenance-card"
+          aria-labelledby="maintenance-title"
+        >
+          <h1 id="maintenance-title" className="maintenance-title">
+            KVS ARRANGO SERVICE NOTICE
+          </h1>
+
+          <p className="maintenance-main">
+            KVS Arrango is currently offline due to administrative
+            requirements for PM SHRI KVS No. 2, Delhi Cantt. (Shift I &amp;
+            II).
+          </p>
+
+          <p className="maintenance-sub">
+            The web app will remain unavailable until further notice. We
+            apologize for the inconvenience.
+          </p>
+
+          <div className="cable-wrapper" aria-hidden="true">
+            <svg
+              className="cable"
+              viewBox="0 0 800 250"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              {/* Left plug */}
+              <rect
+                x="55"
+                y="88"
+                width="130"
+                height="74"
+                rx="18"
+                fill="#2563EB"
+              />
+
+              <rect
+                x="75"
+                y="108"
+                width="75"
+                height="34"
+                rx="8"
+                fill="#DBEAFE"
+              />
+
+              <rect
+                x="25"
+                y="108"
+                width="45"
+                height="12"
+                rx="6"
+                fill="#2563EB"
+              />
+
+              <rect
+                x="25"
+                y="130"
+                width="45"
+                height="12"
+                rx="6"
+                fill="#2563EB"
+              />
+
+              {/* Broken cable */}
+              <path
+                d="M185 125 C250 125 275 65 335 65"
+                stroke="#22C55E"
+                strokeWidth="16"
+                strokeLinecap="round"
+              />
+
+              <path
+                d="M465 185 C535 185 550 125 615 125"
+                stroke="#22C55E"
+                strokeWidth="16"
+                strokeLinecap="round"
+              />
+
+              {/* Gap */}
+              <path
+                d="M335 65 L365 82"
+                stroke="#22C55E"
+                strokeWidth="16"
+                strokeLinecap="round"
+              />
+
+              <path
+                d="M435 168 L465 185"
+                stroke="#22C55E"
+                strokeWidth="16"
+                strokeLinecap="round"
+              />
+
+              {/* Right socket */}
+              <rect
+                x="615"
+                y="88"
+                width="130"
+                height="74"
+                rx="18"
+                fill="#22C55E"
+              />
+
+              <rect
+                x="645"
+                y="108"
+                width="70"
+                height="34"
+                rx="8"
+                fill="#DCFCE7"
+              />
+
+              {/* Orange sparks */}
+              <circle cx="375" cy="78" r="7" fill="#FF7A00" />
+              <circle cx="405" cy="105" r="5" fill="#FF7A00" />
+              <circle cx="430" cy="72" r="6" fill="#FF7A00" />
+              <circle cx="450" cy="125" r="5" fill="#FF7A00" />
+
+              {/* Blue particles */}
+              <circle cx="350" cy="125" r="5" fill="#2563EB" />
+              <circle cx="390" cy="155" r="6" fill="#2563EB" />
+              <circle cx="425" cy="175" r="4" fill="#2563EB" />
+            </svg>
+          </div>
+
+          <footer className="maintenance-footer">
+            <div className="contact-title">Contact Updates:</div>
+
+            <div className="contact-links">
+              <a
+                className="contact-link"
+                href="https://instagram.com/itsviveeeeek"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                @itsviveeeeek
+              </a>
+
+              <a
+                className="contact-link"
+                href="https://instagram.com/nikunj.dev.404"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                @nikunj.dev.404
+              </a>
+            </div>
+
+            <div className="brand-line">
+              <strong>Plan it. Post it. Sorted.</strong>
+              <div className="website">kvsarrango.web.app</div>
+            </div>
+          </footer>
+        </section>
+      </main>
+    </>
   );
 }
