@@ -26,7 +26,7 @@ export default function ShutdownPage() {
         <div className="sd-illustration-wrap">
           <img
             className="sd-illustration"
-            src={shutdownIllustration.url}
+            src={shutdownIllustration}
             alt=""
             width="736"
             height="1308"
