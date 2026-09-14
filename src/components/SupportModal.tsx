@@ -86,12 +86,7 @@ export default function SupportModal({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   const onAmountChange = (raw: string) => {
-    let v = raw.replace(/[^\d.]/g, "");
-    const parts = v.split(".");
-    if (parts.length > 2) v = `${parts[0]}.${parts.slice(1).join("")}`;
-    const [i, d] = v.split(".");
-    v = d === undefined ? i : `${i}.${d.slice(0, 2)}`;
-    setAmount(v);
+    if (raw === "" || /^\d*(?:\.\d{0,2})?$/.test(raw)) setAmount(raw);
   };
 
   const pay = useCallback(() => {
@@ -168,6 +163,10 @@ export default function SupportModal({ onClose }: { onClose: () => void }) {
             }}
           />
         </div>
+
+        <p className="sd-error" role="status" aria-live="polite">
+          {invalid ? `Enter an amount from ₹${CONFIG.minAmount} to ₹${CONFIG.maxAmount}.` : ""}
+        </p>
 
         <button type="button" className="sd-pay" disabled={!valid} onClick={pay}>
           PAY VIA UPI
