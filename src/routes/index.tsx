@@ -5,13 +5,13 @@ import lawnScene from "@/assets/lawn-scene.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SHUTDOWN PAGE FOR ARRANGO | KVS Arrango" },
+      { title: "SHUTDOWN | KVS Arrango" },
       {
         name: "description",
         content:
           "KVS Arrango is shut down for now. Plan it. Post it. Sorted. Updates and service status for affected schools.",
       },
-      { property: "og:title", content: "SHUTDOWN PAGE FOR ARRANGO | KVS Arrango" },
+      { property: "og:title", content: "SHUTDOWN | KVS Arrango" },
       {
         property: "og:description",
         content:
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "KVS Arrango" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "SHUTDOWN PAGE FOR ARRANGO | KVS Arrango" },
+      { name: "twitter:title", content: "SHUTDOWN | KVS Arrango" },
       {
         name: "twitter:description",
         content:
@@ -122,15 +122,26 @@ function Index() {
   const toggle = (next: Exclude<Panel, null>) => setPanel((cur) => (cur === next ? null : next));
 
   return (
-    <main className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-backdrop p-0 sm:px-8 sm:py-10">
-      <section className="stage-panel relative w-full max-w-[1180px] overflow-hidden">
-        <img
-          src={lawnScene}
-          alt="Illustration of people relaxing across a wide green lawn, seen from above"
-          width={1920}
-          height={1088}
-          className="stage-art block h-full w-full object-cover"
-        />
+    <main className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-backdrop p-0 sm:px-3 sm:py-3">
+      <section className="stage-panel relative w-full h-[100dvh] sm:h-[calc(100dvh-1.5rem)] sm:rounded-2xl overflow-hidden">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster={lawnScene}
+          className="stage-art absolute inset-0 block h-full w-full object-cover"
+        >
+          <source src="/bg-video.mp4" type="video/mp4" />
+          <source src="/bg-video.webm" type="video/webm" />
+          <img
+            src={lawnScene}
+            alt="Illustration of people relaxing across a wide green lawn, seen from above"
+            width={1920}
+            height={1088}
+            className="block h-full w-full object-cover"
+          />
+        </video>
 
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30 sm:from-black/15 sm:via-transparent sm:to-black/20" />
 
