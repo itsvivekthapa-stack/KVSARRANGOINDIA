@@ -169,6 +169,10 @@ export default function SupportModal({ onClose }: { onClose: () => void }) {
           />
         </div>
 
+        <p className="sd-error" role="status" aria-live="polite">
+          {invalid ? `Enter an amount from ₹${CONFIG.minAmount} to ₹${CONFIG.maxAmount}.` : ""}
+        </p>
+
         <button type="button" className="sd-pay" disabled={!valid} onClick={pay}>
           PAY VIA UPI
         </button>
