@@ -1,0 +1,6 @@
+{
+  "name": "SHUTDOWN PAGE FOR ARRANGO",
+  "description": "KVS Arrango shutdown notice and service update portal for affected schools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

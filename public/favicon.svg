@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="navy-clip">
+      <polygon points="124,124 396,44 396,482 124,406" />
+    </clipPath>
+  </defs>
+  <!-- Main Navy Perspective Box -->
+  <polygon points="124,124 396,44 396,482 124,406" fill="#061033" />
+  <!-- Bold White O Ring -->
+  <path fill="#ffffff" fill-rule="evenodd" d="
+    M 260 149
+    A 114 114 0 1 1 259.9 149
+    Z
+    M 260 199
+    A 64 64 0 1 0 260.1 199
+    Z" />
+</svg>
