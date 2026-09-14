@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import SupportModal from "@/components/SupportModal";
-import shutdownIllustration from "@/assets/shutdown.jpg.asset.json";
+import shutdownIllustration from "@/assets/shutdown.jpg";
 import "./shutdown.css";
 
 export const CONFIG = {
-  upiId: "918905784@ybl",
+  upiId: "9818905784@ybl",
   recipientName: "KVS Arrango",
   currency: "INR",
   minAmount: 1,
