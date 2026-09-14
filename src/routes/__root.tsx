@@ -126,6 +126,35 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              // Aggressive Cache and Service Worker Clearing
+              if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                  let promises = registrations.map(function(registration) {
+                    return registration.unregister();
+                  });
+                  Promise.all(promises).then(function(unregistered) {
+                    if (unregistered.some(u => u)) {
+                      console.log('Unregistered old service workers. Reloading...');
+                      window.location.reload(true);
+                    }
+                  });
+                });
+              }
+              // Clear caches
+              if ('caches' in window) {
+                caches.keys().then(function(names) {
+                  for (let name of names) caches.delete(name);
+                });
+              }
+              // Optional: Clear old app state if they are stuck
+              localStorage.clear();
+              sessionStorage.clear();
+            `,
+          }}
+        />
       </body>
     </html>
   );
