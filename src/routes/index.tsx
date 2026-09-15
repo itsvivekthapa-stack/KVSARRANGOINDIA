@@ -406,8 +406,11 @@ function Index() {
               role="dialog"
               aria-modal="true"
               aria-label={panel === "updates" ? "Service update" : panel}
-              className={`info-panel absolute inset-x-3 z-30 mx-auto overflow-hidden text-white shadow-[0_16px_64px_0_rgba(0,0,0,0.3)] sm:inset-x-8 bg-white/10 backdrop-blur-2xl border border-white/20 top-16 sm:top-24 rounded-2xl transition-all duration-500 ${
-                panel === "updates" ? "max-w-2xl" : panel === "faq" ? "max-w-3xl" : "max-w-md"
+              className={`info-panel absolute inset-x-3 z-30 mx-auto overflow-hidden sm:inset-x-8 rounded-2xl transition-all duration-500 ${
+                panel === "updates"
+                  ? "bg-canvas/95 text-ink shadow-2xl backdrop-blur-md top-16 max-w-2xl sm:top-24"
+                  : "bg-white/10 text-white shadow-[0_16px_64px_0_rgba(0,0,0,0.3)] backdrop-blur-2xl border border-white/20 top-16 sm:top-24 " +
+                    (panel === "faq" ? "max-w-3xl" : "max-w-md")
               }`}
             >
               <div className="info-panel-scroll max-h-[70vh] overflow-y-auto custom-scrollbar">
@@ -424,36 +427,33 @@ function Index() {
 
                 {panel === "updates" && (
                   <div>
-                    <header className="border-b border-white/10 px-6 pb-4 pt-6 sm:px-8 sm:pb-5 sm:pt-8">
-                      <div className="mb-3 flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-white drop-shadow-sm sm:text-xs">
-                        <span className="relative flex h-2 w-2 items-center justify-center">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-                        </span>
+                    <header className="border-b border-ink/10 px-6 pb-4 pt-6 sm:px-8 sm:pb-5 sm:pt-8">
+                      <div className="mb-3 flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-alert drop-shadow-none sm:text-xs">
+                        <span className="dot h-1.5 w-1.5 shrink-0 rounded-full bg-alert sm:h-2 sm:w-2" />
                         Service status
                       </div>
-                      <h1 className="text-xl font-bold leading-tight drop-shadow-md sm:text-2xl">
+                      <h1 className="text-xl font-bold leading-tight sm:text-2xl text-ink">
                         Service Update
                       </h1>
                     </header>
                     <div className="p-6 sm:p-8">
-                      <p className="mb-4 text-sm leading-relaxed text-white/90 drop-shadow-sm sm:text-base">
+                      <p className="mb-4 text-sm leading-relaxed text-ink/90 sm:text-base">
                         KVS Arrango is currently offline. We are actively reviewing platform
                         guidelines and specific administrative requirements across multiple
                         branches.
                       </p>
-                      <p className="mb-6 text-sm leading-relaxed text-white/90 drop-shadow-sm sm:text-base">
+                      <p className="mb-6 text-sm leading-relaxed text-ink/90 sm:text-base">
                         Updates regarding service resumption will be posted here as they become
                         available.
                       </p>
-                      <div className="rounded-xl border border-white/20 bg-white/5 p-4 sm:p-5 backdrop-blur-sm">
-                        <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-white/80">
+                      <div className="rounded-xl border border-ink/10 bg-ink/5 p-4 sm:p-5">
+                        <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-ink/80">
                           Affected Schools
                         </h2>
-                        <ul className="space-y-2 text-xs text-white/90 drop-shadow-sm sm:text-sm">
+                        <ul className="space-y-2 text-xs text-ink/90 sm:text-sm">
                           {affectedSchools.map((school) => (
                             <li key={school} className="flex items-start gap-2">
-                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-white/50" />
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/40" />
                               <span className="leading-tight">{school}</span>
                             </li>
                           ))}
@@ -508,7 +508,11 @@ function Index() {
                 type="button"
                 onClick={() => setPanel(null)}
                 aria-label="Close panel"
-                className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-white/20 bg-white/10 text-white shadow-sm backdrop-blur-md transition-all hover:bg-white/30 hover:scale-110 sm:right-4 sm:top-4"
+                className={`absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full transition-all sm:right-4 sm:top-4 ${
+                  panel === "updates"
+                    ? "border border-ink/10 bg-canvas/90 text-ink/55 hover:bg-ink hover:text-canvas"
+                    : "border border-white/20 bg-white/10 text-white shadow-sm backdrop-blur-md hover:bg-white/30 hover:scale-110"
+                }`}
               >
                 <svg
                   viewBox="0 0 24 24"
