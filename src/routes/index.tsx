@@ -35,11 +35,30 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Panel = "home" | "updates" | "contact" | null;
+type Panel = "home" | "updates" | "contact" | "faq" | null;
 
 const contacts = [
   { handle: "@itsviveeeeek", href: "https://instagram.com/itsviveeeeek" },
   { handle: "@nikunj.dev.404", href: "https://instagram.com/nikunj.dev.404" },
+];
+
+const faqs = [
+  {
+    q: "What is KVS Arrango?",
+    a: "KVS Arrango is a revolutionary timetable and arrangement editor for teachers and students, currently serving PM Shri KVS No 2 Delhi Cantt Shift. It uses Arrango Gen AI to turn 1-2 hours of arrangement work into 1-2 minutes of automated tasks."
+  },
+  {
+    q: "Who developed KVS Arrango?",
+    a: "KVS Arrango was officially developed by Vivek Bahadur Thapa with ideas and innovation by Nikunj Kumar in 2026."
+  },
+  {
+    q: "How secure is KVS Arrango?",
+    a: "The platform utilizes a 256-bit security infrastructure, making it highly secure and robust for central government internal processes."
+  },
+  {
+    q: "Can students use KVS Arrango?",
+    a: "Yes, students can view their daily arrangements and timetables directly on smartboards powered by Meta and Samsung engines in their corridors or tabs."
+  }
 ];
 
 const affectedSchools = [
@@ -170,6 +189,14 @@ function Index() {
             >
               Contact
             </button>
+            <button
+              type="button"
+              onClick={() => toggle("faq")}
+              aria-expanded={panel === "faq"}
+              className="nav-link text-xs font-medium text-canvas sm:text-sm"
+            >
+              FAQ
+            </button>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-4">
@@ -289,9 +316,7 @@ function Index() {
               role="dialog"
               aria-modal="true"
               aria-label={panel === "updates" ? "Service update" : panel}
-              className={`info-panel absolute inset-x-3 z-30 mx-auto overflow-hidden bg-canvas/95 text-ink shadow-2xl backdrop-blur-md sm:inset-x-8 ${
-                panel === "updates" ? "top-16 max-w-2xl sm:top-24" : "top-16 max-w-md sm:top-24"
-              }`}
+              className={`info-panel absolute inset-x-3 z-30 mx-auto overflow-hidden text-ink shadow-2xl sm:inset-x-8 ${panel === "faq" ? "bg-white/10 backdrop-blur-2xl border border-white/20 top-16 max-w-3xl sm:top-24 rounded-2xl" : "bg-canvas/95 backdrop-blur-md top-16 sm:top-24"} ${panel === "updates" ? "max-w-2xl" : panel === "faq" ? "max-w-3xl" : "max-w-md"}`}
             >
               <div className="info-panel-scroll">
                 {panel === "home" && (
