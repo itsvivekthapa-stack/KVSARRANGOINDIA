@@ -60,36 +60,12 @@ const faqs = [
     a: "Students can view live corridor arrangements on Samsung smartboards powered by Meta engines, ensuring everyone is updated in real-time.",
   },
   {
-    q: "Fun Fact: Paper Saved",
-    a: "By digitizing the daily arrangement process, the platform can save thousands of sheets of paper per academic year, contributing to a much greener campus.",
-  },
-  {
     q: "What is Arrango Gen?",
     a: "Arrango Gen is the proprietary engine that automates complex scheduling, reducing arrangement planning time from 1-2 hours down to just 1-2 minutes.",
   },
   {
-    q: "Can staff make manual adjustments?",
-    a: "Absolutely. The platform features a powerful Timetable Editor, giving administrators complete flexibility to override automated suggestions seamlessly.",
-  },
-  {
     q: "Why is the service currently paused?",
     a: "The platform is undergoing administrative review to accommodate varying requirements across participating central government schools.",
-  },
-  {
-    q: "What is the 'Plan it, sorted' philosophy?",
-    a: "It is our core motto. It represents the Admin Tab's capability to give teachers full, effortless control over school operations with just a few clicks.",
-  },
-  {
-    q: "Will the platform expand?",
-    a: "Currently focused on the Delhi region, its scalable architecture allows for potential future expansion to other institutions as administrative requirements allow.",
-  },
-  {
-    q: "How fast is the deployment?",
-    a: "Arrango operates on an edge-based serverless architecture, meaning updates and timetable changes are reflected instantly on all smartboards globally in under 200ms.",
-  },
-  {
-    q: "Is there an offline mode?",
-    a: "Yes! The core engine heavily relies on local caching, meaning if the school network drops, the currently loaded arrangements remain perfectly visible.",
   },
 ];
 
@@ -183,9 +159,7 @@ function FaqAccordion({
         }}
       >
         <div className="px-5 pb-5">
-          <p className="text-xs leading-relaxed text-white/90 sm:text-sm drop-shadow-sm">
-            {faq.a}
-          </p>
+          <p className="text-xs leading-relaxed text-white/90 sm:text-sm drop-shadow-sm">{faq.a}</p>
         </div>
       </div>
     </div>
@@ -235,8 +209,7 @@ function Index() {
     setOpenSearch(false);
   };
 
-  const toggle = (next: Exclude<Panel, null>) =>
-    setPanel((cur) => (cur === next ? null : next));
+  const toggle = (next: Exclude<Panel, null>) => setPanel((cur) => (cur === next ? null : next));
 
   return (
     <main className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-backdrop p-0 sm:px-3 sm:py-3">
@@ -302,13 +275,8 @@ function Index() {
               type="button"
               onClick={() => toggle("updates")}
               aria-expanded={panel === "updates"}
-              className="pill inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-white shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] backdrop-blur-md transition-all hover:bg-white/20 sm:h-10 sm:gap-2 sm:px-5 sm:text-xs"
+              className="pill inline-flex h-8 items-center justify-center rounded-full border border-white/20 bg-white/10 px-4 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-white shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] backdrop-blur-md transition-all hover:bg-white/20 sm:h-10 sm:px-6 sm:text-xs"
             >
-              <span className="relative flex items-center justify-center -mt-0.5 sm:-mt-1">
-                <span className="animate-sad-sigh text-sm sm:text-base drop-shadow-md inline-block">
-                  😔
-                </span>
-              </span>
               Shutdown
             </button>
 
@@ -334,11 +302,7 @@ function Index() {
                   aria-label="Search links"
                   className="w-full bg-transparent text-xs text-ink placeholder:text-ink/45 focus:outline-none"
                 />
-                <button
-                  type="submit"
-                  aria-label="Search"
-                  className="shrink-0 text-ink/60"
-                >
+                <button type="submit" aria-label="Search" className="shrink-0 text-ink/60">
                   <svg
                     viewBox="0 0 24 24"
                     aria-hidden="true"
@@ -389,9 +353,7 @@ function Index() {
                   </div>
                   <ul className="max-h-48 overflow-y-auto">
                     {results.length === 0 && (
-                      <li className="px-3 py-2 text-xs text-ink/50">
-                        No matches
-                      </li>
+                      <li className="px-3 py-2 text-xs text-ink/50">No matches</li>
                     )}
                     {results.map((d) => (
                       <li key={d.hint}>
@@ -401,9 +363,7 @@ function Index() {
                           className="flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-xs text-ink transition-colors hover:bg-ink/5 rounded-lg"
                         >
                           <span className="font-medium">{d.label}</span>
-                          <span className="text-[0.65rem] text-ink/50">
-                            {d.hint}
-                          </span>
+                          <span className="text-[0.65rem] text-ink/50">{d.hint}</span>
                         </button>
                       </li>
                     ))}
@@ -427,11 +387,7 @@ function Index() {
               aria-modal="true"
               aria-label={panel === "updates" ? "Service update" : panel}
               className={`info-panel absolute inset-x-3 z-30 mx-auto overflow-hidden text-white shadow-[0_16px_64px_0_rgba(0,0,0,0.3)] sm:inset-x-8 rounded-2xl transition-all duration-500 bg-white/10 backdrop-blur-2xl border border-white/20 top-16 sm:top-24 ${
-                panel === "updates"
-                  ? "max-w-2xl"
-                  : panel === "faq"
-                    ? "max-w-3xl"
-                    : "max-w-md"
+                panel === "updates" ? "max-w-2xl" : panel === "faq" ? "max-w-3xl" : "max-w-md"
               }`}
             >
               <div className="info-panel-scroll max-h-[70vh] overflow-y-auto custom-scrollbar">
@@ -447,49 +403,34 @@ function Index() {
                 )}
 
                 {panel === "updates" && (
-                  <div className="p-6 sm:p-8">
-                    <header className="mb-6 flex flex-col items-center justify-center text-center">
-                      <div className="mb-3 flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-red-400 drop-shadow-sm sm:text-xs backdrop-blur-sm">
-                        <span className="h-1.5 w-1.5 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]" />
-                        System Offline
-                      </div>
-                      <h1 className="text-2xl font-bold leading-tight drop-shadow-md sm:text-3xl">
-                        Service Suspended
+                  <div>
+                    <header className="border-b border-white/10 px-6 pb-4 pt-6 sm:px-8 sm:pb-5 sm:pt-8">
+                      <h1 className="text-xl font-bold leading-tight drop-shadow-md sm:text-2xl text-white">
+                        Service Update
                       </h1>
                     </header>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm flex flex-col justify-center">
-                        <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-white/60">
-                          Status
+                    <div className="p-6 sm:p-8">
+                      <p className="mb-4 text-sm leading-relaxed text-white/90 drop-shadow-sm sm:text-base">
+                        KVS Arrango is currently offline. We are actively reviewing platform
+                        guidelines and specific administrative requirements across multiple
+                        branches.
+                      </p>
+                      <p className="mb-6 text-sm leading-relaxed text-white/90 drop-shadow-sm sm:text-base">
+                        Updates regarding service resumption will be posted here as they become
+                        available.
+                      </p>
+                      <div className="rounded-xl border border-white/20 bg-white/5 p-4 sm:p-5 backdrop-blur-sm">
+                        <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-white/80">
+                          Affected Schools
                         </h2>
-                        <p className="text-sm font-medium text-white/90">
-                          Undergoing administrative review and policy alignment.
-                        </p>
-                      </div>
-                      <div className="rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm flex flex-col justify-center">
-                        <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-white/60">
-                          Resumption
-                        </h2>
-                        <p className="text-sm font-medium text-white/90">
-                          Pending clearance. Updates will be broadcasted here.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
-                      <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-white/60">
-                        Affected Branches
-                      </h2>
-                      <div className="flex flex-wrap gap-2">
-                        {affectedSchools.map((school) => (
-                          <span
-                            key={school}
-                            className="inline-flex items-center rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs text-white/80 transition-colors hover:bg-white/10"
-                          >
-                            {school}
-                          </span>
-                        ))}
+                        <ul className="space-y-2 text-xs text-white/90 drop-shadow-sm sm:text-sm">
+                          {affectedSchools.map((school) => (
+                            <li key={school} className="flex items-start gap-2">
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-white/50" />
+                              <span className="leading-tight">{school}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </div>
                   </div>
@@ -529,9 +470,7 @@ function Index() {
                           key={i}
                           faq={faq}
                           isOpen={openFaqIndex === i}
-                          onClick={() =>
-                            setOpenFaqIndex(openFaqIndex === i ? null : i)
-                          }
+                          onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
                         />
                       ))}
                     </div>
@@ -572,11 +511,7 @@ function Index() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 font-medium hover:underline sm:gap-2"
           >
-            <img
-              src="/site-icon.png"
-              alt="Arrango"
-              className="h-4 w-4 shrink-0 rounded-[2px]"
-            />
+            <img src="/site-icon.png" alt="Arrango" className="h-4 w-4 shrink-0 rounded-[2px]" />
             <span>
               KVS Arrang<span className="text-mint">o</span>
             </span>
