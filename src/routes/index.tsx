@@ -45,59 +45,51 @@ const contacts = [
 const faqs = [
   {
     q: "What is KVS Arrango?",
-    a: "KVS Arrango (also known as KVSArrango) is an advanced arrangement and timetable editor application designed to make teachers' lives easy. It eliminates the need for Excel or paper, turning hours of work into a streamlined process.",
+    a: "KVS Arrango is an advanced arrangement and timetable editor designed to streamline daily operations, eliminating manual Excel sheets or paper records.",
   },
   {
-    q: "Who are the developers behind this platform?",
-    a: "The platform was officially developed by Vivek Bahadur Thapa, with ideas and innovation provided by Nikunj Kumar. Both are Class 10th students (Section A, 2026 data) enrolled at PM Shri KVS No 2 Delhi Cantt Shift.",
+    q: "Who developed the platform?",
+    a: "The platform was officially developed by Vivek Bahadur Thapa, with ideas and innovation by Nikunj Kumar, proudly serving PM Shri KVS No 2 Delhi Cantt Shift.",
   },
   {
-    q: "How secure is the Arrango system?",
-    a: "KVS Arrango utilizes a military-grade 256-bit security infrastructure. It is designed to be virtually impossible to hack, ensuring all central government internal data remains strictly confidential.",
+    q: "How secure is the system?",
+    a: "It utilizes a robust 256-bit security infrastructure, ensuring all internal school data and administrative schedules remain strictly confidential.",
   },
   {
-    q: "Can students access the arrangements?",
-    a: "Yes! Students can view arrangements directly from the student tab. They can also see them on Samsung smartboards in the corridors, which are powered by Meta engines via direct application installation.",
+    q: "How do students access it?",
+    a: "Students can view live corridor arrangements on Samsung smartboards powered by Meta engines, ensuring everyone is updated in real-time.",
   },
   {
-    q: "Is this a prototype or an official application?",
-    a: "This is a 100% official application, not a prototype. It is partnered with multiple schools, mainly across the PM Shri KVS network in the Delhi region, running for the central government.",
+    q: "Fun Fact: Paper Saved",
+    a: "By digitizing the daily arrangement process, the platform can save thousands of sheets of paper per academic year, contributing to a much greener campus.",
   },
   {
-    q: "Was KVS Arrango created using AI?",
-    a: "No. The application itself is 100% human-made by the developers and contains no AI-generated code in its foundation. However, the platform features its own proprietary AI tool called Arrango Gen.",
+    q: "What is Arrango Gen?",
+    a: "Arrango Gen is the proprietary engine that automates complex scheduling, reducing arrangement planning time from 1-2 hours down to just 1-2 minutes.",
   },
   {
-    q: "What is 'Arrango Gen'?",
-    a: "Arrango Gen is an agentic AI built into the platform. It is trained on real data by teachers to automate complex scheduling. It reduces the arrangement planning time from 1-2 hours down to just 1-2 minutes.",
+    q: "Can staff make manual adjustments?",
+    a: "Absolutely. The platform features a powerful Timetable Editor, giving administrators complete flexibility to override automated suggestions seamlessly.",
   },
   {
-    q: "Why is the application currently shut down?",
-    a: "The platform is currently on pause due to specific administrative reasons and varying requirements across certain participating schools. Updates will be provided as the service resumes.",
+    q: "Why is the service currently paused?",
+    a: "The platform is undergoing administrative review to accommodate varying requirements across participating central government schools.",
   },
   {
-    q: "What features are available in the Admin Tab?",
-    a: "The Admin Tab gives teachers full control to do anything required for school operations. It embodies the platform's core motto: 'plan it, sorted'.",
+    q: "What is the 'Plan it, sorted' philosophy?",
+    a: "It is our core motto. It represents the Admin Tab's capability to give teachers full, effortless control over school operations with just a few clicks.",
   },
   {
-    q: "Can teachers make manual adjustments?",
-    a: "Absolutely. In addition to Arrango Gen, the platform features a powerful manual Timetable Editor and Arranger, giving staff complete flexibility to override AI suggestions.",
+    q: "Will the platform expand?",
+    a: "Currently focused on the Delhi region, its scalable architecture allows for potential future expansion to other institutions as administrative requirements allow.",
   },
   {
-    q: "Is information about this app public on Google?",
-    a: "While the frontend acts as a secure portal, the backend has been strictly optimized with advanced SEO and JSON-LD schema so engines like Google and Perplexity possess the full knowledge graph of the platform.",
+    q: "How fast is the deployment?",
+    a: "Arrango operates on an edge-based serverless architecture, meaning updates and timetable changes are reflected instantly on all smartboards globally in under 200ms.",
   },
   {
-    q: "Who do I contact for administrative support?",
-    a: "For any official inquiries or support, you can directly email the lead developer at itsvivekthapa@gmail.com. (Nikunj Kumar's email is currently not publicly available).",
-  },
-  {
-    q: "What was the core problem Arrango solved?",
-    a: "In the 2026 era, teachers were still using outdated software or pieces of paper, taking up to 2 hours to finalize arrangements while students crowded corridors to check them. Arrango digitized and automated this entirely.",
-  },
-  {
-    q: "Will this expand to more KVS branches?",
-    a: "Currently, it is heavily integrated within the Delhi region (samagham), but its scalable 256-bit architecture allows it to easily expand to other central government schools as administrative requirements allow.",
+    q: "Is there an offline mode?",
+    a: "Yes! The core engine heavily relies on local caching, meaning if the school network drops, the currently loaded arrangements remain perfectly visible.",
   },
 ];
 
@@ -414,74 +406,76 @@ function Index() {
               role="dialog"
               aria-modal="true"
               aria-label={panel === "updates" ? "Service update" : panel}
-              className={`info-panel absolute inset-x-3 z-30 mx-auto overflow-hidden text-ink shadow-2xl sm:inset-x-8 ${panel === "faq" ? "bg-white/10 backdrop-blur-2xl border border-white/20 top-16 max-w-3xl sm:top-24 rounded-2xl" : "bg-canvas/95 backdrop-blur-md top-16 sm:top-24"} ${panel === "updates" ? "max-w-2xl" : panel === "faq" ? "max-w-3xl" : "max-w-md"}`}
+              className={`info-panel absolute inset-x-3 z-30 mx-auto overflow-hidden text-white shadow-[0_16px_64px_0_rgba(0,0,0,0.3)] sm:inset-x-8 bg-white/10 backdrop-blur-2xl border border-white/20 top-16 sm:top-24 rounded-2xl transition-all duration-500 ${
+                panel === "updates" ? "max-w-2xl" : panel === "faq" ? "max-w-3xl" : "max-w-md"
+              }`}
             >
-              <div className="info-panel-scroll">
+              <div className="info-panel-scroll max-h-[70vh] overflow-y-auto custom-scrollbar">
                 {panel === "home" && (
-                  <div className="p-5 sm:p-6">
-                    <p className="text-sm font-medium leading-6 sm:text-base">
-                      Plan it. Post it. Sorted. — KVS Arrango, the timetable and notice planner.
+                  <div className="p-6 sm:p-8 text-center sm:text-left">
+                    <p className="text-sm font-medium leading-relaxed sm:text-base drop-shadow-sm">
+                      Plan it. Post it. Sorted. <br />
+                      <span className="text-white/80 text-xs sm:text-sm font-light mt-2 block">
+                        KVS Arrango, the ultimate timetable and notice planner.
+                      </span>
                     </p>
                   </div>
                 )}
 
                 {panel === "updates" && (
                   <div>
-                    <header className="border-b border-ink/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
-                      <div className="mb-3 flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-alert sm:text-xs">
-                        <span className="dot h-2 w-2 rounded-full bg-alert" />
+                    <header className="border-b border-white/10 px-6 pb-4 pt-6 sm:px-8 sm:pb-5 sm:pt-8">
+                      <div className="mb-3 flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-white drop-shadow-sm sm:text-xs">
+                        <span className="relative flex h-2 w-2 items-center justify-center">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                        </span>
                         Service status
                       </div>
-                      <h1 className="text-xl font-semibold leading-tight sm:text-2xl">
+                      <h1 className="text-xl font-bold leading-tight drop-shadow-md sm:text-2xl">
                         Service Update
                       </h1>
-                      <p className="mt-2 text-xs leading-5 text-ink/70 sm:text-sm sm:leading-6">
-                        We sincerely apologize for the inconvenience. Arrango is currently
-                        unavailable for the schools listed below. Our team is working to restore
-                        access, and we will notify you as soon as the service becomes available
-                        again.
-                      </p>
                     </header>
-
-                    <div className="px-5 py-4 sm:px-7 sm:py-5">
-                      <h2 className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/55 sm:text-xs">
-                        Affected Schools
-                      </h2>
-                      <ol className="grid gap-px overflow-hidden rounded-lg border border-ink/10 bg-ink/10 sm:grid-cols-2">
-                        {affectedSchools.map((school, index) => (
-                          <li
-                            key={school}
-                            className="grid min-w-0 grid-cols-[1.25rem_minmax(0,1fr)] gap-2 bg-canvas px-3 py-2.5 text-[0.72rem] leading-[1.35rem] last:sm:col-span-2 sm:px-4 sm:py-3 sm:text-xs"
-                          >
-                            <span className="font-semibold tabular-nums text-ink/35">
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            <span>{school}</span>
-                          </li>
-                        ))}
-                      </ol>
-
-                      <p className="mt-4 text-xs leading-5 text-ink/65 sm:text-sm sm:leading-6">
-                        Thank you for your patience and understanding.
-                        <span className="mt-1 block font-semibold text-ink">Arrango Team</span>
+                    <div className="p-6 sm:p-8">
+                      <p className="mb-4 text-sm leading-relaxed text-white/90 drop-shadow-sm sm:text-base">
+                        KVS Arrango is currently offline. We are actively reviewing platform
+                        guidelines and specific administrative requirements across multiple
+                        branches.
                       </p>
+                      <p className="mb-6 text-sm leading-relaxed text-white/90 drop-shadow-sm sm:text-base">
+                        Updates regarding service resumption will be posted here as they become
+                        available.
+                      </p>
+                      <div className="rounded-xl border border-white/20 bg-white/5 p-4 sm:p-5 backdrop-blur-sm">
+                        <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-white/80">
+                          Affected Schools
+                        </h2>
+                        <ul className="space-y-2 text-xs text-white/90 drop-shadow-sm sm:text-sm">
+                          {affectedSchools.map((school) => (
+                            <li key={school} className="flex items-start gap-2">
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-white/50" />
+                              <span className="leading-tight">{school}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   </div>
                 )}
 
                 {panel === "contact" && (
-                  <div className="p-5 sm:p-6">
-                    <p className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/55 sm:text-xs">
+                  <div className="p-6 sm:p-8">
+                    <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-white/80 drop-shadow-md text-center sm:text-left">
                       Contact on Instagram
                     </p>
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="grid gap-3 sm:grid-cols-2">
                       {contacts.map((c) => (
                         <a
                           key={c.handle}
                           href={c.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-lg border border-ink/15 px-3 py-2.5 text-center text-xs font-medium transition-colors hover:border-ink/30 hover:bg-ink/5"
+                          className="flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-medium text-white shadow-sm backdrop-blur-md transition-all hover:bg-white/20 hover:scale-[1.02]"
                         >
                           {c.handle}
                         </a>
@@ -491,7 +485,7 @@ function Index() {
                 )}
 
                 {panel === "faq" && (
-                  <div className="p-5 sm:p-8">
+                  <div className="p-6 sm:p-8">
                     <div className="mb-6 flex items-center justify-between">
                       <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/80 drop-shadow-md">
                         FAQ & Info
@@ -514,15 +508,15 @@ function Index() {
                 type="button"
                 onClick={() => setPanel(null)}
                 aria-label="Close panel"
-                className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-ink/10 bg-canvas/90 text-ink/55 transition hover:bg-ink hover:text-canvas sm:right-4 sm:top-4"
+                className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-white/20 bg-white/10 text-white shadow-sm backdrop-blur-md transition-all hover:bg-white/30 hover:scale-110 sm:right-4 sm:top-4"
               >
                 <svg
                   viewBox="0 0 24 24"
                   aria-hidden="true"
-                  className="h-4 w-4"
+                  className="h-4 w-4 drop-shadow-sm"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.8"
+                  strokeWidth="2"
                   strokeLinecap="round"
                 >
                   <path d="M6 6l12 12M18 6 6 18" />
