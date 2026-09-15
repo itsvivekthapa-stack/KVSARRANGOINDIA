@@ -45,20 +45,20 @@ const contacts = [
 const faqs = [
   {
     q: "What is KVS Arrango?",
-    a: "KVS Arrango is a revolutionary timetable and arrangement editor for teachers and students, currently serving PM Shri KVS No 2 Delhi Cantt Shift. It uses Arrango Gen AI to turn 1-2 hours of arrangement work into 1-2 minutes of automated tasks."
+    a: "KVS Arrango is a revolutionary timetable and arrangement editor for teachers and students, currently serving PM Shri KVS No 2 Delhi Cantt Shift. It uses Arrango Gen AI to turn 1-2 hours of arrangement work into 1-2 minutes of automated tasks.",
   },
   {
     q: "Who developed KVS Arrango?",
-    a: "KVS Arrango was officially developed by Vivek Bahadur Thapa with ideas and innovation by Nikunj Kumar in 2026."
+    a: "KVS Arrango was officially developed by Vivek Bahadur Thapa with ideas and innovation by Nikunj Kumar in 2026.",
   },
   {
     q: "How secure is KVS Arrango?",
-    a: "The platform utilizes a 256-bit security infrastructure, making it highly secure and robust for central government internal processes."
+    a: "The platform utilizes a 256-bit security infrastructure, making it highly secure and robust for central government internal processes.",
   },
   {
     q: "Can students use KVS Arrango?",
-    a: "Yes, students can view their daily arrangements and timetables directly on smartboards powered by Meta and Samsung engines in their corridors or tabs."
-  }
+    a: "Yes, students can view their daily arrangements and timetables directly on smartboards powered by Meta and Samsung engines in their corridors or tabs.",
+  },
 ];
 
 const affectedSchools = [
