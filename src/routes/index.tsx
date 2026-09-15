@@ -53,19 +53,19 @@ const faqs = [
   },
   {
     q: "How secure is the system?",
-    a: "It utilizes a robust 256-bit security infrastructure, ensuring all internal school data and administrative schedules remain strictly confidential.",
+    a: "It is highly secure! The platform encrypts data every millisecond and is backed by ExplorCloud-supported cloud streaming, ensuring all school data stays completely safe and protected.",
   },
   {
     q: "How do students access it?",
-    a: "Students can view live corridor arrangements on Samsung smartboards powered by Meta engines, ensuring everyone is updated in real-time.",
+    a: "Students can view it right on their classroom smartboards, which are powered by Samsung. The application is installed with the help of Meta engines inside the classroom. Just open the app, and it will show the live arrangements for your specific school whenever teachers upload them.",
   },
   {
     q: "What is Arrango Gen?",
-    a: "Arrango Gen is the proprietary engine that automates complex scheduling, reducing arrangement planning time from 1-2 hours down to just 1-2 minutes.",
+    a: "Arrango Gen is way more than just AI—it is the best scheduling engine yet. It automates complex timetable planning, effortlessly reducing hours of manual work down to just minutes.",
   },
   {
     q: "Why is the service currently paused?",
-    a: "The platform is undergoing administrative review to accommodate varying requirements across participating central government schools.",
+    a: "The platform is currently paused due to administrative reasons.",
   },
 ];
 
