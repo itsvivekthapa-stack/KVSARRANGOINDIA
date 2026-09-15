@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "KVS Arrango is shut down for now. Plan it. Post it. Sorted. Updates and service status for affected schools.",
       },
-      { property: "og:image", content: "/og-image.png" },
+      { property: "og:image", content: "/og-arrango.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:type", content: "image/png" },
@@ -98,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "KVS Arrango is shut down for now. Plan it. Post it. Sorted. Updates and service status for affected schools.",
       },
-      { name: "twitter:image", content: "/og-image.png" },
+      { name: "twitter:image", content: "/og-arrango.png" },
     ],
     links: [
       {
