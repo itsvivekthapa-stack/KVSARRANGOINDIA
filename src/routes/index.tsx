@@ -391,6 +391,31 @@ function Index() {
                     </div>
                   </div>
                 )}
+
+                {panel === "faq" && (
+                  <div className="p-5 sm:p-8">
+                    <div className="mb-6 flex items-center justify-between">
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/80 drop-shadow-md">
+                        FAQ & Info
+                      </p>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {faqs.map((faq, i) => (
+                        <div
+                          key={i}
+                          className="flex flex-col justify-between rounded-xl border border-white/20 bg-white/10 p-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] backdrop-blur-md transition-all hover:bg-white/20"
+                        >
+                          <h3 className="mb-3 text-sm font-semibold text-white drop-shadow-sm sm:text-base">
+                            {faq.q}
+                          </h3>
+                          <p className="text-xs leading-relaxed text-white/90 sm:text-sm drop-shadow-sm">
+                            {faq.a}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
               <button
                 type="button"
