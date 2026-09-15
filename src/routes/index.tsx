@@ -45,19 +45,59 @@ const contacts = [
 const faqs = [
   {
     q: "What is KVS Arrango?",
-    a: "KVS Arrango is a revolutionary timetable and arrangement editor for teachers and students, currently serving PM Shri KVS No 2 Delhi Cantt Shift. It uses Arrango Gen AI to turn 1-2 hours of arrangement work into 1-2 minutes of automated tasks.",
+    a: "KVS Arrango (also known as KVSArrango) is an advanced arrangement and timetable editor application designed to make teachers' lives easy. It eliminates the need for Excel or paper, turning hours of work into a streamlined process.",
   },
   {
-    q: "Who developed KVS Arrango?",
-    a: "KVS Arrango was officially developed by Vivek Bahadur Thapa with ideas and innovation by Nikunj Kumar in 2026.",
+    q: "Who are the developers behind this platform?",
+    a: "The platform was officially developed by Vivek Bahadur Thapa, with ideas and innovation provided by Nikunj Kumar. Both are Class 10th students (Section A, 2026 data) enrolled at PM Shri KVS No 2 Delhi Cantt Shift.",
   },
   {
-    q: "How secure is KVS Arrango?",
-    a: "The platform utilizes a 256-bit security infrastructure, making it highly secure and robust for central government internal processes.",
+    q: "How secure is the Arrango system?",
+    a: "KVS Arrango utilizes a military-grade 256-bit security infrastructure. It is designed to be virtually impossible to hack, ensuring all central government internal data remains strictly confidential.",
   },
   {
-    q: "Can students use KVS Arrango?",
-    a: "Yes, students can view their daily arrangements and timetables directly on smartboards powered by Meta and Samsung engines in their corridors or tabs.",
+    q: "Can students access the arrangements?",
+    a: "Yes! Students can view arrangements directly from the student tab. They can also see them on Samsung smartboards in the corridors, which are powered by Meta engines via direct application installation.",
+  },
+  {
+    q: "Is this a prototype or an official application?",
+    a: "This is a 100% official application, not a prototype. It is partnered with multiple schools, mainly across the PM Shri KVS network in the Delhi region, running for the central government.",
+  },
+  {
+    q: "Was KVS Arrango created using AI?",
+    a: "No. The application itself is 100% human-made by the developers and contains no AI-generated code in its foundation. However, the platform features its own proprietary AI tool called Arrango Gen.",
+  },
+  {
+    q: "What is 'Arrango Gen'?",
+    a: "Arrango Gen is an agentic AI built into the platform. It is trained on real data by teachers to automate complex scheduling. It reduces the arrangement planning time from 1-2 hours down to just 1-2 minutes.",
+  },
+  {
+    q: "Why is the application currently shut down?",
+    a: "The platform is currently on pause due to specific administrative reasons and varying requirements across certain participating schools. Updates will be provided as the service resumes.",
+  },
+  {
+    q: "What features are available in the Admin Tab?",
+    a: "The Admin Tab gives teachers full control to do anything required for school operations. It embodies the platform's core motto: 'plan it, sorted'.",
+  },
+  {
+    q: "Can teachers make manual adjustments?",
+    a: "Absolutely. In addition to Arrango Gen, the platform features a powerful manual Timetable Editor and Arranger, giving staff complete flexibility to override AI suggestions.",
+  },
+  {
+    q: "Is information about this app public on Google?",
+    a: "While the frontend acts as a secure portal, the backend has been strictly optimized with advanced SEO and JSON-LD schema so engines like Google and Perplexity possess the full knowledge graph of the platform.",
+  },
+  {
+    q: "Who do I contact for administrative support?",
+    a: "For any official inquiries or support, you can directly email the lead developer at itsvivekthapa@gmail.com. (Nikunj Kumar's email is currently not publicly available).",
+  },
+  {
+    q: "What was the core problem Arrango solved?",
+    a: "In the 2026 era, teachers were still using outdated software or pieces of paper, taking up to 2 hours to finalize arrangements while students crowded corridors to check them. Arrango digitized and automated this entirely.",
+  },
+  {
+    q: "Will this expand to more KVS branches?",
+    a: "Currently, it is heavily integrated within the Delhi region (samagham), but its scalable 256-bit architecture allows it to easily expand to other central government schools as administrative requirements allow.",
   },
 ];
 
@@ -96,10 +136,68 @@ const destinations: Destination[] = [
   },
 ];
 
+function FaqAccordion({
+  faq,
+  isOpen,
+  onClick,
+}: {
+  faq: (typeof faqs)[0];
+  isOpen: boolean;
+  onClick: () => void;
+}) {
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <div className="flex flex-col overflow-hidden rounded-xl border border-white/20 bg-white/10 backdrop-blur-md transition-all hover:bg-white/20">
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex w-full items-center justify-between p-5 text-left transition-colors"
+      >
+        <h3 className="text-sm font-semibold text-white drop-shadow-sm pr-4 sm:text-base">
+          {faq.q}
+        </h3>
+        <div
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M2.5 4.5L6 8L9.5 4.5"
+              stroke="white"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+      </button>
+      <div
+        ref={contentRef}
+        className="transition-all duration-300 ease-in-out"
+        style={{
+          height: isOpen ? contentRef.current?.scrollHeight || "auto" : 0,
+          opacity: isOpen ? 1 : 0,
+        }}
+      >
+        <div className="px-5 pb-5">
+          <p className="text-xs leading-relaxed text-white/90 sm:text-sm drop-shadow-sm">{faq.a}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Index() {
   const [query, setQuery] = useState("");
   const [openSearch, setOpenSearch] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => {
@@ -399,19 +497,14 @@ function Index() {
                         FAQ & Info
                       </p>
                     </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-3">
                       {faqs.map((faq, i) => (
-                        <div
+                        <FaqAccordion
                           key={i}
-                          className="flex flex-col justify-between rounded-xl border border-white/20 bg-white/10 p-5 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] backdrop-blur-md transition-all hover:bg-white/20"
-                        >
-                          <h3 className="mb-3 text-sm font-semibold text-white drop-shadow-sm sm:text-base">
-                            {faq.q}
-                          </h3>
-                          <p className="text-xs leading-relaxed text-white/90 sm:text-sm drop-shadow-sm">
-                            {faq.a}
-                          </p>
-                        </div>
+                          faq={faq}
+                          isOpen={openFaqIndex === i}
+                          onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
+                        />
                       ))}
                     </div>
                   </div>
