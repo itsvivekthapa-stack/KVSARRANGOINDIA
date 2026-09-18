@@ -21,7 +21,9 @@ import path from "node:path";
 const ROOT = process.cwd();
 const SRC_DIRS = [path.join(ROOT, "src", "assets")];
 const OUT_DIR = path.join(ROOT, "public", "media");
-const REMOTE_BASE = process.env.ASSET_ORIGIN || "https://kvsarrango.lovable.app";
+// Stable asset origin for this project (immutable host, unaffected by renames).
+const ASSET_HOST = "https://project--11377c13-da51-44b3-868b-7f6d8fc98b53-dev.lovable.app";
+const REMOTE_BASE = process.env.ASSET_ORIGIN || ASSET_HOST;
 
 async function walk(dir) {
   const out = [];
