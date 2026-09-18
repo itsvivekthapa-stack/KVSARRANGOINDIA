@@ -52,7 +52,8 @@ async function exists(p) {
 
 async function download(url, dest, attempt = 1) {
   const res = await fetch(url, { redirect: "follow" });
-  if (!res.ok || !res.body) {
+  const ctype = res.headers.get("content-type") || "";
+  if (!res.ok || !res.body || ctype.startsWith("text/html")) {
     if (attempt < 3) {
       await new Promise((r) => setTimeout(r, 400 * attempt));
       return download(url, dest, attempt + 1);
@@ -87,7 +88,7 @@ await Promise.all(
     }
     // Try every known source: explicit origin, the local dev server (which
     // serves the same asset paths), then the hosted origin.
-    const origins = [REMOTE_BASE, "http://localhost:8080", "https://kvsarrango.lovable.app"]
+    const origins = [REMOTE_BASE, ASSET_HOST]
       .filter((o, i, a) => o && a.indexOf(o) === i);
     let lastErr;
     for (const origin of origins) {
