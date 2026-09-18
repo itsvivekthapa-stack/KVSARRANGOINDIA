@@ -7,17 +7,28 @@ import { initPWA } from "./pwa/registerSW";
 import { initImageRecovery } from "./lib/imageRecovery";
 
 // Deter right-click / drag / long-press save on images app-wide.
+// (Note: cannot fully prevent saving — DevTools/screenshots still work.)
 if (typeof window !== "undefined") {
   const isImg = (t: EventTarget | null) => t instanceof HTMLElement && t.tagName === "IMG";
   window.addEventListener("contextmenu", (e) => { if (isImg(e.target)) e.preventDefault(); });
   window.addEventListener("dragstart", (e) => { if (isImg(e.target)) e.preventDefault(); });
 }
 
+// Self-heal any image that fails to load (transient network, cold cache, proxies).
 initImageRecovery();
+
+// Auto-detect new deploys and reload once so users never see a stale version.
 initAppVersionWatcher();
+
+// Register the offline-capable service worker (guarded: skipped in dev/preview).
 initPWA();
+
+// Kick off active-timetable load so TEACHERS is populated before admin pages render.
 void loadActiveTimetable();
 
+// Quietly prefetch the most-visited route chunks after the homepage is idle,
+// so the first click into /student or /auth feels instant on slow networks.
+// Uses requestIdleCallback so it never competes with the initial paint.
 if (typeof window !== "undefined") {
   const prefetch = () => {
     void import("./pages/Student");
@@ -28,62 +39,32 @@ if (typeof window !== "undefined") {
   else setTimeout(prefetch, 2500);
 }
 
+// Controlled hydration for M3 boot screen.
+// We hold the boot screen for a minimum duration to allow the animation
+// to play smoothly, then fade out before revealing the React app.
 const container = document.getElementById("root");
 if (container) {
   const root = createRoot(container);
+  
+  // Start mounting immediately, but keep the splash visible.
   root.render(<App />);
 
-  const MIN_SPLASH_TIME = 2800;
-  let splashCleaned = false;
-
-  const cleanupSplash = () => {
-    if (splashCleaned) return;
+  // Extended splash time for high-end PCs/Smartboards: 4.5s
+  setTimeout(() => {
     const splash = document.getElementById("kvs-boot");
     if (splash) {
-      splashCleaned = true;
+      // Trigger the end-of-app-boot color wipes
       const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
-      
-      // Force layout recalculation to ensure animations trigger reliably
-      void splash.offsetHeight;
-
-      // Release the completed intro layers so the travelling exit wipe reveals
-      // the already-rendered homepage rather than another static ivory frame.
-      splash.classList.add("exiting");
-
-      const finalWipe = exitWipes.item(exitWipes.length - 1);
-
-      // The wipe travels completely across the viewport, revealing the ready app
-      // behind it instead of stopping on a fully covered frame.
       exitWipes.forEach(wipe => wipe.classList.add("active"));
 
-      // Phase 2: Fade out content with Netflix-style cinematic zoom
-      const content = splash.querySelector(".m3-app-content-wrapper") as HTMLElement;
-      if (content) {
-        content.style.transition = "opacity 0.65s cubic-bezier(0.4, 0, 1, 1), transform 1.1s cubic-bezier(0.76, 0, 0.24, 1), filter 0.65s ease";
-        content.style.opacity = "0";
-        content.style.transform = "scale(1.16) translateZ(0)";
-        content.style.filter = "blur(8px)";
-      }
-
-      const removeSplash = () => {
-        if (splash && splash.parentNode) {
-          splash.parentNode.removeChild(splash);
-        }
-      };
-
-      // Remove on the real animation boundary; retain a safety timeout for
-      // background tabs and browsers that suppress animation events.
-      finalWipe?.addEventListener("animationend", removeSplash, { once: true });
-      setTimeout(removeSplash, 1800);
+      // Transition out the main splash content slightly before the full remove
+      splash.style.transition = "opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1), filter 0.8s ease";
+      splash.style.opacity = "0";
+      splash.style.filter = "blur(15px)";
+      splash.style.pointerEvents = "none";
+      setTimeout(() => splash.remove(), 800);
     }
-  };
-
-  const startTime = Date.now();
-  window.addEventListener('load', () => {
-    const elapsed = Date.now() - startTime;
-    const remaining = Math.max(0, MIN_SPLASH_TIME - elapsed);
-    setTimeout(cleanupSplash, remaining);
-  });
-  
-  setTimeout(cleanupSplash, MIN_SPLASH_TIME + 5000);
+  }, 4500);
 }
+
+
