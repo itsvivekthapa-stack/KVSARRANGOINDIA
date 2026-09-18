@@ -42,29 +42,11 @@ if (typeof window !== "undefined") {
 // Controlled hydration for M3 boot screen.
 // We hold the boot screen for a minimum duration to allow the animation
 // to play smoothly, then fade out before revealing the React app.
+// No boot animation: mount the app immediately.
 const container = document.getElementById("root");
 if (container) {
-  const root = createRoot(container);
-  
-  // Start mounting immediately, but keep the splash visible.
-  root.render(<App />);
-
-  // Extended splash time for high-end PCs/Smartboards: 4.5s
-  setTimeout(() => {
-    const splash = document.getElementById("kvs-boot");
-    if (splash) {
-      // Trigger the end-of-app-boot color wipes
-      const exitWipes = splash.querySelectorAll(".m3-exit-wipe");
-      exitWipes.forEach(wipe => wipe.classList.add("active"));
-
-      // Transition out the main splash content slightly before the full remove
-      splash.style.transition = "opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1), filter 0.8s ease";
-      splash.style.opacity = "0";
-      splash.style.filter = "blur(15px)";
-      splash.style.pointerEvents = "none";
-      setTimeout(() => splash.remove(), 800);
-    }
-  }, 4500);
+  document.getElementById("kvs-boot")?.remove();
+  createRoot(container).render(<App />);
 }
 
 
