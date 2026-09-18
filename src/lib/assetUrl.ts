@@ -7,7 +7,7 @@
 //
 // If a local copy is ever missing, `remoteAssetUrl()` provides the origin
 // fallback used by the runtime image-recovery handler.
-const REMOTE_BASE = "https://kvsarrango.lovable.app";
+const REMOTE_BASE = "https://project--11377c13-da51-44b3-868b-7f6d8fc98b53-dev.lovable.app";
 const CDN_PREFIX = "/__l5e/";
 
 function raw(input: string | { url: string }): string {

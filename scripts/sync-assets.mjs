@@ -21,7 +21,9 @@ import path from "node:path";
 const ROOT = process.cwd();
 const SRC_DIRS = [path.join(ROOT, "src", "assets")];
 const OUT_DIR = path.join(ROOT, "public", "media");
-const REMOTE_BASE = process.env.ASSET_ORIGIN || "https://kvsarrango.lovable.app";
+// Stable asset origin for this project (immutable host, unaffected by renames).
+const ASSET_HOST = "https://project--11377c13-da51-44b3-868b-7f6d8fc98b53-dev.lovable.app";
+const REMOTE_BASE = process.env.ASSET_ORIGIN || ASSET_HOST;
 
 async function walk(dir) {
   const out = [];
@@ -50,7 +52,8 @@ async function exists(p) {
 
 async function download(url, dest, attempt = 1) {
   const res = await fetch(url, { redirect: "follow" });
-  if (!res.ok || !res.body) {
+  const ctype = res.headers.get("content-type") || "";
+  if (!res.ok || !res.body || ctype.startsWith("text/html")) {
     if (attempt < 3) {
       await new Promise((r) => setTimeout(r, 400 * attempt));
       return download(url, dest, attempt + 1);
@@ -83,13 +86,22 @@ await Promise.all(
       cached++;
       return;
     }
-    try {
-      await download(REMOTE_BASE + url, dest);
-      fetched++;
-    } catch (err) {
-      failed++;
-      console.warn(`[assets] could not vendor ${rel}: ${err.message} (runtime fallback will be used)`);
+    // Try every known source: explicit origin, the local dev server (which
+    // serves the same asset paths), then the hosted origin.
+    const origins = [REMOTE_BASE, ASSET_HOST]
+      .filter((o, i, a) => o && a.indexOf(o) === i);
+    let lastErr;
+    for (const origin of origins) {
+      try {
+        await download(origin + url, dest);
+        fetched++;
+        return;
+      } catch (err) {
+        lastErr = err;
+      }
     }
+    failed++;
+    console.warn(`[assets] could not vendor ${rel}: ${lastErr?.message} (runtime fallback will be used)`);
   }),
 );
 
