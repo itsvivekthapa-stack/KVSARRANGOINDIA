@@ -83,13 +83,22 @@ await Promise.all(
       cached++;
       return;
     }
-    try {
-      await download(REMOTE_BASE + url, dest);
-      fetched++;
-    } catch (err) {
-      failed++;
-      console.warn(`[assets] could not vendor ${rel}: ${err.message} (runtime fallback will be used)`);
+    // Try every known source: explicit origin, the local dev server (which
+    // serves the same asset paths), then the hosted origin.
+    const origins = [REMOTE_BASE, "http://localhost:8080", "https://kvsarrango.lovable.app"]
+      .filter((o, i, a) => o && a.indexOf(o) === i);
+    let lastErr;
+    for (const origin of origins) {
+      try {
+        await download(origin + url, dest);
+        fetched++;
+        return;
+      } catch (err) {
+        lastErr = err;
+      }
     }
+    failed++;
+    console.warn(`[assets] could not vendor ${rel}: ${lastErr?.message} (runtime fallback will be used)`);
   }),
 );
 
